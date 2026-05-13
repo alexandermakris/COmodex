@@ -11,3 +11,6 @@ dist
 .vscode
 .idea
 *.swp
+
+# Claude Code local state (machine-specific)
+.claude/settings.local.json

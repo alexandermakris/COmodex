@@ -1,0 +1,995 @@
+// Career event library — BitLife-style narrative events that fire during the daily loop.
+// Each event has a trigger condition, punchy second-person text, 2-3 choices,
+// and consequences (stat deltas, cash delta, energy delta, relationship deltas, journal note).
+//
+// Trigger shapes:
+//   { always: true, weight: 0.3 }               — fires on any day with given probability
+//   { minRank: 'junior' }                        — only fires at or above this rank
+//   { maxRank: 'analyst' }                       — only fires at or below this rank
+//   { minDay: 10 }                               — fires only after N days played
+//   { commodity: 'CRUDE', movePct: 3 }           — fires when commodity moved ≥ movePct% today
+//   { dayOfWeek: 0 }                             — 0=Mon … 4=Fri
+//   Multiple keys are ANDed together.
+
+export const CAREER_EVENTS = [
+
+  // ─────────────────────────────────────────────
+  // DESK LIFE  (10 events)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'hungover_monday',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.25, dayOfWeek: 0 },
+    text: "You arrive Monday with a splitting headache. Someone's desk terminal is turned up to full volume and they are playing it like a musical instrument.",
+    choices: [
+      {
+        label: "Power through. Coffee and pride.",
+        outcome: { energy: -10, note: "You trade through the fog. Somehow your P&L holds together." }
+      },
+      {
+        label: "Skip the morning brief, grab coffee.",
+        outcome: { knowledge: -1, energy: +5, note: "You miss the crude signal. It runs 2% by lunch." }
+      },
+    ]
+  },
+
+  {
+    id: 'wrong_order_food',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.2 },
+    text: "Your desk lunch arrives. It is definitively not what you ordered. The delivery driver is already gone. You are holding a pulled pork wrap and you are lactose intolerant, or so you've told people.",
+    choices: [
+      {
+        label: "Eat it. You're hungry.",
+        outcome: { energy: -5, note: "Regrettable. You spend an hour not thinking about crude." }
+      },
+      {
+        label: "Leave it. Resentfully eat a protein bar.",
+        outcome: { energy: -2, note: "You are technically fine. Emotionally complicated." }
+      },
+    ]
+  },
+
+  {
+    id: 'terminal_lag',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.2 },
+    text: "Your desk terminal is lagging. Two-second delay on live prices. The IT ticket you filed three weeks ago says 'in review'. The market is moving.",
+    choices: [
+      {
+        label: "Call IT directly. Make it their problem.",
+        outcome: { energy: -5, note: "They reset something. It works. You got thirty minutes back, at least." }
+      },
+      {
+        label: "Trade anyway. Estimate the spread.",
+        outcome: { knowledge: -1, note: "You get filled. The price was not what you thought it was." }
+      },
+      {
+        label: "Use a colleague's terminal. Owe them a favour.",
+        outcome: { energy: +5, note: "Crisis averted. You'll buy them a coffee for a week." }
+      },
+    ]
+  },
+
+  {
+    id: 'fire_alarm_drill',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.12 },
+    text: "Fire alarm. Third time this month. Everyone shuffles out to the pavement. The desk is flat but you left a limit order live. Outside, it's raining.",
+    choices: [
+      {
+        label: "Wait it out. Order will be fine.",
+        outcome: { energy: -5, note: "Order fills. Position goes against you for twenty minutes before recovering." }
+      },
+      {
+        label: "Run back up and cancel the order. Security says no.",
+        outcome: { energy: -15, note: "You argue with a security guard in the rain. The order fills while you're distracted." }
+      },
+    ]
+  },
+
+  {
+    id: 'open_plan_noise',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.22 },
+    text: "The graduate team next door is celebrating someone's birthday with a song, a cake, and whatever passes for enthusiasm at 10am. You are mid-thesis. You lose the thread.",
+    choices: [
+      {
+        label: "Put headphones in. Signal: do not disturb.",
+        outcome: { energy: +3, knowledge: +1, note: "You finish the note. The thesis holds." }
+      },
+      {
+        label: "Go over and say something.",
+        outcome: { energy: -5, note: "It does not land the way you intended. Back to the screen." }
+      },
+    ]
+  },
+
+  {
+    id: 'early_morning_edge',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.18, dayOfWeek: 2 },
+    text: "You're in at 6:45am, first one on the floor. The markets are quiet. You have forty minutes of uninterrupted thinking time before the desk fills up.",
+    choices: [
+      {
+        label: "Read the overnight flow. Build a view.",
+        outcome: { knowledge: +2, energy: -5, note: "By the time the desk arrives, you already know what you think." }
+      },
+      {
+        label: "Do admin. Clear the queue.",
+        outcome: { energy: +5, note: "Emails answered. Calendar clean. Mentally, you're still warming up." }
+      },
+    ]
+  },
+
+  {
+    id: 'bad_coffee_machine',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.25 },
+    text: "The office espresso machine is broken. There's a jar of instant on the counter with a Post-it that says 'Sorry'. You need caffeine. The nearest coffee shop is seven minutes away.",
+    choices: [
+      {
+        label: "Walk. You need the air anyway.",
+        outcome: { energy: +8, note: "Eight minutes of human experience. You return a slightly better person." }
+      },
+      {
+        label: "Drink the instant. It's fine. It's fine.",
+        outcome: { energy: -3, note: "It is not fine." }
+      },
+    ]
+  },
+
+  {
+    id: 'printer_jammed',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.15 },
+    text: "You need to print a client research pack. The printer jams on page three of thirty. It always jams on page three. The paper is wedged somewhere internal and structural.",
+    choices: [
+      {
+        label: "Fix it yourself. How hard can it be.",
+        outcome: { energy: -10, note: "Twenty minutes, a paper cut, and quiet satisfaction." }
+      },
+      {
+        label: "Send it digitally instead. This is the future.",
+        outcome: { energy: +5, note: "Client responds: 'I prefer hard copy.' You do not reply." }
+      },
+    ]
+  },
+
+  {
+    id: 'standing_desk_war',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.18 },
+    text: "Someone commandeered the only standing desk on the floor while you were in the bathroom. They've made themselves comfortable. They have a coffee and a plant.",
+    choices: [
+      {
+        label: "Politely reclaim it. It's yours.",
+        outcome: { energy: -5, note: "There is a negotiation. You win. The plant stays." }
+      },
+      {
+        label: "Let it go. Pick your battles.",
+        outcome: { energy: +2, note: "You return to your seat. You think about this later." }
+      },
+    ]
+  },
+
+  {
+    id: 'eod_position_forgotten',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.2 },
+    text: "It's 4:55pm and you realise you left a small position open overnight. Nothing dramatic, but you didn't mean to. Asia opens in three hours.",
+    choices: [
+      {
+        label: "Close it out now. Sleep better.",
+        outcome: { energy: +5, note: "Flat. You'll never know what happened. That's fine." }
+      },
+      {
+        label: "Leave it. The sizing is right, the thesis is intact.",
+        outcome: { note: "You check your phone at 2am. The position is flat. You go back to sleep." }
+      },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // COLLEAGUES  (10 events)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'webb_taunts',
+    category: 'COLLEAGUE',
+    characters: ['marcus_webb'],
+    trigger: { always: true, weight: 0.35 },
+    text: "Marcus Webb leans over his monitor: 'Still short natgas? Interesting call.' He doesn't elaborate. He never does. He just lets the comment sit in the air between you.",
+    choices: [
+      {
+        label: "Ignore him. Eyes on the screen.",
+        outcome: { note: "You stare at your blotter. The position holds." }
+      },
+      {
+        label: "Ask what he knows.",
+        outcome: { note: "He smiles and says 'Nothing. Good luck though.' He means the opposite of good luck." }
+      },
+      {
+        label: "Tell him you've seen the storage data.",
+        outcome: { knowledge: +1, note: "He nods slowly. Either you impressed him or you confirmed something he already knew." }
+      },
+    ]
+  },
+
+  {
+    id: 'webb_right_again',
+    category: 'COLLEAGUE',
+    characters: ['marcus_webb'],
+    trigger: { always: true, weight: 0.25 },
+    text: "Marcus Webb's call from last week was right. Crude moved exactly as he said. He's not gloating — that would be too obvious. He's just very, very quiet in that specific way.",
+    choices: [
+      {
+        label: "Acknowledge it. 'Good call, Marcus.'",
+        outcome: { note: "He nods. Relationship +1 whether you like it or not." }
+      },
+      {
+        label: "Say nothing. Concentrate on your own book.",
+        outcome: { note: "He knows. You know he knows. This is fine." }
+      },
+    ]
+  },
+
+  {
+    id: 'sarah_saves_you',
+    category: 'COLLEAGUE',
+    characters: ['sarah_chen'],
+    trigger: { always: true, weight: 0.3 },
+    text: "Sarah Chen drops a note on your desk — a one-pager on copper positioning she built last night. 'Thought you'd want to see this before the open.' The data is very good.",
+    choices: [
+      {
+        label: "Use it. Trade accordingly.",
+        outcome: { knowledge: +2, note: "The copper note pays off. You owe Sarah a decent lunch." }
+      },
+      {
+        label: "Thank her but stick with your own view.",
+        outcome: { note: "You're polite. She's professional. Your copper trade goes sideways by 1%." }
+      },
+    ]
+  },
+
+  {
+    id: 'sarah_wrong_call',
+    category: 'COLLEAGUE',
+    characters: ['sarah_chen'],
+    trigger: { always: true, weight: 0.2 },
+    text: "Sarah Chen's wheat note from Monday said 'cautiously bullish'. It's now Friday and wheat is down 3%. She hasn't said anything. You haven't said anything. The note is still on your desk.",
+    choices: [
+      {
+        label: "Bring it up in the debrief. Talk through what she missed.",
+        outcome: { knowledge: +1, note: "She appreciates it. She doesn't thank you, but she appreciates it." }
+      },
+      {
+        label: "Leave it. Everyone has bad weeks.",
+        outcome: { note: "You bin the note. She'll figure it out herself." }
+      },
+    ]
+  },
+
+  {
+    id: 'kevin_md_walks_by',
+    category: 'COLLEAGUE',
+    characters: ['kevin'],
+    trigger: { always: true, weight: 0.3 },
+    text: "Kevin, the MD, stops behind your monitor. He doesn't say anything for a few seconds. Just looks at your positions. Then: 'Comfortable with that size?' He walks away before you can answer.",
+    choices: [
+      {
+        label: "Reduce the position. He saw something.",
+        outcome: { energy: -5, note: "You trim. Nothing happens. But you sleep easier." }
+      },
+      {
+        label: "Hold. The thesis is solid.",
+        outcome: { note: "Position runs your way by afternoon. Kevin doesn't mention it." }
+      },
+    ]
+  },
+
+  {
+    id: 'kevin_praise',
+    category: 'COLLEAGUE',
+    characters: ['kevin'],
+    trigger: { always: true, weight: 0.18 },
+    text: "Kevin stops at your desk. 'That gold trade last week. Walk me through it.' He's holding a coffee. He looks like he's already decided something.",
+    choices: [
+      {
+        label: "Walk him through it clearly. Thesis, entry, sizing.",
+        outcome: { knowledge: +1, note: "He listens, nods, and says 'Good.' That's a lot, from Kevin." }
+      },
+      {
+        label: "Deflect. 'Just followed the real rate signal.'",
+        outcome: { note: "He tilts his head. 'Know your own trades.' He moves on." }
+      },
+    ]
+  },
+
+  {
+    id: 'james_mentor_chat',
+    category: 'COLLEAGUE',
+    characters: ['james'],
+    trigger: { always: true, weight: 0.28 },
+    text: "James pulls you into the small meeting room at the end of the floor — the one that smells faintly of old carpet and old decisions. He says: 'Biggest thing I ever learned on this desk was when to do nothing. You learning that yet?'",
+    choices: [
+      {
+        label: "'Yes. Starting to.'",
+        outcome: { knowledge: +1, note: "He nods. 'Good. Most people learn it too late or not at all.'" }
+      },
+      {
+        label: "'I prefer to stay active. Keeps the edge sharp.'",
+        outcome: { note: "He smiles dryly. 'You'll figure it out.' He's not convinced you will." }
+      },
+    ]
+  },
+
+  {
+    id: 'james_war_story',
+    category: 'COLLEAGUE',
+    characters: ['james'],
+    trigger: { always: true, weight: 0.22 },
+    text: "James tells you about a trade he made in 2008. He lost more money in one day than you will make in five years. He is not upset about this. He is almost cheerful.",
+    choices: [
+      {
+        label: "Ask how he recovered.",
+        outcome: { knowledge: +2, note: "'You don't recover. You rebuild from scratch and the second version is better.' He means it." }
+      },
+      {
+        label: "Just listen. Some stories don't need a response.",
+        outcome: { note: "He finishes the story, drinks his coffee, and goes back to work." }
+      },
+    ]
+  },
+
+  {
+    id: 'new_grad_question',
+    category: 'COLLEAGUE',
+    trigger: { always: true, weight: 0.25, minDay: 20 },
+    text: "A new graduate rotator stops at your desk. She asks how you decide position size. She has a notepad. She looks genuinely eager. It's almost disarming.",
+    choices: [
+      {
+        label: "Explain your sizing framework properly.",
+        outcome: { knowledge: +1, energy: -5, note: "Teaching it out loud clarifies your own thinking. Useful." }
+      },
+      {
+        label: "Give her the short version. 'Risk-reward and conviction.'",
+        outcome: { note: "She writes it down. It's enough for now." }
+      },
+      {
+        label: "Point her at James. He's better at this.",
+        outcome: { note: "She thanks you and goes. Probably the right call." }
+      },
+    ]
+  },
+
+  {
+    id: 'webb_bet',
+    category: 'COLLEAGUE',
+    characters: ['marcus_webb'],
+    trigger: { always: true, weight: 0.2, minDay: 15 },
+    text: "Marcus Webb challenges you to a week-long P&L competition. Ten quid. He says it like it's nothing. It is not nothing. He hasn't lost one of these in three years.",
+    choices: [
+      {
+        label: "Accept. You're due a good week.",
+        outcome: { energy: +5, note: "You both know it's not really about the ten quid. You trade sharper all week." }
+      },
+      {
+        label: "Decline. Not the right mindset.",
+        outcome: { note: "He shrugs. 'Fair enough.' He respects it, probably." }
+      },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // CLIENT DRAMA  (8 events)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'client_complaint',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.25, minDay: 10 },
+    text: "A client calls. He's angry about last week's copper recommendation. Says you cost him money. He's using a very controlled voice, which is somehow worse than shouting.",
+    choices: [
+      {
+        label: "Apologise and move on.",
+        outcome: { note: "He hangs up unimpressed. The relationship is fine. Just bruised." }
+      },
+      {
+        label: "Stand by the call — the thesis was right, the timing was off.",
+        outcome: { knowledge: +1, note: "He pauses. Then: 'Alright. Fair point.' He actually respects it." }
+      },
+      {
+        label: "Promise him a better idea next week.",
+        outcome: { cash: -200, note: "You buy him lunch to smooth it over. He orders the expensive thing." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_new_money',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.2, minDay: 15 },
+    text: "A new client wants to open an account. He has significant capital and wants aggressive returns. He also wants daily calls, weekly reports, and 'full transparency on every trade.' He seems nice.",
+    choices: [
+      {
+        label: "Take the mandate. Capital is capital.",
+        outcome: { energy: -15, note: "He calls every morning. Every morning. You start dreading your phone." }
+      },
+      {
+        label: "Politely decline. Not the right fit.",
+        outcome: { note: "You explain your minimum contact expectations. He goes elsewhere. You feel fine about this." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_lunch',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.22, minDay: 5 },
+    text: "A long-standing client invites you for lunch. She runs a mid-size family office. She's smart, well-read, and has opinions on every market you cover. Lunch will be two hours minimum.",
+    choices: [
+      {
+        label: "Go. Relationships matter.",
+        outcome: { energy: -10, note: "Two and a half hours. She has a view on natgas that is actually interesting." }
+      },
+      {
+        label: "Send your apologies. Desk is busy.",
+        outcome: { note: "She understands. She calls James instead. You wonder what they talked about." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_calls_wrong_time',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.28 },
+    text: "A client calls at 8:55am, five minutes before the European open. He wants to talk about his overall portfolio allocation. This is not a five-minute conversation.",
+    choices: [
+      {
+        label: "Take the call. The open can wait.",
+        outcome: { energy: -10, knowledge: -1, note: "You miss the open. He rambles. The market moved without you." }
+      },
+      {
+        label: "'I'll call you back at noon — open is in five minutes.'",
+        outcome: { note: "He's a little surprised. He calls back at noon. You were right to wait." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_trades_against',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.18, minDay: 20 },
+    text: "You find out a client has been taking the opposite side of your commodity recommendations with another broker. He's been long when you said short. He's up. You're down. He hasn't mentioned this.",
+    choices: [
+      {
+        label: "Confront him about it directly.",
+        outcome: { note: "He says he 'maintains multiple perspectives.' You say nothing further. Respect, technically." }
+      },
+      {
+        label: "Say nothing. Reevaluate your thesis instead.",
+        outcome: { knowledge: +1, note: "You spend the evening questioning everything. By morning, your view is sharper." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_sends_gift',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.15, minDay: 30 },
+    text: "A client sends a bottle of single malt to the desk. Card says: 'For the crude call. Well done.' The gift register exists. You are aware of the gift register.",
+    choices: [
+      {
+        label: "Log it in the gift register. Compliance first.",
+        outcome: { note: "Paperwork filed. The whisky sits on the desk and everyone looks at it." }
+      },
+      {
+        label: "Share it with the desk at end of week. Quietly.",
+        outcome: { energy: +5, note: "Friday 5pm. Nobody asks too many questions. It was a good week." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_panicking',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.3, minDay: 5 },
+    text: "A client calls in a panic. The market is down 2% and he wants to exit everything. He's using words like 'catastrophic' and 'crisis'. The market is down 2%. He's been a client for four years.",
+    choices: [
+      {
+        label: "Talk him down. The thesis is intact.",
+        outcome: { energy: -10, note: "Twenty-two minutes on the phone. He holds. By close, it's recovered 1%." }
+      },
+      {
+        label: "Execute the exit if he insists. He's the client.",
+        outcome: { note: "You exit. The position recovers by end of week. He doesn't mention this." }
+      },
+      {
+        label: "Offer to halve the position as a compromise.",
+        outcome: { energy: -5, note: "He agrees. Half the pain, half the recovery. He's happier." }
+      },
+    ]
+  },
+
+  {
+    id: 'client_wants_tip',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.2, minDay: 25 },
+    text: "A client calls and says he's 'heard something' about gold. He wants to know if you've heard the same thing. He's being deliberately vague. This feels like a test of some kind.",
+    choices: [
+      {
+        label: "Say you only trade on public data and your own analysis.",
+        outcome: { knowledge: +1, note: "He backs off. Probably the right answer regardless." }
+      },
+      {
+        label: "Ask what he's heard.",
+        outcome: { note: "He tells you something that turns out to be already in the public domain. Anticlimactic." }
+      },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // MARKET MOMENTS  (7 events)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'crude_spike',
+    category: 'MARKET',
+    trigger: { commodity: 'CRUDE', movePct: 3 },
+    text: "Crude just ripped 3% in twenty minutes. The desk goes quiet. Everyone's checking their screens simultaneously. Somewhere a phone is ringing and nobody's answering it.",
+    choices: [
+      {
+        label: "You're long. Ride it.",
+        outcome: { note: "You sit on your hands. Try not to grin. Discipline looks the same as calm from the outside." }
+      },
+      {
+        label: "Take half the profit. Smart money exits into strength.",
+        outcome: { cash: +500, note: "Half out. Clean. The other half continues to run." }
+      },
+      {
+        label: "You're short. This is bad.",
+        outcome: { energy: -15, note: "You stare at the loss counter. The next fifteen minutes are very long." }
+      },
+    ]
+  },
+
+  {
+    id: 'gold_flash_crash',
+    category: 'MARKET',
+    trigger: { commodity: 'GOLD', movePct: 2.5 },
+    text: "Gold dropped $40 in about ninety seconds. No news, no catalyst anyone can identify. The word 'fat finger' is being said by three people simultaneously. Your position is offside.",
+    choices: [
+      {
+        label: "Stay calm. Wait for a bounce.",
+        outcome: { note: "It recovers $25 in the next hour. You didn't panic. Good." }
+      },
+      {
+        label: "Exit at market. Protect the book.",
+        outcome: { note: "You take the loss. The price bounces twenty minutes later. You sit with that." }
+      },
+    ]
+  },
+
+  {
+    id: 'natgas_storage_surprise',
+    category: 'MARKET',
+    trigger: { commodity: 'NATGAS', movePct: 4 },
+    text: "The EIA storage report came in way below expectations. Natgas is up 4.5% in the last hour. The desk is loud. Everyone has a view. Half of them contradict each other.",
+    choices: [
+      {
+        label: "Buy into the move — momentum is real.",
+        outcome: { note: "You join the trade. It runs another 1% before stalling. Not bad." }
+      },
+      {
+        label: "Wait for the pullback. Don't chase.",
+        outcome: { knowledge: +1, note: "The pullback comes. You get a better entry. James nods." }
+      },
+    ]
+  },
+
+  {
+    id: 'copper_china_news',
+    category: 'MARKET',
+    trigger: { commodity: 'COPPER', movePct: 2 },
+    text: "A Chinese PMI release just dropped and it's better than expected by a meaningful margin. Copper is moving. Everyone on the desk is suddenly very interested in infrastructure spending data they weren't reading twenty minutes ago.",
+    choices: [
+      {
+        label: "Add to your copper long. Momentum + macro aligned.",
+        outcome: { note: "You add. The position runs a further 1.5% into close." }
+      },
+      {
+        label: "Hold what you have. No chasing.",
+        outcome: { note: "Your existing position does fine. You resist the urge to add at the top." }
+      },
+      {
+        label: "Take profit. PMI surprise is already priced.",
+        outcome: { cash: +300, note: "You exit into strength. It runs another 0.8% after you're out. Still: clean." }
+      },
+    ]
+  },
+
+  {
+    id: 'wheat_black_sea',
+    category: 'MARKET',
+    trigger: { commodity: 'WHEAT', movePct: 3 },
+    text: "Wheat is up 3% on Black Sea corridor disruption reports. The desk's agricultural specialist is on holiday. Everyone is looking at you like you know something. You don't, particularly.",
+    choices: [
+      {
+        label: "Tell them what you know: thesis, risk, your position.",
+        outcome: { knowledge: +1, note: "The desk respects the transparency. Sarah takes notes." }
+      },
+      {
+        label: "Say nothing. Let the screen speak.",
+        outcome: { note: "You look at your monitor. The room works itself out." }
+      },
+    ]
+  },
+
+  {
+    id: 'flash_crash_general',
+    category: 'MARKET',
+    trigger: { always: true, weight: 0.08, minDay: 30 },
+    text: "Every commodity on the screen just dropped 1.5% simultaneously. No news, no catalyst. The words 'algos' and 'liquidation' and 'who's selling?' are moving through the floor like a wave.",
+    choices: [
+      {
+        label: "Don't touch anything. Wait for clarity.",
+        outcome: { note: "It recovers in forty minutes. You did the right thing by doing nothing." }
+      },
+      {
+        label: "This is the buy. Add across your existing longs.",
+        outcome: { note: "Big call. Markets recover within the hour. You look decisive. You were also lucky." }
+      },
+      {
+        label: "Reduce all positions immediately. Capital preservation.",
+        outcome: { energy: -5, note: "You're flat when it recovers. Safe. Also: missed. You sit with that." }
+      },
+    ]
+  },
+
+  {
+    id: 'opec_announcement',
+    category: 'MARKET',
+    trigger: { always: true, weight: 0.15, minDay: 10 },
+    text: "OPEC just announced a surprise production cut. Crude is moving. The headline crossed two minutes ago and price is already up 2.1%. Your positioning was built before this.",
+    choices: [
+      {
+        label: "You're long. Let it ride.",
+        outcome: { note: "The move continues. This is what good positioning feels like." }
+      },
+      {
+        label: "You're short. Cut the loss now before it gets worse.",
+        outcome: { energy: -10, note: "You close it. The rest of the day is quieter. Loss is manageable." }
+      },
+      {
+        label: "Fade the initial spike — overreaction is likely.",
+        outcome: { knowledge: +1, note: "The fade works. OPEC cuts are often priced before the announcement. You knew that." }
+      },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // PERSONAL  (5 events)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'late_night',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.2 },
+    text: "It's 9pm. You're still at the desk. Asia is opening. There's a position you want to watch through the Tokyo session. You could also go home. The position is sized correctly.",
+    choices: [
+      {
+        label: "Stay. There's a move coming.",
+        outcome: { energy: -20, knowledge: +1, note: "You're right. There is a move. You catch it. You are exhausted tomorrow." }
+      },
+      {
+        label: "Go home. The position is sized right.",
+        outcome: { energy: +10, note: "You sleep. The position behaves exactly as modelled. This was the right call." }
+      },
+    ]
+  },
+
+  {
+    id: 'weekend_work',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.22, dayOfWeek: 4 },
+    text: "It's Friday evening and Kevin has asked if you can 'put together some thoughts on crude for Monday'. Not required. Just thoughts. It's 6:30pm. You have plans.",
+    choices: [
+      {
+        label: "Cancel the plans. Do the work.",
+        outcome: { energy: -15, knowledge: +2, note: "The note is good. Monday morning, Kevin reads it in the first five minutes." }
+      },
+      {
+        label: "Do it Sunday evening. Keep Friday.",
+        outcome: { energy: -5, note: "Sunday. Two hours. You send it at 9pm. Kevin responds Monday: 'Good.'" }
+      },
+      {
+        label: "Don't do it. It wasn't required.",
+        outcome: { note: "Kevin doesn't mention it Monday. You're not sure if that's fine or not fine." }
+      },
+    ]
+  },
+
+  {
+    id: 'gym_or_desk',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.25 },
+    text: "Your calendar shows a lunch gym slot you blocked out three weeks ago when you were feeling optimistic about your work-life balance. The desk is quiet. The markets are choppy. You could actually go.",
+    choices: [
+      {
+        label: "Go. You'll be back in an hour.",
+        outcome: { energy: +15, note: "You go. You're back in an hour. You feel measurably better for the rest of the afternoon." }
+      },
+      {
+        label: "Stay. Something always comes up.",
+        outcome: { energy: -5, note: "Nothing comes up. You eat your desk lunch and look at the gym slot with mild regret." }
+      },
+    ]
+  },
+
+  {
+    id: 'commute_delay',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.2 },
+    text: "Tube's down. Signal failure somewhere between you and the office. You're on a bus. You're going to be twenty minutes late to the morning brief. Your phone has no signal.",
+    choices: [
+      {
+        label: "Message the desk from the bus. Let them know.",
+        outcome: { energy: -5, note: "James says 'happens to everyone'. Kevin says nothing. You read that as neutral." }
+      },
+      {
+        label: "Just get in as fast as possible. No message.",
+        outcome: { energy: -10, note: "You arrive flustered. Nobody particularly cares. You care more than they do." }
+      },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // ADDED PASS — 20 events
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'desk_keyboard_pint',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.18 },
+    text: "You've put a pint down on a colleague's desk. He picks it up, drinks half, and hands it back. He hasn't broken eye contact with his screen.",
+    choices: [
+      { label: "Take the pint back. Say nothing.", outcome: { note: "You drink the rest at your desk. The thesis on copper holds." } },
+      { label: "Buy him a fresh one at the close.", outcome: { cash: -7, note: "He nods. A debt cleared before it became one." } },
+    ]
+  },
+  {
+    id: 'desk_aircon_war',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.16 },
+    text: "Someone has set the floor air-con to 17 degrees. The traders nearest the vent are wearing fleeces. You can see your breath, almost.",
+    choices: [
+      { label: "Walk to facilities. Politely escalate.", outcome: { energy: -5, note: "Reset to 21. Three traders glare at you for a week." } },
+      { label: "Put a jumper on. Trade through.", outcome: { note: "Your fingers are cold. The book is fine." } },
+    ]
+  },
+  {
+    id: 'desk_calendar_double',
+    category: 'DESK LIFE',
+    trigger: { always: true, weight: 0.18 },
+    text: "Your calendar shows two meetings at 11. One is an internal risk review. The other is a junior asking for fifteen minutes.",
+    choices: [
+      { label: "Reschedule the junior. Risk takes priority.", outcome: { note: "You send a polite reschedule. She replies 'no worries' with a full stop." } },
+      { label: "Skip risk. The junior asked first.", outcome: { knowledge: -1, note: "Risk noticed. Risk always notices." } },
+      { label: "Send a deputy to risk. Take the junior.", outcome: { knowledge: +1, note: "She had a real question. You're glad you took it." } },
+    ]
+  },
+  {
+    id: 'colleague_sarah_pitch',
+    category: 'COLLEAGUE',
+    characters: ['sarah_chen'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Sarah Chen has been working a wheat thesis for three weeks. She wants you to co-pitch it to Kevin on Friday.",
+    choices: [
+      { label: "Co-pitch. Share the credit honestly.", outcome: { knowledge: +1, note: "Kevin signs off. Sarah remembers who showed up." } },
+      { label: "Tell her to pitch it solo. It's her idea.", outcome: { note: "She does. He approves. She's quietly grateful." } },
+    ]
+  },
+  {
+    id: 'colleague_webb_loss',
+    category: 'COLLEAGUE',
+    characters: ['marcus_webb'],
+    trigger: { always: true, weight: 0.18, minDay: 12 },
+    text: "Marcus Webb has had a bad week. He's down meaningfully on natgas. He's at his desk after-hours, just staring at the curve.",
+    choices: [
+      { label: "Sit down. Ask if he wants to talk through it.", outcome: { knowledge: +1, note: "He talks. He doesn't thank you. He doesn't need to." } },
+      { label: "Leave him to it. He doesn't want company.", outcome: { note: "He nods at you on the way out. Something is acknowledged." } },
+    ]
+  },
+  {
+    id: 'colleague_james_book',
+    category: 'COLLEAGUE',
+    characters: ['james'],
+    trigger: { always: true, weight: 0.2 },
+    text: "James drops a hardback on your desk. No note. It's a 1980s book on commodity cycles. The spine is cracked from being read repeatedly.",
+    choices: [
+      { label: "Read it cover to cover this week.", outcome: { knowledge: +2, energy: -5, note: "You return it Friday. He says: 'Page 142. Read that one again.'" } },
+      { label: "Skim it. Return it next week.", outcome: { note: "He notices. He says nothing. The book disappears from his desk for someone else." } },
+    ]
+  },
+  {
+    id: 'colleague_kevin_lunch',
+    category: 'COLLEAGUE',
+    characters: ['kevin'],
+    trigger: { always: true, weight: 0.16, minDay: 20 },
+    text: "Kevin invites you for a quiet lunch. No agenda mentioned. He picks the small Italian round the corner — the one without the white tablecloth.",
+    choices: [
+      { label: "Go. Listen more than you talk.", outcome: { knowledge: +1, note: "Halfway through, he asks where you see yourself in three years. You answer carefully." } },
+      { label: "Plead a deadline. Reschedule.", outcome: { note: "He nods. The reschedule never quite materialises." } },
+    ]
+  },
+  {
+    id: 'colleague_grad_pitch',
+    category: 'COLLEAGUE',
+    trigger: { always: true, weight: 0.2, minDay: 25 },
+    text: "A graduate has cornered you in the kitchen. He has a pitch on lithium. He's been working it for a month on his own time.",
+    choices: [
+      { label: "Hear him out properly.", outcome: { knowledge: +1, note: "The pitch is half-formed but the instincts are good. You ask him to write it up." } },
+      { label: "Tell him to send it as a one-pager.", outcome: { note: "He sends it the same day. It's better than expected." } },
+      { label: "Politely deflect. Lithium isn't your book.", outcome: { note: "He thanks you and goes to find someone else. James, probably." } },
+    ]
+  },
+  {
+    id: 'client_handover',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.2, minDay: 18 },
+    text: "A long-standing client is being moved off your coverage to another desk. He calls personally to say goodbye. He sounds reluctant.",
+    choices: [
+      { label: "Stay warm. Tell him to call you anytime.", outcome: { note: "He does, six weeks later. Off the record. Useful colour." } },
+      { label: "Be professional. Wish him well.", outcome: { note: "Clean handover. The new coverage struggles for two months." } },
+    ]
+  },
+  {
+    id: 'client_strange_email',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.18, minDay: 30 },
+    text: "A client emails at 11pm with a single line: 'Should I be worried about gold here?' No context. He's not normally this terse.",
+    choices: [
+      { label: "Reply that night with a measured view.", outcome: { knowledge: +1, note: "He replies 'thanks'. Trades cleanly the next morning." } },
+      { label: "Reply in the morning. Don't engage at 11pm.", outcome: { note: "By morning he's already moved. Your email lands in a different mood." } },
+    ]
+  },
+  {
+    id: 'client_referral_request',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.18, minDay: 25 },
+    text: "A client asks if you can introduce him to your firm's structured products desk. He wants something exotic. You don't trust the desk in question.",
+    choices: [
+      { label: "Make the introduction. Step back.", outcome: { note: "They build him something. He calls you a year later, unhappy." } },
+      { label: "Introduce him with a quiet warning to read the small print.", outcome: { knowledge: +1, note: "He thanks you. The structured desk is mildly annoyed." } },
+      { label: "Decline. Keep him on vanilla.", outcome: { note: "He's surprised. Then grateful, eventually." } },
+    ]
+  },
+  {
+    id: 'client_holiday_call',
+    category: 'CLIENT',
+    trigger: { always: true, weight: 0.16, minDay: 30 },
+    text: "It's the day before your holiday. A client calls with a complicated rebalancing question. It needs an hour of work and a written response.",
+    choices: [
+      { label: "Stay late. Send it tonight.", outcome: { energy: -15, note: "He replies at 7am: 'Thanks. Have a good break.' He means it." } },
+      { label: "Send a one-line holding reply. Handle Monday.", outcome: { note: "He calls Marcus Webb on Monday morning. Marcus enjoys this." } },
+    ]
+  },
+  {
+    id: 'market_brent_widens',
+    category: 'MARKET',
+    trigger: { commodity: 'CRUDE', movePct: 2 },
+    text: "Brent-Dubai has widened sharply on a single Asian session. Nobody on the floor has a clean explanation. The spread is now at a year extreme.",
+    choices: [
+      { label: "Trade the spread tighter. Mean reversion.", outcome: { knowledge: +1, note: "It tightens by half overnight. Clean trade." } },
+      { label: "Wait for cargoes data. Don't pre-empt.", outcome: { note: "By the time the data drops, the move has happened. You sit with it." } },
+    ]
+  },
+  {
+    id: 'market_silver_breakout',
+    category: 'MARKET',
+    trigger: { commodity: 'GOLD', movePct: 2 },
+    text: "Silver is breaking out while gold is flat. The ratio is moving fast. The desk's silver guy is in a meeting and has not seen the screen.",
+    choices: [
+      { label: "Cover his book. Take the trade in his name.", outcome: { note: "He returns, sees the position, nods. He owes you a real favour now." } },
+      { label: "Send him a text. Stay flat.", outcome: { note: "He gets out of the meeting in twelve minutes. He catches half the move." } },
+    ]
+  },
+  {
+    id: 'market_quiet_friday',
+    category: 'MARKET',
+    trigger: { always: true, weight: 0.16, dayOfWeek: 4 },
+    text: "It's Friday afternoon. Vol is dead. The desk is half-watching the football scores. Your book is comfortably positioned for the weekend.",
+    choices: [
+      { label: "Reduce risk. Friday afternoons surprise you.", outcome: { note: "Sunday session is quiet. Monday opens flat. You sleep through Saturday." } },
+      { label: "Hold positioning. Conviction is the same as Tuesday.", outcome: { note: "Asia opens with a small gap your way. Free money." } },
+    ]
+  },
+  {
+    id: 'personal_dentist',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.14 },
+    text: "Your dentist appointment is at 2pm. You've cancelled it twice already. The receptionist has been polite about it but you know the score.",
+    choices: [
+      { label: "Go. Eat the lost hour.", outcome: { energy: -5, note: "Clean bill of health. You return for the European close, slightly numb." } },
+      { label: "Cancel again. Reschedule properly.", outcome: { energy: -3, note: "You pick a date in three weeks. You will probably cancel that too." } },
+    ]
+  },
+  {
+    id: 'personal_neighbour_complaint',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.14 },
+    text: "A neighbour has slipped a note through your door about your alarm going off at 6am too often. The note is handwritten and very polite.",
+    choices: [
+      { label: "Knock on the door. Apologise in person.", outcome: { energy: +5, note: "She makes you tea. You leave with a bag of homemade biscuits." } },
+      { label: "Slip a note back. Apologise in writing.", outcome: { note: "You exchange three notes. It is somehow more formal than necessary." } },
+    ]
+  },
+  {
+    id: 'personal_friend_visiting',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.16, minDay: 14 },
+    text: "An old friend is in town for two nights. He asks if you're free Wednesday. You have an early Thursday meeting that you can't move.",
+    choices: [
+      { label: "Go. Stop after one drink.", outcome: { energy: -5, note: "You leave at 10pm. He understands. The Thursday meeting goes well." } },
+      { label: "Cancel. Send your apologies.", outcome: { note: "You text him at the weekend. He's already flown out." } },
+      { label: "Move the Thursday meeting. He's only here twice a year.", outcome: { knowledge: -1, energy: +5, note: "The dinner is good. The meeting reschedule was awkward." } },
+    ]
+  },
+  {
+    id: 'personal_workout_quit',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.14, minDay: 20 },
+    text: "Your trainer asks why you've cancelled four sessions in a row. He's not annoyed. He's just asking. He wants an honest answer.",
+    choices: [
+      { label: "Be honest. The hours are eating you.", outcome: { energy: +5, note: "He suggests 6am instead of 7am. You agree. You actually go." } },
+      { label: "Make an excuse. Promise to be back.", outcome: { note: "Both of you know it's an excuse. The membership lapses by spring." } },
+    ]
+  },
+  {
+    id: 'personal_anniversary_forgot',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.12, minDay: 25 },
+    text: "Your partner's anniversary text has been sitting unanswered on your phone for forty minutes. You only just noticed.",
+    choices: [
+      { label: "Reply now with something thoughtful.", outcome: { energy: -3, note: "She replies with a single heart emoji. You're forgiven, mostly." } },
+      { label: "Phone, don't text. Apologise live.", outcome: { energy: -5, note: "Two minute call. She laughs. The evening recovers." } },
+    ]
+  },
+
+  {
+    id: 'family_calls',
+    category: 'PERSONAL',
+    trigger: { always: true, weight: 0.18, minDay: 10 },
+    text: "Your sister calls at 2:30pm. You let it go to voicemail. She calls again at 3:15pm. Nothing is wrong — she just wants to talk. Markets are mid-session. The cursor blinks on your open position.",
+    choices: [
+      {
+        label: "Step out and call her back. It'll take ten minutes.",
+        outcome: { energy: +5, note: "It takes twenty-five minutes. It's fine. The desk held." }
+      },
+      {
+        label: "Text her: 'In the middle of something, call tonight.'",
+        outcome: { note: "She replies 'ok' with a period after it. You call at 8pm. It's fine." }
+      },
+    ]
+  },
+
+]
+
+// Character avatar map — single emoji per named character for the EventCard display
+export const CHARACTER_AVATARS = {
+  marcus_webb: { emoji: '🦊', color: '#FC8181', label: 'Marcus Webb' },
+  sarah_chen:  { emoji: '📊', color: '#63B3ED', label: 'Sarah Chen' },
+  kevin:       { emoji: '💼', color: '#C8A84B', label: 'Kevin (MD)' },
+  james:       { emoji: '☕', color: '#68D391', label: 'James' },
+}
+
+// Category display labels and accent colors
+export const CATEGORY_META = {
+  'DESK LIFE': { label: 'Desk Life',    color: '#9F7AEA' },
+  'COLLEAGUE': { label: 'Colleague',   color: '#63B3ED' },
+  'CLIENT':    { label: 'Client',      color: '#FC8181' },
+  'MARKET':    { label: 'Market',      color: '#C8A84B' },
+  'PERSONAL':  { label: 'Personal',    color: '#68D391' },
+}

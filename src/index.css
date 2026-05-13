@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-bg-primary text-text-primary;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+}
+
+@layer components {
+  .card {
+    @apply bg-bg-card border border-border rounded-xl shadow-card relative overflow-hidden;
+  }
+  .card::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-[2px] bg-gold;
+  }
+  .btn {
+    @apply px-4 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-body font-medium transition-all hover:border-gold hover:text-gold;
+  }
+  .btn-primary {
+    @apply px-4 py-2 rounded-lg bg-gold text-bg-primary font-semibold text-body transition-all hover:brightness-110;
+  }
+  .btn-danger {
+    @apply px-4 py-2 rounded-lg border border-loss text-loss bg-transparent hover:bg-loss hover:text-bg-primary;
+  }
+  .stat-bar {
+    @apply h-1.5 rounded-full bg-bg-secondary overflow-hidden;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-micro uppercase tracking-wider border border-border bg-bg-secondary text-text-secondary;
+  }
+  .num-pos { @apply text-profit mono; text-shadow: 0 0 8px rgba(72,187,120,0.4); }
+  .num-neg { @apply text-loss mono; text-shadow: 0 0 8px rgba(252,129,129,0.4); }
+  .num-neu { @apply text-text-primary mono; }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0A0E1A; }
+::-webkit-scrollbar-thumb { background: #2D3748; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #C8A84B; }
+
+/* ===== MOBILE IMPROVEMENTS ===== */
+
+/* Ensure tap targets are at least 44px for touch usability */
+@media (max-width: 768px) {
+  button, .btn, .btn-primary, .btn-danger {
+    min-height: 44px;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
+  /* Cards: remove excessive padding on small screens */
+  .card {
+    padding: 0.75rem !important;
+  }
+
+  /* Text scaling: ensure mono/data text stays readable */
+  .mono {
+    font-size: 0.8rem;
+  }
+
+  /* Position cards: compact on mobile */
+  .position-card {
+    font-size: 0.8rem;
+  }
+
+  /* Modals: full-screen on mobile */
+  .modal-overlay {
+    align-items: flex-end;
+  }
+
+  /* Trade modal: take full screen height on mobile */
+  .trade-modal {
+    max-height: 95vh;
+    overflow-y: auto;
+    border-radius: 1rem 1rem 0 0;
+  }
+}
+
+/* Scrollable nav bar for mobile (TopBar) */
+/* Add class="topbar-nav" to the nav buttons container in TopBar.jsx to activate */
+@media (max-width: 1024px) {
+  .topbar-nav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-wrap: nowrap !important;
+    padding-bottom: 2px;
+  }
+
+  .topbar-nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Safe area padding for iOS notch/home indicator */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .min-h-screen {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Prevent text selection on game UI elements (feels more app-like) */
+.card, .chip, button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Smooth momentum scrolling on iOS */
+.overflow-y-auto, .overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Better focus rings for keyboard/touch users */
+button:focus-visible {
+  outline: 2px solid #C8A84B;
+  outline-offset: 2px;
+}

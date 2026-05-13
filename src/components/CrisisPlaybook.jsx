@@ -1,0 +1,182 @@
+// CrisisPlaybook.jsx — Structured crisis response options shown when drawdown is active.
+
+import React, { useState } from 'react'
+import { useStore } from '../state/store.jsx'
+import { fmtUSD } from '../utils/format.js'
+
+const CRISIS_ANALOGUES = [
+  {
+    year: '2008',
+    name: 'GFC Oil Crash',
+    what: 'Crude fell 70% in 6 months. Most desks that survived cut exposure by 50% within the first 2 weeks.',
+    lesson: 'Speed of response mattered more than being right about the bottom.',
+  },
+  {
+    year: '2020',
+    name: 'COVID Commodity Shock',
+    what: 'Demand collapsed overnight. Positions held on fundamentals lost further before recovering.',
+    lesson: 'Liquidity preservation beat conviction in the short term.',
+  },
+  {
+    year: '2022',
+    name: 'Energy Spike & Reversal',
+    what: 'Gas and oil spiked violently then reversed. Two-sided destruction.',
+    lesson: 'Volatility itself was the risk — size reduction was the only control.',
+  },
+]
+
+const RESPONSE_OPTIONS = [
+  {
+    label: 'Reduce Book',
+    icon: '📉',
+    tradeoff: '−Risk / −Upside. Close 50% of positions now. Stops the bleeding but locks in losses.',
+    action: { type: 'CRISIS_REDUCE_BOOK' },
+  },
+  {
+    label: 'Add Hedges',
+    icon: '🛡',
+    tradeoff: '−Cost / +Protection. Costs energy and decision points, but limits further downside.',
+    action: { type: 'CRISIS_HEDGE' },
+  },
+  {
+    label: 'Hold Position',
+    icon: '⏸',
+    tradeoff: 'No cost / Full exposure. Correct if you think this is temporary. Wrong if trend continues.',
+    action: null,
+  },
+  {
+    label: 'Add to Book',
+    icon: '📈',
+    tradeoff: '+Conviction / +Risk. Only valid if thesis is intact. MD will be watching closely.',
+    action: { type: 'CRISIS_ADD' },
+  },
+]
+
+function CrisisAnalogue({ year, name, lesson }) {
+  return (
+    <div className="flex items-start gap-3 py-2 border-b border-border last:border-b-0">
+      <span className="shrink-0 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-loss/20 text-loss border border-loss/30 mono">
+        {year}
+      </span>
+      <div className="min-w-0">
+        <span className="text-data font-medium text-text-primary">{name}</span>
+        <p className="text-micro text-text-secondary leading-snug mt-0.5 italic">"{lesson}"</p>
+      </div>
+    </div>
+  )
+}
+
+function ResponseButton({ option, onSelect, acknowledged }) {
+  const isHold = option.action === null
+  const isAcknowledged = acknowledged === option.label
+
+  return (
+    <button
+      onClick={() => onSelect(option)}
+      className={[
+        'flex flex-col items-start gap-1 p-3 rounded-lg border text-left w-full transition-colors',
+        isAcknowledged
+          ? 'border-profit/50 bg-profit/10'
+          : 'border-border bg-bg-secondary hover:border-gold/50 hover:bg-bg-card',
+      ].join(' ')}
+    >
+      <div className="flex items-center gap-2">
+        <span className="text-ui">{option.icon}</span>
+        <span className="text-data font-semibold text-text-primary">{option.label}</span>
+      </div>
+      <p className="text-micro text-text-secondary leading-snug">
+        {isAcknowledged
+          ? isHold
+            ? 'Acknowledged — staying the course'
+            : 'Response logged'
+          : option.tradeoff}
+      </p>
+    </button>
+  )
+}
+
+export default function CrisisPlaybook() {
+  const { state, dispatch } = useStore()
+  const [acknowledged, setAcknowledged] = useState(null)
+
+  const crisis = state.crisisMode
+  if (!crisis) return null
+
+  const { peakEquity, triggerEquity, recoveryDeadline } = crisis
+  const drawdownPct =
+    peakEquity && peakEquity > 0
+      ? ((peakEquity - (triggerEquity ?? peakEquity)) / peakEquity) * 100
+      : 0
+  const daysRemaining = recoveryDeadline != null ? recoveryDeadline - (state.dayIndex ?? 0) : null
+
+  function handleSelect(option) {
+    if (acknowledged === option.label) return
+    if (option.action) {
+      dispatch(option.action)
+    }
+    setAcknowledged(option.label)
+    setTimeout(() => setAcknowledged(null), 2000)
+  }
+
+  return (
+    <div className="bg-bg-card border border-loss/60 rounded-lg p-4 space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h3 className="text-ui font-semibold text-text-primary">Crisis Playbook</h3>
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-data font-semibold bg-loss/20 text-loss border border-loss/40 uppercase tracking-wide">
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-loss animate-pulse" />
+          DRAWDOWN ACTIVE
+        </span>
+      </div>
+
+      {/* Drawdown stats */}
+      <div className="flex gap-4 flex-wrap">
+        <div className="bg-bg-secondary border border-border rounded-lg px-3 py-2">
+          <div className="text-micro text-text-secondary uppercase tracking-wider">Drawdown from Peak</div>
+          <div className="text-data font-semibold mono text-loss mt-0.5">
+            −{drawdownPct.toFixed(1)}%
+          </div>
+          {peakEquity != null && (
+            <div className="text-micro text-text-secondary">Peak: {fmtUSD(peakEquity)}</div>
+          )}
+        </div>
+        {daysRemaining != null && (
+          <div className="bg-bg-secondary border border-border rounded-lg px-3 py-2">
+            <div className="text-micro text-text-secondary uppercase tracking-wider">Recovery Deadline</div>
+            <div className={`text-data font-semibold mono mt-0.5 ${daysRemaining <= 7 ? 'text-loss' : 'text-text-primary'}`}>
+              {daysRemaining} day{daysRemaining !== 1 ? 's' : ''} remaining
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-border" />
+
+      {/* Historical analogues */}
+      <div>
+        <div className="text-micro text-text-secondary uppercase tracking-wider mb-2">Historical Analogues</div>
+        <div className="divide-y divide-border rounded-lg border border-border bg-bg-secondary px-3">
+          {CRISIS_ANALOGUES.map(a => (
+            <CrisisAnalogue key={a.year} {...a} />
+          ))}
+        </div>
+      </div>
+
+      {/* Response options */}
+      <div>
+        <div className="text-micro text-text-secondary uppercase tracking-wider mb-2">Response Options</div>
+        <div className="grid grid-cols-2 gap-2">
+          {RESPONSE_OPTIONS.map(opt => (
+            <ResponseButton
+              key={opt.label}
+              option={opt}
+              onSelect={handleSelect}
+              acknowledged={acknowledged}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

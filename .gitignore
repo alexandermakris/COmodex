@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+
+# Env / secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# Editor
+.vscode
+.idea
+*.swp

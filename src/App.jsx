@@ -1,0 +1,388 @@
+import React, { lazy, Suspense, useEffect, useState } from 'react'
+import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist } from './state/store.jsx'
+import { hasProfile, loadProfile } from './state/playerProfile.js'
+import { useAuth } from './state/authContext.jsx'
+import { evaluateRank, RANKS } from './engine/ranks.js'
+import { CITIES, CITY_ORDER } from './data/cities.js'
+import { evaluateAchievements } from './engine/achievements.js'
+import LoadingScreen from './components/LoadingScreen.jsx'
+import PWAUpdateBanner from './components/PWAUpdateBanner.jsx'
+import TradeCloseFlash from './components/TradeCloseFlash.jsx'
+import BottomNav from './components/BottomNav.jsx'
+import TopBar from './components/TopBar.jsx'
+
+// Lazy-loaded route components — split into separate chunks for faster initial load
+const MainMenu = lazy(() => import('./components/MainMenu.jsx'))
+const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
+const Competition = lazy(() => import('./components/Competition.jsx'))
+const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
+const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
+const TycoonMode = lazy(() => import('./components/TycoonMode.jsx'))
+const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
+const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
+const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
+const MarketsPage = lazy(() => import('./components/MarketsPage.jsx'))
+const WorldMap = lazy(() => import('./components/WorldMap.jsx'))
+const CityMap = lazy(() => import('./components/CityMap.jsx'))
+const Journal = lazy(() => import('./components/Journal.jsx'))
+const StatsPage = lazy(() => import('./components/StatsPage.jsx'))
+const CommodTimes = lazy(() => import('./components/CommodTimes.jsx'))
+const WeeklyReportsArchive = lazy(() => import('./components/WeeklyReportsArchive.jsx'))
+const ObjectivesPage = lazy(() => import('./components/ObjectivesPage.jsx'))
+const ApplyPage = lazy(() => import('./components/ApplyPage.jsx'))
+const RetirementScreen = lazy(() => import('./components/RetirementScreen.jsx'))
+const TradeArchive = lazy(() => import('./components/TradeArchive.jsx'))
+const IntelDashboard = lazy(() => import('./components/IntelDashboard.jsx'))
+const GlossaryPanel = lazy(() => import('./components/GlossaryPanel.jsx'))
+const CareerGuide = lazy(() => import('./components/CareerGuide.jsx'))
+const PsychologyPanel = lazy(() => import('./components/PsychologyPanel.jsx'))
+const HistoricalScenarioScreen = lazy(() => import('./components/HistoricalScenarioScreen.jsx'))
+const MDWeeklyConversation = lazy(() => import('./components/MDWeeklyConversation.jsx'))
+const WeeklyFocus = lazy(() => import('./components/WeeklyFocus.jsx'))
+const SkillsPanel = lazy(() => import('./components/SkillsPanel.jsx'))
+const CareerCardExport = lazy(() => import('./components/CareerCardExport.jsx'))
+const CommodityMastery = lazy(() => import('./components/CommodityMastery.jsx'))
+const CorrelationMatrix = lazy(() => import('./components/CorrelationMatrix.jsx'))
+const PortfolioHeatMap = lazy(() => import('./components/PortfolioHeatMap.jsx'))
+const AnnualTradingLetter = lazy(() => import('./components/AnnualTradingLetter.jsx'))
+const AchievementPanel = lazy(() => import('./components/AchievementPanel.jsx'))
+const ClassroomMode = lazy(() => import('./components/ClassroomMode.jsx'))
+const PortfolioTimeline = lazy(() => import('./components/PortfolioTimeline.jsx'))
+const BenchmarkTracker = lazy(() => import('./components/BenchmarkTracker.jsx'))
+const MentorLetter = lazy(() => import('./components/MentorLetter.jsx'))
+const BankruptcyScreen = lazy(() => import('./components/BankruptcyScreen.jsx'))
+const PromotionCeremony = lazy(() => import('./components/PromotionCeremony.jsx'))
+const ShareableMoment = lazy(() => import('./components/ShareableMoment.jsx'))
+const WhileYouWereAway = lazy(() => import('./components/WhileYouWereAway.jsx'))
+const AuthScreen = lazy(() => import('./components/auth/AuthScreen.jsx'))
+
+// Minimal loading shell shown while the initial Supabase session resolves.
+// Avoids flashing the auth screen for users who already have a session.
+function AuthLoadingShell() {
+  return (
+    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center">
+      <div
+        className="text-[36px] font-semibold text-[#C8A84B] tracking-tight"
+        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+      >
+        COmodex
+      </div>
+      <div className="mt-2 text-[10px] tracking-[0.32em] uppercase text-[#4A5568] font-mono">
+        Connecting
+      </div>
+    </div>
+  )
+}
+
+class AppErrorBoundary extends React.Component {
+  constructor(p) { super(p); this.state = { err: null } }
+  static getDerivedStateFromError(err) { return { err } }
+  render() {
+    if (this.state.err) return (
+      <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center gap-4 p-8 text-center">
+        <div className="text-4xl">⚠️</div>
+        <div className="text-h font-semibold">Something went wrong</div>
+        <div className="mono text-micro text-loss max-w-xl">{String(this.state.err?.message || this.state.err)}</div>
+        <button className="btn-primary mt-2" onClick={() => { this.setState({ err: null }); window.location.reload() }}>
+          Reload game
+        </button>
+      </div>
+    )
+    return this.props.children
+  }
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <AppInner />
+    </AppErrorBoundary>
+  )
+}
+
+function AppInner() {
+  // Auth gate: every user must be signed in before entering the app.
+  // Magic link is primary; password is offered as a fallback on the same screen.
+  const auth = useAuth()
+  if (auth.loading) return <AuthLoadingShell />
+  if (!auth.session) return (
+    <Suspense fallback={<AuthLoadingShell />}>
+      <AuthScreen />
+    </Suspense>
+  )
+
+  return <AuthedApp />
+}
+
+function AuthedApp() {
+  // Top-level routing: profile-setup | menu | onboarding | run-setup | game | competition | leagues | away
+  // First-time launch shows profile-setup; subsequent launches skip it.
+  const [view, setView] = useState(() => (hasProfile() ? 'menu' : 'profile-setup'))
+  const [profile, setProfile] = useState(() => loadProfile())
+  const [pendingSlot, setPendingSlot] = useState(null)
+  const [career, setCareer] = useState(null)
+  const [daysMissed, setDaysMissed] = useState(0)
+  const [pendingCareer, setPendingCareer] = useState(null)
+  const [prefilledInvite, setPrefilledInvite] = useState(null)
+  const [pendingRunConfig, setPendingRunConfig] = useState(null)
+
+  // Called by PlayerProfileSetup once the player completes the builder
+  const finishProfileSetup = (newProfile) => {
+    setProfile(newProfile)
+    setView('menu')
+  }
+
+  // Detect ?join=... league invite URL on first load and route to Competition
+  // (Competition now hosts leagues as a sub-screen). First-time players go through
+  // profile setup before anything else.
+  useEffect(() => {
+    if (!hasProfile()) return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const join = params.get('join')
+      if (join) {
+        setPrefilledInvite(join)
+        setView('competition')
+        // Clean the URL so refreshing doesn't re-trigger
+        const url = new URL(window.location.href)
+        url.searchParams.delete('join')
+        window.history.replaceState({}, '', url.toString())
+      }
+    } catch {}
+  }, [])
+
+  const startNew = (slot) => {
+    setPendingSlot(slot)
+    setView('run-setup')
+  }
+
+  // Roguelite: RunSetup chose archetype/modifiers/city → onboarding for name/identity → finishOnboarding builds career
+  const beginRun = (runConfig) => {
+    setPendingRunConfig(runConfig)
+    setView('onboarding')
+  }
+
+  const finishOnboarding = (data) => {
+    // Merge run config (archetype, modifiers, city) into the onboarding payload
+    const merged = { ...data, ...(pendingRunConfig || {}) }
+    const c = merged.seedId && merged.seedId !== 'baseline' ? newCareerWithSeed(merged) : newCareer(merged)
+    persist(c)
+    setCareer(c)
+    setPendingRunConfig(null)
+    setView('game')
+  }
+
+  const loadCareer = (slot) => {
+    const c = loadSlot(slot)
+    if (c) {
+      // Check how long they've been away before stamping a fresh timestamp
+      const lastPlayed = c.lastPlayedTimestamp // may be undefined for old saves
+      const now = Date.now()
+      const missed = lastPlayed ? Math.floor((now - lastPlayed) / (1000 * 60 * 60 * 24)) : 0
+      // Stamp the current timestamp so the next load will measure from now
+      c.lastPlayedTimestamp = now
+      if (missed >= 2) {
+        setPendingSlot(slot)
+        setPendingCareer(c)
+        setDaysMissed(missed)
+        setView('away')
+      } else {
+        setCareer(c)
+        setView('game')
+      }
+    }
+  }
+
+  const exitToMenu = () => { setCareer(null); setView('menu') }
+
+  if (view === 'profile-setup') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <PlayerProfileSetup onComplete={finishProfileSetup} />
+    </Suspense>
+  )
+  if (view === 'menu') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <MainMenu
+        profile={profile}
+        onEditProfile={() => setView('profile-setup')}
+        onTycoon={() => setView('tycoon')}
+        onCareerHub={() => setView('career-hub')}
+      />
+    </Suspense>
+  )
+  if (view === 'career-hub') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <CareerHub
+        profile={profile}
+        onBack={exitToMenu}
+        onNewCareer={startNew}
+        onLoadSlot={loadCareer}
+        onCompetition={() => setView('competition')}
+      />
+    </Suspense>
+  )
+  if (view === 'run-setup') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <RunSetup
+        onBegin={beginRun}
+        onBack={exitToMenu}
+      />
+    </Suspense>
+  )
+  if (view === 'onboarding') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <Onboarding slot={pendingSlot} onComplete={finishOnboarding} />
+    </Suspense>
+  )
+  if (view === 'competition') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <Competition
+        onExit={exitToMenu}
+        prefilledInvite={prefilledInvite}
+      />
+    </Suspense>
+  )
+  if (view === 'tycoon') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <TycoonMode profile={profile} onExit={exitToMenu} />
+    </Suspense>
+  )
+  if (view === 'away') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <WhileYouWereAway
+        daysMissed={daysMissed}
+        state={pendingCareer}
+        onDismiss={() => { setCareer(pendingCareer); setView('game') }}
+      />
+    </Suspense>
+  )
+  if (view === 'game' && career) return (
+    <StoreProvider initial={career}>
+      <Game onExit={exitToMenu} />
+    </StoreProvider>
+  )
+  return null
+}
+
+function Game({ onExit }) {
+  const { state, dispatch } = useStore()
+  const [route, setRoute] = useState('day')
+  const [shareableTrade, setShareableTrade] = useState(null)
+
+  // On every state change, check rank progression and city move.
+  // Promotion is not instant: we stage a pendingPromotion so the MD-meeting
+  // cinematic fires at end of day.
+  useEffect(() => {
+    const rank = evaluateRank(state.stats)
+    if (rank.id !== state.rank && !state.promotionPending && !state.pendingPromotion) {
+      const cityMap = { analyst: 'LONDON', junior: 'GENEVA', trader: 'SINGAPORE', senior: 'DUBAI', vp: 'HOUSTON' }
+      const nextCity = cityMap[rank.id] && cityMap[rank.id] !== state.cityId ? cityMap[rank.id] : null
+      dispatch({ type: 'QUEUE_PROMOTION', promotion: { id: rank.id, label: rank.label, cityId: nextCity, queuedDay: state.dayIndex } })
+    }
+  }, [state.stats.ret, state.stats.risk, state.stats.decision, state.stats.knowledge])
+
+  // Achievement evaluation — runs after trades close, days pass, rank changes, or streak updates.
+  useEffect(() => {
+    const toUnlock = evaluateAchievements(state)
+    toUnlock.forEach(id => dispatch({ type: 'UNLOCK_ACHIEVEMENT', id }))
+  }, [state.closedTrades?.length, state.daysPlayed, state.rank, state.streakData?.current, state.commodityMastery])
+
+  // Retirement ceremony — triggered by RETIRE_REQUEST (player-initiated)
+  useEffect(() => {
+    if (state.retired) onExit()
+  }, [state.retired])
+
+  // ShareableMoment — watch for exceptional closed trades
+  useEffect(() => {
+    const lastTrade = state.closedTrades?.[state.closedTrades.length - 1]
+    if (!lastTrade) return
+    const pnl = lastTrade.pnl || 0
+    if (pnl > 300 && !shareableTrade) {
+      setShareableTrade(lastTrade)
+    }
+  }, [state.closedTrades?.length])
+
+  if (state.retirementRequested) return (
+    <Suspense fallback={<LoadingScreen />}>
+      <RetirementScreen />
+    </Suspense>
+  )
+
+  if (state.pendingPromotion && !state.promotionPending) return (
+    <Suspense fallback={<LoadingScreen />}>
+      <PromotionCeremony
+        promotion={state.pendingPromotion}
+        onComplete={() => dispatch({
+          type: 'CONFIRM_PROMOTION',
+          rank: state.pendingPromotion.id,
+          rankLabel: state.pendingPromotion.label,
+          cityId: state.pendingPromotion.cityId,
+        })}
+      />
+    </Suspense>
+  )
+
+  return (
+    <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col pb-16 lg:pb-0">
+      <PWAUpdateBanner />
+      <TopBar onNav={setRoute} current={route} />
+      <Suspense fallback={<LoadingScreen />}>
+        {route === 'day' && <DailyLoop />}
+        {route === 'markets' && <MarketsPage />}
+        {route === 'city' && <CityMap />}
+        {route === 'map' && <WorldMap />}
+        {route === 'times' && <CommodTimes onClose={() => setRoute('day')} />}
+        {route === 'reports' && <WeeklyReportsArchive />}
+        {route === 'journal' && <Journal />}
+        {route === 'stats' && <StatsPage />}
+        {route === 'objectives' && <ObjectivesPage />}
+        {route === 'apply' && <ApplyPage />}
+        {route === 'archive' && <TradeArchive />}
+        {route === 'intel' && <IntelDashboard fullPage />}
+        {route === 'glossary' && <GlossaryPanel />}
+        {route === 'guide' && <CareerGuide />}
+        {route === 'skills' && <SkillsPanel />}
+        {route === 'career-card' && <CareerCardExport />}
+        {route === 'psychology' && <PsychologyPanel />}
+        {route === 'historical' && <HistoricalScenarioScreen />}
+        {route === 'md' && <MDWeeklyConversation />}
+        {route === 'focus' && <WeeklyFocus />}
+        {route === 'mastery' && <CommodityMastery />}
+        {route === 'correlations' && <CorrelationMatrix />}
+        {route === 'heatmap' && <PortfolioHeatMap />}
+        {route === 'annual-letter' && <AnnualTradingLetter />}
+        {route === 'achievements' && <AchievementPanel />}
+        {route === 'classroom' && <ClassroomMode />}
+        {route === 'timeline' && <PortfolioTimeline />}
+        {route === 'benchmark' && <BenchmarkTracker />}
+        {route === 'mentor' && <MentorLetter />}
+        {state.bankrupt && <BankruptcyScreen onContinue={() => {}} onRestart={onExit} />}
+      </Suspense>
+      <div className="px-3 pb-20 lg:pb-3 text-right">
+        <button onClick={onExit} className="text-micro text-text-secondary hover:text-gold">← Main menu (auto-saved)</button>
+      </div>
+      <TradeCloseFlash />
+      <BottomNav current={route} onNav={setRoute} />
+      {shareableTrade && (
+        <Suspense fallback={null}>
+          <ShareableMoment
+            trade={shareableTrade}
+            playerName={state.playerName || 'Trader'}
+            rank={state.rank}
+            onDismiss={() => setShareableTrade(null)}
+          />
+        </Suspense>
+      )}
+      {/* Roguelite: when the run ends (bankrupt/fired/retired), show the cinematic RunSummary overlay */}
+      {(state.runEnded || state.runState?.runEnded) && (
+        <Suspense fallback={null}>
+          <RunSummary
+            state={state}
+            onNewRun={onExit}     /* exits to menu; user picks "New Career" → RunSetup */
+            onMenu={onExit}
+          />
+        </Suspense>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <!-- Dark background -->
+  <rect width="192" height="192" rx="32" fill="#0D1117"/>
+  <!-- Gold "C" lettermark with a subtle candlestick chart element -->
+  <!-- Large C letterform -->
+  <text x="96" y="125" font-family="Georgia, serif" font-size="110" font-weight="bold"
+        fill="#C8A84B" text-anchor="middle" dominant-baseline="auto">C</text>
+  <!-- Small candlestick bars at bottom right -->
+  <rect x="130" y="130" width="8" height="25" rx="2" fill="#48BB78" opacity="0.8"/>
+  <rect x="142" y="140" width="8" height="15" rx="2" fill="#FC8181" opacity="0.8"/>
+  <rect x="154" y="125" width="8" height="30" rx="2" fill="#48BB78" opacity="0.8"/>
+  <!-- Wicks -->
+  <line x1="134" y1="125" x2="134" y2="130" stroke="#48BB78" stroke-width="1.5" opacity="0.8"/>
+  <line x1="134" y1="155" x2="134" y2="160" stroke="#48BB78" stroke-width="1.5" opacity="0.8"/>
+  <line x1="158" y1="120" x2="158" y2="125" stroke="#48BB78" stroke-width="1.5" opacity="0.8"/>
+  <line x1="158" y1="155" x2="158" y2="162" stroke="#48BB78" stroke-width="1.5" opacity="0.8"/>
+</svg>

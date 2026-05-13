@@ -14,9 +14,9 @@ import {
   importScoreString,
   relativeTime,
   LEAGUE_SCORE_PREFIX,
-} from '../engine/leagues.js'
-import { loadProfile } from '../state/playerProfile.js'
-import CharacterAvatar from './shared/CharacterAvatar.jsx'
+} from '../../engine/leagues.js'
+import { loadProfile } from '../../state/playerProfile.js'
+import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 
 function MemberAvatar({ member, isMe, profile, size = 32 }) {
   // Show the player's profile avatar for the self row; everyone else gets a styled initials disc.

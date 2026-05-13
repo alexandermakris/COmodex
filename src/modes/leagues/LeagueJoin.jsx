@@ -8,7 +8,7 @@ import {
   leagueFromInvite,
   saveLeague,
   loadLeague,
-} from '../engine/leagues.js'
+} from '../../engine/leagues.js'
 
 export default function LeagueJoin({ onBack, onJoined, prefilled }) {
   const [input, setInput] = useState(prefilled || '')

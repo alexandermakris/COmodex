@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { loadLeagues, relativeTime, setActiveLeague } from '../engine/leagues.js'
+import { loadLeagues, relativeTime, setActiveLeague } from '../../engine/leagues.js'
 import LeagueSetup from './LeagueSetup.jsx'
 import LeagueJoin from './LeagueJoin.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'

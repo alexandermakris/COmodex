@@ -38,6 +38,11 @@ import {
   LEAGUE_SCORE_PREFIX,
 } from '../../engine/leagues.js'
 import { themeSeed, getTheme } from '../../engine/leagueThemes.js'
+import {
+  appendLeagueTrade,
+  captureWeeklySnapshot,
+  lastRevealTime,
+} from '../../engine/leagueDigest.js'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import LeagueHub from './LeagueHub.jsx'
 import { loadProfile } from '../../state/playerProfile.js'
@@ -518,11 +523,35 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
   const [activeLeague, setActiveLeagueState] = useState(() => getActiveLeague())
   const prevDayIndex = useRef(state.dayIndex)
   const prevEquityRef = useRef(totalEquity(state))
+  const prevClosedCountRef = useRef((state.closedTrades || []).length)
 
   // Refresh active league when overlay closes (in case host deleted/left).
   useEffect(() => {
     if (!showLeague) setActiveLeagueState(getActiveLeague())
   }, [showLeague])
+
+  // Detect newly closed trades and append them to the per-league trade log
+  // so the Friday digest can reconstruct the week's biggest move per member.
+  useEffect(() => {
+    if (!activeLeague) return
+    const trades = state.closedTrades || []
+    const prev = prevClosedCountRef.current
+    if (trades.length > prev) {
+      for (let i = prev; i < trades.length; i++) {
+        appendLeagueTrade(activeLeague.id, trades[i])
+      }
+    }
+    prevClosedCountRef.current = trades.length
+  }, [state.closedTrades, activeLeague])
+
+  // Snapshot every member's equity at the start of the current reveal week
+  // so weekly P&L deltas can be computed at reveal time. Idempotent.
+  useEffect(() => {
+    if (!activeLeague) return
+    const revealTs = lastRevealTime(new Date()).getTime()
+    const weekStartTs = revealTs - 7 * 24 * 3600 * 1000
+    captureWeeklySnapshot(activeLeague, weekStartTs)
+  }, [activeLeague])
 
   // Auto-export score to localStorage on day change or >1% equity move so the
   // league system can read it for the user's own leaderboard entry.

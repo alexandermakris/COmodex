@@ -18,6 +18,7 @@ import {
 import { getTheme } from '../../engine/leagueThemes.js'
 import { loadProfile } from '../../state/playerProfile.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
+import LeagueReveal from './LeagueReveal.jsx'
 
 function MemberAvatar({ member, isMe, profile, size = 32 }) {
   // Show the player's profile avatar for the self row; everyone else gets a styled initials disc.
@@ -52,7 +53,12 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
   const [showMenu, setShowMenu] = useState(false)
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [showAddScore, setShowAddScore] = useState(false)
+  const [showReveal, setShowReveal] = useState(false)
   const [toast, setToast] = useState('')
+
+  if (showReveal && leagueId) {
+    return <LeagueReveal leagueId={leagueId} onExit={() => setShowReveal(false)} />
+  }
 
   // Pin this league as active globally so Competition.jsx picks it up.
   useEffect(() => {
@@ -264,6 +270,15 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
             className="px-4 py-2 rounded-xl bg-[#C8A84B]/10 hover:bg-[#C8A84B]/20 border border-[#C8A84B]/40 text-[#C8A84B] text-xs font-semibold transition-all active:scale-95"
           >
             Submit my score
+          </button>
+          <button
+            onClick={() => setShowReveal(true)}
+            className="px-4 py-2 rounded-xl border text-xs font-semibold transition-all active:scale-95"
+            style={{ borderColor: `${theme.accent}66`, color: theme.accent, backgroundColor: `${theme.accent}10` }}
+            title="Weekly Friday reveal"
+          >
+            <span className="mr-1">{theme.glyph}</span>
+            Weekly reveal
           </button>
           <button
             onClick={() => setShowAddScore(true)}

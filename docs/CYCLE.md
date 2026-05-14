@@ -7,15 +7,21 @@ multi-Claude workflow.
 
 ## Roles
 
-| Role            | Where it runs                       | What it does                          |
-| --------------- | ----------------------------------- | ------------------------------------- |
-| **Operator**    | Browser chat with Claude            | Plans, writes briefs, decides merge   |
-| **Builder**     | Terminal Claude in a worktree       | Implements one task on its branch     |
-| **Reviewer**    | Terminal Claude in a worktree       | Verifies a builder's branch cold      |
-| **You**         | Anywhere                            | Approves, pastes prompts, runs merges |
+| Role            | Where it runs                                | What it does                                |
+| --------------- | -------------------------------------------- | ------------------------------------------- |
+| **Operator**    | Browser chat with Claude                     | Writes briefs, decides merges, runs cycle   |
+| **Builder**     | Terminal Claude in a worktree                | Implements one task on its branch           |
+| **Reviewer**    | Terminal Claude in a worktree                | Verifies a builder's branch cold            |
+| **Planner**     | Plan subagent spawned by the Operator        | Post-merge: suggests next 2-3 tasks         |
+| **You**         | Anywhere                                     | Approves, pastes prompts, runs merges       |
 
-The Operator and Reviewer must be **separate Claude sessions** with no
-shared context — that's what keeps reviews honest.
+**Why separate roles matter:**
+
+- **Operator and Reviewer must be separate Claude sessions** with no
+  shared context — that's what keeps reviews honest.
+- **Planner must be a separate Plan subagent** (fresh context, no
+  memory of previous cycles) — that's what keeps suggestions unbiased
+  by what just shipped. The Planner reads the repo cold each time.
 
 ---
 
@@ -24,7 +30,7 @@ shared context — that's what keeps reviews honest.
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                                                                 │
-│   1. You: "I want X"                                            │
+│   1. You: "I want X" (or accept Planner's pitch from prev cycle)│
 │      ↓                                                          │
 │   2. Operator writes a builder brief (file paths, scope,        │
 │      acceptance criteria, do-not-touch list)                    │
@@ -47,14 +53,22 @@ shared context — that's what keeps reviews honest.
 │      ↓                                                          │
 │  11. Operator updates CLAUDE.md / docs with what we learned     │
 │      ↓                                                          │
-│  12. Loop                                                       │
+│  12. Operator spawns Planner (fresh subagent) → gets 2-3 task   │
+│      nominations for what to build next                         │
+│      ↓                                                          │
+│  13. Operator weighs Planner's pitch against backlog → picks    │
+│      next task (Planner is advisory, not authoritative)         │
+│      ↓                                                          │
+│  14. Loop                                                       │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-The feedback investment is **step 11**. Every cycle, the docs get
-richer → next cycle's brief is shorter → builders ask fewer questions
-→ velocity compounds.
+The feedback investments are **steps 11 and 12**. Step 11 (learn)
+makes the docs richer so the next cycle's brief is shorter. Step 12
+(plan) brings in fresh perspective so the next cycle's *direction*
+isn't biased by what just shipped. Together: velocity compounds AND
+the work stays strategically aimed.
 
 ---
 
@@ -149,9 +163,52 @@ non-obvious that came out of the cycle. Examples:
 - **An open question was answered** → move from "open questions" to
   "locked" in `docs/PRODUCT.md`.
 
-If nothing new came out of the cycle, skip step 11. But if you skip it
-three cycles in a row, something is wrong — either tasks are too small,
-or learnings are slipping through.
+If nothing new came out of the cycle, skip the doc update. But if you
+skip it three cycles in a row, something is wrong — either tasks are
+too small, or learnings are slipping through.
+
+## After learn: the plan step
+
+Once the docs are updated, the operator spawns a **Planner** (a Plan
+subagent) to suggest what to build next. The Planner reads the repo
+cold — it doesn't see the operator's chat history, the last builder
+brief, or the reviewer's verdict. That isolation is what makes its
+suggestions valuable: it's not anchored to what just shipped.
+
+Planner prompt template (the operator runs this after each merge):
+
+```
+You are a Planner for COmodex, a React/Vite commodity trading
+simulation. Read these files cold:
+- CLAUDE.md (orientation)
+- docs/PRODUCT.md (the 4-mode product spec)
+- docs/BACKLOG.md (current backlog)
+- git log --oneline -10 (recent shipped work)
+
+Based on what's actually in the repo right now (not what's in the
+backlog — actually look at the code), recommend the next 2-3 tasks
+to build. For each task:
+- One-sentence rationale tied to product or risk
+- Which mode/area it lives in
+- Rough size (small / medium / large)
+- Whether it depends on anything not yet shipped
+
+Bias toward: features that unblock the brochure's promises;
+tech-debt that's about to compound; gaps the Operator might miss
+because they're too close to the work. Do not write briefs — just
+nominate tasks.
+
+Output: a short markdown list of 2-3 task pitches. Plain prose, no
+emojis.
+```
+
+The Planner returns nominations. The operator weighs them against
+their own judgment and the current backlog. The operator decides
+what to build next — the Planner is advisory, not authoritative.
+
+If the Planner's suggestions reveal genuine gaps, add them to
+`docs/BACKLOG.md` so they're persisted across cycles. Don't trust
+the Planner's memory — it has none.
 
 ---
 

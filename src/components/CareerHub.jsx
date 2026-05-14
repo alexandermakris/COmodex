@@ -1,7 +1,7 @@
 // CareerHub.jsx
 // Second-level menu accessed from "Career Mode" on the main menu.
 //   1. Solo Career (the deep day-by-day simulation, with save slots)
-//   2. Leagues (the season-long social mode — global + private friend leagues live inside)
+//   2. Leagues (OSM-style private leagues with friends — create or join from inside)
 //
 // Uses the same dark/gold COmodex aesthetic as the rest of the app.
 
@@ -33,7 +33,6 @@ export default function CareerHub({
   const filledSlots = slots.filter(Boolean)
   const [showSlots, setShowSlots] = useState(false)
   const myLeagues = loadLeagues()
-  const seasonYear = new Date().getFullYear()
 
   // One-line summary shown on the My Career card before expanding
   const careerSummary = (() => {
@@ -167,7 +166,7 @@ export default function CareerHub({
           </AnimatePresence>
         </section>
 
-        {/* COMPETE — one Leagues entry. Global + private friend leagues live inside the mode. */}
+        {/* COMPETE — Leagues entry. Players create or join private leagues with their own market. */}
         <section>
           <div className="text-[10px] tracking-[0.3em] text-[#8899AA] uppercase mb-3">Compete</div>
           <button
@@ -179,14 +178,16 @@ export default function CareerHub({
                 Leagues
               </div>
               <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest">
-                {myLeagues.length > 0 ? `${myLeagues.length} active · Season ${seasonYear}` : `Season ${seasonYear} · Live`}
+                {myLeagues.length > 0
+                  ? `${myLeagues.length} active`
+                  : 'Create or join'}
               </div>
             </div>
             <div className="text-[11px] text-text-secondary leading-snug mt-1">
-              The season-long board. Real dates, same market for everyone — and your friends, if you make a private league.
+              Private leagues with your friends. Each league runs its own market and season — invite a roster and play it out.
             </div>
             <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-2">
-              Enter season →
+              {myLeagues.length > 0 ? 'Open Leagues →' : 'Get started →'}
             </div>
           </button>
         </section>

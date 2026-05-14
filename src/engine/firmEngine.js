@@ -17,6 +17,15 @@ import { NEWS_EVENTS, rollNewsEvent, resolveNewsMultiplier } from '../data/newsE
 // How long the player has to react to a fresh news event (ms)
 export const NEWS_REACTION_WINDOW_MS = 10_000
 import { RIVAL_TEMPLATES, rivalById } from '../data/rivalFirms.js'
+import { rollRivalMove } from '../modes/tycoon/rivals.js'
+import { rollIncident, applyIncidentOutcome, incidentById } from '../modes/tycoon/incidents.js'
+
+// Tunable probabilities for rival moves + incidents during an offline window.
+// Both scale with elapsed minutes, capped so a 24h gap doesn't spew events.
+const RIVAL_MOVE_PROB_PER_MINUTE = 0.05    // ~1 move every 20 idle minutes
+const INCIDENT_PROB_PER_MINUTE   = 0.012   // ~1 incident every ~80 idle minutes
+const MAX_RIVAL_MOVES_PER_GAP    = 4       // cap so the recap stays tight
+const MIN_ELAPSED_FOR_RECAP_SEC  = 60      // shorter trips don't get a story
 
 const SAVE_KEY = 'commodex_firm_v1'
 const OFFLINE_CAP_SECONDS = 8 * 60 * 60   // 8 hours of offline earnings, max
@@ -160,7 +169,27 @@ export function createFirm({ founderProfile, firmName }) {
       aum: t.startAum,
       growthPerSec: t.growthPerSec,
     })),
+    // Narrative state — drives the "while you were away" story system.
+    prestige: 0,
+    hireQualityBias: 0,
+    rivalMoves: [],            // [{ id, rivalId, kind, text, t }] capped at 24
+    pendingIncident: null,     // an incident card waiting on a player decision
+    pendingRecap: null,        // story payload shown on the return screen
     runHistory: [],
+  }
+}
+
+// Old saves predate prestige/incident state. Backfill defaults so the engine
+// and UI can read them unconditionally.
+export function migrateFirm(state) {
+  if (!state) return state
+  return {
+    ...state,
+    prestige: state.prestige ?? 0,
+    hireQualityBias: state.hireQualityBias ?? 0,
+    rivalMoves: state.rivalMoves ?? [],
+    pendingIncident: state.pendingIncident ?? null,
+    pendingRecap: state.pendingRecap ?? null,
   }
 }
 
@@ -489,6 +518,7 @@ export function rates(state) {
 // Appends an AUM snapshot to history so the live chart has data to draw.
 export function applyElapsed(state, secondsElapsed) {
   const seconds = Math.max(0, Math.min(secondsElapsed, OFFLINE_CAP_SECONDS))
+  const beforeAum = state.aum
   // Sequence: news → rivals → revenue (so revenue uses current news multipliers)
   const withNews   = tickNews(state, seconds)
   const withRivals = tickRivals(withNews, seconds)
@@ -499,15 +529,163 @@ export function applyElapsed(state, secondsElapsed) {
   const newAum = +(withRivals.aum + net).toFixed(2)
   // Capped history: keep ~last 200 samples (about 16 minutes at 5s commits)
   const history = [...(withRivals.aumHistory || []), { t: Date.now(), aum: newAum }].slice(-200)
-  return {
+
+  // Narrative layer: roll for rival moves + (rarely) an incident over the
+  // elapsed window. Build a recap when the gap is long enough to be a story.
+  const elapsedMin = seconds / 60
+  const moveCount = Math.min(
+    MAX_RIVAL_MOVES_PER_GAP,
+    bernoulliCount(elapsedMin * RIVAL_MOVE_PROB_PER_MINUTE),
+  )
+  const newMoves = []
+  for (let i = 0; i < moveCount; i++) newMoves.push(rollRivalMove())
+  const rivalMoves = [...(withRivals.rivalMoves || []), ...newMoves].slice(-24)
+
+  // Only roll a fresh incident if (a) the gap is long enough to feel like an
+  // away-window, and (b) one isn't already pending. Live-play 5s ticks are
+  // skipped — incidents are a return-screen story beat by design.
+  let pendingIncident = withRivals.pendingIncident
+  if (!pendingIncident && seconds >= MIN_ELAPSED_FOR_RECAP_SEC) {
+    const incidentChance = 1 - Math.pow(1 - INCIDENT_PROB_PER_MINUTE, elapsedMin)
+    if (Math.random() < incidentChance) {
+      const ev = rollIncident()
+      if (ev) pendingIncident = { id: ev.id, firedAt: Date.now() }
+    }
+  }
+
+  const next = {
     ...withRivals,
     cash: +(withRivals.cash + net).toFixed(2),
     aum:  newAum,
     totalRevenue:  +(withRivals.totalRevenue  + revenue).toFixed(2),
     totalSalaries: +(withRivals.totalSalaries + salaries).toFixed(2),
     aumHistory: history,
+    rivalMoves,
+    pendingIncident,
     lastTick: Date.now(),
   }
+
+  // A recap only makes sense for gaps that feel like "I left and came back".
+  if (seconds >= MIN_ELAPSED_FOR_RECAP_SEC) {
+    next.pendingRecap = buildRecap({
+      stateBefore: state,
+      stateAfter: next,
+      seconds,
+      newMoves,
+      beforeAum,
+    })
+  }
+
+  return next
+}
+
+// Independent Bernoulli trials at rate `expected`, returned as integer count.
+// Used so a 90-minute idle window can produce multiple rival moves but a
+// 2-minute one almost never does.
+function bernoulliCount(expected) {
+  if (expected <= 0) return 0
+  let count = 0
+  let remaining = expected
+  while (remaining > 0) {
+    const p = Math.min(1, remaining)
+    if (Math.random() < p) count++
+    remaining -= 1
+  }
+  return count
+}
+
+// Build the story payload shown on the return screen. Three lines:
+// best hire's day · biggest cost / loss · one rival move. Plus the net delta.
+function buildRecap({ stateBefore, stateAfter, seconds, newMoves, beforeAum }) {
+  const traders = stateAfter.traders || []
+  let bestHire = null
+  let bestEarned = 0
+  for (const t of traders) {
+    const earned = traderRevPerSec(t, stateAfter) * seconds
+    if (earned > bestEarned) {
+      bestEarned = earned
+      bestHire = {
+        traderId: t.id,
+        name: t.name,
+        specializationLabel: t.specializationLabel,
+        tierLabel: t.tierLabel,
+        earned: Math.round(earned),
+      }
+    }
+  }
+
+  let biggestCost = null
+  let costMax = 0
+  for (const t of traders) {
+    const cost = (t.salary || 0) / SECONDS_PER_YEAR * seconds
+    if (cost > costMax) {
+      costMax = cost
+      biggestCost = {
+        traderId: t.id,
+        name: t.name,
+        tierLabel: t.tierLabel,
+        cost: Math.round(cost),
+      }
+    }
+  }
+
+  const rivalMove = newMoves.length > 0 ? newMoves[newMoves.length - 1] : null
+
+  return {
+    awayMs: seconds * 1000,
+    builtAt: Date.now(),
+    delta: +(stateAfter.aum - beforeAum).toFixed(2),
+    bestHire,
+    biggestCost,
+    rivalMove,
+  }
+}
+
+// ── Incident resolution / debug ────────────────────────────────────────────
+
+// Apply a player's choice for the currently pending incident. Clears the
+// pending card and writes a one-line outcome into rivalMoves so the live
+// feed picks it up.
+export function resolveIncident(state, choiceKey) {
+  const pending = state.pendingIncident
+  if (!pending) return state
+  const def = incidentById(pending.id)
+  if (!def) return { ...state, pendingIncident: null }
+  const choice = def.choices.find(c => c.key === choiceKey)
+  if (!choice) return state
+
+  const applied = applyIncidentOutcome(state, choice.outcome)
+  return {
+    ...applied,
+    pendingIncident: null,
+    rivalMoves: [
+      ...(state.rivalMoves || []),
+      {
+        id: `incident-${pending.id}-${Date.now()}`,
+        rivalId: null,
+        rivalName: 'Firm',
+        rivalAccent: '#C8A84B',
+        kind: 'incident',
+        text: choice.outcome.line,
+        t: Date.now(),
+      },
+    ].slice(-24),
+  }
+}
+
+// Clear the pending recap (called when the player dismisses the return screen).
+export function dismissRecap(state) {
+  if (!state.pendingRecap) return state
+  return { ...state, pendingRecap: null }
+}
+
+// Debug-only helper used by the dev incident-trigger button. Forces a fresh
+// incident card so the player can step through the choice flow without
+// waiting on the random roll.
+export function debugTriggerIncident(state, id) {
+  const ev = id ? incidentById(id) : rollIncident()
+  if (!ev) return state
+  return { ...state, pendingIncident: { id: ev.id, firedAt: Date.now() } }
 }
 
 // Catch up since the last save — used on app load / mode entry.
@@ -530,7 +708,7 @@ export function saveFirm(state) {
 export function loadFirm() {
   try {
     const raw = localStorage.getItem(SAVE_KEY)
-    return raw ? JSON.parse(raw) : null
+    return raw ? migrateFirm(JSON.parse(raw)) : null
   } catch { return null }
 }
 

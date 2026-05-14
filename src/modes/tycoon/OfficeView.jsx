@@ -19,8 +19,12 @@ import {
   trainTrader,
   trainCostFor,
   applyReaction,
+  resolveIncident,
+  debugTriggerIncident,
   NEWS_REACTION_WINDOW_MS,
 } from '../../engine/firmEngine.js'
+import { incidentById } from './incidents.js'
+import { IncidentCard } from './ReturnScreen.jsx'
 import { OFFICE_CATALOG, officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
 import { NEWS_EVENTS } from '../../data/newsEvents.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
@@ -100,6 +104,16 @@ export default function OfficeView({ state, setState, onExit }) {
     const next = applyReaction(state, newsId, reaction)
     setState(next); saveFirm(next)
   }
+  const doResolveIncident = (choiceKey) => {
+    const next = resolveIncident(state, choiceKey)
+    setState(next); saveFirm(next)
+  }
+  const doDebugIncident = () => {
+    const next = debugTriggerIncident(state)
+    setState(next); saveFirm(next)
+  }
+
+  const pendingIncidentDef = state.pendingIncident ? incidentById(state.pendingIncident.id) : null
 
   // Tick → forces re-render so the counter visibly moves; commits every 5s.
   useEffect(() => {
@@ -224,6 +238,16 @@ export default function OfficeView({ state, setState, onExit }) {
             <span>Main menu</span>
           </button>
           <div className="flex items-center gap-3">
+            <PrestigeBadge value={state.prestige || 0} />
+            {import.meta.env.DEV && (
+              <button
+                onClick={doDebugIncident}
+                className="text-[10px] px-2 py-1 rounded-md border border-[#FC8181]/40 text-[#FC8181]/80 hover:bg-[#FC8181]/10"
+                title="Dev: trigger a scandal incident"
+              >
+                🐞 incident
+              </button>
+            )}
             <button
               onClick={() => setShowLeaderboard(true)}
               className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
@@ -534,6 +558,52 @@ export default function OfficeView({ state, setState, onExit }) {
         flash={newsFlash}
         onDismiss={() => setNewsFlash(null)}
       />
+
+      {/* Pending incident modal — appears when an incident has fired and is
+          waiting on a player decision (either offline-rolled or debug-triggered). */}
+      <AnimatePresence>
+        {pendingIncidentDef && (
+          <IncidentOverlay
+            incident={pendingIncidentDef}
+            onChoose={doResolveIncident}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+// Full-screen modal wrapping the shared IncidentCard. Used when an incident
+// fires mid-play (debug trigger, or in theory mid-session rolls).
+function IncidentOverlay({ incident, onChoose }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div className="w-full max-w-md">
+        <IncidentCard incident={incident} onChoose={onChoose} />
+      </div>
+    </motion.div>
+  )
+}
+
+// PrestigeBadge — small chip in the header showing the firm's current prestige.
+// Green for positive, red for negative, faint for zero. Same visual rhythm as
+// the existing leaderboard chip so it doesn't fight for attention.
+function PrestigeBadge({ value }) {
+  const sign = value > 0 ? '+' : ''
+  const colour = value > 0 ? '#48BB78' : value < 0 ? '#FC8181' : '#8899AA'
+  return (
+    <div
+      className="text-[10px] px-2 py-1 rounded-md border flex items-center gap-1.5"
+      style={{ borderColor: `${colour}40`, color: colour }}
+      title="Reputation among LPs and the street"
+    >
+      <span className="text-[10px] tracking-widest uppercase">Prestige</span>
+      <span className="font-mono">{value === 0 ? '—' : `${sign}${value}`}</span>
     </div>
   )
 }

@@ -15,6 +15,15 @@ const LEAGUES_KEY = 'commodex_leagues'
 export const ACTIVE_LEAGUE_KEY = 'commodex_active_league_id'
 export const LEAGUE_SCORE_PREFIX = 'commodex_league_score_'
 
+/** Per-league career save isolation — OSM-style leagues each have their own market + saves. */
+export const LEAGUE_CAREER_PREFIX = 'commodex_league_career__'
+
+/** Returns the localStorage key for a given league's career save. */
+export function leagueCareerKey(leagueId) {
+  if (!leagueId) throw new Error('leagueCareerKey: leagueId is required')
+  return `${LEAGUE_CAREER_PREFIX}${leagueId}`
+}
+
 // ─── ID + invite-code helpers ─────────────────────────────────────────────────
 
 function uuid() {

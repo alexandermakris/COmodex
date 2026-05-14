@@ -149,7 +149,6 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
         prices: {},
         initialCash: 50_000,
         dayIndex: 365 + (me?.daysPlayed || 0),
-        rank: me?.rankLabel || 'Trader',
         daysPlayed: me?.daysPlayed || 0,
         name: playerName,
       }
@@ -310,13 +309,12 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
         ) : (
           <div className="bg-[#0D1220] border border-[#2D3748] rounded-2xl overflow-hidden">
             {/* Header row (md+) */}
-            <div className="hidden md:grid grid-cols-[60px_44px_1fr_120px_100px_120px_120px] gap-3 px-4 py-3 border-b border-[#2D3748] text-[10px] uppercase tracking-widest text-[#8899AA]">
+            <div className="hidden md:grid grid-cols-[60px_44px_1fr_140px_120px_140px] gap-3 px-4 py-3 border-b border-[#2D3748] text-[10px] uppercase tracking-widest text-[#8899AA]">
               <div></div>
               <div></div>
               <div>Trader</div>
               <div className="text-right">Equity</div>
               <div className="text-right">P&L %</div>
-              <div>Rank</div>
               <div className="text-right">Updated</div>
             </div>
 
@@ -343,7 +341,7 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
                           {m.name}{m.isHost && <span className="ml-1 text-[9px] text-[#C8A84B]/60 uppercase tracking-widest">Host</span>}
                         </div>
                         <div className="text-[10px] text-[#8899AA]">
-                          {m.rankLabel} · {m.daysPlayed || 0}d · {relativeTime(m.lastUpdated)}
+                          {m.daysPlayed || 0}d played · {relativeTime(m.lastUpdated)}
                         </div>
                       </div>
                     </div>
@@ -356,7 +354,7 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
                   </div>
 
                   {/* md+ layout */}
-                  <div className="hidden md:grid grid-cols-[60px_44px_1fr_120px_100px_120px_120px] gap-3 items-center">
+                  <div className="hidden md:grid grid-cols-[60px_44px_1fr_140px_120px_140px] gap-3 items-center">
                     <div className="text-center"><MedalDot position={m.position} /></div>
                     <MemberAvatar member={m} isMe={isMe} profile={profile} size={40} />
                     <div className="min-w-0">
@@ -371,7 +369,6 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
                     <div className={`font-mono text-xs text-right ${m.pnlPct >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                       {m.pnlPct >= 0 ? '+' : ''}{Number(m.pnlPct || 0).toFixed(1)}%
                     </div>
-                    <div className="text-xs text-[#A0AEC0]">{m.rankLabel}</div>
                     <div className="text-[11px] text-[#8899AA] text-right">{relativeTime(m.lastUpdated)}</div>
                   </div>
                 </motion.div>

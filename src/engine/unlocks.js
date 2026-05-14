@@ -34,6 +34,12 @@ function rankIndex(rank) {
 }
 
 export function getUnlockedFeatures(state) {
+  // Leagues and Competitions don't gate features by rank — every player
+  // gets the full toolkit from day one. Rank-driven unlocks are Career-only.
+  if (state.isCompetitionMode) {
+    return new Set(ALL_FEATURES)
+  }
+
   const rank = state.rank || 'intern'
   const ri = rankIndex(rank)
   const days = state.daysPlayed || 0

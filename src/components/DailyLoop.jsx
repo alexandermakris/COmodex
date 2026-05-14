@@ -1207,6 +1207,9 @@ function PhaseInstructionBanner({ phase, hasPositions, state }) {
 }
 
 function PromotionProgressStrip({ state }) {
+  // No promotion ladder in Leagues or Competitions — their progression
+  // axis is the leaderboard, not an intern→partner climb.
+  if (state.isCompetitionMode) return null
   const rank = state.rank || 'intern'
   const reqs = NEXT_RANK_REQUIREMENTS[rank]
   if (!reqs) return null // already at top rank
@@ -1257,7 +1260,10 @@ function MobileEquityStrip() {
   const equity = totalEquity(state)
   const pnl = currentPnL(state)
   const openCount = state.positions?.length || 0
-  const rank = evaluateRank(state.stats)
+  const isCompMode = state.isCompetitionMode
+  const rank = isCompMode ? null : evaluateRank(state.stats)
+  const initialCash = state.initialCash || 50_000
+  const returnPct = initialCash > 0 ? ((equity - initialCash) / initialCash) * 100 : 0
   return (
     <div className="lg:hidden flex items-center justify-between gap-3 card px-4 py-2">
       <div>
@@ -1275,8 +1281,10 @@ function MobileEquityStrip() {
         <div className="mono text-data font-semibold text-text-primary">{openCount}</div>
       </div>
       <div className="text-right">
-        <div className="text-[10px] text-text-secondary uppercase tracking-wider">Rank</div>
-        <div className="text-data font-semibold text-text-primary">{rank.label}</div>
+        <div className="text-[10px] text-text-secondary uppercase tracking-wider">{isCompMode ? 'Return' : 'Rank'}</div>
+        <div className={`text-data font-semibold ${isCompMode ? (returnPct >= 0 ? 'text-profit' : 'text-loss') : 'text-text-primary'}`}>
+          {isCompMode ? `${returnPct >= 0 ? '+' : ''}${returnPct.toFixed(1)}%` : rank.label}
+        </div>
       </div>
     </div>
   )

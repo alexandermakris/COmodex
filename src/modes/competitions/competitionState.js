@@ -58,7 +58,9 @@ export function buildCompetitionCareer(scenario, playerName) {
   const history = generateHistory(seed)
   const startCity = 'LONDON'
   const startFirm = defaultFirmForCity(startCity)
-  const startRank = rankById('intern')
+  // Competitions drop the rank ladder. Every entrant starts with full
+  // trading capabilities — the only progression is contest placement.
+  const startRank = rankById('trader')
   const dayIndex = COMPETITION_START_DAY
 
   return {
@@ -72,11 +74,11 @@ export function buildCompetitionCareer(scenario, playerName) {
     cash: 50_000,
     initialCash: 50_000,
     energy: 100,
-    stats: { ret: 0, risk: 10, decision: 10, knowledge: 5 },
-    rank: 'intern',
+    stats: { ret: 0, risk: 60, decision: 55, knowledge: 80 },
+    rank: 'trader',
     firmId: startFirm?.id || 'sterling',
-    salary: startRank?.salary || 22_000,
-    bookSize: startRank?.bookSize || 10_000,
+    salary: startRank?.salary || 120_000,
+    bookSize: 50_000,
     lastPromotionDay: dayIndex,
     cityId: startCity,
     dayIndex,
@@ -188,11 +190,28 @@ export function competitionSaveKey(scenarioId) {
   return SAVE_PREFIX + scenarioId
 }
 
+// Migrate legacy saves up to trader rank with full caps. Competitions no
+// longer use the intern→partner ladder.
+function migrateRankIfNeeded(career) {
+  if (!career) return career
+  if (career.rank && career.rank !== 'intern' && career.rank !== 'graduate' && career.rank !== 'analyst') {
+    return career
+  }
+  const trader = rankById('trader')
+  return {
+    ...career,
+    rank: 'trader',
+    stats: { ret: career.stats?.ret || 0, risk: 60, decision: 55, knowledge: 80 },
+    salary: trader?.salary || 120_000,
+    bookSize: Math.max(career.bookSize || 0, 50_000),
+  }
+}
+
 export function loadCompetitionCareer(scenarioId) {
   try {
     const raw = localStorage.getItem(competitionSaveKey(scenarioId))
     if (!raw) return null
-    return JSON.parse(raw)
+    return migrateRankIfNeeded(JSON.parse(raw))
   } catch {
     return null
   }

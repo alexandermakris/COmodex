@@ -66,7 +66,9 @@ function buildCompetitionCareer(playerName, league, now = new Date()) {
   const history = generateHistory(seed)
   const startCity = 'LONDON'
   const startFirm = defaultFirmForCity(startCity)
-  const startRank = rankById('intern')
+  // Leagues drop the intern→partner rank ladder. Every player starts with full
+  // trading capabilities — the only progression axis is the leaderboard.
+  const startRank = rankById('trader')
   const dayIndex = SEASON_START_DAY_INDEX
 
   return {
@@ -80,11 +82,11 @@ function buildCompetitionCareer(playerName, league, now = new Date()) {
     cash: 50_000,
     initialCash: 50_000,
     energy: 100,
-    stats: { ret: 0, risk: 10, decision: 10, knowledge: 5 },
-    rank: 'intern',
+    stats: { ret: 0, risk: 60, decision: 55, knowledge: 80 },
+    rank: 'trader',
     firmId: startFirm?.id || 'sterling',
-    salary: startRank?.salary || 22_000,
-    bookSize: startRank?.bookSize || 10_000,
+    salary: startRank?.salary || 120_000,
+    bookSize: 50_000,
     lastPromotionDay: dayIndex,
     cityId: startCity,
     dayIndex,
@@ -197,10 +199,27 @@ function buildCompetitionCareer(playerName, league, now = new Date()) {
 
 // ─── Persistence helpers ──────────────────────────────────────────────────────
 
+// Migrate any legacy save still on the old intern→partner ladder up to
+// trader rank with full caps. Leagues no longer progress rank.
+function migrateRankIfNeeded(career) {
+  if (!career) return career
+  if (career.rank && career.rank !== 'intern' && career.rank !== 'graduate' && career.rank !== 'analyst') {
+    return career
+  }
+  const trader = rankById('trader')
+  return {
+    ...career,
+    rank: 'trader',
+    stats: { ret: career.stats?.ret || 0, risk: 60, decision: 55, knowledge: 80 },
+    salary: trader?.salary || 120_000,
+    bookSize: Math.max(career.bookSize || 0, 50_000),
+  }
+}
+
 function loadLeagueCareer(leagueId) {
   try {
     const raw = localStorage.getItem(leagueCareerKey(leagueId))
-    if (raw) return JSON.parse(raw)
+    if (raw) return migrateRankIfNeeded(JSON.parse(raw))
     // Legacy migration: if a year-keyed save exists from before per-league
     // saves were introduced, claim it for this league and clear the old key.
     const legacyRaw = localStorage.getItem(competitionSaveKey())
@@ -208,7 +227,7 @@ function loadLeagueCareer(leagueId) {
     const legacy = JSON.parse(legacyRaw)
     localStorage.setItem(leagueCareerKey(leagueId), legacyRaw)
     localStorage.removeItem(competitionSaveKey())
-    return legacy
+    return migrateRankIfNeeded(legacy)
   } catch {
     return null
   }
@@ -224,10 +243,13 @@ function saveLeagueCareer(leagueId, state) {
 
 // ─── Score string for clipboard sharing ──────────────────────────────────────
 
-function buildShareString(state, equity, rankLabel, daysIn, seasonYear) {
+function buildShareString(state, equity, daysIn, seasonYear) {
   const pnl = equity - (state.initialCash || 50_000)
   const sign = pnl >= 0 ? '+' : ''
-  return `COmodex ${seasonLabel()} · Day ${daysIn} · ${fmtUSD(equity, { decimals: 0 })} equity (${sign}${fmtUSD(pnl, { decimals: 0 })} P&L) · Rank: ${rankLabel}`
+  const initial = state.initialCash || 50_000
+  const pnlPct = initial > 0 ? (pnl / initial) * 100 : 0
+  const pctSign = pnlPct >= 0 ? '+' : ''
+  return `COmodex ${seasonLabel()} · Day ${daysIn} · ${fmtUSD(equity, { decimals: 0 })} equity (${sign}${fmtUSD(pnl, { decimals: 0 })} · ${pctSign}${pnlPct.toFixed(1)}%)`
 }
 
 // ─── Season Header component ──────────────────────────────────────────────────
@@ -244,13 +266,12 @@ function SeasonHeader({ onExit, onCopyScore, activeLeague, onOpenLeague, onOpenL
   const pnlPct = initialCash > 0 ? (pnl / initialCash) * 100 : 0
   const daysIn = Math.max(0, state.dayIndex - SEASON_START_DAY_INDEX)
   const maxDay = maxAllowedDay(now)
-  const rankLabel = evaluateRank(state.stats)?.label || state.rank || 'Intern'
 
   const dateStr = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
   const [copied, setCopied] = useState(false)
   const handleCopy = () => {
-    const text = buildShareString(state, equity, rankLabel, daysIn, year)
+    const text = buildShareString(state, equity, daysIn, year)
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -333,11 +354,6 @@ function SeasonHeader({ onExit, onCopyScore, activeLeague, onOpenLeague, onOpenL
             </div>
           </div>
 
-          <div className="hidden sm:flex flex-col items-end">
-            <div className="text-[11px] text-[#8899AA] uppercase tracking-widest">Rank</div>
-            <div className="text-xs text-[#C8A84B] font-semibold mt-0.5">{rankLabel}</div>
-          </div>
-
           {/* Progress bar: days in / max allowed */}
           <div className="hidden lg:flex flex-col items-end gap-1">
             <div className="text-[10px] text-[#8899AA] uppercase tracking-widest">Season progress</div>
@@ -385,9 +401,8 @@ function SeasonHeader({ onExit, onCopyScore, activeLeague, onOpenLeague, onOpenL
       <div className="md:hidden flex items-center justify-between px-4 pb-2 text-xs">
         <span className="font-mono text-white font-semibold">{fmtUSD(equity, { decimals: 0 })}</span>
         <span className={`font-mono ${pnlPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-          {pnlPositive ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
+          {pnlPositive ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })} ({pnlPositive ? '+' : ''}{pnlPct.toFixed(1)}%)
         </span>
-        <span className="text-[#C8A84B] text-[10px] font-semibold">{rankLabel}</span>
       </div>
     </div>
   )
@@ -573,7 +588,6 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
     const pnl = equity - initial
     const pnlPct = initial > 0 ? (pnl / initial) * 100 : 0
     const daysIn = Math.max(0, state.dayIndex - SEASON_START_DAY_INDEX)
-    const rankLabel = evaluateRank(state.stats)?.label || state.rank || 'Trader'
     const player = state.name || 'Anon'
 
     const score = {
@@ -582,7 +596,6 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
       pnl: Math.round(pnl),
       pnlPct,
       daysPlayed: state.daysPlayed || daysIn,
-      rankLabel,
       lastUpdated: Date.now(),
     }
     try {

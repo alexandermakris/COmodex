@@ -1,4 +1,7 @@
-// The five cities. Each has a tint colour, MD character, buildings, commodity focus.
+// The ten cities. Each has a tint colour, MD character, buildings, commodity focus.
+// The original five (London, Geneva, Singapore, Dubai, Houston) are the default
+// career path. The five additions (Chicago, New York, Shanghai, São Paulo, Lagos)
+// are reachable via World Map travel, transfer market, and future promotion paths.
 
 export const CITIES = {
   LONDON: {
@@ -95,10 +98,110 @@ export const CITIES = {
       { id: 'gym',     name: 'Gym',                x: 42, y: 60, role: 'rest',    costEnergy: -6 },
       { id: 'apt',     name: 'Apartment',          x: 55, y: 64, role: 'rest',    costEnergy: -12 }
     ]
+  },
+
+  CHICAGO: {
+    id: 'CHICAGO',
+    name: 'Chicago',
+    country: 'USA',
+    tint: '#7B5E3A',
+    md: { name: 'M-B. Halloran', firm: 'Halloran Grain & Livestock', style: 'Old CBOT family. Five generations on the floor. Wears boots to the office.' },
+    focus: ['CORN', 'WHEAT_KS'],
+    skyline: 'chicago',
+    buildings: [
+      { id: 'desk',     name: 'Trading Pit',         x: 50, y: 50, role: 'home',     costEnergy: 0 },
+      { id: 'mdOffice', name: "Halloran's Office",    x: 60, y: 42, role: 'md',       costEnergy: 6 },
+      { id: 'research', name: 'USDA WASDE Desk',     x: 48, y: 36, role: 'research', costEnergy: 9 },
+      { id: 'cbot',     name: 'Board of Trade Floor',x: 72, y: 50, role: 'intel',    costEnergy: 12 },
+      { id: 'tap',      name: 'Loop Tap Room',       x: 36, y: 48, role: 'network',  costEnergy: 8 },
+      { id: 'fmkt',     name: 'Farmers Market',      x: 28, y: 56, role: 'intel',    costEnergy: 10 },
+      { id: 'park',     name: 'Lakefront Run',       x: 30, y: 60, role: 'rest',     costEnergy: -8 },
+      { id: 'apt',      name: 'Brownstone',          x: 55, y: 64, role: 'rest',     costEnergy: -12 }
+    ]
+  },
+
+  NEW_YORK: {
+    id: 'NEW_YORK',
+    name: 'New York',
+    country: 'USA',
+    tint: '#2A3F5C',
+    md: { name: 'B. Schreiber', firm: 'Schreiber Global Macro', style: "Goldman alum. Brutal hours. Forgives no excuses. Pays the best comp in the world." },
+    focus: ['GOLD', 'SILVER'],
+    skyline: 'new_york',
+    buildings: [
+      { id: 'desk',     name: 'Trading Floor',       x: 50, y: 50, role: 'home',     costEnergy: 0 },
+      { id: 'mdOffice', name: "Schreiber's Office",   x: 62, y: 40, role: 'md',       costEnergy: 6 },
+      { id: 'research', name: 'Macro Research',      x: 48, y: 36, role: 'research', costEnergy: 9 },
+      { id: 'fed',      name: 'NY Fed Plaza',        x: 72, y: 52, role: 'intel',    costEnergy: 10 },
+      { id: 'nyse',     name: 'NYSE Floor',          x: 70, y: 44, role: 'intel',    costEnergy: 10 },
+      { id: 'midtown',  name: 'Midtown Bar',         x: 36, y: 48, role: 'network',  costEnergy: 12 },
+      { id: 'park',     name: 'Central Park Loop',   x: 28, y: 58, role: 'rest',     costEnergy: -7 },
+      { id: 'apt',      name: 'Tribeca Loft',        x: 55, y: 64, role: 'rest',     costEnergy: -12 }
+    ]
+  },
+
+  SHANGHAI: {
+    id: 'SHANGHAI',
+    name: 'Shanghai',
+    country: 'China',
+    tint: '#8C2D2D',
+    md: { name: 'Z. Wei', firm: 'Wei Capital', style: 'Party-adjacent. Cautious. Never says no outright. Says yes only when the deal is done.' },
+    focus: ['IRON_ORE', 'COPPER'],
+    skyline: 'shanghai',
+    buildings: [
+      { id: 'desk',     name: 'Trading Floor',       x: 50, y: 50, role: 'home',     costEnergy: 0 },
+      { id: 'mdOffice', name: "Wei's Suite",          x: 62, y: 40, role: 'md',       costEnergy: 6 },
+      { id: 'research', name: 'Asia Metals Desk',    x: 48, y: 36, role: 'research', costEnergy: 9 },
+      { id: 'sgx',      name: 'SHFE Visit',          x: 72, y: 50, role: 'intel',    costEnergy: 12 },
+      { id: 'bund',     name: 'The Bund',            x: 36, y: 48, role: 'network',  costEnergy: 10 },
+      { id: 'teahouse', name: 'Yuyuan Tea House',    x: 28, y: 54, role: 'network',  costEnergy: 9 },
+      { id: 'gym',      name: 'Gym',                 x: 42, y: 60, role: 'rest',     costEnergy: -6 },
+      { id: 'apt',      name: 'Pudong Apartment',    x: 55, y: 64, role: 'rest',     costEnergy: -12 }
+    ]
+  },
+
+  SAO_PAULO: {
+    id: 'SAO_PAULO',
+    name: 'São Paulo',
+    country: 'Brazil',
+    tint: '#5C7A2E',
+    md: { name: 'B. Costa', firm: 'Costa Soft Commodities', style: 'Loud. Generous. Talks his book aggressively. Always right about half the time.' },
+    focus: ['COFFEE', 'SOYBEAN'],
+    skyline: 'sao_paulo',
+    buildings: [
+      { id: 'desk',     name: 'Trading Floor',        x: 50, y: 50, role: 'home',     costEnergy: 0 },
+      { id: 'mdOffice', name: "Costa's Office",        x: 62, y: 42, role: 'md',       costEnergy: 6 },
+      { id: 'research', name: 'Softs Research Desk',  x: 48, y: 36, role: 'research', costEnergy: 9 },
+      { id: 'santos',   name: 'Santos Port Visit',    x: 72, y: 52, role: 'intel',    costEnergy: 14 },
+      { id: 'cafe',     name: 'Pinheiros Café',       x: 36, y: 48, role: 'network',  costEnergy: 8 },
+      { id: 'fazenda',  name: 'Coffee Fazenda Tour',  x: 28, y: 56, role: 'intel',    costEnergy: 14 },
+      { id: 'beach',    name: 'Weekend on the Coast', x: 30, y: 62, role: 'rest',     costEnergy: -10 },
+      { id: 'apt',      name: 'Vila Madalena Flat',   x: 55, y: 64, role: 'rest',     costEnergy: -12 }
+    ]
+  },
+
+  LAGOS: {
+    id: 'LAGOS',
+    name: 'Lagos',
+    country: 'Nigeria',
+    tint: '#558B3E',
+    md: { name: 'C. Adebayo', firm: 'Adebayo Trading Group', style: 'Trained at Glencore. Returned home with capital. Now the most powerful trader in West Africa.' },
+    focus: ['CRUDE', 'BRENT'],
+    skyline: 'lagos',
+    buildings: [
+      { id: 'desk',     name: 'Trading Floor',        x: 50, y: 50, role: 'home',     costEnergy: 0 },
+      { id: 'mdOffice', name: "Adebayo's Office",      x: 62, y: 40, role: 'md',       costEnergy: 6 },
+      { id: 'research', name: 'Niger Delta Desk',     x: 48, y: 36, role: 'research', costEnergy: 9 },
+      { id: 'port',     name: 'Apapa Port Visit',     x: 72, y: 52, role: 'intel',    costEnergy: 14 },
+      { id: 'market',   name: 'Balogun Market',       x: 28, y: 50, role: 'intel',    costEnergy: 12 },
+      { id: 'club',     name: 'Victoria Island Club', x: 36, y: 56, role: 'network',  costEnergy: 12 },
+      { id: 'gym',      name: 'Gym',                  x: 42, y: 60, role: 'rest',     costEnergy: -6 },
+      { id: 'apt',      name: 'Ikoyi Apartment',      x: 55, y: 64, role: 'rest',     costEnergy: -12 }
+    ]
   }
 }
 
-export const CITY_ORDER = ['LONDON', 'GENEVA', 'SINGAPORE', 'DUBAI', 'HOUSTON']
+export const CITY_ORDER = ['LONDON', 'GENEVA', 'SINGAPORE', 'DUBAI', 'HOUSTON', 'CHICAGO', 'NEW_YORK', 'SHANGHAI', 'SAO_PAULO', 'LAGOS']
 
 export const UNIVERSITIES = [
   'University of Exeter',

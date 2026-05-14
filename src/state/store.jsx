@@ -125,7 +125,7 @@ export function newCareer(opts = {}) {
   const effectiveBookSize = hasTightBook ? Math.round(baseBookSize / 2) : baseBookSize
   // Roguelite hook: archetype MD relationship modifier in starting city.
   const archetypeMdMod = archetype?.startMdRel || 0
-  const startMdRel = { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0 }
+  const startMdRel = { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0, CHICAGO: 0, NEW_YORK: 0, SHANGHAI: 0, SAO_PAULO: 0, LAGOS: 0 }
   startMdRel[startCity] = (startMdRel[startCity] || 0) + archetypeMdMod
   return {
     version: 2,

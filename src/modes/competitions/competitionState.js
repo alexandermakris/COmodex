@@ -94,7 +94,7 @@ export function buildCompetitionCareer(scenario, playerName) {
     flags: {
       geoElevatedDays: 0,
       complianceWarning: 0,
-      mdRel: { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0 },
+      mdRel: { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0, CHICAGO: 0, NEW_YORK: 0, SHANGHAI: 0, SAO_PAULO: 0, LAGOS: 0 },
     },
     pendingCascades: [],
     fleet: generateFleet(seed + 7, dayIndex),

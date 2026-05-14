@@ -3,7 +3,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { createLeague, getInviteUrl, saveLeague } from '../engine/leagues.js'
+import { createLeague, getInviteUrl, saveLeague } from '../../engine/leagues.js'
 
 export default function LeagueSetup({ onBack, onCreated }) {
   const currentYear = new Date().getFullYear()

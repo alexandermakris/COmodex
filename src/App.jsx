@@ -14,7 +14,7 @@ import TopBar from './components/TopBar.jsx'
 // Lazy-loaded route components — split into separate chunks for faster initial load
 const MainMenu = lazy(() => import('./components/MainMenu.jsx'))
 const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
-const Competition = lazy(() => import('./components/Competition.jsx'))
+const LeaguesMode = lazy(() => import('./modes/leagues/LeaguesMode.jsx'))
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
 const TycoonMode = lazy(() => import('./components/TycoonMode.jsx'))
@@ -115,7 +115,7 @@ function AppInner() {
 }
 
 function AuthedApp() {
-  // Top-level routing: profile-setup | menu | onboarding | run-setup | game | competition | leagues | away
+  // Top-level routing: profile-setup | menu | onboarding | run-setup | game | leagues | tycoon | away
   // First-time launch shows profile-setup; subsequent launches skip it.
   const [view, setView] = useState(() => (hasProfile() ? 'menu' : 'profile-setup'))
   const [profile, setProfile] = useState(() => loadProfile())
@@ -132,9 +132,9 @@ function AuthedApp() {
     setView('menu')
   }
 
-  // Detect ?join=... league invite URL on first load and route to Competition
-  // (Competition now hosts leagues as a sub-screen). First-time players go through
-  // profile setup before anything else.
+  // Detect ?join=... league invite URL on first load and route to the Leagues mode.
+  // The Leagues mode surfaces the join screen when prefilledInvite is set.
+  // First-time players go through profile setup before anything else.
   useEffect(() => {
     if (!hasProfile()) return
     try {
@@ -142,7 +142,7 @@ function AuthedApp() {
       const join = params.get('join')
       if (join) {
         setPrefilledInvite(join)
-        setView('competition')
+        setView('leagues')
         // Clean the URL so refreshing doesn't re-trigger
         const url = new URL(window.location.href)
         url.searchParams.delete('join')
@@ -217,7 +217,7 @@ function AuthedApp() {
         onBack={exitToMenu}
         onNewCareer={startNew}
         onLoadSlot={loadCareer}
-        onCompetition={() => setView('competition')}
+        onLeagues={() => setView('leagues')}
       />
     </Suspense>
   )
@@ -234,9 +234,9 @@ function AuthedApp() {
       <Onboarding slot={pendingSlot} onComplete={finishOnboarding} />
     </Suspense>
   )
-  if (view === 'competition') return (
+  if (view === 'leagues') return (
     <Suspense fallback={<LoadingScreen />}>
-      <Competition
+      <LeaguesMode
         onExit={exitToMenu}
         prefilledInvite={prefilledInvite}
       />

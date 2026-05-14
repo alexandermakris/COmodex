@@ -1,19 +1,15 @@
 // CareerHub.jsx
 // Second-level menu accessed from "Career Mode" on the main menu.
-// Contains everything outside Quick Life:
 //   1. Solo Career (the deep day-by-day simulation, with save slots)
-//   2. Competition section:
-//      - Global Competition (real dates, same market for everyone)
-//      - Leagues (browse / create / join)
+//   2. Leagues (the season-long social mode — global + private friend leagues live inside)
 //
 // Uses the same dark/gold COmodex aesthetic as the rest of the app.
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { listSlots, deleteSlot } from '../state/store.jsx'
 import { fmtUSD } from '../utils/format.js'
 import { loadLeagues } from '../engine/leagues.js'
-import LeagueHub from './LeagueHub.jsx'
 import CharacterAvatar from './shared/CharacterAvatar.jsx'
 
 function formatTimeAgo(timestamp) {
@@ -31,14 +27,13 @@ export default function CareerHub({
   onBack,
   onNewCareer,     // (slotIndex) => void
   onLoadSlot,      // (slotIndex) => void
-  onCompetition,   // () => void  — opens Global Competition (date-locked)
+  onLeagues,       // () => void  — enters the season-long Leagues mode
 }) {
   const slots = listSlots()
   const filledSlots = slots.filter(Boolean)
-  const [showLeagueHub, setShowLeagueHub] = useState(false)
   const [showSlots, setShowSlots] = useState(false)
-  const [, refreshTick] = useState(0)
   const myLeagues = loadLeagues()
+  const seasonYear = new Date().getFullYear()
 
   // One-line summary shown on the My Career card before expanding
   const careerSummary = (() => {
@@ -49,12 +44,6 @@ export default function CareerHub({
     }
     return `${filledSlots.length} careers in progress`
   })()
-
-  // Refresh slot list when LeagueHub closes (in case anything changed)
-  const reloadAfterHub = () => {
-    setShowLeagueHub(false)
-    refreshTick(n => n + 1)
-  }
 
   return (
     <div className="min-h-screen bg-bg-primary px-4 py-8 sm:px-6 sm:py-12">
@@ -178,86 +167,30 @@ export default function CareerHub({
           </AnimatePresence>
         </section>
 
-        {/* COMPETE — global + leagues */}
+        {/* COMPETE — one Leagues entry. Global + private friend leagues live inside the mode. */}
         <section>
           <div className="text-[10px] tracking-[0.3em] text-[#8899AA] uppercase mb-3">Compete</div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* Global Competition */}
-            <button
-              onClick={onCompetition}
-              className="card p-5 text-left flex flex-col gap-1 transition-colors hover:border-[#C8A84B]/50"
-            >
-              <div className="flex items-center justify-between">
-                <div className="font-serif text-lg" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
-                  Global Competition
-                </div>
-                <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest">Live</div>
+          <button
+            onClick={onLeagues}
+            className="w-full card p-5 text-left flex flex-col gap-1 transition-colors hover:border-[#C8A84B]/50"
+          >
+            <div className="flex items-center justify-between">
+              <div className="font-serif text-lg" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+                Leagues
               </div>
-              <div className="text-[11px] text-text-secondary leading-snug mt-1">
-                Real dates. Same market for every player who joins this season.
+              <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest">
+                {myLeagues.length > 0 ? `${myLeagues.length} active · Season ${seasonYear}` : `Season ${seasonYear} · Live`}
               </div>
-              <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-2">
-                Enter season →
-              </div>
-            </button>
-
-            {/* Leagues — opens hub overlay */}
-            <button
-              onClick={() => setShowLeagueHub(true)}
-              className="card p-5 text-left flex flex-col gap-1 transition-colors hover:border-[#C8A84B]/50"
-            >
-              <div className="flex items-center justify-between">
-                <div className="font-serif text-lg" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
-                  Leagues
-                </div>
-                <div className="text-[10px] text-[#8899AA] uppercase tracking-widest">
-                  {myLeagues.length > 0 ? `${myLeagues.length} active` : 'Private'}
-                </div>
-              </div>
-              <div className="text-[11px] text-text-secondary leading-snug mt-1">
-                Create or join a private league. Compete with friends on the same season.
-              </div>
-              <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-2">
-                {myLeagues.length > 0 ? 'My leagues →' : 'Create / join →'}
-              </div>
-            </button>
-          </div>
-
-          {/* Quick league actions if no leagues yet — surfaces the create/join verbs prominently */}
-          {myLeagues.length === 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-2 max-w-md">
-              <button
-                onClick={() => setShowLeagueHub(true)}
-                className="btn text-[11px] text-center"
-                title="Open the League Hub and start a new league"
-              >
-                + Create a league
-              </button>
-              <button
-                onClick={() => setShowLeagueHub(true)}
-                className="btn text-[11px] text-center"
-                title="Open the League Hub and paste an invite link"
-              >
-                ↳ Join a league
-              </button>
             </div>
-          )}
+            <div className="text-[11px] text-text-secondary leading-snug mt-1">
+              The season-long board. Real dates, same market for everyone — and your friends, if you make a private league.
+            </div>
+            <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-2">
+              Enter season →
+            </div>
+          </button>
         </section>
       </div>
-
-      {/* League hub overlay — full-screen modal for browse / create / join */}
-      <AnimatePresence>
-        {showLeagueHub && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#0A0E1A] overflow-y-auto"
-          >
-            <LeagueHub onExit={reloadAfterHub} />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

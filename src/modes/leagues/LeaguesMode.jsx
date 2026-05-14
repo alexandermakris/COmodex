@@ -1,17 +1,14 @@
 /**
- * Competition.jsx — Real Calendar Competition Mode
+ * LeaguesMode.jsx — Season-long Leagues mode (calendar-year locked).
  *
  * All players experience the SAME market simulation on the SAME real dates.
  * The season seed is derived from the current calendar year, so every player
  * who starts in 2025 sees the same price history. Day progression is locked
  * to real time: you can only advance as many days as have elapsed since Jan 1.
  *
- * Architecture:
- *   1. On mount — load or create a competition career from localStorage.
- *   2. Wrap state in StoreProvider so DailyLoop works unchanged.
- *   3. Show a competition header above the regular DailyLoop.
- *   4. Before the player can advance a day, check maxAllowedDay(). If blocked,
- *      show "Come back tomorrow" overlay instead of letting the day close.
+ * Private leagues (LeagueHub / LeagueLeaderboard) are a leaderboard lens on
+ * top of this same season — joining one doesn't change the simulation, only
+ * who you compare yourself against.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -20,30 +17,30 @@ import {
   StoreProvider,
   useStore,
   totalEquity,
-} from '../state/store.jsx'
-import DailyLoop from './DailyLoop.jsx'
-import { generateHistory } from '../engine/prices.js'
+} from '../../state/store.jsx'
+import DailyLoop from '../../components/DailyLoop.jsx'
+import { generateHistory } from '../../engine/prices.js'
 import {
   seedForDate,
   maxAllowedDay,
   competitionSaveKey,
   seasonLabel,
-} from '../engine/competitionSeed.js'
-import { rankById, evaluateRank } from '../engine/ranks.js'
-import { defaultFirmForCity } from '../data/firms.js'
-import { fmtUSD } from '../utils/format.js'
-import { initialiseRivals } from '../engine/rivals.js'
-import { initialiseCohort } from '../engine/cohort.js'
-import { generateFleet } from '../engine/vessels.js'
+} from '../../engine/competitionSeed.js'
+import { rankById, evaluateRank } from '../../engine/ranks.js'
+import { defaultFirmForCity } from '../../data/firms.js'
+import { fmtUSD } from '../../utils/format.js'
+import { initialiseRivals } from '../../engine/rivals.js'
+import { initialiseCohort } from '../../engine/cohort.js'
+import { generateFleet } from '../../engine/vessels.js'
 import {
   getActiveLeague,
   updateOwnScore,
   LEAGUE_SCORE_PREFIX,
-} from '../engine/leagues.js'
+} from '../../engine/leagues.js'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import LeagueHub from './LeagueHub.jsx'
-import { loadProfile } from '../state/playerProfile.js'
-import CharacterAvatar from './shared/CharacterAvatar.jsx'
+import { loadProfile } from '../../state/playerProfile.js'
+import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -510,7 +507,7 @@ function CompetitionSetup({ onStart, onExit }) {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="text-[#C8A84B]/50 text-xs uppercase tracking-[0.3em] mb-3">
-            COmodex · Competition
+            COmodex · Leagues
           </div>
           <h1
             className="font-serif text-[#C8A84B]"
@@ -715,7 +712,7 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
         <button
           onClick={() => setShowInfo(v => !v)}
           className="w-7 h-7 rounded-full border border-[#C8A84B]/30 text-[#C8A84B]/60 hover:text-[#C8A84B] hover:border-[#C8A84B]/60 text-xs font-bold transition-colors flex items-center justify-center"
-          title="How competition mode works"
+          title="How the season works"
         >
           ?
         </button>
@@ -743,7 +740,7 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
 
 // ─── Root Competition component ───────────────────────────────────────────────
 
-export default function Competition({ onExit, prefilledInvite }) {
+export default function LeaguesMode({ onExit, prefilledInvite }) {
   const [phase, setPhase] = useState('loading') // 'loading' | 'setup' | 'game'
   const [competitionState, setCompetitionState] = useState(null)
 

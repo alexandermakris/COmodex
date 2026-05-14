@@ -8,39 +8,37 @@ when merged.
 
 ## In flight
 
-- **`leagues-refactor`** — Move `Competition.jsx` + `LeagueHub.jsx` into
-  `src/modes/leagues/`, collapse the two CareerHub cards into one
-  "Leagues" entry. Branch ready, smoke-tested locally, awaiting merge
-  to main.
+*(Empty.)*
 
 ---
 
 ## Next up (priority order)
 
-### 1. OSM-style Leagues refactor
+### 1. OSM-style Leagues refactor — Wave 2 (per-league saves + remaining flows)
 
-**Why now:** the recent Leagues refactor was a code move. The product
-model has shifted to OSM-style private leagues (see `docs/PRODUCT.md`).
-The mode currently auto-creates a "global competition career" — that
-needs to flip to "you must be in a league to play."
+**Why now:** Wave 1 of this refactor shipped 2026-05-14 (3 PRs):
+entry-flow swap (LeagueHub is now the landing when no active league),
+storage-keying helper (`leagueCareerKey(leagueId)`), and rank display
+on the My-Leagues list. The helper is **not yet wired into the save
+load logic** — that's the gap that motivates Wave 2.
 
-**Scope:**
+**Scope (Wave 2):**
 
-- Replace the "Enter Season" entry with **Create league** + **Join
-  league** as the two primary actions.
-- League creation flow: name, size cap, season length (4/8/12 weeks or
-  academic year), market seed (auto by default; optional host override
-  for testing).
-- League join flow: invite link → preview league (name, host, members,
-  start date, season length) → confirm join.
+- Wire `leagueCareerKey(activeLeague.id)` into `LeaguesMode.jsx` save/load:
+  `loadCompetitionCareer()` and `saveCompetitionCareer()` currently read
+  from year-keyed `commodex_competition_<year>`. They need to switch to
+  the per-league key when an active league is selected. The year-keyed
+  fallback can stay for legacy-save migration on first load (read old
+  key, write new key, delete old).
+- League creation flow polish: confirm `LeagueSetup.jsx` captures name,
+  size cap, season length (4/8/12 weeks or academic year), market seed
+  (auto by default; optional host override for testing). Today: TBD —
+  audit before scoping the next builder brief.
 - **Roster locks at "Start season"** (host action). Late joiners
   blocked; route them to Competitions or to a "next season" prompt.
-- One career save per league: rename `commodex_competition_career`
-  storage scheme to `commodex_league_career__<leagueId>`.
-- "My leagues" dashboard: list of active leagues with the player's
-  current rank in each. Click to enter that league's career.
-- Update all user-facing copy: "Global Competition" → "Leagues", "Enter
-  Season" → "Create / join a league".
+- Stale "season" / "Global Competition" copy in `CompetitionInfoPanel`
+  (LeaguesMode.jsx:455-470) — reword to per-league framing.
+- Update mode-locations table in `CLAUDE.md` once Wave 2 is done.
 
 **Out of scope:** Backend persistence (leagues stay in localStorage for
 now). Real-time leaderboard sync (poll/refresh is fine). Chat.
@@ -69,32 +67,23 @@ scaffolding.
 leaderboard (localStorage is fine). Multiple parallel competitions
 shown to one user is fine.
 
-### 3. Restructure existing modes into `src/modes/<mode>/`
+### 3. Adjudicate the "Needs human review" dead-code list
 
-**Why now:** the convention exists for Leagues already; Tycoon should
-follow. Career stays flat in `src/components/` because of file count.
-
-**Scope:**
-
-- Move `src/components/TycoonMode.jsx` + `src/components/tycoon/*` →
-  `src/modes/tycoon/`.
-- Update all imports.
-- Verify Tycoon still loads + offline-catch-up still works in browser.
-
-**Out of scope:** Touching Career-mode files.
-
-### 4. Dead code audit + delete `LifestylePanel.jsx`
-
-**Why now:** small, mechanical, gets the repo cleaner.
+**Why now:** `docs/DEAD_CODE.md` lists 7 unimported scaffolds awaiting a
+human "keep or kill" call. Operator can't auto-delete — these are
+in-progress feature scaffolds, not dead-on-arrival. Needs Alex's call
+per file.
 
 **Scope:**
 
-- Produce `docs/DEAD_CODE.md` listing files with zero imports.
-- Delete only confirmed-dead files. Known dead:
-  `src/components/quicklife/LifestylePanel.jsx`.
-- **Do not** delete `quicklife/CharacterCreation.jsx` — it's used by
-  `PlayerProfileSetup.jsx`.
-- Verify `npm run build` passes after deletions.
+- For each file in the "Needs human review" bucket of `docs/DEAD_CODE.md`,
+  decide: keep (and add a stub `// TODO:` tracking issue), kill (delete),
+  or move to `docs/parked/` for later revival.
+- Update `docs/DEAD_CODE.md` after adjudication: empty the "Needs review"
+  bucket, move outcomes to either "Confirmed dead, deleted" or "Kept
+  (in-flight feature scaffold)".
+
+**Out of scope:** Reviving any of the scaffolds into actual features.
 
 ---
 
@@ -132,7 +121,20 @@ they become actively blocking.
 
 ## Done
 
-*(Empty — will populate as tasks merge to main.)*
+- **2026-05-14 — Leagues refactor, Wave 1 (3 PRs)**:
+  - `feature/leagues-storage-keying` — added `leagueCareerKey(leagueId)` + `LEAGUE_CAREER_PREFIX` to `engine/leagues.js`. Merged in `9deaa69`.
+  - `feature/leagues-create-join-ui` — `LeaguesMode` now boots to `LeagueHub` when no active league (was: auto-create global competition career); "Enter Season" UI removed; `MainMenu.jsx` comment fixed. Merged in `8069944`.
+  - `feature/my-leagues-dashboard` — each league card on `LeagueHub` now shows player rank `N/total`. Merged in `8251791`.
+- **2026-05-14 — `refactor/tycoon-into-modes`** — Moved Tycoon mode
+  (TycoonMode.jsx + 11 tycoon sub-components) from `src/components/` to
+  `src/modes/tycoon/`. Fixed cross-mode `../shared/` imports. Merged in
+  `95fe8a6`.
+- **2026-05-14 — `chore/dead-code-audit`** — Produced `docs/DEAD_CODE.md`
+  (8 unimported files identified, 7 bucketed for human review). Deleted
+  `src/components/quicklife/LifestylePanel.jsx`. Merged in `443c4d4`.
+- **2026-05-14 — `leagues-refactor`** — Moved `Competition.jsx` +
+  `LeagueHub.jsx` into `src/modes/leagues/`, collapsed the two CareerHub
+  cards into one "Leagues" entry. Merged in `95a6484`.
 
 ---
 

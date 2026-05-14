@@ -29,7 +29,7 @@ Where each mode lives in code:
 
 - **Career** — `src/components/CareerHub.jsx`, the `Game` route in
   `App.jsx`, ~30 sub-routes in `src/components/`. The deepest mode.
-- **Tycoon** — `src/components/TycoonMode.jsx` + `src/components/tycoon/`.
+- **Tycoon** — `src/modes/tycoon/` (TycoonMode + sub-components).
   Self-contained with its own engine (`src/engine/firmEngine.js`).
 - **Leagues** — `src/modes/leagues/` (consolidated from the old
   `Competition.jsx` + `LeagueHub.jsx`). Date-locked, invite-only.
@@ -45,14 +45,14 @@ same concept, clearer name.
 src/
 ├── App.jsx                 ← top-level routing (auth → menu → mode)
 ├── main.jsx                ← entry
-├── modes/                  ← NEW. One folder per multiplayer mode.
-│   └── leagues/            ← Leagues mode + its sub-components
+├── modes/                  ← One folder per non-Career mode.
+│   ├── leagues/            ← Leagues mode + its sub-components
+│   └── tycoon/             ← Tycoon mode + its sub-components
 ├── components/             ← shared + Career-mode UI (legacy flat layout)
 │   ├── shared/             ← cross-mode components (avatars, nav, loading)
 │   ├── auth/               ← auth screens
-│   ├── tycoon/             ← Tycoon mode (will move to modes/tycoon/ later)
-│   └── quicklife/          ← legacy, partially used (CharacterCreation is
-│                              live, LifestylePanel is dead)
+│   └── quicklife/          ← partially used (CharacterCreation is alive;
+│                              LifestylePanel was deleted in dead-code audit)
 ├── engine/                 ← pure logic, no UI. Shared by all modes.
 ├── state/                  ← stores (store.jsx, authContext.jsx,
 │                              playerProfile.js)
@@ -75,6 +75,15 @@ and reviewers running in **git worktrees** (one branch = one worktree).
 - See `docs/BACKLOG.md` for prioritized open work.
 - Builders work in their own worktree on a feature branch and push when
   done. Reviewers verify on a separate worktree before merge.
+
+**Autonomous-operator mode (browser-chat operator session):** in-process
+`Agent` subagents have **no Bash access in the current sandbox**. They
+can Read/Edit/Write files but can't run `npm`/`git`/`node`/etc. Workable
+pattern: spawn subagent for the file edit; operator (main session) does
+verification (`npm run build`), commit, and push. Reviewer subagents
+still work cold-context as long as the review is purely static (read
+files, reason about logic, no build runs). The operator handles
+build/dev-server checks.
 
 ## Anti-patterns and gotchas
 
@@ -109,6 +118,13 @@ These are real things we've hit. Avoid them.
 6. **Don't widen scope.** Each builder brief is intentionally narrow. If
    you find an unrelated bug, note it in your commit message or
    `docs/BACKLOG.md`, don't fix it inline.
+
+7. **Moving a mode into `src/modes/` breaks `../shared/` imports.** Files
+   under `src/components/<mode>/` import shared components via
+   `../shared/X.jsx` (resolving inside `src/components/`). After moving
+   to `src/modes/<mode>/`, those paths resolve to a non-existent
+   `src/modes/shared/`. Rewrite them to `../../components/shared/X.jsx`.
+   (Discovered in the Tycoon → `src/modes/tycoon/` move.)
 
 ## Code style
 

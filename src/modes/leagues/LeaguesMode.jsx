@@ -36,6 +36,7 @@ import {
   getActiveLeague,
   updateOwnScore,
   LEAGUE_SCORE_PREFIX,
+  leagueCareerKey,
 } from '../../engine/leagues.js'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import LeagueHub from './LeagueHub.jsx'
@@ -183,23 +184,28 @@ function buildCompetitionCareer(playerName, now = new Date()) {
 
 // ─── Persistence helpers ──────────────────────────────────────────────────────
 
-function loadCompetitionCareer() {
+function loadLeagueCareer(leagueId) {
   try {
-    const key = competitionSaveKey()
-    const raw = localStorage.getItem(key)
-    if (!raw) return null
-    return JSON.parse(raw)
+    const raw = localStorage.getItem(leagueCareerKey(leagueId))
+    if (raw) return JSON.parse(raw)
+    // Legacy migration: if a year-keyed save exists from before per-league
+    // saves were introduced, claim it for this league and clear the old key.
+    const legacyRaw = localStorage.getItem(competitionSaveKey())
+    if (!legacyRaw) return null
+    const legacy = JSON.parse(legacyRaw)
+    localStorage.setItem(leagueCareerKey(leagueId), legacyRaw)
+    localStorage.removeItem(competitionSaveKey())
+    return legacy
   } catch {
     return null
   }
 }
 
-function saveCompetitionCareer(state) {
+function saveLeagueCareer(leagueId, state) {
   try {
-    const key = competitionSaveKey()
-    localStorage.setItem(key, JSON.stringify(state))
+    localStorage.setItem(leagueCareerKey(leagueId), JSON.stringify(state))
   } catch (e) {
-    console.warn('competition save failed', e)
+    console.warn('league career save failed', e)
   }
 }
 
@@ -545,15 +551,16 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
     prevEquityRef.current = equity
   }, [state, activeLeague])
 
-  // Persist to competition key — debounced so rapid state ticks don't spam localStorage
+  // Persist to per-league key — debounced so rapid state ticks don't spam localStorage
   const saveTimerRef = useRef(null)
   useEffect(() => {
+    if (!activeLeague) return
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     saveTimerRef.current = setTimeout(() => {
-      saveCompetitionCareer(state)
+      saveLeagueCareer(activeLeague.id, state)
     }, 800)
     return () => clearTimeout(saveTimerRef.current)
-  }, [state])
+  }, [state, activeLeague])
 
   // Detect when the player just advanced a day and check the date lock
   useEffect(() => {
@@ -666,7 +673,7 @@ export default function LeaguesMode({ onExit, prefilledInvite }) {
       setPhase('hub')
       return
     }
-    const saved = loadCompetitionCareer()
+    const saved = loadLeagueCareer(activeLeague.id)
     if (saved && saved.competitionSeason === new Date().getFullYear()) {
       setCompetitionState(saved)
       setPhase('game')
@@ -676,7 +683,7 @@ export default function LeaguesMode({ onExit, prefilledInvite }) {
     // for this league using the global player profile's name.
     const profile = loadProfile()
     const career = buildCompetitionCareer(profile?.name || 'Trader')
-    saveCompetitionCareer(career)
+    saveLeagueCareer(activeLeague.id, career)
     setCompetitionState(career)
     setPhase('game')
   }, [])

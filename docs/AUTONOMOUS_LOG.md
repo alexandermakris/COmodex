@@ -21,7 +21,8 @@ wall-clock work). Below = chronological entries.
 
 **In flight:**
 
-- *(none — session paused for operator check-in.)*
+- Cycle 4 shipped: `feature/leagues-per-league-saves` — `LeaguesMode` now persists each league's career to its own localStorage slot (`commodex_league_career__<leagueId>`), with one-time migration from the legacy year-keyed save. Merged `3ca2edf`. ✅
+- **Parallel terminals detected:** operator has opened 4 new worktrees with builder briefs (Career Eras, Competitions skeleton, Leagues themed worlds + Friday reveal, Tycoon named rivals). I'm not touching those areas — assuming separate builder Claude sessions are working in them.
 
 **Blocked on operator (human):**
 

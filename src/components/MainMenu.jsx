@@ -1,6 +1,6 @@
 // MainMenu.jsx
 // First page of the app. Two doors: Quick Life (snackable) and Career Mode
-// (the umbrella for solo career + Global Competition + Leagues — surfaced
+// (the umbrella for solo career + Leagues — surfaced
 // inside CareerHub.jsx).
 
 import React from 'react'

@@ -39,14 +39,13 @@ export function getUnlockedFeatures(state) {
   const days = state.daysPlayed || 0
   const unlocked = new Set()
 
-  // Always available
+  // Always available — baseline experience + flagship demo features
   ;['day', 'markets', 'journal', 'stats', 'objectives', 'md', 'achievements', 'classroom', 'mentor',
-    'map', 'city'].forEach(f => unlocked.add(f))
+    'map', 'city', 'times', 'archive'].forEach(f => unlocked.add(f))
 
-  // Early unlocks (day 3+)
+  // Early unlocks (day 3+) — visual / discoverable features
   if (days >= 3) {
-    unlocked.add('glossary')
-    unlocked.add('guide')
+    ;['glossary', 'guide', 'correlations', 'heatmap', 'historical'].forEach(f => unlocked.add(f))
   }
 
   // Junior+ (tier 3) or 10 days played
@@ -54,9 +53,9 @@ export function getUnlockedFeatures(state) {
     ;['intel', 'focus', 'psychology', 'reports'].forEach(f => unlocked.add(f))
   }
 
-  // Trader+ (tier 4)
+  // Trader+ (tier 4) — earned progression tier
   if (ri >= 4) {
-    ;['skills', 'correlations', 'heatmap', 'archive', 'times', 'historical'].forEach(f => unlocked.add(f))
+    unlocked.add('skills')
   }
 
   // Senior+ (tier 5)

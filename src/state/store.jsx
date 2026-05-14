@@ -7,6 +7,8 @@ import { mulberry32 } from '../engine/prng.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
+import { themeShockEvents } from '../engine/themeEvents.js'
+import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
 import { generateFleet, rotateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { evaluateRank, nextRank, rankById } from '../engine/ranks.js'
@@ -3588,8 +3590,16 @@ export function rollShock(state) {
     // also try extreme
     return rollExtreme(state)
   }
-  // weighted pick
-  const items = SHOCK_EVENTS.map(ev => ({ ev, w: shockWeight(ev, state) }))
+  // weighted pick across base + theme-specific events.
+  const themeId = state.leagueTheme
+  const pool = themeId
+    ? [...SHOCK_EVENTS, ...themeShockEvents(themeId)]
+    : SHOCK_EVENTS
+  const items = pool.map(ev => {
+    const baseW = shockWeight(ev, state)
+    const themeMul = themeId ? themeCategoryMultiplier(themeId, ev.category) : 1
+    return { ev, w: baseW * themeMul }
+  })
   const total = items.reduce((s,x) => s + x.w, 0)
   let r = rng() * total
   for (const it of items) {

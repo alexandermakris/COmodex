@@ -12,7 +12,7 @@ import {
   officeCapacity,
 } from '../../engine/firmEngine.js'
 import { officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
-import CharacterAvatar from '../shared/CharacterAvatar.jsx'
+import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 
 export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, onClose }) {
   const cash = state.cash

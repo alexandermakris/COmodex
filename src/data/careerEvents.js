@@ -975,6 +975,222 @@ export const CAREER_EVENTS = [
     ]
   },
 
+  // ─────────────────────────────────────────────
+  // ERA — PEAK OIL (2005–08 vibe). Crude is the protagonist.
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'era_po_opec_walkout',
+    category: 'MARKET',
+    eraTags: ['peak_oil'],
+    trigger: { always: true, weight: 0.35 },
+    text: "Bloomberg flashes red: an OPEC minister has walked out of the Vienna meeting. Your screen shows crude up $2 in two minutes. The desk is shouting.",
+    choices: [
+      { label: "Bid crude. The walkout = no deal = supply tight.", outcome: { decision: +2, knowledge: +1, note: "You front-run the headlines by ninety seconds. The crowd catches up." } },
+      { label: "Fade it. Walkouts are theatre. They always come back to the table.", outcome: { risk: +2, note: "Crude rips another $3 before settling. You watch the screen with no exposure." } },
+      { label: "Hedge in product cracks instead.", outcome: { knowledge: +2, note: "You spread WTI vs gasoline. Smaller win, smaller risk." } },
+    ]
+  },
+  {
+    id: 'era_po_iran_centrifuge',
+    category: 'MARKET',
+    eraTags: ['peak_oil'],
+    trigger: { always: true, weight: 0.25 },
+    text: "Reuters: 'Iran resumes uranium enrichment at Natanz.' The geopolitical risk premium on crude jumps in front of you. Hormuz is on every analyst's lips.",
+    choices: [
+      { label: "Long Brent. War premium has further to run.", outcome: { risk: +2, decision: +1, note: "You add risk. Crude grinds higher for a week." } },
+      { label: "Skip. Pricing geopolitics is a coin flip.", outcome: { note: "Crude does grind. You feel mildly stupid but disciplined." } },
+    ]
+  },
+  {
+    id: 'era_po_hubbert_panel',
+    category: 'MARKET',
+    eraTags: ['peak_oil'],
+    trigger: { always: true, weight: 0.2 },
+    text: "A peak-oil panel on CNBC has the desk arguing. 'We're past it,' says one analyst. 'IEA discovery numbers don't lie.' The MD asks what you think.",
+    choices: [
+      { label: "Agree. Long-dated crude is the trade of the decade.", outcome: { knowledge: +2, note: "MD nods slowly. 'Build me a thesis paper by Friday.'" } },
+      { label: "Disagree. Shale, deepwater, oil sands — supply will come.", outcome: { knowledge: +2, decision: +1, note: "MD raises an eyebrow. 'Bold. Defend it next week.'" } },
+    ]
+  },
+  {
+    id: 'era_po_russia_gas_off',
+    category: 'MARKET',
+    eraTags: ['peak_oil'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Gazprom has cut gas flows to Europe via Ukraine. Again. TTF is gapping on the open. Your inbox has three urgent client emails before 8am.",
+    choices: [
+      { label: "Long European gas. This isn't resolving today.", outcome: { decision: +2, note: "TTF runs another 12% by lunch. You ride it." } },
+      { label: "Long crude on substitution demand.", outcome: { knowledge: +1, note: "Crude moves less than gas — but you win cleanly without being late." } },
+    ]
+  },
+  {
+    id: 'era_po_aramco_ipo',
+    category: 'MARKET',
+    eraTags: ['peak_oil'],
+    trigger: { always: true, weight: 0.18 },
+    text: "Whispers that Aramco is preparing a partial listing. Saudi insiders are signalling they want a stable, high oil price into the float. The desk is reading the same tea leaves.",
+    choices: [
+      { label: "Stay long. The Saudis have a price floor for you.", outcome: { decision: +1, note: "OPEC dovish at the next meeting. You ride it." } },
+      { label: "Take profit. Rumours like this leak for a reason.", outcome: { note: "You book a tidy win and avoid a three-day drift lower." } },
+    ]
+  },
+  {
+    id: 'era_po_chinese_demand',
+    category: 'MARKET',
+    eraTags: ['peak_oil'],
+    trigger: { always: true, weight: 0.2 },
+    text: "China's monthly crude imports printed +18% year-on-year. The 'Chinese demand' thesis is the only thesis. Strategists are pencilling in $150 Brent.",
+    choices: [
+      { label: "Long crude. Add to the trade.", outcome: { risk: +2, note: "You add. Inventories matter less than the narrative for now." } },
+      { label: "Long copper instead — same story, less crowded.", outcome: { knowledge: +2, decision: +1, note: "Copper outperforms crude that month. You look clever." } },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // ERA — GREEN TRANSITION (2030s vibe). Metals + transition.
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'era_gt_eu_ice_ban',
+    category: 'MARKET',
+    eraTags: ['green_transition'],
+    trigger: { always: true, weight: 0.3 },
+    text: "European Commission confirms a 2032 ICE ban with no carve-outs. The copper curve dislocates: long-dated contracts are bid relentlessly. Crude is offered.",
+    choices: [
+      { label: "Long copper. The structural deficit is in.", outcome: { decision: +2, knowledge: +1, note: "Copper rallies 6% over the week." } },
+      { label: "Short crude. Demand destruction is structural now.", outcome: { risk: +2, note: "Crude drifts lower. You ride a slow grinder." } },
+      { label: "Long lithium proxies via mining names. (Not your book, technically.)", outcome: { knowledge: +1, note: "You make a list. MD doesn't approve a sleeve. Yet." } },
+    ]
+  },
+  {
+    id: 'era_gt_carbon_squeeze',
+    category: 'MARKET',
+    eraTags: ['green_transition'],
+    trigger: { always: true, weight: 0.25 },
+    text: "EU ETS allowances rip €15/tonne in two sessions. A carbon trader on the next desk is having the best week of her career. She offers you a sandwich and a thesis.",
+    choices: [
+      { label: "Eat the sandwich. Listen. Take a small position via gas (gas-coal switch).", outcome: { knowledge: +2, decision: +1, note: "Gas catches the bid as utilities switch out of coal. You win on the second-order trade." } },
+      { label: "Decline. Stay in your lane.", outcome: { note: "You stay flat. You also stay sane." } },
+    ]
+  },
+  {
+    id: 'era_gt_grid_scandal',
+    category: 'MARKET',
+    eraTags: ['green_transition'],
+    trigger: { always: true, weight: 0.2 },
+    text: "A major US grid operator is forced to admit copper procurement is two years behind plan. Wall Street picks up the story. Copper specialists are gleeful.",
+    choices: [
+      { label: "Long copper outright. The squeeze story has legs.", outcome: { risk: +2, decision: +1, note: "Front-month copper rallies hard." } },
+      { label: "Long the curve, short spot — the catch-up will be lumpy.", outcome: { knowledge: +2, note: "You sit through chop and book a clean spread win." } },
+    ]
+  },
+  {
+    id: 'era_gt_indonesia_nickel_ban',
+    category: 'MARKET',
+    eraTags: ['green_transition'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Indonesia announces a sweeping ban on raw battery-metal exports. Chinese cathode makers are panicking. The desk debates substitution chains for an hour.",
+    choices: [
+      { label: "Long copper on substitution demand.", outcome: { knowledge: +1, note: "It plays out. Not huge, but clean." } },
+      { label: "Wait. Substitution stories take months to settle.", outcome: { knowledge: +1, note: "Patience is undervalued in this market." } },
+    ]
+  },
+  {
+    id: 'era_gt_oil_major_writedown',
+    category: 'MARKET',
+    eraTags: ['green_transition'],
+    trigger: { always: true, weight: 0.18 },
+    text: "BP and Shell both write down upstream reserves overnight. Crude is offered into the open. Energy specialists are talking about 'managed decline' without irony.",
+    choices: [
+      { label: "Short crude. The bid has structurally weakened.", outcome: { decision: +2, note: "Crude grinds lower. You ride a clean short." } },
+      { label: "Long gold. Macro pivot moments lift haven assets.", outcome: { knowledge: +1, note: "Gold drifts up modestly. You win small." } },
+    ]
+  },
+  {
+    id: 'era_gt_china_copper_strategic',
+    category: 'MARKET',
+    eraTags: ['green_transition'],
+    trigger: { always: true, weight: 0.2 },
+    text: "Chinese state media run a piece on 'copper as a strategic mineral.' Shanghai inventories drop 18% in a week. State-linked buyers are visible at every auction.",
+    choices: [
+      { label: "Long copper. State buying is a tide, not a wave.", outcome: { risk: +2, decision: +1, note: "Copper rallies and holds the bid." } },
+      { label: "Long copper miners (via correlated proxies if any).", outcome: { knowledge: +1, note: "You note the trade. Your book stays in commods. Disciplined." } },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // ERA — INFLATION SHOCK (2022–24 vibe). Gold + agri + bonds.
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'era_is_cpi_print',
+    category: 'MARKET',
+    eraTags: ['inflation_shock'],
+    trigger: { always: true, weight: 0.32 },
+    text: "Core CPI prints 9.1% — well above consensus. The bond market is in chaos. Gold spikes $40 in the first hour. The MD is on three calls at once.",
+    choices: [
+      { label: "Long gold. Real rates are pinned negative.", outcome: { decision: +2, knowledge: +1, note: "Gold finishes up $80. You catch most of it." } },
+      { label: "Long wheat. Inflation broadens. Food prices follow.", outcome: { decision: +1, note: "Wheat rallies 3% on the day. Solid." } },
+      { label: "Short bonds (in spirit — you note the macro view for the brief).", outcome: { knowledge: +2, note: "You don't trade bonds. But the desk pulls you in to the morning call." } },
+    ]
+  },
+  {
+    id: 'era_is_emergency_hike',
+    category: 'MARKET',
+    eraTags: ['inflation_shock'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Surprise 100bp emergency hike. Markets are in disarray. Risk assets are puking. Gold initially drops on dollar strength, then catches a haven bid.",
+    choices: [
+      { label: "Buy the gold dip. The haven bid is the second move.", outcome: { risk: +2, decision: +1, note: "You catch the reversal cleanly. Best trade of the month." } },
+      { label: "Wait for the dust. Avoid the chop.", outcome: { note: "You miss the move. Capital preserved." } },
+    ]
+  },
+  {
+    id: 'era_is_food_riots',
+    category: 'MARKET',
+    eraTags: ['inflation_shock'],
+    trigger: { always: true, weight: 0.18 },
+    text: "Food-price protests across three emerging markets. Wheat futures are limit-up. The FAO publishes a gloomy outlook. Your inbox has a client asking 'how short can we get bonds.'",
+    choices: [
+      { label: "Long wheat. The story will run.", outcome: { decision: +2, note: "Wheat closes another limit-up. You ride two days." } },
+      { label: "Long gold on the broader inflation read.", outcome: { knowledge: +1, note: "Gold catches a bid as the inflation story broadens." } },
+    ]
+  },
+  {
+    id: 'era_is_currency_collapse',
+    category: 'MARKET',
+    eraTags: ['inflation_shock'],
+    trigger: { always: true, weight: 0.2 },
+    text: "Turkish lira collapses 12% in a single session. EM contagion fears spike. Gold rips on safe-haven flows. The MD asks if you have any EM exposure.",
+    choices: [
+      { label: "Long gold. EM dollar haven flows are the cleanest trade.", outcome: { decision: +2, note: "Gold rallies $30. You catch it." } },
+      { label: "Stand aside. Currency crises move fast.", outcome: { note: "It moved fast. You stayed safe." } },
+    ]
+  },
+  {
+    id: 'era_is_real_yield_test',
+    category: 'MARKET',
+    eraTags: ['inflation_shock'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Strategist note: 'Real yields are about to invert again.' The desk argues for an hour over what 'real yield' even means in a 9% CPI world. MD wants your read.",
+    choices: [
+      { label: "Long gold. Real yields stay deeply negative for a year.", outcome: { knowledge: +2, decision: +1, note: "MD nods. The desk listens." } },
+      { label: "Short gold. Nominal yields catch up faster than CPI rolls.", outcome: { knowledge: +2, risk: +2, note: "Contrarian call. Marked as 'spirited' on the next 360." } },
+    ]
+  },
+  {
+    id: 'era_is_central_bank_gold',
+    category: 'MARKET',
+    eraTags: ['inflation_shock'],
+    trigger: { always: true, weight: 0.2 },
+    text: "World Gold Council prints: central bank buying hits a 55-year high. The PBoC is everywhere. Gold breaks technical resistance and runs through stops.",
+    choices: [
+      { label: "Long gold. The structural bid is real.", outcome: { decision: +2, note: "Gold rips. You add at every dip." } },
+      { label: "Fade it. The CB story is fully priced.", outcome: { risk: +2, note: "Gold keeps going. You take a small loss. Lesson noted." } },
+    ]
+  },
+
 ]
 
 // Character avatar map — single emoji per named character for the EventCard display

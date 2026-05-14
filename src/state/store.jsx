@@ -40,6 +40,7 @@ import { rollCityArc, applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
 import { STARTING_BONUSES } from '../engine/metaProgression.js'
+import { getEra, randomEraId } from '../data/eras.js'
 
 const SAVE_PREFIX = 'commodex_save_'
 const SAVE_INDEX = 'commodex_index'
@@ -86,7 +87,8 @@ function variableSupportedTrade(pos, stateBefore, stateAfter) {
 // ---- Initial state factory ----
 
 export function newCareer(opts = {}) {
-  const { name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds } = opts
+  const { name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId } = opts
+  const resolvedEra = getEra(eraId) ? eraId : randomEraId()
   // Roguelite: resolve archetype + modifiers + city (with safe fallbacks).
   const archetype = (() => {
     try { return ARCHETYPES.find(a => a.id === archetypeId) || null } catch { return null }
@@ -127,6 +129,7 @@ export function newCareer(opts = {}) {
     version: 2,
     slot,
     seed,
+    era: resolvedEra,
     name, university, trait: resolvedIdentity, identity: resolvedIdentity,
     cash: startingCash,
     initialCash: startingCash,
@@ -158,6 +161,7 @@ export function newCareer(opts = {}) {
       runEnded: null,
       runEndReason: null,
       cityId: startCity,
+      era: resolvedEra,
     },
     pendingCascades: [],                 // {triggerDay, offset, varDelta, priceImpact, log}
     fleet: generateFleet(seed + 7, dayIndex),
@@ -172,7 +176,7 @@ export function newCareer(opts = {}) {
     lastConsequenceReferenceDay: null,   // last day the brief cited a consequence
     mood: 'focused',                     // current derived mood
     moodHistory: [],                     // {day, mood}
-    rivals: initialiseRivals(seed).map((r, i) => ({  // 3 AI leaderboard competitors
+    rivals: initialiseRivals(seed, resolvedEra).map((r, i) => ({  // 3 AI leaderboard competitors
       ...r,
       personality: (['trend_follower', 'contrarian', 'event_driven', 'macro_focused', 'fundamental'])[i % 5]
     })),
@@ -353,8 +357,8 @@ function _applyStartingBonuses(state, startingBonusIds) {
   return s
 }
 
-export function newCareerWithSeed({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds }) {
-  const base = newCareer({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus, archetypeId, modifierIds, cityId, startingBonusIds })
+export function newCareerWithSeed({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId }) {
+  const base = newCareer({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus, archetypeId, modifierIds, cityId, startingBonusIds, eraId })
   const withBonuses = _applyStartingBonuses(base, startingBonusIds)
   if (seedId && seedId !== 'baseline') return applySeed(withBonuses, seedId)
   return withBonuses

@@ -3,6 +3,7 @@
 // detection to pick the most contextually appropriate event.
 
 import { CAREER_EVENTS } from '../data/careerEvents.js'
+import { itemMatchesEra } from '../data/eras.js'
 
 const RANK_ORDER = ['intern', 'graduate', 'analyst', 'analyst_ii', 'analyst_iii', 'junior', 'trader', 'senior', 'vp', 'partner']
 
@@ -95,6 +96,8 @@ export function selectDailyCareerEvent(state) {
 
       // Skip recently seen events (last 10)
       if (recentIds.includes(event.id)) continue
+      // Era gate: era-tagged events only fire in their era.
+      if (!itemMatchesEra(event, state.era)) continue
 
       const score = triggerScore(event, state, dayOfWeek)
       if (score <= 0) continue

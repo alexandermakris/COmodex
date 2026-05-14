@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, totalScoreMultiplier } from '../data/runModifiers.js'
+import { ERAS, randomEraId } from '../data/eras.js'
 import {
   loadMeta,
   getUnlockedItems,
@@ -21,6 +22,8 @@ export default function RunSetup({ onBegin, onBack }) {
   const [archetypeId, setArchetypeId] = useState(unlocks.archetypes[0] || 'instinct')
   const [cityId, setCityId] = useState(unlocks.cities[0] || 'LONDON')
   const [modifierIds, setModifierIds] = useState([])
+  // null = "Surprise me" (era rolled in newCareer)
+  const [eraId, setEraId] = useState(null)
 
   const ALL_CITIES = [
     { id: 'LONDON', name: 'London', flag: '🇬🇧', tagline: 'The City. Tradition. Whisky.' },
@@ -148,6 +151,58 @@ export default function RunSetup({ onBegin, onBack }) {
           </AnimatePresence>
         </Section>
 
+        {/* Era picker */}
+        <Section title="Era" subtitle="The macro backdrop for this career. Pick one or roll random.">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {ERAS.map(e => {
+              const selected = eraId === e.id
+              return (
+                <button
+                  key={e.id}
+                  onClick={() => setEraId(e.id)}
+                  className="text-left p-3 rounded-lg border transition-all"
+                  style={{
+                    background: selected ? '#161B22' : '#0D1220',
+                    borderColor: selected ? e.accent : '#2D3748',
+                    boxShadow: selected ? `0 0 16px ${e.accent}33` : 'none'
+                  }}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-2xl">{e.icon}</span>
+                    <span className="text-sm font-semibold" style={{ color: selected ? e.accent : '#E5E7EB' }}>
+                      {e.name}
+                    </span>
+                  </div>
+                  <div className="text-[11px] opacity-70 leading-snug mb-2">{e.vibe}</div>
+                  <div className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">Starring</div>
+                  <div className="text-[11px] mb-2" style={{ color: e.accent }}>
+                    {e.starring.join(' · ')}
+                  </div>
+                  <div className="text-[11px] italic opacity-60 leading-snug">"{e.headline}"</div>
+                </button>
+              )
+            })}
+            <button
+              onClick={() => setEraId(null)}
+              className="text-left p-3 rounded-lg border transition-all"
+              style={{
+                background: eraId === null ? '#161B22' : '#0D1220',
+                borderColor: eraId === null ? '#C8A84B' : '#2D3748'
+              }}
+            >
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-2xl">🎲</span>
+                <span className="text-sm font-semibold" style={{ color: eraId === null ? '#C8A84B' : '#E5E7EB' }}>
+                  Surprise me
+                </span>
+              </div>
+              <div className="text-[11px] opacity-70 leading-snug">
+                Roll a random era on Begin Run. You won't know which until the first day.
+              </div>
+            </button>
+          </div>
+        </Section>
+
         {/* City + Modifiers two-column */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
           <div className="lg:col-span-2 space-y-8">
@@ -260,7 +315,7 @@ export default function RunSetup({ onBegin, onBack }) {
         {/* CTA */}
         <div className="mt-10 flex justify-center">
           <button
-            onClick={() => canBegin && onBegin?.({ archetypeId, modifierIds, cityId })}
+            onClick={() => canBegin && onBegin?.({ archetypeId, modifierIds, cityId, eraId: eraId || randomEraId() })}
             disabled={!canBegin}
             className="px-10 py-4 rounded-md text-lg font-semibold tracking-wide transition-all"
             style={{

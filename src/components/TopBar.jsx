@@ -5,6 +5,7 @@ import { evaluateRank, progressToNext, nextRank, tenureStatus } from '../engine/
 import { FIRMS } from '../data/firms.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
+import { getEra } from '../data/eras.js'
 
 const NAV_ITEMS = [
   { key: 'day',          label: 'Day'          },
@@ -44,6 +45,7 @@ const PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'objectives', 'md']
 export default function TopBar({ onNav, current }) {
   const { state } = useStore()
   const city = CITIES[state.cityId]
+  const era = getEra(state.era)
   const rank = evaluateRank(state.stats)
   const next = nextRank(state.stats)
   const prog = progressToNext(state.stats)
@@ -70,7 +72,10 @@ export default function TopBar({ onNav, current }) {
   }, [moreOpen])
 
   return (
-    <div className="hidden lg:flex bg-bg-secondary border-b border-border px-4 py-2 flex-wrap items-center gap-4">
+    <div
+      className="hidden lg:flex bg-bg-secondary border-b px-4 py-2 flex-wrap items-center gap-4"
+      style={era ? { borderBottomColor: era.accent, boxShadow: `inset 0 -2px 0 0 ${era.accent}` } : undefined}
+    >
       <div className="flex items-center gap-2">
         <div className="w-3 h-3 rounded-full" style={{ background: city.tint, boxShadow: `0 0 10px ${city.tint}` }} />
         <div>
@@ -78,6 +83,16 @@ export default function TopBar({ onNav, current }) {
           <div className="text-micro text-text-secondary mono">{state.calendar?.label || `Day ${state.dayIndex}`}</div>
         </div>
       </div>
+      {era && (
+        <div
+          className="flex items-center gap-1.5 px-2 py-0.5 rounded-md border"
+          style={{ borderColor: era.accent, color: era.accent, background: `${era.accent}10` }}
+          title={era.vibe}
+        >
+          <span>{era.icon}</span>
+          <span className="text-micro uppercase tracking-wider">{era.name}</span>
+        </div>
+      )}
 
       <div className="flex items-center gap-2">
         <div className="chip border-gold text-gold">{rank.label}</div>

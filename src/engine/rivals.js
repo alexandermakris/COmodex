@@ -6,6 +6,7 @@
 // arrows and a tooltip on *why* (their style preference vs current regime).
 
 import { mulberry32, gaussian } from './prng.js'
+import { getEra } from '../data/eras.js'
 
 export const RIVALS = [
   {
@@ -38,9 +39,12 @@ export const RIVALS = [
 ]
 
 // Initialise the rival ledger (attach to state once on career creation).
-export function initialiseRivals(seed) {
-  return RIVALS.map(r => ({
+export function initialiseRivals(seed, eraId) {
+  const era = getEra(eraId)
+  const eraFirms = era?.rivalFirms || []
+  return RIVALS.map((r, i) => ({
     ...r,
+    firm: eraFirms[i] || r.firm,
     cash: r.startCash,
     pnlToday: 0,
     pnlSeries: [],  // last ~60 days of cumulative P&L vs start

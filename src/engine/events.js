@@ -13,6 +13,7 @@
 // folds into the next day's opening print.
 
 import { clamp } from './prng.js'
+import { eraCommodityWeight, itemMatchesEra } from '../data/eras.js'
 
 const bump = (k, delta, min = -200, max = 200) => ({ [k]: { delta, min, max } })
 
@@ -637,6 +638,8 @@ export const SHOCK_DAILY_PROB = 0.07
 
 // Weight modifier for contextual relevance (e.g. winter increases cold-snap weight)
 export function shockWeight(ev, state) {
+  // Era gate: era-tagged events only fire in their era.
+  if (!itemMatchesEra(ev, state.era)) return 0
   let w = ev.weight
   const month = state.calendar.month
   const isWinter = month === 11 || month <= 1
@@ -646,5 +649,13 @@ export function shockWeight(ev, state) {
   if (ev.id === 'mild_winter' && isWinter) w *= 2
   if (ev.id === 'hurricane_gom' && (month >= 7 && month <= 10)) w *= 3
   if (ev.id === 'ukraine_drought' && (month >= 5 && month <= 8)) w *= 2.5
+  // Era tilt: shocks affecting era-starring commodities fire more often.
+  if (state.era && ev.priceImpact) {
+    let mul = 1
+    for (const k of Object.keys(ev.priceImpact)) {
+      mul = Math.max(mul, eraCommodityWeight(state.era, k))
+    }
+    w *= mul
+  }
   return w
 }

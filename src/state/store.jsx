@@ -3554,15 +3554,31 @@ export function deleteSlot(slot) {
 
 const StoreContext = createContext(null)
 
-export function StoreProvider({ initial, children }) {
+export function StoreProvider({ initial, middleware, children }) {
   const [state, dispatch] = useReducer(reducer, initial)
+
+  // Optional middleware lets a parent mode gate or rewrite actions before they
+  // hit the reducer. `middleware(action, state)` may return:
+  //   - false              → drop the action
+  //   - undefined / true   → let the original action through
+  //   - a new action obj   → dispatch the replacement instead
+  const stateRef = React.useRef(state)
+  stateRef.current = state
+  const wrappedDispatch = useMemo(() => {
+    if (typeof middleware !== 'function') return dispatch
+    return (action) => {
+      const result = middleware(action, stateRef.current)
+      if (result === false) return
+      dispatch(result && result !== true ? result : action)
+    }
+  }, [middleware])
 
   // Persist after every state change (lightweight throttle via the dayIndex)
   useEffect(() => {
     if (state && state.slot != null) persist(state)
   }, [state])
 
-  const value = useMemo(() => ({ state, dispatch }), [state])
+  const value = useMemo(() => ({ state, dispatch: wrappedDispatch }), [state, wrappedDispatch])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 

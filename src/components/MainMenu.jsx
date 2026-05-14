@@ -12,6 +12,7 @@ export default function MainMenu({
   onEditProfile,
   onTycoon,
   onCareerHub,
+  onCompetitions,
 }) {
   const { user, signOut } = useAuth()
   return (
@@ -51,8 +52,8 @@ export default function MainMenu({
         </button>
       )}
 
-      {/* Two top-level doors */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl w-full">
+      {/* Top-level doors */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl w-full">
         {/* RUN A FIRM — the tycoon mode, gold-accented headline */}
         {onTycoon && (
           <button
@@ -91,6 +92,27 @@ export default function MainMenu({
             </div>
             <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-3">
               Continue →
+            </div>
+          </button>
+        )}
+
+        {/* COMPETITIONS — short-form open contests */}
+        {onCompetitions && (
+          <button
+            onClick={onCompetitions}
+            className="card p-7 text-left flex flex-col gap-2 transition-all hover:border-[#C8A84B]/50 hover:translate-y-[-2px]"
+          >
+            <div
+              className="font-serif text-2xl"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              Competitions
+            </div>
+            <div className="text-[12px] text-text-secondary leading-snug">
+              Weekly themed contests. Fresh $50k. Different rules each format.
+            </div>
+            <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-3">
+              Pick your fight →
             </div>
           </button>
         )}

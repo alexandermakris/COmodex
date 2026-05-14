@@ -1,0 +1,242 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { StoreProvider, useStore, totalEquity } from '../../state/store.jsx'
+import DailyLoop from '../../components/DailyLoop.jsx'
+import { fmtUSD } from '../../utils/format.js'
+import { FORMAT_LABEL } from './scenarios/index.js'
+import {
+  COMPETITION_START_DAY,
+  competitionStatus,
+  maxAllowedCompetitionDay,
+  saveCompetitionCareer,
+  loadCompetitionMeta,
+  saveCompetitionMeta,
+  isPlayerEliminated,
+  competitionLeaderboard,
+} from './competitionState.js'
+
+// ─── Format middleware ────────────────────────────────────────────────────────
+// Returns a middleware fn that gates dispatches based on the scenario's format.
+// Currently only All-In has reducer-level rules — Standard and LMS rules live
+// in the day-end check below.
+
+function buildFormatMiddleware(scenario) {
+  if (scenario.format !== 'all-in') return null
+  const tradeOpenActions = new Set([
+    'OPEN_POSITION',
+    'OPEN_SPREAD',
+    'OPEN_OPTION',
+  ])
+  return (action, state) => {
+    if (!tradeOpenActions.has(action?.type)) return action
+    const haveOpen = (state.positions || []).length > 0
+    const haveClosed = (state.closedTrades || []).length > 0
+    if (haveOpen || haveClosed) return false  // blocked: your one trade is in
+    return action
+  }
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+
+function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
+  const { state } = useStore()
+  const equity = totalEquity(state)
+  const initial = state.initialCash || 50_000
+  const pnl = equity - initial
+  const pnlPositive = pnl >= 0
+  const formatLabel = FORMAT_LABEL[scenario.format]
+  const allInLocked =
+    scenario.format === 'all-in' &&
+    ((state.positions?.length || 0) > 0 || (state.closedTrades?.length || 0) > 0)
+
+  return (
+    <div className="w-full bg-[#0A0E1A] border-b border-[#C8A84B]/20 sticky top-0 z-40 shadow-2xl">
+      <div className="flex items-center justify-between px-4 pt-3 pb-2 gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={onExit}
+            className="text-[#C8A84B]/60 hover:text-[#C8A84B] text-sm transition-colors flex items-center gap-1 group shrink-0"
+            title="Exit competition"
+          >
+            <span className="group-hover:-translate-x-0.5 transition-transform inline-block">←</span>
+            <span className="hidden sm:inline">Competitions</span>
+          </button>
+          <div className="w-px h-5 bg-[#C8A84B]/20 shrink-0" />
+          <div className="min-w-0">
+            <div
+              className="font-serif text-[#C8A84B] tracking-[0.15em] uppercase leading-none flex items-center gap-2"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(0.85rem, 2vw, 1.05rem)' }}
+            >
+              <span className="truncate">{scenario.title}</span>
+              <span className="text-[9px] tracking-widest normal-case px-1.5 py-0.5 rounded bg-[#C8A84B]/10 border border-[#C8A84B]/30 text-[#C8A84B] shrink-0">
+                {formatLabel}
+              </span>
+            </div>
+            <div className="text-[10px] text-[#C8A84B]/50 tracking-widest uppercase mt-0.5">
+              Day {dayInComp} of {scenario.durationDays}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex flex-col items-end">
+            <div className="text-[11px] text-[#8899AA] uppercase tracking-widest">Equity</div>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="font-mono text-white text-base font-semibold">{fmtUSD(equity, { decimals: 0 })}</span>
+              <span className={`font-mono text-xs ${pnlPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                {pnlPositive ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {allInLocked && (
+        <div className="px-4 py-1.5 bg-amber-500/10 border-t border-amber-400/30 text-[11px] text-amber-300 text-center">
+          <span className="font-semibold tracking-wider uppercase mr-2">All-In · Locked</span>
+          Your call is in. No second trades — let it ride to the close.
+        </div>
+      )}
+
+      {scenario.format === 'lms' && !meta.eliminated && (
+        <div className="px-4 py-1.5 bg-rose-500/5 border-t border-rose-400/20 text-[11px] text-rose-300/90 text-center">
+          <span className="font-semibold tracking-wider uppercase mr-2">Last Man Standing</span>
+          Bottom 10% eliminated at the end of each day. Stay above the line.
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── Date-lock overlay ────────────────────────────────────────────────────────
+
+function DateLockOverlay({ onClose, scenario }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+    >
+      <motion.div
+        initial={{ scale: 0.92, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.95, opacity: 0, y: 10 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+        className="w-full max-w-sm bg-[#0D1220] border border-[#C8A84B]/30 rounded-2xl p-8 text-center shadow-2xl"
+      >
+        <div className="font-serif text-5xl text-[#C8A84B] mx-auto mb-4 select-none" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>⏳</div>
+        <h2 className="font-serif text-[#C8A84B] text-xl mb-2" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+          Today's session closed
+        </h2>
+        <p className="text-[#8899AA] text-sm leading-relaxed mb-6">
+          {scenario.title} is date-locked. Come back tomorrow for the next day of trading.
+        </p>
+        <button
+          onClick={onClose}
+          className="w-full py-2.5 rounded-xl bg-[#C8A84B]/15 border border-[#C8A84B]/40 text-[#C8A84B] text-sm font-semibold hover:bg-[#C8A84B]/25 transition-colors"
+        >
+          Got it
+        </button>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+// ─── Inner view (lives inside StoreProvider) ──────────────────────────────────
+
+function CompetitionGameInner({ scenario, onExit, onFinish }) {
+  const { state } = useStore()
+  const [showDateLock, setShowDateLock] = useState(false)
+  const [meta, setMeta] = useState(() => loadCompetitionMeta(scenario.id))
+  const prevDayRef = useRef(state.dayIndex)
+  const saveTimerRef = useRef(null)
+
+  const dayInComp = Math.max(0, state.dayIndex - COMPETITION_START_DAY)
+  const status = competitionStatus(scenario)
+
+  // Persist save (debounced)
+  useEffect(() => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = setTimeout(() => {
+      saveCompetitionCareer(scenario.id, state)
+    }, 800)
+    return () => clearTimeout(saveTimerRef.current)
+  }, [state, scenario.id])
+
+  // End-of-day checks: date-lock, LMS elimination, completion
+  useEffect(() => {
+    if (state.dayIndex === prevDayRef.current) return
+    prevDayRef.current = state.dayIndex
+
+    const equity = totalEquity(state)
+    const inCompDay = state.dayIndex - COMPETITION_START_DAY
+
+    // 1. Date-lock — can't advance past today's calendar day
+    const maxDay = maxAllowedCompetitionDay(scenario)
+    if (inCompDay > maxDay) {
+      setShowDateLock(true)
+    }
+
+    // 2. Reached scenario duration → finished
+    if (inCompDay >= scenario.durationDays) {
+      const updated = { ...meta, finished: true, finalEquity: Math.round(equity), finishedAt: Date.now() }
+      setMeta(updated)
+      saveCompetitionMeta(scenario.id, updated)
+      onFinish(updated)
+      return
+    }
+
+    // 3. LMS elimination check (only if at least day 1 complete)
+    if (scenario.format === 'lms' && inCompDay >= 1 && !meta.eliminated) {
+      if (isPlayerEliminated(scenario, equity, inCompDay)) {
+        const updated = { ...meta, eliminated: true, eliminatedAtDay: inCompDay, finalEquity: Math.round(equity), finishedAt: Date.now() }
+        setMeta(updated)
+        saveCompetitionMeta(scenario.id, updated)
+        onFinish(updated)
+      }
+    }
+  }, [state.dayIndex])
+
+  // Also: scenario has ended in real-time → push to finish
+  useEffect(() => {
+    if (status.state === 'ended' && !meta.finished && !meta.eliminated) {
+      const equity = totalEquity(state)
+      const updated = { ...meta, finished: true, finalEquity: Math.round(equity), finishedAt: Date.now() }
+      setMeta(updated)
+      saveCompetitionMeta(scenario.id, updated)
+      onFinish(updated)
+    }
+  }, [])
+
+  return (
+    <div className="relative min-h-screen bg-[#0A0E1A]">
+      <ScenarioBanner
+        scenario={scenario}
+        onExit={onExit}
+        dayInComp={dayInComp}
+        meta={meta}
+      />
+
+      <AnimatePresence>
+        {showDateLock && (
+          <DateLockOverlay scenario={scenario} onClose={() => setShowDateLock(false)} />
+        )}
+      </AnimatePresence>
+
+      <DailyLoop onExit={onExit} />
+    </div>
+  )
+}
+
+// ─── Root with StoreProvider + middleware ─────────────────────────────────────
+
+export default function CompetitionGameView({ scenario, initialState, onExit, onFinish }) {
+  const middleware = useMemo(() => buildFormatMiddleware(scenario), [scenario.id])
+
+  return (
+    <StoreProvider initial={initialState} middleware={middleware}>
+      <CompetitionGameInner scenario={scenario} onExit={onExit} onFinish={onFinish} />
+    </StoreProvider>
+  )
+}

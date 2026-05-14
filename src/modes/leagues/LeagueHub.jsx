@@ -2,17 +2,32 @@
  * LeagueHub.jsx — Entry point for the league system.
  * Lists existing leagues + lets the user create or join.
  */
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { loadLeagues, relativeTime, setActiveLeague } from '../../engine/leagues.js'
+import {
+  loadLeagues,
+  relativeTime,
+  setActiveLeague,
+  currentLeagueStanding,
+} from '../../engine/leagues.js'
+import { loadProfile } from '../../state/playerProfile.js'
 import LeagueSetup from './LeagueSetup.jsx'
 import LeagueJoin from './LeagueJoin.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
+
+function playerRankInLeague(league, playerName) {
+  if (!league || !playerName) return null
+  const standing = currentLeagueStanding(league)
+  const me = standing.find(m => m.name === playerName)
+  return me ? { position: me.position, total: standing.length } : null
+}
 
 export default function LeagueHub({ onExit, prefilledInvite }) {
   const [view, setView] = useState('hub') // 'hub' | 'create' | 'join' | 'leaderboard'
   const [leagues, setLeagues] = useState([])
   const [activeId, setActiveIdState] = useState(null)
+
+  const playerName = useMemo(() => loadProfile()?.name || null, [])
 
   const refresh = useCallback(() => {
     setLeagues(loadLeagues())
@@ -147,38 +162,49 @@ export default function LeagueHub({ onExit, prefilledInvite }) {
             </motion.div>
           ) : (
             <div className="space-y-2">
-              {leagues.map((l, i) => (
-                <motion.button
-                  key={l.id}
-                  layout
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  onClick={() => openLeague(l.id)}
-                  className="w-full bg-[#0D1220] hover:bg-[#111827] border border-[#2D3748] hover:border-[#C8A84B]/40 rounded-xl p-4 flex items-center justify-between text-left transition-all"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span
-                        className="font-serif text-[#F7FAFC] text-lg truncate"
-                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                      >
-                        {l.name}
-                      </span>
-                      <span className="text-[10px] text-[#C8A84B]/70 uppercase tracking-widest">{l.seasonYear}</span>
+              {leagues.map((l, i) => {
+                const rank = playerRankInLeague(l, playerName)
+                return (
+                  <motion.button
+                    key={l.id}
+                    layout
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    onClick={() => openLeague(l.id)}
+                    className="w-full bg-[#0D1220] hover:bg-[#111827] border border-[#2D3748] hover:border-[#C8A84B]/40 rounded-xl p-4 flex items-center justify-between text-left transition-all"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <span
+                          className="font-serif text-[#F7FAFC] text-lg truncate"
+                          style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        >
+                          {l.name}
+                        </span>
+                        <span className="text-[10px] text-[#C8A84B]/70 uppercase tracking-widest">{l.seasonYear}</span>
+                      </div>
+                      <div className="text-[11px] text-[#8899AA] flex items-center gap-2">
+                        <span>{l.members?.length || 1} {(l.members?.length || 1) === 1 ? 'member' : 'members'}</span>
+                        <span className="text-[#2D3748]">·</span>
+                        <span>Host: {l.hostName}</span>
+                        <span className="text-[#2D3748]">·</span>
+                        <span>{relativeTime(l.createdAt)}</span>
+                      </div>
                     </div>
-                    <div className="text-[11px] text-[#8899AA] flex items-center gap-2">
-                      <span>{l.members?.length || 1} {(l.members?.length || 1) === 1 ? 'member' : 'members'}</span>
-                      <span className="text-[#2D3748]">·</span>
-                      <span>Host: {l.hostName}</span>
-                      <span className="text-[#2D3748]">·</span>
-                      <span>{relativeTime(l.createdAt)}</span>
-                    </div>
-                  </div>
-                  <span className="text-[#C8A84B]/50 text-lg ml-3">›</span>
-                </motion.button>
-              ))}
+                    {rank && (
+                      <div className="ml-3 mr-2 text-right">
+                        <div className="text-[10px] uppercase tracking-widest text-[#8899AA]">Rank</div>
+                        <div className="font-serif text-[#C8A84B] text-lg leading-none" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+                          {rank.position}<span className="text-[#8899AA] text-xs">/{rank.total}</span>
+                        </div>
+                      </div>
+                    )}
+                    <span className="text-[#C8A84B]/50 text-lg ml-1">›</span>
+                  </motion.button>
+                )
+              })}
             </div>
           )}
         </AnimatePresence>

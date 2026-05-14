@@ -152,7 +152,26 @@ function AuthedApp() {
     } catch {}
   }, [])
 
+  // Quick-start path: create a Career with sensible defaults and drop the
+  // player straight into the game. No archetype picker, no onboarding form.
+  // The trader's name comes from the profile. The era is rolled randomly.
+  // For users who want to customise: see startNewCustom below.
   const startNew = (slot) => {
+    const c = newCareer({
+      name: profile?.name || 'Trader',
+      identity: 'disciplined',
+      slot,
+      seedId: 'baseline',
+    })
+    persist(c)
+    setCareer(c)
+    setPendingSlot(slot)
+    setView('game')
+  }
+
+  // Customised path: archetype / modifiers / city / era. Reached from the
+  // "Customise run" link in CareerHub for advanced players.
+  const startNewCustom = (slot) => {
     setPendingSlot(slot)
     setView('run-setup')
   }
@@ -218,6 +237,7 @@ function AuthedApp() {
         profile={profile}
         onBack={exitToMenu}
         onNewCareer={startNew}
+        onCustomCareer={startNewCustom}
         onLoadSlot={loadCareer}
         onLeagues={() => setView('leagues')}
       />

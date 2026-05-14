@@ -1,6 +1,8 @@
 // Desk Rumour Mill — rumour pool and roll function
 // Each rumour represents overheard gossip on the trading floor.
 
+import { itemMatchesEra } from './eras.js'
+
 export const RUMOURS = [
   // ---- CRUDE OIL ----
   {
@@ -170,7 +172,121 @@ export const RUMOURS = [
     direction: 'bullish',
     truthRate: 0.48,
     category: 'supply'
-  }
+  },
+
+  // ---- ERA: PEAK OIL ----
+  {
+    id: 'r_po_1',
+    text: "Hearing a Russian official told a Geneva trading house that gas flows through Ukraine 'may need to be reviewed' next month. Take it for what it is.",
+    commodity: 'CRUDE',
+    direction: 'bullish',
+    truthRate: 0.55,
+    category: 'geopolitical',
+    eraTags: ['peak_oil']
+  },
+  {
+    id: 'r_po_2',
+    text: "Saudi oil minister apparently briefed select journalists that the kingdom is comfortable with $100 Brent. Floor, not ceiling.",
+    commodity: 'CRUDE',
+    direction: 'bullish',
+    truthRate: 0.50,
+    category: 'supply',
+    eraTags: ['peak_oil']
+  },
+  {
+    id: 'r_po_3',
+    text: "Chinese refinery utilisation numbers next week will reportedly print at a record. Their crude appetite is not slowing.",
+    commodity: 'CRUDE',
+    direction: 'bullish',
+    truthRate: 0.50,
+    category: 'demand',
+    eraTags: ['peak_oil']
+  },
+  {
+    id: 'r_po_4',
+    text: "A Permian operator told someone at the conference that their decline rates are worse than guidance. The shale miracle has limits.",
+    commodity: 'CRUDE',
+    direction: 'bullish',
+    truthRate: 0.45,
+    category: 'supply',
+    eraTags: ['peak_oil']
+  },
+
+  // ---- ERA: GREEN TRANSITION ----
+  {
+    id: 'r_gt_1',
+    text: "Wire-and-cable buyers in Germany are reportedly going on long-term concentrate contracts at any price. The grid build is being front-loaded.",
+    commodity: 'COPPER',
+    direction: 'bullish',
+    truthRate: 0.58,
+    category: 'demand',
+    eraTags: ['green_transition']
+  },
+  {
+    id: 'r_gt_2',
+    text: "Three big oil-major desks are reportedly being wound down by Q4. Capital is leaving the seat, not just the trade.",
+    commodity: 'CRUDE',
+    direction: 'bearish',
+    truthRate: 0.45,
+    category: 'macro',
+    eraTags: ['green_transition']
+  },
+  {
+    id: 'r_gt_3',
+    text: "A Chilean state miner is apparently about to declare force majeure on Q3 deliveries. Power and water issues. Not yet public.",
+    commodity: 'COPPER',
+    direction: 'bullish',
+    truthRate: 0.50,
+    category: 'supply',
+    eraTags: ['green_transition']
+  },
+  {
+    id: 'r_gt_4',
+    text: "EU is reportedly fast-tracking a 'critical minerals act' that puts copper on the strategic list. The procurement implications are huge.",
+    commodity: 'COPPER',
+    direction: 'bullish',
+    truthRate: 0.55,
+    category: 'regulatory',
+    eraTags: ['green_transition']
+  },
+
+  // ---- ERA: INFLATION SHOCK ----
+  {
+    id: 'r_is_1',
+    text: "A Fed insider told a CIO at lunch that the dot plot will move higher next meeting. Faster than the market is pricing.",
+    commodity: 'GOLD',
+    direction: 'bearish',
+    truthRate: 0.50,
+    category: 'macro',
+    eraTags: ['inflation_shock']
+  },
+  {
+    id: 'r_is_2',
+    text: "Whisper number on next CPI is 60bp above consensus. The bond desk is already short. Equities don't know yet.",
+    commodity: 'GOLD',
+    direction: 'bullish',
+    truthRate: 0.55,
+    category: 'macro',
+    eraTags: ['inflation_shock']
+  },
+  {
+    id: 'r_is_3',
+    text: "Two EM central banks are reportedly considering coordinated FX intervention to defend their currencies. That tends to spill into gold.",
+    commodity: 'GOLD',
+    direction: 'bullish',
+    truthRate: 0.45,
+    category: 'geopolitical',
+    eraTags: ['inflation_shock']
+  },
+  {
+    id: 'r_is_4',
+    text: "Heard a major North African importer is about to issue an emergency wheat tender. They're nervous about reserves and they should be.",
+    commodity: 'WHEAT',
+    direction: 'bullish',
+    truthRate: 0.55,
+    category: 'demand',
+    eraTags: ['inflation_shock']
+  },
 ]
 
 /**
@@ -184,7 +300,7 @@ export function rollRumours(state) {
   if (Math.random() >= 0.20) return []
 
   const activeIds = new Set((state.activeRumours || []).map(r => r.id))
-  const pool = RUMOURS.filter(r => !activeIds.has(r.id))
+  const pool = RUMOURS.filter(r => !activeIds.has(r.id) && itemMatchesEra(r, state.era))
   if (pool.length === 0) return []
 
   // Determine which commodities the player has open positions in

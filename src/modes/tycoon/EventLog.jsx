@@ -105,6 +105,20 @@ export default function EventLog({ state }) {
     lastMilestonesRef.current = cur
   }, [state?.crossedMilestones])
 
+  // Detect rival narrative moves — drop each one into the feed once.
+  useEffect(() => {
+    for (const m of (state?.rivalMoves || [])) {
+      const k = `move:${m.id}`
+      push({
+        key: k,
+        kind: m.kind === 'incident' ? 'incident' : 'rival',
+        emoji: m.kind === 'incident' ? '⚖️' : '◇',
+        text: m.text,
+        colour: m.rivalAccent || '#A0AEC0',
+      })
+    }
+  }, [state?.rivalMoves])
+
   // Tick every second so relative timestamps update
   const [, setTickToken] = useState(0)
   useEffect(() => {

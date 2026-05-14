@@ -18,6 +18,7 @@ const LeaguesMode = lazy(() => import('./modes/leagues/LeaguesMode.jsx'))
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
 const TycoonMode = lazy(() => import('./modes/tycoon/TycoonMode.jsx'))
+const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
 const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
 const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
@@ -207,6 +208,7 @@ function AuthedApp() {
         onEditProfile={() => setView('profile-setup')}
         onTycoon={() => setView('tycoon')}
         onCareerHub={() => setView('career-hub')}
+        onCompetitions={() => setView('competitions')}
       />
     </Suspense>
   )
@@ -245,6 +247,11 @@ function AuthedApp() {
   if (view === 'tycoon') return (
     <Suspense fallback={<LoadingScreen />}>
       <TycoonMode profile={profile} onExit={exitToMenu} />
+    </Suspense>
+  )
+  if (view === 'competitions') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <CompetitionsMode onExit={exitToMenu} />
     </Suspense>
   )
   if (view === 'away') return (

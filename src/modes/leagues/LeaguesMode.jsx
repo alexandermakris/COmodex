@@ -11,7 +11,7 @@
  * who you compare yourself against.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   StoreProvider,
@@ -489,92 +489,6 @@ function CompetitionInfoPanel({ onClose }) {
   )
 }
 
-// ─── Setup screen (name entry) ────────────────────────────────────────────────
-
-function CompetitionSetup({ onStart, onExit }) {
-  const [name, setName] = useState('')
-  const now = new Date()
-  const daysElapsed = maxAllowedDay(now)
-
-  return (
-    <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
-      >
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="text-[#C8A84B]/50 text-xs uppercase tracking-[0.3em] mb-3">
-            COmodex · Leagues
-          </div>
-          <h1
-            className="font-serif text-[#C8A84B]"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(2rem, 6vw, 2.8rem)', lineHeight: 1.15 }}
-          >
-            {seasonLabel()}
-          </h1>
-          <div className="mt-2 text-[#8899AA] text-sm">
-            Day {daysElapsed} of 365 · {now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-          </div>
-        </div>
-
-        {/* Card */}
-        <div className="bg-[#0D1220] border border-[#C8A84B]/20 rounded-2xl p-6 shadow-2xl space-y-5">
-          <div>
-            <div className="text-[10px] text-[#8899AA] uppercase tracking-widest mb-3">Your name</div>
-            <input
-              value={name}
-              onChange={e => setName(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && name.trim() && onStart(name.trim())}
-              placeholder="Enter your name"
-              className="w-full bg-[#111827] border border-[#C8A84B]/20 focus:border-[#C8A84B]/60 rounded-xl px-4 py-3 text-white text-sm outline-none transition-colors font-mono placeholder:text-[#8899AA]/50"
-              autoFocus
-            />
-          </div>
-
-          <div className="rounded-xl border border-[#1E2D45] bg-[#0A1120] p-4 space-y-2">
-            <div className="flex items-start gap-2">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#C8A84B]/60 mt-1.5 flex-shrink-0" />
-              <div className="text-[#8899AA] text-xs">Same market for all players who join {seasonLabel()}</div>
-            </div>
-            <div className="flex items-start gap-2">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#C8A84B]/60 mt-1.5 flex-shrink-0" />
-              <div className="text-[#8899AA] text-xs">Progress is date-locked — you can't skip ahead</div>
-            </div>
-            <div className="flex items-start gap-2">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#C8A84B]/60 mt-1.5 flex-shrink-0" />
-              <div className="text-[#8899AA] text-xs">Copy your score to compare equity with friends</div>
-            </div>
-            <div className="flex items-start gap-2">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/60 mt-1.5 flex-shrink-0" />
-              <div className="text-[#AAB8C2] text-xs">
-                {daysElapsed} session{daysElapsed !== 1 ? 's' : ''} available to play right now
-              </div>
-            </div>
-          </div>
-
-          <button
-            disabled={!name.trim()}
-            onClick={() => onStart(name.trim())}
-            className="w-full py-3 rounded-xl bg-[#C8A84B] text-[#0A0E1A] text-sm font-bold uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E8C56B] active:scale-95 transition-all"
-          >
-            Enter Season
-          </button>
-        </div>
-
-        <button
-          onClick={onExit}
-          className="mt-4 w-full text-[#8899AA]/60 hover:text-[#8899AA] text-xs transition-colors py-2"
-        >
-          ← Back to main menu
-        </button>
-      </motion.div>
-    </div>
-  )
-}
-
 // ─── Date-lock interceptor ────────────────────────────────────────────────────
 // This wraps DailyLoop's container and intercepts the end-of-day advance.
 // It listens for state changes and shows the date-lock overlay when the player
@@ -741,27 +655,27 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
 // ─── Root Competition component ───────────────────────────────────────────────
 
 export default function LeaguesMode({ onExit, prefilledInvite }) {
-  const [phase, setPhase] = useState('loading') // 'loading' | 'setup' | 'game'
+  const [phase, setPhase] = useState('loading') // 'loading' | 'hub' | 'game'
   const [competitionState, setCompetitionState] = useState(null)
 
-  // On mount: check for an existing competition save
+  // OSM-style: a player must be in an active league to play Leagues mode.
+  // If none is selected, route them to LeagueHub to create or join one.
   useEffect(() => {
-    const saved = loadCompetitionCareer()
-    if (saved) {
-      // Verify this save is for the current season
-      const currentYear = new Date().getFullYear()
-      if (saved.competitionSeason === currentYear) {
-        setCompetitionState(saved)
-        setPhase('game')
-        return
-      }
-      // Different year — old season, start fresh setup
+    const activeLeague = getActiveLeague()
+    if (!activeLeague) {
+      setPhase('hub')
+      return
     }
-    setPhase('setup')
-  }, [])
-
-  const handleStart = useCallback((playerName) => {
-    const career = buildCompetitionCareer(playerName)
+    const saved = loadCompetitionCareer()
+    if (saved && saved.competitionSeason === new Date().getFullYear()) {
+      setCompetitionState(saved)
+      setPhase('game')
+      return
+    }
+    // Active league but no save (or stale year) — auto-create the career save
+    // for this league using the global player profile's name.
+    const profile = loadProfile()
+    const career = buildCompetitionCareer(profile?.name || 'Trader')
     saveCompetitionCareer(career)
     setCompetitionState(career)
     setPhase('game')
@@ -770,13 +684,13 @@ export default function LeaguesMode({ onExit, prefilledInvite }) {
   if (phase === 'loading') {
     return (
       <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center">
-        <div className="text-[#C8A84B]/50 text-xs uppercase tracking-widest animate-pulse">Loading season…</div>
+        <div className="text-[#C8A84B]/50 text-xs uppercase tracking-widest animate-pulse">Loading leagues…</div>
       </div>
     )
   }
 
-  if (phase === 'setup') {
-    return <CompetitionSetup onStart={handleStart} onExit={onExit} />
+  if (phase === 'hub') {
+    return <LeagueHub onExit={onExit} prefilledInvite={prefilledInvite} />
   }
 
   if (phase === 'game' && competitionState) {

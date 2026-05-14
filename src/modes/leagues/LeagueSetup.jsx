@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createLeague, getInviteUrl, saveLeague } from '../../engine/leagues.js'
+import { LEAGUE_THEMES, DEFAULT_THEME_ID, getTheme } from '../../engine/leagueThemes.js'
 
 export default function LeagueSetup({ onBack, onCreated }) {
   const currentYear = new Date().getFullYear()
@@ -12,14 +13,16 @@ export default function LeagueSetup({ onBack, onCreated }) {
   const [seasonYear, setSeasonYear] = useState(currentYear)
   const [maxPlayers, setMaxPlayers] = useState(25)
   const [scoreVisibility, setScoreVisibility] = useState('full')
-  const [phase, setPhase] = useState('form') // 'form' | 'success'
+  const [themeId, setThemeId] = useState(DEFAULT_THEME_ID)
+  const [phase, setPhase] = useState('form') // 'form' | 'theme' | 'success'
   const [created, setCreated] = useState(null)
   const [copied, setCopied] = useState(false)
 
   const inviteUrl = useMemo(() => (created ? getInviteUrl(created) : ''), [created])
+  const formValid = name.trim() && hostName.trim()
 
   const handleCreate = () => {
-    if (!name.trim() || !hostName.trim()) return
+    if (!formValid) return
     const league = createLeague({
       name: name.trim(),
       hostName: hostName.trim(),
@@ -27,9 +30,11 @@ export default function LeagueSetup({ onBack, onCreated }) {
       options: {
         maxPlayers: Number(maxPlayers),
         scoreVisibility,
+        themeId,
       },
     })
-    league.selfMemberId = league.hostMemberId // host's local member ID
+    league.themeId = themeId
+    league.selfMemberId = league.hostMemberId
     saveLeague(league)
     setCreated(league)
     setPhase('success')
@@ -52,7 +57,7 @@ export default function LeagueSetup({ onBack, onCreated }) {
     <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC]">
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <button
-          onClick={onBack}
+          onClick={phase === 'theme' ? () => setPhase('form') : onBack}
           className="text-[#8899AA] hover:text-[#C8A84B] text-sm mb-6 transition-colors"
         >
           ← Back
@@ -67,7 +72,7 @@ export default function LeagueSetup({ onBack, onCreated }) {
               exit={{ opacity: 0, y: -12 }}
             >
               <div className="text-center mb-8">
-                <div className="text-[10px] uppercase tracking-[0.4em] text-[#C8A84B]/50 mb-2">Host setup</div>
+                <div className="text-[10px] uppercase tracking-[0.4em] text-[#C8A84B]/50 mb-2">Host setup · Step 1 of 2</div>
                 <h1
                   className="font-serif text-[#C8A84B]"
                   style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(1.8rem, 5.5vw, 2.6rem)' }}
@@ -142,13 +147,93 @@ export default function LeagueSetup({ onBack, onCreated }) {
                 </Field>
 
                 <button
-                  onClick={handleCreate}
-                  disabled={!name.trim() || !hostName.trim()}
+                  onClick={() => formValid && setPhase('theme')}
+                  disabled={!formValid}
                   className="w-full py-3 rounded-xl bg-[#C8A84B] hover:bg-[#E8C56B] text-[#0A0E1A] text-sm font-bold uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all"
                 >
-                  Create League
+                  Continue → Pick a theme
                 </button>
               </div>
+            </motion.div>
+          )}
+
+          {phase === 'theme' && (
+            <motion.div
+              key="theme"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+            >
+              <div className="text-center mb-7">
+                <div className="text-[10px] uppercase tracking-[0.4em] text-[#C8A84B]/50 mb-2">Host setup · Step 2 of 2</div>
+                <h1
+                  className="font-serif text-[#C8A84B] mb-2"
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(1.8rem, 5.5vw, 2.6rem)' }}
+                >
+                  Pick a theme
+                </h1>
+                <p className="text-[#A0AEC0] text-xs sm:text-sm max-w-md mx-auto">
+                  Themes shape the market your league plays in — which commodities lead, which events fire most.
+                </p>
+              </div>
+
+              <div className="space-y-2.5 mb-5">
+                {LEAGUE_THEMES.map(t => {
+                  const selected = themeId === t.id
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={() => setThemeId(t.id)}
+                      className={`w-full text-left rounded-xl border p-4 transition-all active:scale-[0.99] ${
+                        selected
+                          ? 'bg-[#0D1220] border-[#C8A84B]'
+                          : 'bg-[#0D1220] border-[#2D3748] hover:border-[#C8A84B]/40'
+                      }`}
+                      style={selected ? { boxShadow: `inset 4px 0 0 ${t.accent}` } : { boxShadow: `inset 3px 0 0 ${t.accent}55` }}
+                    >
+                      <div className="flex items-start justify-between gap-3 mb-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="font-serif text-base"
+                            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: t.accent }}
+                          >
+                            {t.glyph}
+                          </span>
+                          <span
+                            className="font-serif text-[#F7FAFC] text-lg"
+                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                          >
+                            {t.name}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 justify-end max-w-[55%]">
+                          {t.starring.map(c => (
+                            <span
+                              key={c}
+                              className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded border"
+                              style={{ borderColor: `${t.accent}66`, color: t.accent }}
+                            >
+                              {c}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="text-[#A0AEC0] text-xs leading-relaxed mb-1.5">{t.vibe}</div>
+                      <div className="text-[10px] text-[#8899AA] italic">
+                        e.g. <span className="text-[#C8A84B]/80">"{t.sampleHeadline}"</span>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                onClick={handleCreate}
+                disabled={!themeId}
+                className="w-full py-3 rounded-xl bg-[#C8A84B] hover:bg-[#E8C56B] text-[#0A0E1A] text-sm font-bold uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all"
+              >
+                Create League · {getTheme(themeId)?.name}
+              </button>
             </motion.div>
           )}
 
@@ -167,8 +252,14 @@ export default function LeagueSetup({ onBack, onCreated }) {
               >
                 {created.name}
               </h1>
-              <div className="text-[#A0AEC0] text-sm mb-8">
+              <div className="text-[#A0AEC0] text-sm mb-2">
                 Season {created.seasonYear} · Code <span className="font-mono text-[#C8A84B]">{created.inviteCode}</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full border mb-8"
+                style={{ borderColor: `${getTheme(created.themeId).accent}66`, color: getTheme(created.themeId).accent }}
+              >
+                <span>{getTheme(created.themeId).glyph}</span>
+                <span>{getTheme(created.themeId).name}</span>
               </div>
 
               <div className="bg-[#0D1220] border border-[#C8A84B]/30 rounded-2xl p-5 mb-4 text-left">

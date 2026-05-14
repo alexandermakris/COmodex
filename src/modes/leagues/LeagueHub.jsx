@@ -10,6 +10,7 @@ import {
   setActiveLeague,
   currentLeagueStanding,
 } from '../../engine/leagues.js'
+import { getTheme } from '../../engine/leagueThemes.js'
 import { loadProfile } from '../../state/playerProfile.js'
 import LeagueSetup from './LeagueSetup.jsx'
 import LeagueJoin from './LeagueJoin.jsx'
@@ -164,6 +165,7 @@ export default function LeagueHub({ onExit, prefilledInvite }) {
             <div className="space-y-2">
               {leagues.map((l, i) => {
                 const rank = playerRankInLeague(l, playerName)
+                const theme = getTheme(l.themeId || l.options?.themeId)
                 return (
                   <motion.button
                     key={l.id}
@@ -174,6 +176,7 @@ export default function LeagueHub({ onExit, prefilledInvite }) {
                     transition={{ delay: i * 0.04 }}
                     onClick={() => openLeague(l.id)}
                     className="w-full bg-[#0D1220] hover:bg-[#111827] border border-[#2D3748] hover:border-[#C8A84B]/40 rounded-xl p-4 flex items-center justify-between text-left transition-all"
+                    style={{ boxShadow: `inset 3px 0 0 ${theme.accent}` }}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-0.5">
@@ -185,10 +188,13 @@ export default function LeagueHub({ onExit, prefilledInvite }) {
                         </span>
                         <span className="text-[10px] text-[#C8A84B]/70 uppercase tracking-widest">{l.seasonYear}</span>
                       </div>
-                      <div className="text-[11px] text-[#8899AA] flex items-center gap-2">
-                        <span>{l.members?.length || 1} {(l.members?.length || 1) === 1 ? 'member' : 'members'}</span>
+                      <div className="text-[11px] text-[#8899AA] flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1" style={{ color: theme.accent }}>
+                          <span>{theme.glyph}</span>
+                          <span className="uppercase tracking-widest text-[10px]">{theme.name}</span>
+                        </span>
                         <span className="text-[#2D3748]">·</span>
-                        <span>Host: {l.hostName}</span>
+                        <span>{l.members?.length || 1} {(l.members?.length || 1) === 1 ? 'member' : 'members'}</span>
                         <span className="text-[#2D3748]">·</span>
                         <span>{relativeTime(l.createdAt)}</span>
                       </div>

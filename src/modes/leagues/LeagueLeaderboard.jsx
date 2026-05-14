@@ -15,8 +15,10 @@ import {
   relativeTime,
   LEAGUE_SCORE_PREFIX,
 } from '../../engine/leagues.js'
+import { getTheme } from '../../engine/leagueThemes.js'
 import { loadProfile } from '../../state/playerProfile.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
+import LeagueReveal from './LeagueReveal.jsx'
 
 function MemberAvatar({ member, isMe, profile, size = 32 }) {
   // Show the player's profile avatar for the self row; everyone else gets a styled initials disc.
@@ -51,7 +53,12 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
   const [showMenu, setShowMenu] = useState(false)
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [showAddScore, setShowAddScore] = useState(false)
+  const [showReveal, setShowReveal] = useState(false)
   const [toast, setToast] = useState('')
+
+  if (showReveal && leagueId) {
+    return <LeagueReveal leagueId={leagueId} onExit={() => setShowReveal(false)} />
+  }
 
   // Pin this league as active globally so Competition.jsx picks it up.
   useEffect(() => {
@@ -115,6 +122,7 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
   const isHost = league.selfMemberId === league.hostMemberId ||
                  league.members.find(m => m.id === league.selfMemberId)?.isHost
   const onlySelf = league.members.length <= 1
+  const theme = getTheme(league.themeId || league.options?.themeId)
 
   const handleSubmitScore = async () => {
     // Read latest competition state from localStorage
@@ -221,9 +229,17 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
+          className="mb-6 rounded-2xl bg-[#0D1220] border border-[#2D3748] p-4 sm:p-5"
+          style={{ boxShadow: `inset 4px 0 0 ${theme.accent}` }}
         >
-          <div className="text-[10px] uppercase tracking-[0.4em] text-[#C8A84B]/50 mb-1">Leaderboard</div>
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-[#C8A84B]/50 mb-1">
+            <span>Leaderboard</span>
+            <span className="text-[#2D3748]">·</span>
+            <span className="inline-flex items-center gap-1" style={{ color: theme.accent }}>
+              <span>{theme.glyph}</span>
+              <span>{theme.name}</span>
+            </span>
+          </div>
           <div className="flex items-baseline justify-between gap-3 flex-wrap">
             <h1
               className="font-serif text-[#C8A84B]"
@@ -235,6 +251,7 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
               Season {league.seasonYear} · {league.members.length} {league.members.length === 1 ? 'member' : 'members'}
             </div>
           </div>
+          <div className="text-[11px] text-[#8899AA] mt-1 italic">{theme.vibe}</div>
           <div className="text-[11px] text-[#8899AA] mt-1">
             Code: <span className="font-mono text-[#A0AEC0]">{league.inviteCode}</span> · Hosted by {league.hostName}
           </div>
@@ -253,6 +270,15 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
             className="px-4 py-2 rounded-xl bg-[#C8A84B]/10 hover:bg-[#C8A84B]/20 border border-[#C8A84B]/40 text-[#C8A84B] text-xs font-semibold transition-all active:scale-95"
           >
             Submit my score
+          </button>
+          <button
+            onClick={() => setShowReveal(true)}
+            className="px-4 py-2 rounded-xl border text-xs font-semibold transition-all active:scale-95"
+            style={{ borderColor: `${theme.accent}66`, color: theme.accent, backgroundColor: `${theme.accent}10` }}
+            title="Weekly Friday reveal"
+          >
+            <span className="mr-1">{theme.glyph}</span>
+            Weekly reveal
           </button>
           <button
             onClick={() => setShowAddScore(true)}

@@ -38,6 +38,12 @@ import {
   LEAGUE_SCORE_PREFIX,
   leagueCareerKey,
 } from '../../engine/leagues.js'
+import { themeSeed, getTheme } from '../../engine/leagueThemes.js'
+import {
+  appendLeagueTrade,
+  captureWeeklySnapshot,
+  lastRevealTime,
+} from '../../engine/leagueDigest.js'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import LeagueHub from './LeagueHub.jsx'
 import { loadProfile } from '../../state/playerProfile.js'
@@ -50,8 +56,13 @@ const COMPETITION_SLOT = 'competition'  // virtual slot identifier
 
 // ─── Competition career factory ───────────────────────────────────────────────
 
-function buildCompetitionCareer(playerName, now = new Date()) {
-  const seed = seedForDate(now)
+function buildCompetitionCareer(playerName, league, now = new Date()) {
+  const themeId = league?.themeId || league?.options?.themeId || null
+  // Theme-keyed seed when we have a league; falls back to date-based seed for
+  // legacy callsites without one. Different (leagueId, themeId) → different markets.
+  const seed = league?.id
+    ? themeSeed(league.id, themeId)
+    : seedForDate(now)
   const history = generateHistory(seed)
   const startCity = 'LONDON'
   const startFirm = defaultFirmForCity(startCity)
@@ -179,6 +190,8 @@ function buildCompetitionCareer(playerName, now = new Date()) {
     isCompetitionMode: true,
     competitionSeason: new Date().getFullYear(),
     competitionSeasonSeed: seed,
+    leagueId: league?.id || null,
+    leagueTheme: themeId,
   }
 }
 
@@ -223,6 +236,7 @@ function SeasonHeader({ onExit, onCopyScore, activeLeague, onOpenLeague, onOpenL
   const { state } = useStore()
   const now = new Date()
   const year = now.getFullYear()
+  const theme = activeLeague ? getTheme(activeLeague.themeId || activeLeague.options?.themeId) : null
 
   const equity = totalEquity(state)
   const initialCash = state.initialCash || 50_000
@@ -288,10 +302,15 @@ function SeasonHeader({ onExit, onCopyScore, activeLeague, onOpenLeague, onOpenL
               {activeLeague && (
                 <button
                   onClick={onOpenLeague}
-                  className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#C8A84B]/10 border border-[#C8A84B]/30 hover:bg-[#C8A84B]/20 hover:border-[#C8A84B]/60 text-[#C8A84B] text-[9px] font-semibold tracking-widest normal-case transition-colors"
-                  title="View league leaderboard"
+                  className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-semibold tracking-widest normal-case transition-colors"
+                  style={{
+                    backgroundColor: theme ? `${theme.accent}1a` : 'rgba(200,168,75,0.1)',
+                    borderColor: theme ? `${theme.accent}55` : 'rgba(200,168,75,0.3)',
+                    color: theme ? theme.accent : '#C8A84B',
+                  }}
+                  title={theme ? `${theme.name} — view league leaderboard` : 'View league leaderboard'}
                 >
-                  <span>🏆</span>
+                  <span>{theme ? theme.glyph : '♛'}</span>
                   <span className="max-w-[120px] truncate normal-case">{activeLeague.name}</span>
                 </button>
               )}
@@ -510,11 +529,35 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
   const [activeLeague, setActiveLeagueState] = useState(() => getActiveLeague())
   const prevDayIndex = useRef(state.dayIndex)
   const prevEquityRef = useRef(totalEquity(state))
+  const prevClosedCountRef = useRef((state.closedTrades || []).length)
 
   // Refresh active league when overlay closes (in case host deleted/left).
   useEffect(() => {
     if (!showLeague) setActiveLeagueState(getActiveLeague())
   }, [showLeague])
+
+  // Detect newly closed trades and append them to the per-league trade log
+  // so the Friday digest can reconstruct the week's biggest move per member.
+  useEffect(() => {
+    if (!activeLeague) return
+    const trades = state.closedTrades || []
+    const prev = prevClosedCountRef.current
+    if (trades.length > prev) {
+      for (let i = prev; i < trades.length; i++) {
+        appendLeagueTrade(activeLeague.id, trades[i])
+      }
+    }
+    prevClosedCountRef.current = trades.length
+  }, [state.closedTrades, activeLeague])
+
+  // Snapshot every member's equity at the start of the current reveal week
+  // so weekly P&L deltas can be computed at reveal time. Idempotent.
+  useEffect(() => {
+    if (!activeLeague) return
+    const revealTs = lastRevealTime(new Date()).getTime()
+    const weekStartTs = revealTs - 7 * 24 * 3600 * 1000
+    captureWeeklySnapshot(activeLeague, weekStartTs)
+  }, [activeLeague])
 
   // Auto-export score to localStorage on day change or >1% equity move so the
   // league system can read it for the user's own leaderboard entry.
@@ -679,10 +722,8 @@ export default function LeaguesMode({ onExit, prefilledInvite }) {
       setPhase('game')
       return
     }
-    // Active league but no save (or stale year) — auto-create the career save
-    // for this league using the global player profile's name.
     const profile = loadProfile()
-    const career = buildCompetitionCareer(profile?.name || 'Trader')
+    const career = buildCompetitionCareer(profile?.name || 'Trader', activeLeague)
     saveLeagueCareer(activeLeague.id, career)
     setCompetitionState(career)
     setPhase('game')

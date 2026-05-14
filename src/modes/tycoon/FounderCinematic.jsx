@@ -6,7 +6,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import CharacterAvatar from '../shared/CharacterAvatar.jsx'
+import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 
 // Triggered milestones and their scenes. Keys must match the milestone values
 // used in OfficeView so we know which moment to play.

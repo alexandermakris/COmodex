@@ -23,7 +23,7 @@ import {
 } from '../../engine/firmEngine.js'
 import { OFFICE_CATALOG, officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
 import { NEWS_EVENTS } from '../../data/newsEvents.js'
-import CharacterAvatar from '../shared/CharacterAvatar.jsx'
+import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import HireRoster from './HireRoster.jsx'
 import Leaderboard from './Leaderboard.jsx'
 import FounderCinematic, { isMajorMilestone } from './FounderCinematic.jsx'

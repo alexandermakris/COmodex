@@ -3,14 +3,14 @@
 // On subsequent launches: loads the saved firm and applies offline progression.
 
 import React, { useEffect, useState } from 'react'
-import OfficeView from './tycoon/OfficeView.jsx'
+import OfficeView from './OfficeView.jsx'
 import {
   loadFirm,
   saveFirm,
   createFirm,
   catchUpOnLoad,
   fmtCash,
-} from '../engine/firmEngine.js'
+} from '../../engine/firmEngine.js'
 
 export default function TycoonMode({ profile, onExit }) {
   const [phase, setPhase] = useState('loading') // loading | offlineCatchUp | playing

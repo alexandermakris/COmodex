@@ -10,7 +10,7 @@
 import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { traderRevPerSec } from '../../engine/firmEngine.js'
-import CharacterAvatar from '../shared/CharacterAvatar.jsx'
+import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 
 export default function OfficeFloor({
   office,

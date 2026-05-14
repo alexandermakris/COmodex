@@ -321,6 +321,9 @@ export function newCareer(opts = {}) {
     seenRegimeIds: [],               // regime IDs for which the onboarding card has been shown
     currentMission: null,            // { id, title, description, completed, reward }
     completedMissions: [],           // [{ id, day }]
+    missionStreak: 0,                // consecutive days the daily mission has been completed
+    bestMissionStreak: 0,            // peak streak hit during this career
+    lastMissionDay: null,            // dayIndex of the most recent mission completion
     // Bankruptcy / equity tracking
     bankrupt: false,
     startingEquity: 50_000 + (negotiated ? (negotiationBonus || 2_000) : 0), // snapshot for benchmark comparison
@@ -3036,10 +3039,22 @@ function reducer(state, action) {
     case 'COMPLETE_MISSION': {
       const mission = state.currentMission
       if (!mission || mission.completed) return state
+      // Streak: increment if last completion was yesterday's day, reset if older.
+      const today = state.dayIndex
+      const last = state.lastMissionDay
+      const prevStreak = state.missionStreak || 0
+      let newStreak
+      if (last == null) newStreak = 1
+      else if (today === last) newStreak = prevStreak || 1
+      else if (today === last + 1) newStreak = prevStreak + 1
+      else newStreak = 1
       return {
         ...state,
         currentMission: { ...mission, completed: true },
-        completedMissions: [...(state.completedMissions || []), { id: mission.id, day: state.dayIndex }]
+        completedMissions: [...(state.completedMissions || []), { id: mission.id, day: today }],
+        missionStreak: newStreak,
+        bestMissionStreak: Math.max(state.bestMissionStreak || 0, newStreak),
+        lastMissionDay: today,
       }
     }
 
@@ -3473,6 +3488,9 @@ function migrateCareer(c) {
   if (!('seenRegimeIds' in c))       c.seenRegimeIds = []
   if (!('currentMission' in c))      c.currentMission = null
   if (!('completedMissions' in c))   c.completedMissions = []
+  if (!('missionStreak' in c))       c.missionStreak = 0
+  if (!('bestMissionStreak' in c))   c.bestMissionStreak = 0
+  if (!('lastMissionDay' in c))      c.lastMissionDay = null
   // Anti-farming / balance mechanics migration
   if (!('tradesClosedToday' in c))   c.tradesClosedToday = 0
   if (!('lowEquityDays' in c))       c.lowEquityDays = 0

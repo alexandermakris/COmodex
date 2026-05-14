@@ -222,6 +222,285 @@ export const ACHIEVEMENTS = [
     icon: '🔬',
     check: s => (s.researchHints?.length ?? 0) >= 20,
   }),
+
+  // ── trade quality ─────────────────────────────────────────────────────────
+  ach({
+    id: 'tenbagger',
+    category: 'trading',
+    title: 'Tenbagger',
+    desc: 'Close a trade for +1000% on starting size.',
+    icon: '🎯',
+    check: s => (s.closedTrades || []).some(t => (t.pnlPct || 0) >= 10),
+  }),
+  ach({
+    id: 'perfect_setup',
+    category: 'trading',
+    title: 'Perfect Setup',
+    desc: 'Win on a high-conviction thesis (grade A).',
+    icon: '🅰️',
+    check: s => (s.closedTrades || []).some(t => t.pnl > 0 && t.thesisGrade === 'A'),
+  }),
+  ach({
+    id: 'patient_hand',
+    category: 'trading',
+    title: 'The Patient Hand',
+    desc: 'Hold a profitable position for 30+ days.',
+    icon: '⏳',
+    check: s => (s.closedTrades || []).some(t => t.pnl > 0 && (t.exitDay - t.openedDay) >= 30),
+  }),
+  ach({
+    id: 'in_and_out',
+    category: 'trading',
+    title: 'In and Out',
+    desc: 'Open and close a profitable trade on the same day.',
+    icon: '⚡',
+    check: s => (s.closedTrades || []).some(t => t.pnl > 0 && t.exitDay === t.openedDay),
+  }),
+  ach({
+    id: 'three_in_row',
+    category: 'trading',
+    title: 'Three in a Row',
+    desc: 'Close 3 consecutive winning trades.',
+    icon: '🎲',
+    check: s => (s.personalBests?.longestWinStreak ?? 0) >= 3,
+  }),
+  ach({
+    id: 'short_seller',
+    category: 'trading',
+    title: 'Sell First',
+    desc: 'Profit from a short position.',
+    icon: '↘️',
+    check: s => (s.closedTrades || []).some(t => t.pnl > 0 && (t.direction === 'short' || t.side === 'short')),
+  }),
+  ach({
+    id: 'commodity_diversifier',
+    category: 'trading',
+    title: 'Generalist',
+    desc: 'Close profitable trades in 5 different commodities.',
+    icon: '🧭',
+    check: s => {
+      const wins = (s.closedTrades || []).filter(t => t.pnl > 0)
+      const commoditySet = new Set(wins.map(t => t.commodityId))
+      return commoditySet.size >= 5
+    },
+  }),
+  ach({
+    id: 'specialist',
+    category: 'trading',
+    title: 'Specialist',
+    desc: 'Hit 80%+ mastery on a single commodity.',
+    icon: '🎓',
+    check: s => Object.values(s.commodityMastery || {}).some(v => (v || 0) >= 80),
+  }),
+
+  // ── risk discipline ───────────────────────────────────────────────────────
+  ach({
+    id: 'survivor',
+    category: 'trading',
+    title: 'The Survivor',
+    desc: 'Recover to a new equity peak after a 20%+ drawdown.',
+    icon: '🛡️',
+    check: s => {
+      const peak = s.peakEquity || 50_000
+      const current = (s.cash || 0) + (s.positions || []).reduce((sum, p) => sum + (p.notional || 0), 0)
+      const lowestDrawdown = (s.dailyPnLHistory || []).reduce((min, d) => Math.min(min, d.equity || peak), peak)
+      return peak > 0 && (peak - lowestDrawdown) / peak >= 0.20 && current >= peak
+    },
+  }),
+  ach({
+    id: 'iron_stop',
+    category: 'trading',
+    title: 'The Iron Stop',
+    desc: 'Use stop-losses on 50 consecutive trades.',
+    icon: '🪨',
+    check: s => (s.closedTrades || []).slice(-50).every(t => t.hadStop),
+  }),
+  ach({
+    id: 'clean_audit',
+    category: 'trading',
+    title: 'Cleared the Audit',
+    desc: 'Reach 60 days played with no compliance flags.',
+    icon: '✔️',
+    check: s => (s.daysPlayed || 0) >= 60 && (s.flags?.complianceWarning || 0) === 0,
+  }),
+  ach({
+    id: 'no_revenge',
+    category: 'trading',
+    title: 'Walked Away',
+    desc: 'Honour 10 stop-losses without re-entering on the same day.',
+    icon: '🚪',
+    check: s => (s.stopLossHonoured || 0) >= 10,
+  }),
+
+  // ── knowledge / mastery ───────────────────────────────────────────────────
+  ach({
+    id: 'polyglot',
+    category: 'knowledge',
+    title: 'Polyglot',
+    desc: 'Trade in 3 different cities across one career.',
+    icon: '🌍',
+    check: s => (s.careerTimeline || []).filter(e => e.type === 'city_move').length >= 2,
+  }),
+  ach({
+    id: 'regime_caller',
+    category: 'knowledge',
+    title: 'The Regime Caller',
+    desc: 'Correctly forecast 3 weekly regimes in a row.',
+    icon: '🔮',
+    check: s => (s.weeklyForecasts || []).slice(-3).every(f => f.correct === true),
+  }),
+  ach({
+    id: 'mastery_three',
+    category: 'knowledge',
+    title: 'Triple Threat',
+    desc: '60%+ mastery on 3 different commodities.',
+    icon: '🧠',
+    check: s => Object.values(s.commodityMastery || {}).filter(v => (v || 0) >= 60).length >= 3,
+  }),
+  ach({
+    id: 'weather_trader',
+    category: 'knowledge',
+    title: 'Weather Trader',
+    desc: 'Win 5 trades positioned around weather catalysts.',
+    icon: '🌪️',
+    check: s => (s.closedTrades || []).filter(t => t.pnl > 0 && t.catalystType === 'weather').length >= 5,
+  }),
+  ach({
+    id: 'macro_whisperer',
+    category: 'knowledge',
+    title: 'Macro Whisperer',
+    desc: 'Win a trade positioned ahead of a CPI print.',
+    icon: '📊',
+    check: s => (s.closedTrades || []).some(t => t.pnl > 0 && t.catalystType === 'cpi'),
+  }),
+
+  // ── career milestones ─────────────────────────────────────────────────────
+  ach({
+    id: 'first_promotion',
+    category: 'career',
+    title: 'Promoted',
+    desc: 'Earn your first promotion.',
+    icon: '⬆️',
+    check: s => ['graduate','analyst','junior','trader','senior','vp','partner'].includes(s.rank),
+  }),
+  ach({
+    id: 'made_senior',
+    category: 'career',
+    title: 'Senior Trader',
+    desc: 'Reach Senior Trader rank without bankruptcy.',
+    icon: '⭐',
+    check: s => ['senior','vp','partner'].includes(s.rank) && !s.bankrupt,
+  }),
+  ach({
+    id: 'made_partner',
+    category: 'career',
+    title: 'Partner',
+    desc: 'Reach Partner rank.',
+    icon: '🏆',
+    check: s => s.rank === 'partner',
+  }),
+  ach({
+    id: 'cross_city_tour',
+    category: 'career',
+    title: 'Cross-City Tour',
+    desc: 'Work in 4 different cities across one career.',
+    icon: '✈️',
+    check: s => {
+      const cities = new Set((s.careerTimeline || []).filter(e => e.type === 'city_move' || e.type === 'rank_promotion').map(e => e.cityId))
+      cities.add(s.cityId)
+      return cities.size >= 4
+    },
+  }),
+  ach({
+    id: 'pyrrhic',
+    category: 'career',
+    title: 'Pyrrhic Climb',
+    desc: 'Reach Senior or above after at least one bankruptcy.',
+    icon: '⚒️',
+    check: s => ['senior','vp','partner'].includes(s.rank) && (s.bankruptcyCount || 0) >= 1,
+  }),
+  ach({
+    id: 'quick_climb',
+    category: 'career',
+    title: 'The Quick Climb',
+    desc: 'Reach Trader rank in under 100 days played.',
+    icon: '🚀',
+    check: s => ['trader','senior','vp','partner'].includes(s.rank) && (s.daysPlayed || 0) < 100,
+  }),
+  ach({
+    id: 'founder',
+    category: 'career',
+    title: 'Founder',
+    desc: 'Found your own firm during a career run.',
+    icon: '🏛️',
+    check: s => !!s.foundedFirm,
+  }),
+  ach({
+    id: 'quiet_retirement',
+    category: 'career',
+    title: 'Quiet Retirement',
+    desc: 'Retire with $5m+ in realized P&L.',
+    icon: '🎩',
+    check: s => s.retired && ((s.totalRealizedPnL || 0) >= 5_000_000),
+  }),
+
+  // ── society / social ──────────────────────────────────────────────────────
+  ach({
+    id: 'league_founder',
+    category: 'relationships',
+    title: 'League Founder',
+    desc: 'Create your first league.',
+    icon: '🏁',
+    check: s => (s.leaguesCreated || 0) >= 1,
+  }),
+  ach({
+    id: 'cup_defender',
+    category: 'relationships',
+    title: 'Cup Defender',
+    desc: 'Win a league.',
+    icon: '🥇',
+    check: s => (s.leaguesWon || 0) >= 1,
+  }),
+  ach({
+    id: 'comp_streak_4',
+    category: 'relationships',
+    title: 'The Streak',
+    desc: 'Enter a competition for 4 consecutive weeks.',
+    icon: '📅',
+    check: s => (s.competitionStreak || 0) >= 4,
+  }),
+  ach({
+    id: 'comp_top_10',
+    category: 'relationships',
+    title: 'Top Finisher',
+    desc: 'Place top 10% in any competition.',
+    icon: '🎖️',
+    check: s => (s.competitionTopFinishes || 0) >= 1,
+  }),
+  ach({
+    id: 'recruiter',
+    category: 'relationships',
+    title: 'The Recruiter',
+    desc: 'Three friends join the platform via your invite link.',
+    icon: '🤝',
+    check: s => (s.referralsSuccessful || 0) >= 3,
+  }),
+  ach({
+    id: 'mission_streak_7',
+    category: 'relationships',
+    title: 'Week of Discipline',
+    desc: 'Complete a daily mission 7 days in a row.',
+    icon: '🔥',
+    check: s => (s.bestMissionStreak || 0) >= 7,
+  }),
+  ach({
+    id: 'mission_streak_30',
+    category: 'relationships',
+    title: 'Month of Discipline',
+    desc: 'Complete a daily mission 30 days in a row.',
+    icon: '🌟',
+    check: s => (s.bestMissionStreak || 0) >= 30,
+  }),
 ]
 
 /**

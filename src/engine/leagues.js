@@ -87,6 +87,7 @@ export function signScore(payload, leagueId) {
 const DEFAULT_OPTIONS = {
   maxPlayers: 25,
   scoreVisibility: 'full', // 'full' | 'equity-only' | 'rank-only'
+  themeId: 'wildcard',
 }
 
 export function createLeague({ name, hostName, seasonYear, options }) {
@@ -119,6 +120,7 @@ export function createLeague({ name, hostName, seasonYear, options }) {
     hostName,
     hostMemberId: hostMember.id,
     seasonYear: year,
+    themeId: opts.themeId,
     createdAt,
     options: opts,
     members: [hostMember],
@@ -135,6 +137,7 @@ function inviteSliceFromLeague(league) {
     name: league.name,
     hostName: league.hostName,
     seasonYear: league.seasonYear,
+    themeId: league.themeId || league.options?.themeId || 'wildcard',
     options: league.options,
     createdAt: league.createdAt,
   }
@@ -183,13 +186,15 @@ export function parseInviteUrl(input) {
 }
 
 function normalizeInvite(raw) {
+  const options = { ...DEFAULT_OPTIONS, ...(raw.options || {}) }
   return {
     id: raw.id,
     inviteCode: raw.inviteCode || '',
     name: raw.name,
     hostName: raw.hostName || 'Host',
     seasonYear: Number(raw.seasonYear) || new Date().getFullYear(),
-    options: { ...DEFAULT_OPTIONS, ...(raw.options || {}) },
+    themeId: raw.themeId || options.themeId || 'wildcard',
+    options,
     createdAt: raw.createdAt || Date.now(),
   }
 }
@@ -205,6 +210,7 @@ export function leagueFromInvite(invite, joinerName) {
     hostName: invite.hostName,
     hostMemberId: null, // host's local member id is not known on join
     seasonYear: invite.seasonYear,
+    themeId: invite.themeId || invite.options?.themeId || 'wildcard',
     createdAt: invite.createdAt,
     options: invite.options,
     members: [{

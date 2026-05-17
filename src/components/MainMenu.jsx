@@ -6,6 +6,7 @@
 import React from 'react'
 import CharacterAvatar from './shared/CharacterAvatar.jsx'
 import { useAuth } from '../state/authContext.jsx'
+import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
 
 export default function MainMenu({
   profile,
@@ -15,6 +16,8 @@ export default function MainMenu({
   onCompetitions,
 }) {
   const { user, signOut } = useAuth()
+  const competitionsLifetime = loadLifetimeMeta()
+  const badgeCount = unlockedBadgeIds(competitionsLifetime).length
   return (
     <div className="min-h-screen flex flex-col items-center p-6 bg-bg-primary">
       {/* Title */}
@@ -46,6 +49,12 @@ export default function MainMenu({
             </div>
             <div className="text-[10px] text-[#8899AA] tracking-wider uppercase">
               {profile.traderType || 'Trader'} · OVR {profile.overallRating || '—'}
+              {badgeCount > 0 && (
+                <>
+                  <span className="mx-1.5 text-[#2D3748]">·</span>
+                  <span className="text-[#C8A84B]">{badgeCount}/8 badges</span>
+                </>
+              )}
             </div>
           </div>
           <div className="text-[10px] text-[#8899AA] group-hover:text-[#C8A84B] transition-colors ml-2">Edit</div>

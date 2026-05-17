@@ -6,6 +6,7 @@ import {
   loadCompetitionMeta,
   loadCompetitionCareer,
 } from './competitionState.js'
+import { computeBadges, loadLifetimeMeta } from './competitionMeta.js'
 
 function formatDate(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
@@ -17,7 +18,7 @@ function StatusChip({ status }) {
   return <span className="text-[10px] uppercase tracking-widest text-emerald-400">Live</span>
 }
 
-export default function CompetitionList({ onExit, onOpen }) {
+export default function CompetitionList({ onExit, onOpen, lifetime }) {
   const now = new Date()
 
   const items = useMemo(() => {
@@ -28,6 +29,10 @@ export default function CompetitionList({ onExit, onOpen }) {
       return { scenario: s, status, meta, joined: !!career }
     })
   }, [])
+
+  const effectiveLifetime = lifetime || loadLifetimeMeta()
+  const badges = useMemo(() => computeBadges(effectiveLifetime), [effectiveLifetime])
+  const unlockedCount = badges.filter(b => b.unlocked).length
 
   return (
     <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC]">
@@ -58,6 +63,43 @@ export default function CompetitionList({ onExit, onOpen }) {
           <p className="text-[#A0AEC0] text-sm max-w-md mx-auto">
             Short, themed contests open to everyone. Fresh $50k. Fixed seed. Different rules each format — pick your fight.
           </p>
+        </motion.div>
+
+        {/* Lifetime badge row */}
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-[#0D1220] border border-[#2D3748] rounded-2xl p-4 mb-6"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#C8A84B]/60">Lifetime</div>
+            <div className="flex items-center gap-3 text-[11px] text-[#8899AA]">
+              <span><span className="text-white font-semibold">{effectiveLifetime.entered}</span> entered</span>
+              <span className="text-[#2D3748]">·</span>
+              <span><span className="text-emerald-300 font-semibold">{effectiveLifetime.won}</span> won</span>
+              <span className="text-[#2D3748]">·</span>
+              <span><span className="text-[#C8A84B] font-semibold">{effectiveLifetime.streak}</span>w streak</span>
+              <span className="text-[#2D3748]">·</span>
+              <span><span className="text-white font-semibold">{unlockedCount}</span>/8 badges</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {badges.map(b => (
+              <div
+                key={b.id}
+                title={`${b.label} — ${b.description}`}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] ${
+                  b.unlocked
+                    ? 'border-[#C8A84B]/50 bg-[#C8A84B]/10 text-[#C8A84B]'
+                    : 'border-[#1C2333] bg-transparent text-[#5A6878]'
+                }`}
+              >
+                <span className="text-base leading-none">{b.icon}</span>
+                <span className="font-medium">{b.label}</span>
+              </div>
+            ))}
+          </div>
         </motion.div>
 
         <div className="space-y-3">

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { StoreProvider, useStore, totalEquity } from '../../state/store.jsx'
 import DailyLoop from '../../components/DailyLoop.jsx'
+import BreakingNews from '../../components/BreakingNews.jsx'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from './scenarios/index.js'
 import {
@@ -104,6 +105,13 @@ function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
           Bottom 10% eliminated at the end of each day. Stay above the line.
         </div>
       )}
+
+      {scenario.format === 'time-travel' && (
+        <div className="px-4 py-1.5 bg-sky-500/5 border-t border-sky-400/20 text-[11px] text-sky-300/90 text-center">
+          <span className="font-semibold tracking-wider uppercase mr-2">Time Travel</span>
+          Real headlines fire on the real days. Trade history as it actually played out.
+        </div>
+      )}
     </div>
   )
 }
@@ -146,10 +154,12 @@ function DateLockOverlay({ onClose, scenario }) {
 // ─── Inner view (lives inside StoreProvider) ──────────────────────────────────
 
 function CompetitionGameInner({ scenario, onExit, onFinish }) {
-  const { state } = useStore()
+  const { state, dispatch } = useStore()
   const [showDateLock, setShowDateLock] = useState(false)
   const [meta, setMeta] = useState(() => loadCompetitionMeta(scenario.id))
+  const [breakingHistoricalEvent, setBreakingHistoricalEvent] = useState(null)
   const prevDayRef = useRef(state.dayIndex)
+  const firedEventDaysRef = useRef(new Set(meta.firedHistoricalDays || []))
   const saveTimerRef = useRef(null)
 
   const dayInComp = Math.max(0, state.dayIndex - COMPETITION_START_DAY)
@@ -209,6 +219,41 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
     }
   }, [])
 
+  // Time Travel: fire the historical headline + apply its price impact on the
+  // matching day. Once-per-day, tracked in meta so refreshes don't re-fire.
+  useEffect(() => {
+    if (scenario.format !== 'time-travel') return
+    if (!scenario.historicalEvents?.length) return
+    if (dayInComp < 1) return
+    const todays = scenario.historicalEvents.filter(e => e.day === dayInComp)
+    if (todays.length === 0) return
+    const ev = todays[0]
+    if (firedEventDaysRef.current.has(dayInComp)) return
+    firedEventDaysRef.current.add(dayInComp)
+
+    dispatch({
+      type: 'APPLY_EVENT',
+      result: {
+        priceImpact: { [ev.commodityId]: ev.priceImpact || 0 },
+        log: `${ev.title} — ${ev.description}`,
+      },
+      source: `time-travel-${scenario.id}-day${dayInComp}`,
+    })
+    setBreakingHistoricalEvent({
+      title: ev.title,
+      headline: ev.description,
+      category: Math.abs(ev.priceImpact || 0) >= 0.2 ? 'extreme' : 'major',
+      educational: ev.educational,
+    })
+
+    const updated = {
+      ...meta,
+      firedHistoricalDays: Array.from(firedEventDaysRef.current),
+    }
+    setMeta(updated)
+    saveCompetitionMeta(scenario.id, updated)
+  }, [dayInComp, scenario.id])
+
   return (
     <div className="relative min-h-screen bg-[#0A0E1A]">
       <ScenarioBanner
@@ -223,6 +268,13 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
           <DateLockOverlay scenario={scenario} onClose={() => setShowDateLock(false)} />
         )}
       </AnimatePresence>
+
+      {breakingHistoricalEvent && (
+        <BreakingNews
+          event={breakingHistoricalEvent}
+          onDismiss={() => setBreakingHistoricalEvent(null)}
+        />
+      )}
 
       <DailyLoop onExit={onExit} />
     </div>

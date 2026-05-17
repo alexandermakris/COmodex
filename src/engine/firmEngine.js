@@ -19,6 +19,15 @@ export const NEWS_REACTION_WINDOW_MS = 10_000
 import { RIVAL_TEMPLATES, rivalById } from '../data/rivalFirms.js'
 import { rollRivalMove } from '../modes/tycoon/rivals.js'
 import { rollIncident, applyIncidentOutcome, incidentById } from '../modes/tycoon/incidents.js'
+import {
+  LP_CATALOG,
+  lpById,
+  activeLps,
+  totalLpCapital,
+  rollRedemptionLetter,
+  rollNewLpOffer,
+} from '../modes/tycoon/lps.js'
+import { incidentDamageMultiplier } from '../modes/tycoon/difficulty.js'
 
 // Tunable probabilities for rival moves + incidents during an offline window.
 // Both scale with elapsed minutes, capped so a 24h gap doesn't spew events.
@@ -176,6 +185,17 @@ export function createFirm({ founderProfile, firmName }) {
     pendingIncident: null,     // an incident card waiting on a player decision
     pendingRecap: null,        // story payload shown on the return screen
     runHistory: [],
+    // Cap table — named LPs with $ allocations. AUM = sum(lps) + retained.
+    // Starts empty; strategies in FoundingCinematic seed opening LPs.
+    lps: [],                   // [{ id, allocation, joinedAt }]
+    redeemedLpIds: [],         // LPs who've left — can't re-offer
+    declinedLpIds: [],         // offers the player passed on — cooldown 1 day
+    warnedLpIds: [],           // LPs who've already issued a redemption letter
+    pendingLpLetter: null,     // { kind: 'redemption'|'offer', lpId, drawdown? }
+    peakAum: 50_000,           // high-water mark for drawdown calc
+    crossedAumTiers: [],       // year-end letter tiers already fired
+    unlockedOfficeKeys: ['london'], // AUM-gated unlock memory
+    pendingOfficeUnlock: null, // { key, firedAt } — letter card to accept
   }
 }
 
@@ -190,6 +210,15 @@ export function migrateFirm(state) {
     rivalMoves: state.rivalMoves ?? [],
     pendingIncident: state.pendingIncident ?? null,
     pendingRecap: state.pendingRecap ?? null,
+    lps: state.lps ?? [],
+    redeemedLpIds: state.redeemedLpIds ?? [],
+    declinedLpIds: state.declinedLpIds ?? [],
+    warnedLpIds: state.warnedLpIds ?? [],
+    pendingLpLetter: state.pendingLpLetter ?? null,
+    peakAum: state.peakAum ?? state.aum ?? 0,
+    crossedAumTiers: state.crossedAumTiers ?? [],
+    unlockedOfficeKeys: state.unlockedOfficeKeys ?? (state.offices || []).map(o => o.key),
+    pendingOfficeUnlock: state.pendingOfficeUnlock ?? null,
   }
 }
 
@@ -557,6 +586,7 @@ export function applyElapsed(state, secondsElapsed) {
     ...withRivals,
     cash: +(withRivals.cash + net).toFixed(2),
     aum:  newAum,
+    peakAum: Math.max(withRivals.peakAum || 0, newAum),
     totalRevenue:  +(withRivals.totalRevenue  + revenue).toFixed(2),
     totalSalaries: +(withRivals.totalSalaries + salaries).toFixed(2),
     aumHistory: history,
@@ -576,7 +606,9 @@ export function applyElapsed(state, secondsElapsed) {
     })
   }
 
-  return next
+  // LP letter check runs every tick — drawdown letters fire immediately,
+  // offer letters roll at low cadence inside checkLpLetters.
+  return checkLpLetters(next)
 }
 
 // Independent Bernoulli trials at rate `expected`, returned as integer count.
@@ -639,6 +671,169 @@ function buildRecap({ stateBefore, stateAfter, seconds, newMoves, beforeAum }) {
     biggestCost,
     rivalMove,
   }
+}
+
+// ── LP letters / cap-table actions ──────────────────────────────────────────
+
+// Add a new LP allocation to the cap table — used by FoundingCinematic to
+// seed opening LPs, and by acceptLpOffer when the player accepts a letter.
+export function addLp(state, lpId, allocationOverride = null) {
+  const def = lpById(lpId)
+  if (!def) return state
+  if ((state.lps || []).some(l => l.id === lpId)) return state
+  const allocation = allocationOverride ?? def.allocation
+  return {
+    ...state,
+    aum: +(state.aum + allocation).toFixed(2),
+    cash: +(state.cash + allocation).toFixed(2),
+    peakAum: Math.max(state.peakAum || 0, state.aum + allocation),
+    lps: [...(state.lps || []), { id: lpId, allocation, joinedAt: Date.now() }],
+    redeemedLpIds: (state.redeemedLpIds || []).filter(id => id !== lpId),
+    declinedLpIds: (state.declinedLpIds || []).filter(id => id !== lpId),
+  }
+}
+
+// Remove an LP from the cap table at a haircut percentage (0 = full payout,
+// 0.5 = they only pull half). Records them in redeemedLpIds so we never
+// re-offer.
+function removeLp(state, lpId, haircut = 0) {
+  const slot = (state.lps || []).find(l => l.id === lpId)
+  if (!slot) return state
+  const withdrawn = slot.allocation * (1 - haircut)
+  return {
+    ...state,
+    aum: +(state.aum - withdrawn).toFixed(2),
+    cash: +(state.cash - withdrawn).toFixed(2),
+    lps: (state.lps || []).filter(l => l.id !== lpId),
+    redeemedLpIds: [...(state.redeemedLpIds || []), lpId],
+    warnedLpIds: (state.warnedLpIds || []).filter(id => id !== lpId),
+  }
+}
+
+// Player response to a pending letter. choiceKey is one of:
+//   redemption → 'accept' | 'negotiate' | 'fight'
+//   offer      → 'accept' | 'decline'
+export function resolveLpLetter(state, choiceKey) {
+  const letter = state.pendingLpLetter
+  if (!letter) return state
+  const def = lpById(letter.lpId)
+  if (!def) return { ...state, pendingLpLetter: null }
+
+  if (letter.kind === 'redemption') {
+    if (choiceKey === 'accept') {
+      // Full redemption. Clean. Small prestige bump for paying on demand.
+      const next = removeLp(state, letter.lpId, 0)
+      return {
+        ...next,
+        prestige: (next.prestige || 0) + 2,
+        pendingLpLetter: null,
+        rivalMoves: appendStreetMove(next, `${def.name} redeemed their allocation.`, def.accent),
+      }
+    }
+    if (choiceKey === 'negotiate') {
+      // 50% redemption. They stay on at half size. Costs prestige.
+      const slot = (state.lps || []).find(l => l.id === letter.lpId)
+      if (!slot) return { ...state, pendingLpLetter: null }
+      const reduced = Math.round(slot.allocation * 0.5)
+      const withdrawn = slot.allocation - reduced
+      return {
+        ...state,
+        aum: +(state.aum - withdrawn).toFixed(2),
+        cash: +(state.cash - withdrawn).toFixed(2),
+        lps: (state.lps || []).map(l => l.id === letter.lpId ? { ...l, allocation: reduced } : l),
+        warnedLpIds: [...new Set([...(state.warnedLpIds || []), letter.lpId])],
+        prestige: (state.prestige || 0) - 1,
+        pendingLpLetter: null,
+        rivalMoves: appendStreetMove(state, `${def.name} cut their allocation in half.`, def.accent),
+      }
+    }
+    if (choiceKey === 'fight') {
+      // Invoke gate clause. LP stays full but you take a prestige hit and
+      // risk a follow-on letter from another LP next checkup.
+      return {
+        ...state,
+        warnedLpIds: [...new Set([...(state.warnedLpIds || []), letter.lpId])],
+        prestige: (state.prestige || 0) - 6,
+        pendingLpLetter: null,
+        rivalMoves: appendStreetMove(state, `${def.name} was gated. The street noticed.`, '#FC8181'),
+      }
+    }
+  }
+
+  if (letter.kind === 'offer') {
+    if (choiceKey === 'accept') {
+      const next = addLp(state, letter.lpId)
+      return {
+        ...next,
+        pendingLpLetter: null,
+        rivalMoves: appendStreetMove(next, `${def.name} joined the cap table.`, def.accent),
+      }
+    }
+    if (choiceKey === 'decline') {
+      return {
+        ...state,
+        declinedLpIds: [...new Set([...(state.declinedLpIds || []), letter.lpId])],
+        pendingLpLetter: null,
+      }
+    }
+  }
+  return { ...state, pendingLpLetter: null }
+}
+
+// Push a one-line move into the event-log feed. Shared by LP + office events.
+function appendStreetMove(state, text, accent = '#C8A84B') {
+  return [
+    ...(state.rivalMoves || []),
+    {
+      id: `lp-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+      rivalId: null,
+      rivalName: 'Cap table',
+      rivalAccent: accent,
+      kind: 'lp',
+      text,
+      t: Date.now(),
+    },
+  ].slice(-24)
+}
+
+// Debug-only — knocks AUM down by `pct` so the player can step through a
+// redemption letter without waiting on a market event. Runs the letter
+// check inline so the card appears immediately rather than on the next tick.
+export function debugTriggerDrawdown(state, pct = 0.15) {
+  const drop = state.aum * pct
+  const dropped = {
+    ...state,
+    aum: +(state.aum - drop).toFixed(2),
+    cash: +(state.cash - drop).toFixed(2),
+  }
+  return checkLpLetters(dropped)
+}
+
+// Called after every tick to surface a pending letter if one is warranted.
+// Only one letter at a time so the player never sees a stack of cards.
+function checkLpLetters(state) {
+  if (state.pendingLpLetter) return state
+  const redeemingId = rollRedemptionLetter(state)
+  if (redeemingId) {
+    const peak = state.peakAum || state.aum || 1
+    const drawdown = Math.max(0, (peak - state.aum) / peak)
+    return {
+      ...state,
+      pendingLpLetter: { kind: 'redemption', lpId: redeemingId, drawdown, firedAt: Date.now() },
+    }
+  }
+  // Lower-cadence offer rolls — only ~1 in 8 ticks even when eligible, so the
+  // player isn't drowning in offer letters as prestige climbs.
+  if (Math.random() < 0.12) {
+    const offeredId = rollNewLpOffer(state)
+    if (offeredId) {
+      return {
+        ...state,
+        pendingLpLetter: { kind: 'offer', lpId: offeredId, firedAt: Date.now() },
+      }
+    }
+  }
+  return state
 }
 
 // ── Incident resolution / debug ────────────────────────────────────────────

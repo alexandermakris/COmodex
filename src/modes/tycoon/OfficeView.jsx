@@ -21,8 +21,12 @@ import {
   applyReaction,
   resolveIncident,
   debugTriggerIncident,
+  debugTriggerDrawdown,
+  resolveLpLetter,
   NEWS_REACTION_WINDOW_MS,
 } from '../../engine/firmEngine.js'
+import LPPanel from './LPPanel.jsx'
+import LPLetter from './LPLetter.jsx'
 import { incidentById } from './incidents.js'
 import { IncidentCard } from './ReturnScreen.jsx'
 import { OFFICE_CATALOG, officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
@@ -74,6 +78,7 @@ export default function OfficeView({ state, setState, onExit }) {
   const [showHire, setShowHire] = useState(false)   // hire roster modal
   const [confirmFire, setConfirmFire] = useState(null) // trader pending fire confirmation
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [showLPs, setShowLPs] = useState(false)
   const [selectedTraderId, setSelectedTraderId] = useState(null)  // expanded desk
   const crossedRef = useRef(new Set(state.crossedMilestones || []))
   const particleIdRef = useRef(0)
@@ -110,6 +115,14 @@ export default function OfficeView({ state, setState, onExit }) {
   }
   const doDebugIncident = () => {
     const next = debugTriggerIncident(state)
+    setState(next); saveFirm(next)
+  }
+  const doDebugDrawdown = () => {
+    const next = debugTriggerDrawdown(state, 0.15)
+    setState(next); saveFirm(next)
+  }
+  const doResolveLp = (choiceKey) => {
+    const next = resolveLpLetter(state, choiceKey)
     setState(next); saveFirm(next)
   }
 
@@ -240,14 +253,30 @@ export default function OfficeView({ state, setState, onExit }) {
           <div className="flex items-center gap-3">
             <PrestigeBadge value={state.prestige || 0} />
             {import.meta.env.DEV && (
-              <button
-                onClick={doDebugIncident}
-                className="text-[10px] px-2 py-1 rounded-md border border-[#FC8181]/40 text-[#FC8181]/80 hover:bg-[#FC8181]/10"
-                title="Dev: trigger a scandal incident"
-              >
-                🐞 incident
-              </button>
+              <>
+                <button
+                  onClick={doDebugIncident}
+                  className="text-[10px] px-2 py-1 rounded-md border border-[#FC8181]/40 text-[#FC8181]/80 hover:bg-[#FC8181]/10"
+                  title="Dev: trigger a scandal incident"
+                >
+                  🐞 incident
+                </button>
+                <button
+                  onClick={doDebugDrawdown}
+                  className="text-[10px] px-2 py-1 rounded-md border border-[#F2C75A]/40 text-[#F2C75A]/80 hover:bg-[#F2C75A]/10"
+                  title="Dev: drop AUM by 15% to trigger an LP redemption letter"
+                >
+                  🐞 drawdown
+                </button>
+              </>
             )}
+            <button
+              onClick={() => setShowLPs(true)}
+              className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
+              title="View the cap table"
+            >
+              📜 LPs · {(state.lps || []).length}
+            </button>
             <button
               onClick={() => setShowLeaderboard(true)}
               className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
@@ -535,6 +564,24 @@ export default function OfficeView({ state, setState, onExit }) {
       <AnimatePresence>
         {showLeaderboard && (
           <Leaderboard state={state} onClose={() => setShowLeaderboard(false)} />
+        )}
+      </AnimatePresence>
+
+      {/* Cap-table overlay */}
+      <AnimatePresence>
+        {showLPs && (
+          <LPPanel state={state} onClose={() => setShowLPs(false)} />
+        )}
+      </AnimatePresence>
+
+      {/* LP letter — fires on drawdown crossings + new-LP offers */}
+      <AnimatePresence>
+        {state.pendingLpLetter && (
+          <LPLetter
+            letter={state.pendingLpLetter}
+            state={state}
+            onChoose={doResolveLp}
+          />
         )}
       </AnimatePresence>
 

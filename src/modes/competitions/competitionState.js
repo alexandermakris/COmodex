@@ -272,16 +272,21 @@ export function simulatedEntrantEquities(scenario, dayInComp) {
 }
 
 // Build a synthetic leaderboard including the player at the right position.
+// Inverse Week sorts ascending — lowest equity wins. Equity is floored at 0 to
+// match the format's $0 floor rule.
 export function competitionLeaderboard(scenario, playerEquity, dayInComp, playerName) {
   const others = simulatedEntrantEquities(scenario, Math.max(1, dayInComp))
   const rng = mulberry32((scenario.seed + 4242) >>> 0)
+  const inverse = scenario.format === 'inverse-week'
+  const clamp = (v) => inverse ? Math.max(0, Math.round(v)) : Math.round(v)
   const all = others.map((eq, i) => ({
     name: fakeName(rng, i),
-    equity: Math.round(eq),
+    equity: clamp(eq),
     isPlayer: false,
   }))
-  all.push({ name: playerName || 'You', equity: Math.round(playerEquity), isPlayer: true })
-  all.sort((a, b) => b.equity - a.equity)
+  all.push({ name: playerName || 'You', equity: clamp(playerEquity), isPlayer: true })
+  if (inverse) all.sort((a, b) => a.equity - b.equity)
+  else all.sort((a, b) => b.equity - a.equity)
   return all.map((m, i) => ({ ...m, position: i + 1, total: all.length }))
 }
 

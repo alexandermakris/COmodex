@@ -4,13 +4,17 @@ import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from './scenarios/index.js'
 import { competitionLeaderboard, loadCompetitionCareer } from './competitionState.js'
 
-function buildShareString(scenario, finalEquity, position, total, eliminated, eliminatedAtDay) {
+function buildShareString(scenario, finalEquity, position, total, meta) {
   const sign = finalEquity >= 50_000 ? '+' : ''
   const pnl = finalEquity - 50_000
-  if (eliminated) {
-    return `COmodex · ${scenario.title} (${FORMAT_LABEL[scenario.format]}) · Eliminated Day ${eliminatedAtDay} · Final equity ${fmtUSD(finalEquity, { decimals: 0 })} (${sign}${fmtUSD(pnl, { decimals: 0 })})`
+  const tag = FORMAT_LABEL[scenario.format]
+  if (meta.eliminated) {
+    return `COmodex · ${scenario.title} (${tag}) · Eliminated Day ${meta.eliminatedAtDay} · Final equity ${fmtUSD(finalEquity, { decimals: 0 })} (${sign}${fmtUSD(pnl, { decimals: 0 })})`
   }
-  return `COmodex · ${scenario.title} (${FORMAT_LABEL[scenario.format]}) · Finished #${position}/${total} · Final equity ${fmtUSD(finalEquity, { decimals: 0 })} (${sign}${fmtUSD(pnl, { decimals: 0 })})`
+  if (meta.speedrunWin) {
+    return `COmodex · ${scenario.title} (${tag}) · Hit target on Day ${meta.speedrunDay} · Final equity ${fmtUSD(finalEquity, { decimals: 0 })}`
+  }
+  return `COmodex · ${scenario.title} (${tag}) · Finished #${position}/${total} · Final equity ${fmtUSD(finalEquity, { decimals: 0 })} (${sign}${fmtUSD(pnl, { decimals: 0 })})`
 }
 
 export default function CompetitionEnd({ scenario, meta, onBackToList }) {
@@ -31,9 +35,12 @@ export default function CompetitionEnd({ scenario, meta, onBackToList }) {
   const pnl = finalEquity - 50_000
   const pnlPct = (pnl / 50_000) * 100
   const pnlPositive = pnl >= 0
+  const inverse = scenario.format === 'inverse-week'
+  // For Inverse Week, losses help you — flip the success colour.
+  const pnlGood = inverse ? !pnlPositive : pnlPositive
 
   const handleCopy = () => {
-    const text = buildShareString(scenario, finalEquity, position, total, meta.eliminated, meta.eliminatedAtDay)
+    const text = buildShareString(scenario, finalEquity, position, total, meta)
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -82,6 +89,17 @@ export default function CompetitionEnd({ scenario, meta, onBackToList }) {
           </h1>
           <div className="text-[#8899AA] italic text-sm mb-6">{scenario.tagline}</div>
 
+          {scenario.format === 'inverse-week' && !meta.eliminated && (
+            <div className="text-[10px] uppercase tracking-[0.3em] text-fuchsia-300 mb-3">
+              Inverse format · Lowest equity wins
+            </div>
+          )}
+          {scenario.format === 'speedrun' && meta.speedrunWin && (
+            <div className="text-[10px] uppercase tracking-[0.3em] text-lime-300 mb-3">
+              Target hit · Day {meta.speedrunDay}
+            </div>
+          )}
+
           {meta.eliminated ? (
             <div className="space-y-3">
               <div className="text-rose-400 text-[10px] uppercase tracking-[0.3em]">Eliminated</div>
@@ -114,7 +132,7 @@ export default function CompetitionEnd({ scenario, meta, onBackToList }) {
                 </div>
                 <div className="ml-auto text-right">
                   <div className="text-[10px] uppercase tracking-widest text-[#8899AA] mb-0.5">P&amp;L</div>
-                  <div className={`font-mono text-2xl font-semibold ${pnlPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                  <div className={`font-mono text-2xl font-semibold ${pnlGood ? 'text-emerald-400' : 'text-red-400'}`}>
                     {pnlPositive ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
                     <span className="text-sm ml-1 opacity-70">({pnlPositive ? '+' : ''}{pnlPct.toFixed(1)}%)</span>
                   </div>

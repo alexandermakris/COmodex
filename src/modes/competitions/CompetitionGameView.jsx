@@ -18,26 +18,56 @@ import {
 
 // ─── Format middleware ────────────────────────────────────────────────────────
 // Returns a middleware fn that gates dispatches based on the scenario's format.
-// Currently only All-In has reducer-level rules — Standard and LMS rules live
-// in the day-end check below.
+// All-In: a single position for the whole contest.
+// Pairs Week: every new directional open must alternate side (long/short) so the
+// open book stays within ±1 of balance. Spreads pass through (they are pairs);
+// naked options are blocked.
 
 function buildFormatMiddleware(scenario) {
-  if (scenario.format !== 'all-in') return null
-  const tradeOpenActions = new Set([
-    'OPEN_POSITION',
-    'OPEN_SPREAD',
-    'OPEN_OPTION',
-  ])
-  return (action, state) => {
-    if (!tradeOpenActions.has(action?.type)) return action
-    const haveOpen = (state.positions || []).length > 0
-    const haveClosed = (state.closedTrades || []).length > 0
-    if (haveOpen || haveClosed) return false  // blocked: your one trade is in
-    return action
+  if (scenario.format === 'all-in') {
+    const tradeOpenActions = new Set(['OPEN_POSITION', 'OPEN_SPREAD', 'OPEN_OPTION'])
+    return (action, state) => {
+      if (!tradeOpenActions.has(action?.type)) return action
+      const haveOpen = (state.positions || []).length > 0
+      const haveClosed = (state.closedTrades || []).length > 0
+      if (haveOpen || haveClosed) return false
+      return action
+    }
   }
+
+  if (scenario.format === 'pairs-week') {
+    return (action, state) => {
+      if (action?.type === 'OPEN_OPTION') return false  // single-sided, not a pair
+      if (action?.type !== 'OPEN_POSITION') return action
+      const dir = action.payload?.direction
+      if (dir !== 'long' && dir !== 'short') return action
+      let longs = 0, shorts = 0
+      for (const p of (state.positions || [])) {
+        if (p.type === 'spread' || p.type === 'option') continue
+        if (p.direction === 'long') longs++
+        else if (p.direction === 'short') shorts++
+      }
+      const nextLongs = longs + (dir === 'long' ? 1 : 0)
+      const nextShorts = shorts + (dir === 'short' ? 1 : 0)
+      if (Math.abs(nextLongs - nextShorts) > 1) return false
+      return action
+    }
+  }
+
+  return null
 }
 
 // ─── Header ───────────────────────────────────────────────────────────────────
+
+function pairsImbalance(state) {
+  let longs = 0, shorts = 0
+  for (const p of (state.positions || [])) {
+    if (p.type === 'spread' || p.type === 'option') continue
+    if (p.direction === 'long') longs++
+    else if (p.direction === 'short') shorts++
+  }
+  return { longs, shorts, diff: longs - shorts }
+}
 
 function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
   const { state } = useStore()
@@ -49,6 +79,12 @@ function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
   const allInLocked =
     scenario.format === 'all-in' &&
     ((state.positions?.length || 0) > 0 || (state.closedTrades?.length || 0) > 0)
+  const pairs = scenario.format === 'pairs-week' ? pairsImbalance(state) : null
+  const target = scenario.speedrunTargetEquity || 100_000
+  const speedrunProgress = scenario.format === 'speedrun' ? Math.min(1, Math.max(0, (equity - initial) / (target - initial))) : null
+  const inverse = scenario.format === 'inverse-week'
+  // Inverse Week: losses help, so colour P&L green when negative.
+  const pnlGood = inverse ? !pnlPositive : pnlPositive
 
   return (
     <div className="w-full bg-[#0A0E1A] border-b border-[#C8A84B]/20 sticky top-0 z-40 shadow-2xl">
@@ -84,7 +120,7 @@ function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
             <div className="text-[11px] text-[#8899AA] uppercase tracking-widest">Equity</div>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="font-mono text-white text-base font-semibold">{fmtUSD(equity, { decimals: 0 })}</span>
-              <span className={`font-mono text-xs ${pnlPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+              <span className={`font-mono text-xs ${pnlGood ? 'text-emerald-400' : 'text-red-400'}`}>
                 {pnlPositive ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
               </span>
             </div>
@@ -110,6 +146,37 @@ function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
         <div className="px-4 py-1.5 bg-sky-500/5 border-t border-sky-400/20 text-[11px] text-sky-300/90 text-center">
           <span className="font-semibold tracking-wider uppercase mr-2">Time Travel</span>
           Real headlines fire on the real days. Trade history as it actually played out.
+        </div>
+      )}
+
+      {scenario.format === 'inverse-week' && (
+        <div className="px-4 py-1.5 bg-fuchsia-500/10 border-t border-fuchsia-400/30 text-[11px] text-fuchsia-300 text-center">
+          <span className="font-semibold tracking-wider uppercase mr-2">Inverse · Lowest wins</span>
+          P&amp;L is scored backwards. Profit pushes you down; losses pull you up. $0 floor — you can&apos;t go below.
+        </div>
+      )}
+
+      {scenario.format === 'pairs-week' && pairs && (
+        <div className={`px-4 py-1.5 border-t text-[11px] text-center ${
+          pairs.diff === 0
+            ? 'bg-indigo-500/5 border-indigo-400/20 text-indigo-300/90'
+            : 'bg-amber-500/10 border-amber-400/30 text-amber-300'
+        }`}>
+          <span className="font-semibold tracking-wider uppercase mr-2">
+            {pairs.diff === 0 ? 'Pairs · Balanced' : 'Pairs · Unpaired leg'}
+          </span>
+          {pairs.diff === 0
+            ? 'Book is paired. Either side opens the next leg.'
+            : pairs.diff > 0
+              ? 'Open longs exceed shorts. Your next opening must be a SHORT (or a spread).'
+              : 'Open shorts exceed longs. Your next opening must be a LONG (or a spread).'}
+        </div>
+      )}
+
+      {scenario.format === 'speedrun' && (
+        <div className="px-4 py-1.5 bg-lime-500/8 border-t border-lime-400/30 text-[11px] text-lime-300 text-center">
+          <span className="font-semibold tracking-wider uppercase mr-2">Speedrun · Race to {fmtUSD(target, { decimals: 0 })}</span>
+          {fmtUSD(equity, { decimals: 0 })} so far — {Math.round(speedrunProgress * 100)}% of the way. First to the target wins.
         </div>
       )}
     </div>
@@ -207,6 +274,28 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
       }
     }
   }, [state.dayIndex])
+
+  // Speedrun: end as soon as the player hits the target equity. We check on
+  // every state change (not just day rollover) so the win triggers immediately.
+  useEffect(() => {
+    if (scenario.format !== 'speedrun') return
+    if (meta.finished || meta.eliminated) return
+    const target = scenario.speedrunTargetEquity || 100_000
+    const equity = totalEquity(state)
+    if (equity >= target) {
+      const updated = {
+        ...meta,
+        finished: true,
+        speedrunWin: true,
+        speedrunDay: dayInComp,
+        finalEquity: Math.round(equity),
+        finishedAt: Date.now(),
+      }
+      setMeta(updated)
+      saveCompetitionMeta(scenario.id, updated)
+      onFinish(updated)
+    }
+  }, [state.cash, state.positions, state.prices, state.dayIndex])
 
   // Also: scenario has ended in real-time → push to finish
   useEffect(() => {

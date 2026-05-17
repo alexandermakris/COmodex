@@ -4,6 +4,9 @@ import volatilityWeek from './volatility-week.js'
 import timeTravelLehman from './time-travel-lehman.js'
 import timeTravelNickel from './time-travel-nickel.js'
 import timeTravelAramco from './time-travel-aramco.js'
+import inverseWeek from './inverse-week.js'
+import pairsWeek from './pairs-week.js'
+import speedrun from './speedrun.js'
 
 export const SCENARIOS = [
   opecWeek,
@@ -12,6 +15,9 @@ export const SCENARIOS = [
   timeTravelLehman,
   timeTravelNickel,
   timeTravelAramco,
+  inverseWeek,
+  pairsWeek,
+  speedrun,
 ]
 
 export function scenarioById(id) {

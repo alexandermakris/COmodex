@@ -21,7 +21,9 @@ import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import LeagueReveal from './LeagueReveal.jsx'
 import PowerRankings from './PowerRankings.jsx'
 import MidSeasonShock from './MidSeasonShock.jsx'
+import SeasonAwards from './SeasonAwards.jsx'
 import { midpointReached, loadShockVote } from '../../engine/leagueShocks.js'
+import { seasonEnded } from '../../engine/leagueAwards.js'
 
 function MemberAvatar({ member, isMe, profile, size = 32 }) {
   // Show the player's profile avatar for the self row; everyone else gets a styled initials disc.
@@ -263,6 +265,9 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           </div>
         </motion.div>
 
+        {/* Season-end awards — only rendered after the calendar season ends. */}
+        <SeasonAwardsSlot league={league} />
+
         {/* Mid-season shock card — only rendered after the league has hit
             its midpoint. The local player's state is the source of truth
             for "have we hit the midpoint" because all members are date-locked. */}
@@ -457,6 +462,25 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
       </AnimatePresence>
     </div>
   )
+}
+
+function SeasonAwardsSlot({ league }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      try {
+        const raw = localStorage.getItem(`commodex_league_career__${league.id}`)
+        if (!raw) return
+        const career = JSON.parse(raw)
+        if (seasonEnded(career)) setShow(true)
+      } catch {}
+    }
+    check()
+    const id = setInterval(check, 10000)
+    return () => clearInterval(id)
+  }, [league.id])
+  if (!show) return null
+  return <SeasonAwards league={league} />
 }
 
 function ShockCardSlot({ league }) {

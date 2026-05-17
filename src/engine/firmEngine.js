@@ -27,8 +27,13 @@ import {
   rollRedemptionLetter,
   rollNewLpOffer,
 } from '../modes/tycoon/lps.js'
-import { incidentDamageMultiplier } from '../modes/tycoon/difficulty.js'
+import {
+  incidentDamageMultiplier,
+  rivalAggressionMultiplier,
+  regulatorIntervalDays,
+} from '../modes/tycoon/difficulty.js'
 import { nextOfficeUnlock, unlockByKey } from '../modes/tycoon/officeUnlocks.js'
+import { YEAR_END_TIERS } from '../modes/tycoon/YearEndFirmLetter.jsx'
 
 // Tunable probabilities for rival moves + incidents during an offline window.
 // Both scale with elapsed minutes, capped so a 24h gap doesn't spew events.
@@ -200,8 +205,10 @@ export function createFirm({ founderProfile, firmName, strategy = null }) {
     pendingLpLetter: null,     // { kind: 'redemption'|'offer', lpId, drawdown? }
     peakAum: startCash,        // high-water mark for drawdown calc
     crossedAumTiers: [],       // year-end letter tiers already fired
+    pendingYearEndLetter: null, // { aum, tier, firedAt }
     unlockedOfficeKeys: ['london'], // AUM-gated unlock memory
     pendingOfficeUnlock: null, // { key, firedAt } — letter card to accept
+    lastRegulatorVisitAt: Date.now(),
   }
 
   // Seed strategy LPs onto the cap table. Each anchor LP commits 5% of
@@ -240,6 +247,8 @@ export function migrateFirm(state) {
     crossedAumTiers: state.crossedAumTiers ?? [],
     unlockedOfficeKeys: state.unlockedOfficeKeys ?? (state.offices || []).map(o => o.key),
     pendingOfficeUnlock: state.pendingOfficeUnlock ?? null,
+    pendingYearEndLetter: state.pendingYearEndLetter ?? null,
+    lastRegulatorVisitAt: state.lastRegulatorVisitAt ?? Date.now(),
   }
 }
 
@@ -458,6 +467,50 @@ function checkOfficeUnlock(state) {
   }
 }
 
+// ── Year-end firm letter ────────────────────────────────────────────────────
+// Fires on first crossing of each YEAR_END_TIERS threshold. Each tier fires
+// once and only once; crossedAumTiers gates re-firing.
+
+function checkYearEndLetter(state) {
+  if (state.pendingYearEndLetter) return state
+  const crossed = state.crossedAumTiers || []
+  for (const t of YEAR_END_TIERS) {
+    if (state.aum >= t.aum && !crossed.includes(t.aum)) {
+      return {
+        ...state,
+        pendingYearEndLetter: { aum: t.aum, firedAt: Date.now() },
+        crossedAumTiers: [...crossed, t.aum],
+      }
+    }
+  }
+  return state
+}
+
+export function dismissYearEndLetter(state) {
+  if (!state.pendingYearEndLetter) return state
+  return { ...state, pendingYearEndLetter: null }
+}
+
+// ── Regulator scheduling ───────────────────────────────────────────────────
+// At higher tiers the regulator visits on a fixed cadence. When a visit is
+// due we surface it through the existing incident system (regulator_visit
+// card already lives in incidents.js) so the player decides cooperate /
+// lawyer up / stonewall, exactly as they would for a random scandal.
+
+function checkRegulatorVisit(state) {
+  if (state.pendingIncident) return state
+  const interval = regulatorIntervalDays(state.aum || 0)
+  if (!isFinite(interval)) return state
+  const last = state.lastRegulatorVisitAt || state.foundedAt || Date.now()
+  const elapsedDays = (Date.now() - last) / 86_400_000
+  if (elapsedDays < interval) return state
+  return {
+    ...state,
+    pendingIncident: { id: 'regulator_visit', firedAt: Date.now() },
+    lastRegulatorVisitAt: Date.now(),
+  }
+}
+
 // ── Hire / fire / refresh actions ────────────────────────────────────────────
 
 // Returns { officeKey, used, slots, free } for each unlocked office.
@@ -629,10 +682,13 @@ export function applyElapsed(state, secondsElapsed) {
 
   // Narrative layer: roll for rival moves + (rarely) an incident over the
   // elapsed window. Build a recap when the gap is long enough to be a story.
+  // Rival move rate scales with tier — at colossus you have a target on you
+  // and the street hunts you more often than it ignores you.
   const elapsedMin = seconds / 60
+  const aggression = rivalAggressionMultiplier(state.aum || 0)
   const moveCount = Math.min(
     MAX_RIVAL_MOVES_PER_GAP,
-    bernoulliCount(elapsedMin * RIVAL_MOVE_PROB_PER_MINUTE),
+    bernoulliCount(elapsedMin * RIVAL_MOVE_PROB_PER_MINUTE * aggression),
   )
   const newMoves = []
   for (let i = 0; i < moveCount; i++) newMoves.push(rollRivalMove())
@@ -675,9 +731,16 @@ export function applyElapsed(state, secondsElapsed) {
   }
 
   // LP letter check runs every tick — drawdown letters fire immediately,
-  // offer letters roll at low cadence inside checkLpLetters. Office unlock
-  // check follows so a single tick can surface at most one card at a time.
-  return checkOfficeUnlock(checkLpLetters(next))
+  // offer letters roll at low cadence inside checkLpLetters. Year-end fires
+  // on tier crossings; office unlock follows; regulator visits only after
+  // nothing else is pending so the player sees one card at a time.
+  return checkRegulatorVisit(
+    checkOfficeUnlock(
+      checkYearEndLetter(
+        checkLpLetters(next),
+      ),
+    ),
+  )
 }
 
 // Independent Bernoulli trials at rate `expected`, returned as integer count.
@@ -887,7 +950,7 @@ export function debugBoostAum(state, amount = 25_000_000) {
     aum: +(state.aum + amount).toFixed(2),
     peakAum: Math.max(state.peakAum || 0, (state.aum || 0) + amount),
   }
-  return checkOfficeUnlock(next)
+  return checkOfficeUnlock(checkYearEndLetter(next))
 }
 
 // Called after every tick to surface a pending letter if one is warranted.

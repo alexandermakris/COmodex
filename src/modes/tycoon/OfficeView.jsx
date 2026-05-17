@@ -16,6 +16,7 @@ import {
   severanceFor,
   acceptOfficeUnlock,
   declineOfficeUnlock,
+  dismissYearEndLetter,
   traderRevPerSec,
   trainTrader,
   trainCostFor,
@@ -31,6 +32,7 @@ import LPPanel from './LPPanel.jsx'
 import LPLetter from './LPLetter.jsx'
 import OfficeMap from './OfficeMap.jsx'
 import OfficeLetter from './OfficeLetter.jsx'
+import YearEndFirmLetter from './YearEndFirmLetter.jsx'
 import { incidentById } from './incidents.js'
 import { IncidentCard } from './ReturnScreen.jsx'
 import { officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
@@ -108,6 +110,10 @@ export default function OfficeView({ state, setState, onExit }) {
   }
   const doDeclineOffice = () => {
     const next = declineOfficeUnlock(state)
+    setState(next); saveFirm(next)
+  }
+  const doDismissYearEnd = () => {
+    const next = dismissYearEndLetter(state)
     setState(next); saveFirm(next)
   }
   const doTrain = (traderId) => {
@@ -604,6 +610,17 @@ export default function OfficeView({ state, setState, onExit }) {
             pending={state.pendingOfficeUnlock}
             onAccept={doAcceptOffice}
             onDecline={doDeclineOffice}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Year-end firm letter — fires at AUM tier crossings */}
+      <AnimatePresence>
+        {state.pendingYearEndLetter && (
+          <YearEndFirmLetter
+            pending={state.pendingYearEndLetter}
+            state={state}
+            onDismiss={doDismissYearEnd}
           />
         )}
       </AnimatePresence>

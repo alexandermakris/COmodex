@@ -17,7 +17,7 @@ function buildShareString(scenario, finalEquity, position, total, meta) {
   return `COmodex · ${scenario.title} (${tag}) · Finished #${position}/${total} · Final equity ${fmtUSD(finalEquity, { decimals: 0 })} (${sign}${fmtUSD(pnl, { decimals: 0 })})`
 }
 
-export default function CompetitionEnd({ scenario, meta, onBackToList }) {
+export default function CompetitionEnd({ scenario, meta, unlocks = [], onBackToList }) {
   const [copied, setCopied] = useState(false)
 
   const career = useMemo(() => loadCompetitionCareer(scenario.id), [scenario.id])
@@ -148,6 +148,33 @@ export default function CompetitionEnd({ scenario, meta, onBackToList }) {
             {copied ? '✓ Copied!' : 'Copy result card'}
           </button>
         </motion.div>
+
+        {/* Newly unlocked badges */}
+        {unlocks.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="mb-8 bg-[#0D1220] border-2 border-[#C8A84B]/40 rounded-2xl p-5"
+          >
+            <div className="text-[10px] uppercase tracking-[0.4em] text-[#C8A84B] mb-3">
+              {unlocks.length === 1 ? 'Badge unlocked' : `${unlocks.length} badges unlocked`}
+            </div>
+            <div className="space-y-3">
+              {unlocks.map(b => (
+                <div key={b.id} className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-[#C8A84B]/15 border border-[#C8A84B]/40 flex items-center justify-center text-xl text-[#C8A84B]">
+                    {b.icon}
+                  </div>
+                  <div>
+                    <div className="text-[#F7FAFC] font-semibold text-sm">{b.label}</div>
+                    <div className="text-[#8899AA] text-xs">{b.description}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Leaderboard */}
         <div className="mb-3 text-[10px] uppercase tracking-[0.3em] text-[#C8A84B]/60">Final leaderboard</div>

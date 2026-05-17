@@ -1191,6 +1191,323 @@ export const CAREER_EVENTS = [
     ]
   },
 
+  // ─────────────────────────────────────────────
+  // TRACK — BANK (the default ladder)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'track_bank_md_year_end',
+    category: 'COLLEAGUE',
+    trackTags: ['bank'],
+    characters: ['kevin'],
+    trigger: { always: true, weight: 0.25, minDay: 400 },
+    text: "Kevin pulls you aside before year-end review. 'I'm putting you up for VP next cycle. The committee will ask you three questions. I need to know your answers now.'",
+    choices: [
+      { label: "Walk him through the three trades you're most proud of.", outcome: { knowledge: +2, note: "He nods. 'Lead with the copper one. The committee likes a clear thesis.'" } },
+      { label: "Ask him what the committee actually cares about.", outcome: { knowledge: +1, decision: +1, note: "He smiles. 'Discretion, judgement, sizing. In that order. Don't lecture.'" } },
+    ]
+  },
+  {
+    id: 'track_bank_committee',
+    category: 'COLLEAGUE',
+    trackTags: ['bank'],
+    trigger: { always: true, weight: 0.22, minDay: 420 },
+    text: "Three committee members shadow your morning calls for a week. They take notes. They don't say anything. One of them keeps eating your biscuits.",
+    choices: [
+      { label: "Trade exactly as you would on any normal day.", outcome: { decision: +2, note: "Wednesday's call lands. Two of them nod at the same time. Promotion paperwork starts on Friday." } },
+      { label: "Show off slightly. Talk through every move out loud.", outcome: { knowledge: -1, note: "The biscuit-eater frowns once. He doesn't write anything down. That's worse." } },
+    ]
+  },
+  {
+    id: 'track_bank_client_lunch_VIP',
+    category: 'CLIENT',
+    trackTags: ['bank'],
+    trigger: { always: true, weight: 0.2, minDay: 380 },
+    text: "Wealth-management refers a sovereign-fund client to you. He has a chief of staff, a security detail, and forty minutes. The lunch is at a Mayfair club where you can't wear trainers.",
+    choices: [
+      { label: "Pitch your strongest commodity view. Crisp, three slides.", outcome: { knowledge: +1, decision: +1, note: "He nods through it. Mandate awarded the following Monday. The Mayfair club bills you for two coffees." } },
+      { label: "Ask him about his portfolio first. Then position.", outcome: { knowledge: +2, note: "Forty minutes becomes seventy. The chief of staff cancels his next meeting. You build trust." } },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // TRACK — HEDGE FUND (smaller team, bigger risk caps, LP letters)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'track_hf_lp_letter',
+    category: 'PERSONAL',
+    trackTags: ['hedge_fund'],
+    trigger: { always: true, weight: 0.32 },
+    text: "Quarter-end. The LP letter is due Wednesday. Twelve pages. You're staring at the screen and the first paragraph won't write itself. The drawdown is real.",
+    choices: [
+      { label: "Be honest. Show the trades, own the drawdown.", outcome: { knowledge: +2, decision: +1, note: "Two of three LPs write back to thank you for the candour. The third is silent. That's normal." } },
+      { label: "Lean on the recovery narrative. Forward-looking, optimistic.", outcome: { knowledge: -1, note: "One LP requests a call. He's polite. He's also asking the questions you didn't answer." } },
+    ]
+  },
+  {
+    id: 'track_hf_founder_chat',
+    category: 'COLLEAGUE',
+    trackTags: ['hedge_fund'],
+    trigger: { always: true, weight: 0.28 },
+    text: "The Founder sits down at your desk uninvited. He's not angry. He's almost meditative. 'Walk me through your sizing on the copper trade. Slowly.'",
+    choices: [
+      { label: "Take him through it bar by bar.", outcome: { knowledge: +2, decision: +1, note: "He listens for twelve minutes. He says: 'Right.' He gets up. That was the conversation." } },
+      { label: "Defend the trade. It's working.", outcome: { knowledge: -1, note: "'I didn't ask if it was working. I asked about sizing.' He walks away. You sit with that." } },
+      { label: "Admit the sizing was wrong. Smaller next time.", outcome: { decision: +2, note: "He nods once. 'Good. That's the lesson.' He doesn't say it again." } },
+    ]
+  },
+  {
+    id: 'track_hf_drawdown_call',
+    category: 'PERSONAL',
+    trackTags: ['hedge_fund'],
+    trigger: { always: true, weight: 0.25, minDay: 30 },
+    text: "Fund down 9% on the month. The risk PM emails: 'Need to talk about your sleeve before market open tomorrow.' The email is six lines and one of them is in bold.",
+    choices: [
+      { label: "Pre-empt — propose cutting risk yourself overnight.", outcome: { decision: +2, knowledge: +1, note: "She agrees on the call. You keep the sleeve. The fund stops bleeding." } },
+      { label: "Defend the book. The thesis is intact.", outcome: { risk: +2, note: "She halves your sleeve anyway. You spend a week trading around her cuts." } },
+    ]
+  },
+  {
+    id: 'track_hf_no_md',
+    category: 'DESK LIFE',
+    trackTags: ['hedge_fund'],
+    trigger: { always: true, weight: 0.2 },
+    text: "It's 11am on a Tuesday and you realise — nobody has asked you what you're doing in three weeks. No MD, no committee, no morning brief. Just you, the screen, and the PnL.",
+    choices: [
+      { label: "Lean into the autonomy. Run the sleeve harder.", outcome: { decision: +1, note: "You add risk. The PnL responds. So does the heart rate." } },
+      { label: "Build your own discipline — daily journal, weekly review.", outcome: { knowledge: +2, note: "The journal becomes the thing that keeps you honest. You'll show it to nobody. You'll write it every day." } },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // ERA — SANCTIONS WORLD (Russia / Iran / Venezuela analogues, payment rails)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'era_sw_secondary_sanctions',
+    category: 'MARKET',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.32 },
+    text: "OFAC adds three more entities to the SDN list before the European open. Two of them are paper-only trading houses your firm cleared transactions through last year. Compliance is in the room before 7:30am.",
+    choices: [
+      { label: "Long crude. Supply will get squeezed.", outcome: { decision: +2, knowledge: +1, note: "Brent rips $3. You catch most of it before the compliance call ends." } },
+      { label: "Flat everything. Wait for the legal read.", outcome: { decision: +1, note: "You're flat by 9am. Brent runs. Compliance thanks you for the discipline. Kevin doesn't." } },
+      { label: "Long gold. Sanction shocks lift haven assets.", outcome: { knowledge: +1, note: "Gold pops $20. Smaller, cleaner. You take the win." } },
+    ]
+  },
+  {
+    id: 'era_sw_payment_rails',
+    category: 'MARKET',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.25 },
+    text: "A correspondent bank in Singapore freezes a $40m oil cargo payment overnight. The cargo is mid-transit. Your client is on the line at 6am. He's not panicking, which is somehow worse.",
+    choices: [
+      { label: "Route through a UAE intermediary. Higher fee, faster clearance.", outcome: { knowledge: +2, risk: +1, note: "The wire clears in 36 hours. The fee is 80bp. The client says thank you. Compliance asks questions for a month." } },
+      { label: "Let it sit. Wait for the official clarification.", outcome: { decision: +1, note: "Three days. The bank releases the payment. The client never quite trusts the rails again." } },
+    ]
+  },
+  {
+    id: 'era_sw_grain_corridor',
+    category: 'MARKET',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.25 },
+    text: "Black Sea grain corridor talks break down for the fourth time this quarter. Wheat is up 3% in the overnight session. The UN press conference is in 90 minutes.",
+    choices: [
+      { label: "Long wheat. Risk premium has further to run.", outcome: { decision: +2, note: "Wheat closes another 2% higher. You ride it." } },
+      { label: "Sell the fact when talks resume — they always do, eventually.", outcome: { knowledge: +2, note: "Talks resume eight days later. Wheat gives back the premium. You're short into it. Clean." } },
+    ]
+  },
+  {
+    id: 'era_sw_iran_release',
+    category: 'MARKET',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.2 },
+    text: "Whispers: a prisoner-swap is unlocking $6bn of frozen Iranian funds. Crude is offered. The desk is split — is this 'real' or theatre?",
+    choices: [
+      { label: "Short crude. The barrels will follow the money.", outcome: { decision: +2, risk: +1, note: "Brent drops $4 over the week. You ride a clean short." } },
+      { label: "Stand aside. Geopolitical reversals are bidirectional.", outcome: { knowledge: +1, note: "It moves. You don't. Capital preserved." } },
+    ]
+  },
+  {
+    id: 'era_sw_secondary_compliance',
+    category: 'CLIENT',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.2, minDay: 15 },
+    text: "A long-standing client wants to onboard a new beneficial-owner structure. The structure is technically clean. It is also Cypriot, Russian-fronted, and 'flexible'. Compliance hasn't seen it yet.",
+    choices: [
+      { label: "Walk it through compliance first. Slow path.", outcome: { decision: +2, note: "Two weeks. Compliance kicks it back. You keep your name off the file." } },
+      { label: "Soft-onboard. Trade small while compliance reviews.", outcome: { risk: +3, note: "Six months later, your name is on a list you didn't know existed." } },
+    ]
+  },
+  {
+    id: 'era_sw_gold_smuggling',
+    category: 'MARKET',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Reuters investigation: 11 tonnes of sanctioned gold has been re-refined through a UAE node and is now in the LBMA-approved stream. The price doesn't move. The story is everywhere.",
+    choices: [
+      { label: "Long gold. Trust premium widens for verified bars.", outcome: { knowledge: +2, note: "Premium widens 30bp over two weeks. Quiet, clean trade." } },
+      { label: "Stay flat. This is a slow-burn legal story.", outcome: { decision: +1, note: "You sit it out. Six months later there's a court case. You read about it on the train." } },
+    ]
+  },
+  {
+    id: 'era_sw_venezuela_chevron',
+    category: 'MARKET',
+    eraTags: ['sanctions_world'],
+    trigger: { always: true, weight: 0.18 },
+    text: "Treasury renews a narrow license letting one US major produce in Venezuela for another six months. The barrels start moving. Heavy-sour spreads tighten on the wires.",
+    choices: [
+      { label: "Trade the heavy-light spread tighter.", outcome: { knowledge: +2, decision: +1, note: "Spread compresses 60c over two weeks. You book it cleanly." } },
+      { label: "Stay flat — license could be revoked next quarter.", outcome: { decision: +1, note: "It isn't revoked. The spread holds. You sit it out and watch." } },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // ERA — SOFT COMMODITIES (weather is the boss, WASDE/El Niño)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'era_sc_wasde_print',
+    category: 'MARKET',
+    eraTags: ['soft_commodities'],
+    trigger: { always: true, weight: 0.35 },
+    text: "USDA WASDE drops at 12pm Eastern. Corn ending stocks are 200m bu below consensus. Wheat is up the limit in two minutes. The room is shouting. The ag specialist hasn't blinked in fifteen seconds.",
+    choices: [
+      { label: "Long wheat. The carry-out number is the whole story.", outcome: { decision: +2, knowledge: +1, note: "Wheat closes limit-up. You're holding into Friday." } },
+      { label: "Long corn instead — the original signal.", outcome: { decision: +2, note: "Corn rallies harder. Cleaner trade." } },
+      { label: "Fade the move — WASDE often gets revised next month.", outcome: { risk: +2, note: "It doesn't get revised. You take a small loss and re-read the methodology document." } },
+    ]
+  },
+  {
+    id: 'era_sc_el_nino',
+    category: 'MARKET',
+    eraTags: ['soft_commodities'],
+    trigger: { always: true, weight: 0.28 },
+    text: "NOAA upgrades the El Niño forecast to 'strong'. The desk's weather model now expects Brazilian coffee output 15% below trend. Coffee futures are gapping.",
+    choices: [
+      { label: "Long coffee. The supply hit is a six-month story.", outcome: { decision: +2, note: "Coffee rallies 18% over the quarter. You ride the trend." } },
+      { label: "Long sugar — Brazil is the marginal exporter there too.", outcome: { knowledge: +2, note: "Sugar runs 12%. Clean, less crowded trade." } },
+    ]
+  },
+  {
+    id: 'era_sc_drought_aussie',
+    category: 'MARKET',
+    eraTags: ['soft_commodities'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Australian Bureau of Meteorology declares drought across the eastern wheat belt. ABARES production forecast is being revised down for the third time. The desk's wheat analyst is in three Zoom calls before lunch.",
+    choices: [
+      { label: "Long wheat. Aussie supply matters more than people think.", outcome: { decision: +2, note: "Wheat rallies into the export window. You ride the trend." } },
+      { label: "Trade the spread — Aussie wheat vs US wheat.", outcome: { knowledge: +2, note: "The spread widens 40c. Cleaner, less crowded." } },
+    ]
+  },
+  {
+    id: 'era_sc_cocoa_squeeze',
+    category: 'MARKET',
+    eraTags: ['soft_commodities'],
+    trigger: { always: true, weight: 0.25 },
+    text: "Ghanaian cocoa exports halved year-on-year. Côte d'Ivoire is rationing. The London cocoa contract is trading at numbers nobody on the desk has seen in their career. The chocolatier sector is in panic.",
+    choices: [
+      { label: "Long cocoa. The squeeze has further to run.", outcome: { decision: +2, risk: +1, note: "Cocoa adds another 30% over the quarter. You ride a once-in-a-decade move." } },
+      { label: "Take profit — parabolic moves end badly.", outcome: { decision: +1, knowledge: +1, note: "It runs another 20% before halving. Your exit was early but disciplined." } },
+    ]
+  },
+  {
+    id: 'era_sc_planting_intentions',
+    category: 'MARKET',
+    eraTags: ['soft_commodities'],
+    trigger: { always: true, weight: 0.2 },
+    text: "USDA Prospective Plantings report: corn acres surprise the market by +3m. Soy is offered. Wheat is offered. Anything that competes with corn is moving against you.",
+    choices: [
+      { label: "Short corn. Supply expansion is real.", outcome: { decision: +2, note: "Corn drifts lower into the planting window. You ride it." } },
+      { label: "Long the corn-soy spread — soy will catch a bid eventually.", outcome: { knowledge: +2, note: "Spread tightens 15c. Clean trade, less directional risk." } },
+    ]
+  },
+  {
+    id: 'era_sc_coffee_frost',
+    category: 'MARKET',
+    eraTags: ['soft_commodities'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Frost in southern Brazilian coffee belt overnight. Photos from Minas Gerais are circulating on trader WhatsApp groups. The damage looks real. Arabica is up 8% before London open.",
+    choices: [
+      { label: "Long coffee. Frost damage takes years to recover.", outcome: { decision: +2, note: "Coffee rallies another 12% as the damage estimates firm up." } },
+      { label: "Take profit early — frost panics often unwind.", outcome: { knowledge: +1, note: "It does partially unwind. Your exit was OK. Not great. Not bad." } },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // ERA — 2008 REPLAY (financial-system contagion, commodity crash)
+  // ─────────────────────────────────────────────
+
+  {
+    id: 'era_2008_lehman_moment',
+    category: 'MARKET',
+    eraTags: ['replay_2008'],
+    trigger: { always: true, weight: 0.32 },
+    text: "A tier-1 European bank misses interbank funding overnight. The CDS chart is vertical. The morning brief opens with 'systemic risk' and the MD's voice is half an octave lower than yesterday.",
+    choices: [
+      { label: "Long gold. Counter-party risk is real haven demand.", outcome: { decision: +2, knowledge: +1, note: "Gold pops $40 in the session. You're early but right." } },
+      { label: "Short crude. Demand crashes follow funding crises.", outcome: { decision: +2, risk: +1, note: "Crude drops 9% by Friday. Your short is the trade of the month." } },
+      { label: "Cut everything. Capital preservation.", outcome: { decision: +1, note: "You go flat. The drawdown that hits the desk over the next week is not yours." } },
+    ]
+  },
+  {
+    id: 'era_2008_copper_crash',
+    category: 'MARKET',
+    eraTags: ['replay_2008'],
+    trigger: { always: true, weight: 0.28 },
+    text: "Copper is down 9% on the day. Chinese hot-rolled steel orders have evaporated. The base-metals analyst is methodically lowering every forecast in his book.",
+    choices: [
+      { label: "Short copper. The cycle is breaking.", outcome: { decision: +2, note: "Copper closes another 6% lower the next session. You ride a clean down-cycle short." } },
+      { label: "Buy the dip — physical demand always comes back.", outcome: { risk: +3, note: "It doesn't, not for six months. Your dip-buy is underwater by 18%." } },
+    ]
+  },
+  {
+    id: 'era_2008_dollar_funding',
+    category: 'MARKET',
+    eraTags: ['replay_2008'],
+    trigger: { always: true, weight: 0.25 },
+    text: "FX cross-currency basis swaps are at extremes not seen since the last crisis. EM central banks are scrambling for dollar funding. Gold is bid. Crude is offered.",
+    choices: [
+      { label: "Long gold. Dollar dysfunction is the haven story.", outcome: { decision: +2, note: "Gold rallies $60 in the session. The dollar is bid too — confusion of crises." } },
+      { label: "Short EM-sensitive commodities — copper, oil.", outcome: { knowledge: +2, decision: +1, note: "Both drop 4%+. You ride the macro break cleanly." } },
+    ]
+  },
+  {
+    id: 'era_2008_client_redemptions',
+    category: 'CLIENT',
+    eraTags: ['replay_2008'],
+    trigger: { always: true, weight: 0.25, minDay: 20 },
+    text: "Three clients call in the same hour. All three want to redeem. All three sound rehearsed. You have one minute to decide whether to talk them off the ledge.",
+    choices: [
+      { label: "Talk them through it. One at a time. Take an hour if you have to.", outcome: { decision: +2, note: "Two stay. One redeems. The two who stayed compound for another decade." } },
+      { label: "Execute the redemptions immediately. Don't argue.", outcome: { knowledge: +1, note: "Clean exits. They all redeem at the bottom. You watch the market recover from the wrong side of three relationships." } },
+    ]
+  },
+  {
+    id: 'era_2008_bond_blowout',
+    category: 'MARKET',
+    eraTags: ['replay_2008'],
+    trigger: { always: true, weight: 0.22 },
+    text: "Italian and Spanish sovereign spreads blow out 200bp in two sessions. The ECB hasn't said anything. Gold is bid. Crude is offered. Wheat is — strangely — also bid.",
+    choices: [
+      { label: "Long gold. Sovereign credit stress is the cleanest haven trade.", outcome: { decision: +2, note: "Gold gains $50. You ride it." } },
+      { label: "Long wheat — flight to staples is real.", outcome: { knowledge: +2, note: "Wheat catches a bid for three weeks. The narrative holds." } },
+    ]
+  },
+  {
+    id: 'era_2008_kevin_speech',
+    category: 'COLLEAGUE',
+    eraTags: ['replay_2008'],
+    characters: ['kevin'],
+    trigger: { always: true, weight: 0.2, minDay: 10 },
+    text: "Kevin stands up on the desk Friday afternoon. 'Some of you are going to lose money in the next month. That's fine. The desk is going to lose money in the next month. What matters is whether anyone gets bankrupted. Nobody on this desk is getting bankrupted. Understood?'",
+    choices: [
+      { label: "Nod once. Stay sized appropriately.", outcome: { decision: +2, note: "He moves on. The instruction was the entire risk-management policy for the next quarter." } },
+      { label: "Ask afterwards what 'sized appropriately' means.", outcome: { knowledge: +2, note: "He invites you to his office. Twenty minutes. You leave with a framework you'll keep for ten years." } },
+    ]
+  },
+
 ]
 
 // Character avatar map — single emoji per named character for the EventCard display
@@ -1208,4 +1525,5 @@ export const CATEGORY_META = {
   'CLIENT':    { label: 'Client',      color: '#FC8181' },
   'MARKET':    { label: 'Market',      color: '#C8A84B' },
   'PERSONAL':  { label: 'Personal',    color: '#68D391' },
+  'LIFE':      { label: 'Life Event',  color: '#E07A3B' },
 }

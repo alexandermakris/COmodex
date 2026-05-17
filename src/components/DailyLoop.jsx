@@ -4,7 +4,7 @@ import { useStore, scheduledEventsForToday, rollShock, currentPnL, totalEquity }
 import { generateBrief, extractSignal } from '../engine/brief.js'
 import BriefSignalCard from './BriefSignalCard.jsx'
 import CareerEventCard from './CareerEventCard.jsx'
-import { selectDailyCareerEvent, applyCareerEventChoice } from '../engine/careerEventEngine.js'
+import { selectDailyCareerEvent, applyCareerEventChoice, isLifeEvent } from '../engine/careerEventEngine.js'
 import { COMMODITIES } from '../engine/commodities.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
 import { evaluateRank, nextRank, progressToNext } from '../engine/ranks.js'
@@ -39,6 +39,7 @@ import LegacyPanel from './LegacyPanel.jsx'
 import SpreadModal from './SpreadModal.jsx'
 import OptionsModal from './OptionsModal.jsx'
 import SabbaticalScreen from './SabbaticalScreen.jsx'
+import CareerTrackScreen from './CareerTrackScreen.jsx'
 import RegulatoryArc from './RegulatoryArc.jsx'
 import SocialEventCard from './SocialEventCard.jsx'
 import RiskDashboard from './RiskDashboard.jsx'
@@ -380,6 +381,14 @@ function DailyLoopInner() {
     return () => clearTimeout(t)
   }, [phase])
 
+  // Day-365 career-track offer — fires once when the player crosses two years
+  useEffect(() => {
+    if (state.careerTrack) return
+    if (state.pendingCareerTrack) return
+    if ((state.daysPlayed || 0) < 365) return
+    dispatch({ type: 'OFFER_CAREER_TRACK' })
+  }, [state.daysPlayed, state.careerTrack, state.pendingCareerTrack])
+
   // Career event: select and show once per day, during brief phase, after daysPlayed > 2
   useEffect(() => {
     if (phase !== 'brief') return
@@ -595,6 +604,8 @@ function DailyLoopInner() {
   if (state.quarterlyReview) return <QuarterlyReview />
   // Burnout: sabbatical blocks the desk until rest period is served
   if (state.sabbatical) return <SabbaticalScreen />
+  // Day-365 career-track pick — full-screen blocker, one choice
+  if (state.pendingCareerTrack && !state.careerTrack) return <CareerTrackScreen />
   // Monthly MD check-in — blocks until dismissed
   if (state.monthlyCheckIn) return <MonthlyCheckIn onDismiss={() => dispatch({ type: 'DISMISS_MONTHLY_CHECKIN' })} />
 
@@ -663,11 +674,9 @@ function DailyLoopInner() {
               const deltas = applyCareerEventChoice(choice)
               dispatch({
                 type: 'APPLY_CAREER_EVENT',
-                statDeltas:  deltas.statDeltas,
-                cashDelta:   deltas.cashDelta,
-                energyDelta: deltas.energyDelta,
-                note:        deltas.note,
+                ...deltas,
                 eventId:     careerEvent.id,
+                isLifeEvent: isLifeEvent(careerEvent.id),
               })
             } catch (err) {
               console.error('[DailyLoop] career event dispatch error:', err)

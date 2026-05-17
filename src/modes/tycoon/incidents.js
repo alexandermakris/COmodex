@@ -1,3 +1,5 @@
+import { incidentDamageMultiplier } from './difficulty.js'
+
 // Incident pool — rare scandal/event cards that fire while the player is
 // away. Each fires at most once per offline catch-up. On return, the player
 // is presented with a card that demands one choice. Each choice has a clear,
@@ -180,7 +182,9 @@ export function rollIncident(rng = Math.random) {
 }
 
 // Apply a chosen outcome to firm state. Used by the engine's resolveIncident.
-// Returns next state — does not mutate.
+// Returns next state — does not mutate. aumFlat is scaled by the difficulty
+// tier so a £250k rogue trader at seed stage becomes a £20m blow-up at titan
+// stage. Same probability, bigger stakes.
 export function applyIncidentOutcome(state, outcome) {
   const next = { ...state }
   if (typeof outcome.aumPct === 'number') {
@@ -189,8 +193,10 @@ export function applyIncidentOutcome(state, outcome) {
     next.cash = +(next.cash + delta).toFixed(2)
   }
   if (typeof outcome.aumFlat === 'number') {
-    next.aum = +(next.aum + outcome.aumFlat).toFixed(2)
-    next.cash = +(next.cash + outcome.aumFlat).toFixed(2)
+    const scale = incidentDamageMultiplier(next.aum || 0)
+    const scaled = outcome.aumFlat * scale
+    next.aum = +(next.aum + scaled).toFixed(2)
+    next.cash = +(next.cash + scaled).toFixed(2)
   }
   if (typeof outcome.prestige === 'number') {
     next.prestige = (next.prestige || 0) + outcome.prestige

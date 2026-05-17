@@ -19,6 +19,11 @@ import { getTheme } from '../../engine/leagueThemes.js'
 import { loadProfile } from '../../state/playerProfile.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import LeagueReveal from './LeagueReveal.jsx'
+import PowerRankings from './PowerRankings.jsx'
+import MidSeasonShock from './MidSeasonShock.jsx'
+import SeasonAwards from './SeasonAwards.jsx'
+import { midpointReached, loadShockVote } from '../../engine/leagueShocks.js'
+import { seasonEnded } from '../../engine/leagueAwards.js'
 
 function MemberAvatar({ member, isMe, profile, size = 32 }) {
   // Show the player's profile avatar for the self row; everyone else gets a styled initials disc.
@@ -54,10 +59,14 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [showAddScore, setShowAddScore] = useState(false)
   const [showReveal, setShowReveal] = useState(false)
+  const [showPower, setShowPower] = useState(false)
   const [toast, setToast] = useState('')
 
   if (showReveal && leagueId) {
     return <LeagueReveal leagueId={leagueId} onExit={() => setShowReveal(false)} />
+  }
+  if (showPower && leagueId) {
+    return <PowerRankings leagueId={leagueId} onExit={() => setShowPower(false)} />
   }
 
   // Pin this league as active globally so Competition.jsx picks it up.
@@ -256,6 +265,14 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           </div>
         </motion.div>
 
+        {/* Season-end awards — only rendered after the calendar season ends. */}
+        <SeasonAwardsSlot league={league} />
+
+        {/* Mid-season shock card — only rendered after the league has hit
+            its midpoint. The local player's state is the source of truth
+            for "have we hit the midpoint" because all members are date-locked. */}
+        <ShockCardSlot league={league} />
+
         {/* Action buttons */}
         <div className="flex flex-wrap gap-2 mb-6">
           <button
@@ -278,6 +295,14 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           >
             <span className="mr-1">{theme.glyph}</span>
             Weekly reveal
+          </button>
+          <button
+            onClick={() => setShowPower(true)}
+            className="px-4 py-2 rounded-xl border text-xs font-semibold transition-all active:scale-95"
+            style={{ borderColor: `${theme.accent}66`, color: theme.accent, backgroundColor: `${theme.accent}10` }}
+            title="Sunday power rankings"
+          >
+            Power Rankings
           </button>
           <button
             onClick={() => setShowAddScore(true)}
@@ -435,6 +460,67 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  )
+}
+
+function SeasonAwardsSlot({ league }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      try {
+        const raw = localStorage.getItem(`commodex_league_career__${league.id}`)
+        if (!raw) return
+        const career = JSON.parse(raw)
+        if (seasonEnded(career)) setShow(true)
+      } catch {}
+    }
+    check()
+    const id = setInterval(check, 10000)
+    return () => clearInterval(id)
+  }, [league.id])
+  if (!show) return null
+  return <SeasonAwards league={league} />
+}
+
+function ShockCardSlot({ league }) {
+  // Read the local player's career state from the per-league save and check
+  // whether the league has reached its mid-season midpoint. We also surface
+  // the card eagerly once a vote object exists (host has started picking)
+  // so members see the shock card the instant the host begins.
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const vote = loadShockVote(league.id)
+      if (vote) { setShow(true); return }
+      try {
+        const raw = localStorage.getItem(`commodex_league_career__${league.id}`)
+        if (!raw) return
+        const career = JSON.parse(raw)
+        if (midpointReached(career, league)) setShow(true)
+      } catch {}
+    }
+    check()
+    const id = setInterval(check, 5000)
+    return () => clearInterval(id)
+  }, [league.id])
+
+  if (!show) return null
+
+  const isHost = league.selfMemberId === league.hostMemberId ||
+                 league.members.find(m => m.id === league.selfMemberId)?.isHost
+  const selfMemberId = league.selfMemberId ||
+                       league.members.find(m => m.isHost && league.selfMemberId === undefined)?.id ||
+                       league.members[0]?.id
+  const theme = getTheme(league.themeId || league.options?.themeId)
+  return (
+    <div className="mb-6">
+      <MidSeasonShock
+        league={league}
+        isHost={isHost}
+        selfMemberId={selfMemberId}
+        accent={theme.accent}
+      />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
+import { saveLegacyTrader } from '../engine/legacyTraders.js'
 
 export default function BankruptcyScreen({ onContinue, onRestart }) {
   const { state, dispatch } = useStore()
@@ -45,7 +46,10 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
             Continue in survival mode (book reset to $1,000)
           </button>
           <button
-            onClick={onRestart}
+            onClick={() => {
+              saveLegacyTrader(state, 'bankruptcy')
+              onRestart && onRestart()
+            }}
             className="btn w-full text-data text-text-secondary"
           >
             Start a new career

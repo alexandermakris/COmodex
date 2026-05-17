@@ -34,7 +34,7 @@ import { NEWS_EVENTS } from '../../data/newsEvents.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import HireRoster from './HireRoster.jsx'
 import Leaderboard from './Leaderboard.jsx'
-import FounderCinematic, { isMajorMilestone } from './FounderCinematic.jsx'
+import { MilestoneCinematic, isMajorMilestone } from './FoundingCinematic.jsx'
 import CommodityTicker from './CommodityTicker.jsx'
 import AumChart, { TraderSpark } from './AumChart.jsx'
 import OfficeFloor from './OfficeFloor.jsx'
@@ -588,7 +588,7 @@ export default function OfficeView({ state, setState, onExit }) {
       {/* Founder cinematic — fires at major AUM milestones */}
       <AnimatePresence>
         {cinematic && (
-          <FounderCinematic
+          <MilestoneCinematic
             key={cinematic.value}
             milestone={cinematic}
             founder={founder}

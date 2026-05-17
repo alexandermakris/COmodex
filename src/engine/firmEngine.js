@@ -131,7 +131,7 @@ export function generateRoster(size = ROSTER_SIZE) {
 
 // ── Initial firm state ───────────────────────────────────────────────────────
 
-export function createFirm({ founderProfile, firmName }) {
+export function createFirm({ founderProfile, firmName, strategy = null }) {
   // Auto-spawn the founder's first junior — a Day 1 hire.
   const firstHire = generateTrader()
   // Force first hire to junior tier so the early game starts modest.
@@ -145,14 +145,19 @@ export function createFirm({ founderProfile, firmName }) {
     firstHire.salary = rollSalary(junior, r)
   }
 
-  return {
+  // Strategy can override starting cash — set by FoundingCinematic.
+  const startCash = strategy?.starting?.cash ?? 50_000
+
+  const base = {
     version: 1,
     firmName: firmName || `${(founderProfile?.name || 'Morgan').split(' ').pop()} Commodities`,
     founderProfile: founderProfile || null,
+    strategyKey: strategy?.key || null,
+    eventBias: strategy?.starting?.eventBias || null,
     foundedAt: Date.now(),
     lastTick: Date.now(),
-    cash: 50_000,                      // starting capital
-    aum: 50_000,                       // assets under management
+    cash: startCash,
+    aum: startCash,
     totalRevenue: 0,
     totalSalaries: 0,
     marketMultiplier: 1.0,             // shifts later with regimes
@@ -170,7 +175,7 @@ export function createFirm({ founderProfile, firmName }) {
     activeNews: [],                    // [{ id, startedAt, expiresAt }]
     nextNewsAt: Date.now() + 30_000,   // first news fires ~30s in
     newsLog: [],                       // history of news that fired
-    aumHistory: [{ t: Date.now(), aum: 50_000 }],  // sampled AUM snapshots for chart
+    aumHistory: [{ t: Date.now(), aum: startCash }],  // sampled AUM snapshots for chart
     // Rival firms — pre-existing competitors whose AUM grows independently.
     // Each starts at template.startAum and grows by template.growthPerSec.
     rivals: RIVAL_TEMPLATES.map(t => ({
@@ -192,11 +197,26 @@ export function createFirm({ founderProfile, firmName }) {
     declinedLpIds: [],         // offers the player passed on — cooldown 1 day
     warnedLpIds: [],           // LPs who've already issued a redemption letter
     pendingLpLetter: null,     // { kind: 'redemption'|'offer', lpId, drawdown? }
-    peakAum: 50_000,           // high-water mark for drawdown calc
+    peakAum: startCash,        // high-water mark for drawdown calc
     crossedAumTiers: [],       // year-end letter tiers already fired
     unlockedOfficeKeys: ['london'], // AUM-gated unlock memory
     pendingOfficeUnlock: null, // { key, firedAt } — letter card to accept
   }
+
+  // Seed strategy LPs onto the cap table. Each anchor LP commits 5% of
+  // their full allocation up-front — the rest is earned as prestige rises
+  // and the LP makes a follow-on offer.
+  if (strategy?.starting?.lpIds?.length) {
+    let withLps = base
+    for (const lpId of strategy.starting.lpIds) {
+      const lp = lpById(lpId)
+      if (!lp) continue
+      const anchor = Math.round(lp.allocation * 0.05)
+      withLps = addLp(withLps, lpId, anchor)
+    }
+    return withLps
+  }
+  return base
 }
 
 // Old saves predate prestige/incident state. Backfill defaults so the engine

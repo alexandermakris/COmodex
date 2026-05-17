@@ -28,6 +28,7 @@ import {
   rollNewLpOffer,
 } from '../modes/tycoon/lps.js'
 import { incidentDamageMultiplier } from '../modes/tycoon/difficulty.js'
+import { nextOfficeUnlock, unlockByKey } from '../modes/tycoon/officeUnlocks.js'
 
 // Tunable probabilities for rival moves + incidents during an offline window.
 // Both scale with elapsed minutes, capped so a 24h gap doesn't spew events.
@@ -387,13 +388,16 @@ function commodityNewsMultiplier(commodity, activeNews) {
   return mul
 }
 
-// ── Office expansion ────────────────────────────────────────────────────────
+// ── Office expansion (AUM-gated) ────────────────────────────────────────────
+// Offices used to cost cash. Now they're gated by AUM milestones: a letter
+// card fires when the firm crosses a threshold, and the player accepts to
+// open the desk. No cash outlay — at scale, opening Geneva is a strategic
+// choice, not a budget line.
 
-export function unlockOffice(state, key) {
+function attachOffice(state, key) {
   const catalog = officeByKey(key)
   if (!catalog) return state
-  if ((state.offices || []).some(o => o.key === key)) return state   // already open
-  if (state.cash < catalog.unlockCost) return state                   // can't afford
+  if ((state.offices || []).some(o => o.key === key)) return state
   const newOffice = {
     key: catalog.key,
     label: catalog.desk,
@@ -404,9 +408,53 @@ export function unlockOffice(state, key) {
   }
   return {
     ...state,
-    cash: state.cash - catalog.unlockCost,
-    aum: state.aum - catalog.unlockCost,
     offices: [...(state.offices || []), newOffice],
+    unlockedOfficeKeys: [...new Set([...(state.unlockedOfficeKeys || []), key])],
+  }
+}
+
+// Legacy entrypoint — still called from places that haven't migrated. Now
+// behaves as a free, AUM-only unlock so old callers don't break.
+export function unlockOffice(state, key) {
+  return attachOffice(state, key)
+}
+
+export function acceptOfficeUnlock(state) {
+  const pending = state.pendingOfficeUnlock
+  if (!pending) return state
+  const u = unlockByKey(pending.key)
+  if (!u) return { ...state, pendingOfficeUnlock: null }
+  const next = attachOffice(state, pending.key)
+  return {
+    ...next,
+    pendingOfficeUnlock: null,
+    prestige: (next.prestige || 0) + 4,
+    rivalMoves: [
+      ...(next.rivalMoves || []),
+      {
+        id: `office-${pending.key}-${Date.now()}`,
+        rivalId: null,
+        rivalName: 'Expansion',
+        rivalAccent: '#C8A84B',
+        kind: 'office',
+        text: `${u.headline.replace(/\.$/,'')} — desk opened.`,
+        t: Date.now(),
+      },
+    ].slice(-24),
+  }
+}
+
+export function declineOfficeUnlock(state) {
+  return { ...state, pendingOfficeUnlock: null }
+}
+
+function checkOfficeUnlock(state) {
+  if (state.pendingOfficeUnlock) return state
+  const u = nextOfficeUnlock(state)
+  if (!u) return state
+  return {
+    ...state,
+    pendingOfficeUnlock: { key: u.key, firedAt: Date.now() },
   }
 }
 
@@ -627,8 +675,9 @@ export function applyElapsed(state, secondsElapsed) {
   }
 
   // LP letter check runs every tick — drawdown letters fire immediately,
-  // offer letters roll at low cadence inside checkLpLetters.
-  return checkLpLetters(next)
+  // offer letters roll at low cadence inside checkLpLetters. Office unlock
+  // check follows so a single tick can surface at most one card at a time.
+  return checkOfficeUnlock(checkLpLetters(next))
 }
 
 // Independent Bernoulli trials at rate `expected`, returned as integer count.
@@ -827,6 +876,18 @@ export function debugTriggerDrawdown(state, pct = 0.15) {
     cash: +(state.cash - drop).toFixed(2),
   }
   return checkLpLetters(dropped)
+}
+
+// Debug-only — pushes AUM up by `amount` so office-unlock + year-end-letter
+// thresholds are easy to cross without grinding revenue.
+export function debugBoostAum(state, amount = 25_000_000) {
+  const next = {
+    ...state,
+    cash: +(state.cash + amount).toFixed(2),
+    aum: +(state.aum + amount).toFixed(2),
+    peakAum: Math.max(state.peakAum || 0, (state.aum || 0) + amount),
+  }
+  return checkOfficeUnlock(next)
 }
 
 // Called after every tick to surface a pending letter if one is warranted.

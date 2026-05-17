@@ -14,7 +14,8 @@ import {
   fireTrader,
   refreshRoster,
   severanceFor,
-  unlockOffice,
+  acceptOfficeUnlock,
+  declineOfficeUnlock,
   traderRevPerSec,
   trainTrader,
   trainCostFor,
@@ -22,14 +23,17 @@ import {
   resolveIncident,
   debugTriggerIncident,
   debugTriggerDrawdown,
+  debugBoostAum,
   resolveLpLetter,
   NEWS_REACTION_WINDOW_MS,
 } from '../../engine/firmEngine.js'
 import LPPanel from './LPPanel.jsx'
 import LPLetter from './LPLetter.jsx'
+import OfficeMap from './OfficeMap.jsx'
+import OfficeLetter from './OfficeLetter.jsx'
 import { incidentById } from './incidents.js'
 import { IncidentCard } from './ReturnScreen.jsx'
-import { OFFICE_CATALOG, officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
+import { officeByKey, SPECIALIZATION_BONUS } from '../../data/officeCatalog.js'
 import { NEWS_EVENTS } from '../../data/newsEvents.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import HireRoster from './HireRoster.jsx'
@@ -79,6 +83,7 @@ export default function OfficeView({ state, setState, onExit }) {
   const [confirmFire, setConfirmFire] = useState(null) // trader pending fire confirmation
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [showLPs, setShowLPs] = useState(false)
+  const [showNetwork, setShowNetwork] = useState(false)
   const [selectedTraderId, setSelectedTraderId] = useState(null)  // expanded desk
   const crossedRef = useRef(new Set(state.crossedMilestones || []))
   const particleIdRef = useRef(0)
@@ -97,8 +102,12 @@ export default function OfficeView({ state, setState, onExit }) {
     setState(next); saveFirm(next)
     setConfirmFire(null)
   }
-  const doUnlockOffice = (key) => {
-    const next = unlockOffice(state, key)
+  const doAcceptOffice = () => {
+    const next = acceptOfficeUnlock(state)
+    setState(next); saveFirm(next)
+  }
+  const doDeclineOffice = () => {
+    const next = declineOfficeUnlock(state)
     setState(next); saveFirm(next)
   }
   const doTrain = (traderId) => {
@@ -119,6 +128,10 @@ export default function OfficeView({ state, setState, onExit }) {
   }
   const doDebugDrawdown = () => {
     const next = debugTriggerDrawdown(state, 0.15)
+    setState(next); saveFirm(next)
+  }
+  const doDebugBoost = () => {
+    const next = debugBoostAum(state, 25_000_000)
     setState(next); saveFirm(next)
   }
   const doResolveLp = (choiceKey) => {
@@ -220,10 +233,6 @@ export default function OfficeView({ state, setState, onExit }) {
     return acc
   }, {})
 
-  // Locked offices = catalog entries the player hasn't opened yet
-  const unlockedKeys = new Set((state.offices || []).map(o => o.key))
-  const lockedOffices = OFFICE_CATALOG.filter(o => !unlockedKeys.has(o.key))
-
   const founder = state.founderProfile
 
   // Open the hire roster with a specific office pre-targeted
@@ -268,6 +277,13 @@ export default function OfficeView({ state, setState, onExit }) {
                 >
                   🐞 drawdown
                 </button>
+                <button
+                  onClick={doDebugBoost}
+                  className="text-[10px] px-2 py-1 rounded-md border border-[#48BB78]/40 text-[#48BB78]/80 hover:bg-[#48BB78]/10"
+                  title="Dev: +£25m AUM to trigger office unlocks / year-end letters"
+                >
+                  🐞 +AUM
+                </button>
               </>
             )}
             <button
@@ -276,6 +292,13 @@ export default function OfficeView({ state, setState, onExit }) {
               title="View the cap table"
             >
               📜 LPs · {(state.lps || []).length}
+            </button>
+            <button
+              onClick={() => setShowNetwork(true)}
+              className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
+              title="Geographic footprint"
+            >
+              🗺 Network · {(state.offices || []).length}
             </button>
             <button
               onClick={() => setShowLeaderboard(true)}
@@ -476,24 +499,6 @@ export default function OfficeView({ state, setState, onExit }) {
           )
         })}
 
-        {/* Locked offices — show the next two as unlockable cards */}
-        {lockedOffices.length > 0 && (
-          <section className="mb-6">
-            <div className="text-[10px] tracking-[0.3em] text-[#8899AA] uppercase mb-2">
-              Expand
-            </div>
-            <div className="space-y-2">
-              {lockedOffices.slice(0, 2).map(o => (
-                <UnlockOfficeCard
-                  key={o.key}
-                  office={o}
-                  cash={liveCash}
-                  onUnlock={() => doUnlockOffice(o.key)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* Founder card */}
         {founder && (
@@ -581,6 +586,24 @@ export default function OfficeView({ state, setState, onExit }) {
             letter={state.pendingLpLetter}
             state={state}
             onChoose={doResolveLp}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Network map — geographic footprint overlay */}
+      <AnimatePresence>
+        {showNetwork && (
+          <OfficeMap state={state} onClose={() => setShowNetwork(false)} />
+        )}
+      </AnimatePresence>
+
+      {/* Office unlock letter — fires when AUM crosses a city threshold */}
+      <AnimatePresence>
+        {state.pendingOfficeUnlock && (
+          <OfficeLetter
+            pending={state.pendingOfficeUnlock}
+            onAccept={doAcceptOffice}
+            onDecline={doDeclineOffice}
           />
         )}
       </AnimatePresence>
@@ -1261,65 +1284,6 @@ function EmptySlot({ onHire }) {
       <span className="text-base leading-none">+</span>
       <span>Hire a trader</span>
     </button>
-  )
-}
-
-// Locked-office card. Shows the city, the specialty bonus, slot count, unlock
-// cost, and a button. Tapping unlocks if the player can afford it.
-function UnlockOfficeCard({ office, cash, onUnlock }) {
-  const canAfford = cash >= office.unlockCost
-  return (
-    <div
-      className={`rounded-2xl p-4 border transition-colors ${
-        canAfford
-          ? 'border-[#C8A84B]/40 bg-[#0D1220] hover:border-[#C8A84B]'
-          : 'border-[#2D3748] bg-[#0A0E1A] opacity-75'
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <div className="text-3xl flex-shrink-0">{office.emoji}</div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span
-              className="text-base text-[#F7FAFC]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              {office.label}
-            </span>
-            <span className="text-[9px] uppercase tracking-widest text-[#C8A84B]/70">
-              {office.specialization} ×{(1 + SPECIALIZATION_BONUS).toFixed(2)}
-            </span>
-          </div>
-          <div className="text-[11px] text-[#A0AEC0] mt-1 leading-snug">
-            {office.description}
-          </div>
-          <div className="flex items-center gap-3 mt-2 text-[10px]">
-            <span className="text-[#8899AA]">
-              <span className="font-mono text-[#F7FAFC]">{office.slots}</span> slots
-            </span>
-            <span className="text-[#4a5568]">·</span>
-            <span className="text-[#8899AA]">{office.timezone}</span>
-          </div>
-        </div>
-        <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-          <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">Unlock</div>
-          <div className="font-mono text-sm text-[#C8A84B]">
-            {fmtCash(office.unlockCost, { decimals: 0 })}
-          </div>
-          <button
-            onClick={onUnlock}
-            disabled={!canAfford}
-            className={`text-[11px] mt-1 px-3 py-1.5 rounded-md font-semibold transition ${
-              canAfford
-                ? 'bg-[#C8A84B] text-[#0A0E1A] hover:bg-[#d4b860] active:scale-95'
-                : 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
-            }`}
-          >
-            {canAfford ? 'Open desk' : 'Locked'}
-          </button>
-        </div>
-      </div>
-    </div>
   )
 }
 

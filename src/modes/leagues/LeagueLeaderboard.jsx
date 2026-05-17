@@ -19,6 +19,7 @@ import { getTheme } from '../../engine/leagueThemes.js'
 import { loadProfile } from '../../state/playerProfile.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import LeagueReveal from './LeagueReveal.jsx'
+import PowerRankings from './PowerRankings.jsx'
 import MidSeasonShock from './MidSeasonShock.jsx'
 import { midpointReached, loadShockVote } from '../../engine/leagueShocks.js'
 
@@ -56,10 +57,14 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [showAddScore, setShowAddScore] = useState(false)
   const [showReveal, setShowReveal] = useState(false)
+  const [showPower, setShowPower] = useState(false)
   const [toast, setToast] = useState('')
 
   if (showReveal && leagueId) {
     return <LeagueReveal leagueId={leagueId} onExit={() => setShowReveal(false)} />
+  }
+  if (showPower && leagueId) {
+    return <PowerRankings leagueId={leagueId} onExit={() => setShowPower(false)} />
   }
 
   // Pin this league as active globally so Competition.jsx picks it up.
@@ -285,6 +290,14 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           >
             <span className="mr-1">{theme.glyph}</span>
             Weekly reveal
+          </button>
+          <button
+            onClick={() => setShowPower(true)}
+            className="px-4 py-2 rounded-xl border text-xs font-semibold transition-all active:scale-95"
+            style={{ borderColor: `${theme.accent}66`, color: theme.accent, backgroundColor: `${theme.accent}10` }}
+            title="Sunday power rankings"
+          >
+            Power Rankings
           </button>
           <button
             onClick={() => setShowAddScore(true)}

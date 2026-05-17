@@ -27,6 +27,7 @@ import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
 import { rollAmbient } from '../engine/ambient.js'
 import { articleFromEvent, weeklyMarketsArticle, careerArticle, generateAmbientArticle } from '../engine/commodTimes.js'
+import { pickLegacyTrader, buildLegacyArticle, buildLegacyColleagueIdea, buildLegacyHeadhunterOffer } from '../engine/legacyTraders.js'
 import { rollClientRequest } from '../data/clientRequests.js'
 import { rollPhasedEvent, phasedEventComplete } from '../engine/phasedEvents.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
@@ -896,6 +897,16 @@ function reducer(state, action) {
         const ambient = generateAmbientArticle(postStepState)
         commodTimesLog = [...commodTimesLog, ambient]
       }
+      // Legacy trader mention — occasional CommodTimes Careers piece referencing
+      // a previously retired or bankrupted trader from this device's roster.
+      // Rolls ~every 12 days when there's at least one legacy on file.
+      if (market.dayIndex % 12 === 7) {
+        const legacy = pickLegacyTrader(state.name, market.dayIndex)
+        if (legacy) {
+          const legacyArticle = buildLegacyArticle(legacy, market.dayIndex)
+          if (legacyArticle) commodTimesLog = [...commodTimesLog, legacyArticle]
+        }
+      }
       if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
 
       // F7: Auto-close positions that hit stop-loss or take-profit
@@ -966,13 +977,21 @@ function reducer(state, action) {
           const allFirmIds = Object.keys(FIRMS).filter(id => id !== state.firmId)
           const targetFirmId = allFirmIds[Math.floor(headhunterRoll * 31) % allFirmIds.length]
           const targetFirm = FIRMS[targetFirmId]
-          const salaryBump = 1.25 + headhunterRoll * 0.25  // 25-50% bump
-          newHeadhunterOffer = {
-            firmId: targetFirmId,
-            newSalary: Math.round((state.salary ?? 40000) * salaryBump / 1000) * 1000,
-            pitch: targetFirm
-              ? `${targetFirm.name} has been watching your desk. They're offering you a seat with a meaningful step up.`
-              : 'A rival firm has made an approach. The terms are attractive.'
+          // Half the time, the offer invokes a legacy trader if one exists.
+          const legacy = (headhunterRoll < 0.008)
+            ? pickLegacyTrader(state.name, market.dayIndex * 13)
+            : null
+          if (legacy && targetFirm) {
+            newHeadhunterOffer = buildLegacyHeadhunterOffer(legacy, { id: targetFirmId, name: targetFirm.name }, state.salary)
+          } else {
+            const salaryBump = 1.25 + headhunterRoll * 0.25  // 25-50% bump
+            newHeadhunterOffer = {
+              firmId: targetFirmId,
+              newSalary: Math.round((state.salary ?? 40000) * salaryBump / 1000) * 1000,
+              pitch: targetFirm
+                ? `${targetFirm.name} has been watching your desk. They're offering you a seat with a meaningful step up.`
+                : 'A rival firm has made an approach. The terms are attractive.'
+            }
           }
         }
       }
@@ -1820,7 +1839,15 @@ function reducer(state, action) {
       // Roll for new idea ~1/20 days
       if (!newColleagueIdea && state.daysPlayed > 10) {
         const ideaRng = mulberry32((state.seed + market.dayIndex * 103) >>> 0)()
-        if (ideaRng < 0.05) {
+        // ~1 in 4 colleague ideas come from a legacy trader (when roster non-empty).
+        if (ideaRng < 0.013) {
+          const legacy = pickLegacyTrader(state.name, market.dayIndex)
+          if (legacy) {
+            newColleagueIdea = buildLegacyColleagueIdea(legacy, market.dayIndex,
+              COMMODITY_LIST[Math.floor(ideaRng * 1000) % COMMODITY_LIST.length].id)
+          }
+        }
+        if (!newColleagueIdea && ideaRng < 0.05) {
           const COLLEAGUES = ['Marcus Webb', 'Elena Kovac', 'James Okonkwo', 'Sofia Reyes', 'Priya Nair']
           const commodities = COMMODITY_LIST.map(c => c.id)
           const cm = commodities[Math.floor(ideaRng * 100) % commodities.length]

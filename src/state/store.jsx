@@ -2162,6 +2162,12 @@ function reducer(state, action) {
     case 'CONSUME_EXTREME':
       return { ...state, consumedShockIds: [...state.consumedShockIds, action.id] }
 
+    case 'PUSH_COMMOD_TIMES_ARTICLE': {
+      const log = [...(state.commodTimesLog || []), action.article]
+      if (log.length > 500) log.splice(0, log.length - 500)
+      return { ...state, commodTimesLog: log }
+    }
+
     case 'UPDATE_FLEET':
       return { ...state, fleet: action.fleet }
 

@@ -19,6 +19,8 @@ import { getTheme } from '../../engine/leagueThemes.js'
 import { loadProfile } from '../../state/playerProfile.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 import LeagueReveal from './LeagueReveal.jsx'
+import MidSeasonShock from './MidSeasonShock.jsx'
+import { midpointReached, loadShockVote } from '../../engine/leagueShocks.js'
 
 function MemberAvatar({ member, isMe, profile, size = 32 }) {
   // Show the player's profile avatar for the self row; everyone else gets a styled initials disc.
@@ -256,6 +258,11 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           </div>
         </motion.div>
 
+        {/* Mid-season shock card — only rendered after the league has hit
+            its midpoint. The local player's state is the source of truth
+            for "have we hit the midpoint" because all members are date-locked. */}
+        <ShockCardSlot league={league} />
+
         {/* Action buttons */}
         <div className="flex flex-wrap gap-2 mb-6">
           <button
@@ -435,6 +442,48 @@ export default function LeagueLeaderboard({ leagueId, onExit }) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  )
+}
+
+function ShockCardSlot({ league }) {
+  // Read the local player's career state from the per-league save and check
+  // whether the league has reached its mid-season midpoint. We also surface
+  // the card eagerly once a vote object exists (host has started picking)
+  // so members see the shock card the instant the host begins.
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const vote = loadShockVote(league.id)
+      if (vote) { setShow(true); return }
+      try {
+        const raw = localStorage.getItem(`commodex_league_career__${league.id}`)
+        if (!raw) return
+        const career = JSON.parse(raw)
+        if (midpointReached(career, league)) setShow(true)
+      } catch {}
+    }
+    check()
+    const id = setInterval(check, 5000)
+    return () => clearInterval(id)
+  }, [league.id])
+
+  if (!show) return null
+
+  const isHost = league.selfMemberId === league.hostMemberId ||
+                 league.members.find(m => m.id === league.selfMemberId)?.isHost
+  const selfMemberId = league.selfMemberId ||
+                       league.members.find(m => m.isHost && league.selfMemberId === undefined)?.id ||
+                       league.members[0]?.id
+  const theme = getTheme(league.themeId || league.options?.themeId)
+  return (
+    <div className="mb-6">
+      <MidSeasonShock
+        league={league}
+        isHost={isHost}
+        selfMemberId={selfMemberId}
+        accent={theme.accent}
+      />
     </div>
   )
 }

@@ -44,8 +44,18 @@ import {
   captureWeeklySnapshot,
   lastRevealTime,
 } from '../../engine/leagueDigest.js'
+import {
+  midpointReached,
+  loadShockVote,
+  tickResolution,
+  isShockApplied,
+  markShockApplied,
+  getShock,
+  buildShockArticle,
+} from '../../engine/leagueShocks.js'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import LeagueHub from './LeagueHub.jsx'
+import MidSeasonShock from './MidSeasonShock.jsx'
 import { loadProfile } from '../../state/playerProfile.js'
 import CharacterAvatar from '../../components/shared/CharacterAvatar.jsx'
 
@@ -617,6 +627,35 @@ function CompetitionGameView({ onExit, prefilledInvite }) {
     }, 800)
     return () => clearTimeout(saveTimerRef.current)
   }, [state, activeLeague])
+
+  // Apply the league shock to the local player's state when:
+  //   - we have an active league
+  //   - the league has hit its midpoint (so we won't double-fire pre-midpoint)
+  //   - a vote has resolved with a winner
+  //   - the local player hasn't already received the shock
+  useEffect(() => {
+    if (!activeLeague) return
+    if (!midpointReached(state, activeLeague)) return
+    const vote = tickResolution(activeLeague.id, activeLeague) || loadShockVote(activeLeague.id)
+    if (!vote || vote.phase !== 'resolved' || !vote.winnerId) return
+    if (isShockApplied(activeLeague.id)) return
+    const shock = getShock(vote.winnerId)
+    if (!shock) return
+    const consumedId = `league_shock_${activeLeague.id}_${shock.id}`
+    if ((state.consumedShockIds || []).includes(consumedId)) {
+      markShockApplied(activeLeague.id)
+      return
+    }
+    // APPLY_EVENT fires varDelta/priceImpact, schedules cascades, and
+    // auto-publishes a CommodTimes article. We then patch the log entry to
+    // use our richer shock framing.
+    dispatch({ type: 'APPLY_EVENT', source: `league_shock_${shock.id}`, result: shock.result })
+    dispatch({ type: 'CONSUME_EXTREME', id: consumedId })
+    // Replace the auto-generated article with the league shock framing.
+    const article = buildShockArticle(shock, activeLeague, state.dayIndex)
+    dispatch({ type: 'PUSH_COMMOD_TIMES_ARTICLE', article })
+    markShockApplied(activeLeague.id)
+  }, [activeLeague, state.dayIndex, dispatch])
 
   // Detect when the player just advanced a day and check the date lock
   useEffect(() => {

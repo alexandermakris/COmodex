@@ -27,7 +27,12 @@ wall-clock work). Below = chronological entries.
 **Blocked on operator (human):**
 
 - Adjudication of 7 in-progress feature scaffolds in `docs/DEAD_CODE.md` "Needs human review" bucket (backlog item #3).
-- Stale `flash-mode` and `modes-folder` worktrees: cleanup needed.
+
+**Auto-review polling log (cycle 5+):**
+
+- 2026-05-14 — initial fetch, no unmerged branches on origin yet. Watching for `feat/career-eras`, `feat/tycoon-rivals`, `feat/leagues-themes`, `feat/competitions-skeleton`.
+- 2026-05-14 (poll #2) — no new branches on origin.
+- 2026-05-14 (poll #3) — no new branches on origin, but peeked at the four builder worktrees: all four have local commits ready (Career: 1 commit, Tycoon: 1, Leagues-themes: 3, Competitions: 1). Builders likely finishing dev-server checks before pushing. Not reviewing in-flight work — waiting for the push.
 
 **Major discovery this session:**
 

@@ -187,6 +187,7 @@ export function newCareer(opts = {}) {
     readingList: [],                     // CommodTimes bookmarks
     readArticles: [],                    // CommodTimes article IDs already read
     commodTimesLog: [],                  // generated articles
+    societyPageLog: [],                  // fired Society Page template keys (prevents repeats)
     characterRelationships: {},          // charId → number (-10…10)
     characterMemory: {},                 // charId → [{day, text}]
     cohort: initialiseCohort(seed),      // intern/graduate leaderboard peers
@@ -3142,6 +3143,22 @@ function reducer(state, action) {
 
     case 'SET_MISSION':
       return { ...state, currentMission: action.mission }
+
+    case 'ADD_SOCIETY_ARTICLE': {
+      // Society Page article — appears in CommodTimes and is logged so the
+      // same template doesn't re-fire on every state tick.
+      if (!action.article || !action.logKey) return state
+      const log = state.societyPageLog || []
+      if (log.includes(action.logKey)) return state
+      const commodTimesLog = [...(state.commodTimesLog || []), action.article]
+      if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
+      return {
+        ...state,
+        commodTimesLog,
+        societyPageLog: [...log, action.logKey],
+      }
+    }
+
     case 'COMPLETE_MISSION': {
       const mission = state.currentMission
       if (!mission || mission.completed) return state

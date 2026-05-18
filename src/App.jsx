@@ -1,10 +1,11 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist } from './state/store.jsx'
 import { hasProfile, loadProfile } from './state/playerProfile.js'
 import { useAuth } from './state/authContext.jsx'
 import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
 import { evaluateAchievements } from './engine/achievements.js'
+import { maybeProduceSocietyArticle } from './engine/societyPage.js'
 import LoadingScreen from './components/LoadingScreen.jsx'
 import PWAUpdateBanner from './components/PWAUpdateBanner.jsx'
 import TradeCloseFlash from './components/TradeCloseFlash.jsx'
@@ -313,6 +314,19 @@ function Game({ onExit }) {
     const toUnlock = evaluateAchievements(state)
     toUnlock.forEach(id => dispatch({ type: 'UNLOCK_ACHIEVEMENT', id }))
   }, [state.closedTrades?.length, state.daysPlayed, state.rank, state.streakData?.current, state.commodityMastery])
+
+  // Society Page — detect milestone-worthy moments and surface them in CommodTimes.
+  const prevStateRef = useRef(null)
+  useEffect(() => {
+    const prev = prevStateRef.current
+    if (prev) {
+      const produced = maybeProduceSocietyArticle(state, prev)
+      if (produced) {
+        dispatch({ type: 'ADD_SOCIETY_ARTICLE', article: produced.article, logKey: produced.logKey })
+      }
+    }
+    prevStateRef.current = state
+  }, [state.dayIndex, state.closedTrades?.length, state.rank, state.retired, state.personalBests?.currentWinStreak])
 
   // Retirement ceremony — triggered by RETIRE_REQUEST (player-initiated)
   useEffect(() => {

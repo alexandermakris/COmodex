@@ -1,10 +1,12 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist } from './state/store.jsx'
 import { hasProfile, loadProfile } from './state/playerProfile.js'
 import { useAuth } from './state/authContext.jsx'
 import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
 import { evaluateAchievements } from './engine/achievements.js'
+import { maybeProduceSocietyArticle } from './engine/societyPage.js'
+import { pickHighlightTrade } from './components/TradeReplay.jsx'
 import LoadingScreen from './components/LoadingScreen.jsx'
 import PWAUpdateBanner from './components/PWAUpdateBanner.jsx'
 import TradeCloseFlash from './components/TradeCloseFlash.jsx'
@@ -56,6 +58,7 @@ const PromotionCeremony = lazy(() => import('./components/PromotionCeremony.jsx'
 const ShareableMoment = lazy(() => import('./components/ShareableMoment.jsx'))
 const WhileYouWereAway = lazy(() => import('./components/WhileYouWereAway.jsx'))
 const AuthScreen = lazy(() => import('./components/auth/AuthScreen.jsx'))
+const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
 
 // Minimal loading shell shown while the initial Supabase session resolves.
 // Avoids flashing the auth screen for users who already have a session.
@@ -152,7 +155,26 @@ function AuthedApp() {
     } catch {}
   }, [])
 
+  // Quick-start path: create a Career with sensible defaults and drop the
+  // player straight into the game. No archetype picker, no onboarding form.
+  // The trader's name comes from the profile. The era is rolled randomly.
+  // For users who want to customise: see startNewCustom below.
   const startNew = (slot) => {
+    const c = newCareer({
+      name: profile?.name || 'Trader',
+      identity: 'disciplined',
+      slot,
+      seedId: 'baseline',
+    })
+    persist(c)
+    setCareer(c)
+    setPendingSlot(slot)
+    setView('game')
+  }
+
+  // Customised path: archetype / modifiers / city / era. Reached from the
+  // "Customise run" link in CareerHub for advanced players.
+  const startNewCustom = (slot) => {
     setPendingSlot(slot)
     setView('run-setup')
   }
@@ -218,6 +240,7 @@ function AuthedApp() {
         profile={profile}
         onBack={exitToMenu}
         onNewCareer={startNew}
+        onCustomCareer={startNewCustom}
         onLoadSlot={loadCareer}
         onLeagues={() => setView('leagues')}
       />
@@ -275,6 +298,20 @@ function Game({ onExit }) {
   const { state, dispatch } = useStore()
   const [route, setRoute] = useState('day')
   const [shareableTrade, setShareableTrade] = useState(null)
+  // Session highlight: tracked from the moment the player entered this run.
+  const sessionStartTradeCount = useRef((state.closedTrades || []).length)
+  const [exitReplay, setExitReplay] = useState(null)
+
+  // Intercept the exit button so we can show a Trade Replay of the
+  // session's biggest closed trade before navigating away.
+  const handleExit = () => {
+    const highlight = pickHighlightTrade(state.closedTrades, sessionStartTradeCount.current)
+    if (highlight && Math.abs(highlight.pnl || 0) >= 500) {
+      setExitReplay(highlight)
+    } else {
+      onExit()
+    }
+  }
 
   // On every state change, check rank progression and city move.
   // Promotion is not instant: we stage a pendingPromotion so the MD-meeting
@@ -293,6 +330,19 @@ function Game({ onExit }) {
     const toUnlock = evaluateAchievements(state)
     toUnlock.forEach(id => dispatch({ type: 'UNLOCK_ACHIEVEMENT', id }))
   }, [state.closedTrades?.length, state.daysPlayed, state.rank, state.streakData?.current, state.commodityMastery])
+
+  // Society Page — detect milestone-worthy moments and surface them in CommodTimes.
+  const prevStateRef = useRef(null)
+  useEffect(() => {
+    const prev = prevStateRef.current
+    if (prev) {
+      const produced = maybeProduceSocietyArticle(state, prev)
+      if (produced) {
+        dispatch({ type: 'ADD_SOCIETY_ARTICLE', article: produced.article, logKey: produced.logKey })
+      }
+    }
+    prevStateRef.current = state
+  }, [state.dayIndex, state.closedTrades?.length, state.rank, state.retired, state.personalBests?.currentWinStreak])
 
   // Retirement ceremony — triggered by RETIRE_REQUEST (player-initiated)
   useEffect(() => {
@@ -366,8 +416,18 @@ function Game({ onExit }) {
         {state.bankrupt && <BankruptcyScreen onContinue={() => {}} onRestart={onExit} />}
       </Suspense>
       <div className="px-3 pb-20 lg:pb-3 text-right">
-        <button onClick={onExit} className="text-micro text-text-secondary hover:text-gold">← Main menu (auto-saved)</button>
+        <button onClick={handleExit} className="text-micro text-text-secondary hover:text-gold">← Main menu (auto-saved)</button>
       </div>
+      {exitReplay && (
+        <Suspense fallback={null}>
+          <TradeReplay
+            trade={exitReplay}
+            playerName={state.name || state.playerName || 'Trader'}
+            history={state.history?.priceHistory?.[exitReplay.commodityId] || []}
+            onDismiss={() => { setExitReplay(null); onExit() }}
+          />
+        </Suspense>
+      )}
       <TradeCloseFlash />
       <BottomNav current={route} onNav={setRoute} />
       {shareableTrade && (

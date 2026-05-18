@@ -10,7 +10,16 @@ import {
   loadCompetitionMeta,
   saveCompetitionMeta,
   competitionStatus,
+  competitionLeaderboard,
 } from './competitionState.js'
+import {
+  loadLifetimeMeta,
+  saveLifetimeMeta,
+  recordEntry,
+  recordResult,
+  newlyUnlocked,
+  commitUnlocks,
+} from './competitionMeta.js'
 
 export default function CompetitionsMode({ onExit }) {
   // phase: 'list' | 'game' | 'end'
@@ -18,6 +27,18 @@ export default function CompetitionsMode({ onExit }) {
   const [scenario, setScenario] = useState(null)
   const [careerState, setCareerState] = useState(null)
   const [meta, setMeta] = useState(null)
+  const [unlocks, setUnlocks] = useState([])
+  const [lifetime, setLifetime] = useState(() => loadLifetimeMeta())
+
+  // Idempotent — call when the player commits to a scenario for the first time.
+  const ensureEntryRecorded = useCallback((s) => {
+    setLifetime(prev => {
+      if (prev.enteredScenarios.includes(s.id)) return prev
+      const next = recordEntry(prev, s.id, s.format)
+      saveLifetimeMeta(next)
+      return next
+    })
+  }, [])
 
   const openScenario = useCallback((s) => {
     const status = competitionStatus(s)
@@ -27,6 +48,7 @@ export default function CompetitionsMode({ onExit }) {
     if (existingMeta.finished || existingMeta.eliminated) {
       setScenario(s)
       setMeta(existingMeta)
+      setUnlocks([])
       setPhase('end')
       return
     }
@@ -65,21 +87,45 @@ export default function CompetitionsMode({ onExit }) {
         saveCompetitionMeta(s.id, existingMeta)
       }
     }
+    ensureEntryRecorded(s)
     setScenario(s)
     setCareerState(career)
     setMeta(existingMeta)
     setPhase('game')
-  }, [])
+  }, [ensureEntryRecorded])
 
   const onFinish = useCallback((updatedMeta) => {
     setMeta(updatedMeta)
+
+    // Tally the lifetime result and surface newly-unlocked badges.
+    setLifetime(prev => {
+      const profile = loadProfile()
+      const board = competitionLeaderboard(
+        scenario,
+        updatedMeta.finalEquity ?? 50_000,
+        scenario.durationDays,
+        profile?.name || 'You'
+      )
+      const me = board.find(m => m.isPlayer)
+      const position = me?.position || board.length
+      const total = board.length
+      const next = commitUnlocks(
+        recordResult(prev, scenario.id, scenario.format, position, total, updatedMeta)
+      )
+      const unlocked = newlyUnlocked(prev, next)
+      saveLifetimeMeta(next)
+      setUnlocks(unlocked)
+      return next
+    })
     setPhase('end')
-  }, [])
+  }, [scenario])
 
   const backToList = useCallback(() => {
     setScenario(null)
     setCareerState(null)
     setMeta(null)
+    setUnlocks([])
+    setLifetime(loadLifetimeMeta())  // refresh in case meta changed via end screen
     setPhase('list')
   }, [])
 
@@ -98,9 +144,10 @@ export default function CompetitionsMode({ onExit }) {
       <CompetitionEnd
         scenario={scenario}
         meta={meta}
+        unlocks={unlocks}
         onBackToList={backToList}
       />
     )
   }
-  return <CompetitionList onExit={onExit} onOpen={openScenario} />
+  return <CompetitionList onExit={onExit} onOpen={openScenario} lifetime={lifetime} />
 }

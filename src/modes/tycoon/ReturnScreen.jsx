@@ -10,16 +10,25 @@ import {
   fmtCash,
   saveFirm,
   resolveIncident,
+  resolveLpLetter,
   dismissRecap,
 } from '../../engine/firmEngine.js'
 import { incidentById } from './incidents.js'
+import LPLetter from './LPLetter.jsx'
 
 export default function ReturnScreen({ state, setState, onContinue }) {
   const recap = state.pendingRecap
   const incident = state.pendingIncident ? incidentById(state.pendingIncident.id) : null
+  const lpLetter = state.pendingLpLetter
 
   const handleChoice = (choiceKey) => {
     const next = resolveIncident(state, choiceKey)
+    setState(next)
+    saveFirm(next)
+  }
+
+  const handleLpChoice = (choiceKey) => {
+    const next = resolveLpLetter(state, choiceKey)
     setState(next)
     saveFirm(next)
   }
@@ -30,6 +39,8 @@ export default function ReturnScreen({ state, setState, onContinue }) {
     saveFirm(next)
     onContinue()
   }
+
+  const blocking = !!incident || !!lpLetter
 
   return (
     <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC] flex items-start sm:items-center justify-center px-4 py-10 overflow-y-auto">
@@ -88,18 +99,31 @@ export default function ReturnScreen({ state, setState, onContinue }) {
         <div className="mt-6 flex justify-center">
           <button
             onClick={handleContinue}
-            disabled={!!incident}
+            disabled={blocking}
             className={`px-8 py-3 rounded-lg font-semibold transition-colors ${
-              incident
+              blocking
                 ? 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
                 : 'bg-[#C8A84B] text-[#0A0E1A] hover:bg-[#d4b860]'
             }`}
-            title={incident ? 'Resolve the incident first' : ''}
+            title={blocking ? 'There is a letter waiting on your response' : ''}
           >
-            {incident ? 'Resolve the incident →' : 'Open the books →'}
+            {lpLetter ? 'Open the letter →'
+              : incident ? 'Resolve the incident →'
+              : 'Open the books →'}
           </button>
         </div>
       </motion.div>
+
+      {/* LP letter — modal overlay on top of the return screen */}
+      <AnimatePresence>
+        {lpLetter && (
+          <LPLetter
+            letter={lpLetter}
+            state={state}
+            onChoose={handleLpChoice}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

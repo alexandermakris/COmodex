@@ -58,7 +58,9 @@ export function buildCompetitionCareer(scenario, playerName) {
   const history = generateHistory(seed)
   const startCity = 'LONDON'
   const startFirm = defaultFirmForCity(startCity)
-  const startRank = rankById('intern')
+  // Competitions drop the rank ladder. Every entrant starts with full
+  // trading capabilities — the only progression is contest placement.
+  const startRank = rankById('trader')
   const dayIndex = COMPETITION_START_DAY
 
   return {
@@ -72,11 +74,11 @@ export function buildCompetitionCareer(scenario, playerName) {
     cash: 50_000,
     initialCash: 50_000,
     energy: 100,
-    stats: { ret: 0, risk: 10, decision: 10, knowledge: 5 },
-    rank: 'intern',
+    stats: { ret: 0, risk: 60, decision: 55, knowledge: 80 },
+    rank: 'trader',
     firmId: startFirm?.id || 'sterling',
-    salary: startRank?.salary || 22_000,
-    bookSize: startRank?.bookSize || 10_000,
+    salary: startRank?.salary || 120_000,
+    bookSize: 50_000,
     lastPromotionDay: dayIndex,
     cityId: startCity,
     dayIndex,
@@ -92,7 +94,7 @@ export function buildCompetitionCareer(scenario, playerName) {
     flags: {
       geoElevatedDays: 0,
       complianceWarning: 0,
-      mdRel: { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0 },
+      mdRel: { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0, CHICAGO: 0, NEW_YORK: 0, SHANGHAI: 0, SAO_PAULO: 0, LAGOS: 0 },
     },
     pendingCascades: [],
     fleet: generateFleet(seed + 7, dayIndex),
@@ -188,11 +190,28 @@ export function competitionSaveKey(scenarioId) {
   return SAVE_PREFIX + scenarioId
 }
 
+// Migrate legacy saves up to trader rank with full caps. Competitions no
+// longer use the intern→partner ladder.
+function migrateRankIfNeeded(career) {
+  if (!career) return career
+  if (career.rank && career.rank !== 'intern' && career.rank !== 'graduate' && career.rank !== 'analyst') {
+    return career
+  }
+  const trader = rankById('trader')
+  return {
+    ...career,
+    rank: 'trader',
+    stats: { ret: career.stats?.ret || 0, risk: 60, decision: 55, knowledge: 80 },
+    salary: trader?.salary || 120_000,
+    bookSize: Math.max(career.bookSize || 0, 50_000),
+  }
+}
+
 export function loadCompetitionCareer(scenarioId) {
   try {
     const raw = localStorage.getItem(competitionSaveKey(scenarioId))
     if (!raw) return null
-    return JSON.parse(raw)
+    return migrateRankIfNeeded(JSON.parse(raw))
   } catch {
     return null
   }
@@ -253,16 +272,21 @@ export function simulatedEntrantEquities(scenario, dayInComp) {
 }
 
 // Build a synthetic leaderboard including the player at the right position.
+// Inverse Week sorts ascending — lowest equity wins. Equity is floored at 0 to
+// match the format's $0 floor rule.
 export function competitionLeaderboard(scenario, playerEquity, dayInComp, playerName) {
   const others = simulatedEntrantEquities(scenario, Math.max(1, dayInComp))
   const rng = mulberry32((scenario.seed + 4242) >>> 0)
+  const inverse = scenario.format === 'inverse-week'
+  const clamp = (v) => inverse ? Math.max(0, Math.round(v)) : Math.round(v)
   const all = others.map((eq, i) => ({
     name: fakeName(rng, i),
-    equity: Math.round(eq),
+    equity: clamp(eq),
     isPlayer: false,
   }))
-  all.push({ name: playerName || 'You', equity: Math.round(playerEquity), isPlayer: true })
-  all.sort((a, b) => b.equity - a.equity)
+  all.push({ name: playerName || 'You', equity: clamp(playerEquity), isPlayer: true })
+  if (inverse) all.sort((a, b) => a.equity - b.equity)
+  else all.sort((a, b) => b.equity - a.equity)
   return all.map((m, i) => ({ ...m, position: i + 1, total: all.length }))
 }
 

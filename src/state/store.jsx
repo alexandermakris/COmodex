@@ -27,6 +27,7 @@ import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
 import { rollAmbient } from '../engine/ambient.js'
 import { articleFromEvent, weeklyMarketsArticle, careerArticle, generateAmbientArticle } from '../engine/commodTimes.js'
+import { pickLegacyTrader, buildLegacyArticle, buildLegacyColleagueIdea, buildLegacyHeadhunterOffer } from '../engine/legacyTraders.js'
 import { rollClientRequest } from '../data/clientRequests.js'
 import { rollPhasedEvent, phasedEventComplete } from '../engine/phasedEvents.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
@@ -125,7 +126,7 @@ export function newCareer(opts = {}) {
   const effectiveBookSize = hasTightBook ? Math.round(baseBookSize / 2) : baseBookSize
   // Roguelite hook: archetype MD relationship modifier in starting city.
   const archetypeMdMod = archetype?.startMdRel || 0
-  const startMdRel = { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0 }
+  const startMdRel = { LONDON: 0, GENEVA: 0, SINGAPORE: 0, DUBAI: 0, HOUSTON: 0, CHICAGO: 0, NEW_YORK: 0, SHANGHAI: 0, SAO_PAULO: 0, LAGOS: 0 }
   startMdRel[startCity] = (startMdRel[startCity] || 0) + archetypeMdMod
   return {
     version: 2,
@@ -186,6 +187,7 @@ export function newCareer(opts = {}) {
     readingList: [],                     // CommodTimes bookmarks
     readArticles: [],                    // CommodTimes article IDs already read
     commodTimesLog: [],                  // generated articles
+    societyPageLog: [],                  // fired Society Page template keys (prevents repeats)
     characterRelationships: {},          // charId → number (-10…10)
     characterMemory: {},                 // charId → [{day, text}]
     cohort: initialiseCohort(seed),      // intern/graduate leaderboard peers
@@ -321,6 +323,9 @@ export function newCareer(opts = {}) {
     seenRegimeIds: [],               // regime IDs for which the onboarding card has been shown
     currentMission: null,            // { id, title, description, completed, reward }
     completedMissions: [],           // [{ id, day }]
+    missionStreak: 0,                // consecutive days the daily mission has been completed
+    bestMissionStreak: 0,            // peak streak hit during this career
+    lastMissionDay: null,            // dayIndex of the most recent mission completion
     // Bankruptcy / equity tracking
     bankrupt: false,
     startingEquity: 50_000 + (negotiated ? (negotiationBonus || 2_000) : 0), // snapshot for benchmark comparison
@@ -340,6 +345,13 @@ export function newCareer(opts = {}) {
     // Weekly rhythm
     weeklyState: 'call',             // 'call' | 'playing' | 'reckoning'
     recentCareerEventIds: [],        // ids of recently fired career events (deduplication)
+    firedLifeEventIds: [],           // ids of life events already consumed this run (once-per-run)
+    lastLifeEventDay: 0,             // dayIndex of the last life event, for cooldown
+    reputation: 0,                    // -20..+20 desk/street reputation, moved by life events
+    firmStatus: 'ok',                // 'ok' | 'collapsed' — set by firm-collapse life event
+    firmChangePending: null,         // { fromDay, reason } — life event forcing a firm move
+    careerTrack: null,                // 'bank' | 'hedge_fund' | 'trading_house' | 'prop_shop' — chosen at day 365
+    pendingCareerTrack: false,       // shows the CareerTrackScreen when true
     weeklyThesis: '',                // player's weekly macro thesis
     weekStartEquity: 0,              // equity snapshot at Monday open
     weekStartPrices: {},             // price snapshot at Monday open
@@ -893,6 +905,16 @@ function reducer(state, action) {
         const ambient = generateAmbientArticle(postStepState)
         commodTimesLog = [...commodTimesLog, ambient]
       }
+      // Legacy trader mention — occasional CommodTimes Careers piece referencing
+      // a previously retired or bankrupted trader from this device's roster.
+      // Rolls ~every 12 days when there's at least one legacy on file.
+      if (market.dayIndex % 12 === 7) {
+        const legacy = pickLegacyTrader(state.name, market.dayIndex)
+        if (legacy) {
+          const legacyArticle = buildLegacyArticle(legacy, market.dayIndex)
+          if (legacyArticle) commodTimesLog = [...commodTimesLog, legacyArticle]
+        }
+      }
       if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
 
       // F7: Auto-close positions that hit stop-loss or take-profit
@@ -963,13 +985,21 @@ function reducer(state, action) {
           const allFirmIds = Object.keys(FIRMS).filter(id => id !== state.firmId)
           const targetFirmId = allFirmIds[Math.floor(headhunterRoll * 31) % allFirmIds.length]
           const targetFirm = FIRMS[targetFirmId]
-          const salaryBump = 1.25 + headhunterRoll * 0.25  // 25-50% bump
-          newHeadhunterOffer = {
-            firmId: targetFirmId,
-            newSalary: Math.round((state.salary ?? 40000) * salaryBump / 1000) * 1000,
-            pitch: targetFirm
-              ? `${targetFirm.name} has been watching your desk. They're offering you a seat with a meaningful step up.`
-              : 'A rival firm has made an approach. The terms are attractive.'
+          // Half the time, the offer invokes a legacy trader if one exists.
+          const legacy = (headhunterRoll < 0.008)
+            ? pickLegacyTrader(state.name, market.dayIndex * 13)
+            : null
+          if (legacy && targetFirm) {
+            newHeadhunterOffer = buildLegacyHeadhunterOffer(legacy, { id: targetFirmId, name: targetFirm.name }, state.salary)
+          } else {
+            const salaryBump = 1.25 + headhunterRoll * 0.25  // 25-50% bump
+            newHeadhunterOffer = {
+              firmId: targetFirmId,
+              newSalary: Math.round((state.salary ?? 40000) * salaryBump / 1000) * 1000,
+              pitch: targetFirm
+                ? `${targetFirm.name} has been watching your desk. They're offering you a seat with a meaningful step up.`
+                : 'A rival firm has made an approach. The terms are attractive.'
+            }
           }
         }
       }
@@ -1817,7 +1847,15 @@ function reducer(state, action) {
       // Roll for new idea ~1/20 days
       if (!newColleagueIdea && state.daysPlayed > 10) {
         const ideaRng = mulberry32((state.seed + market.dayIndex * 103) >>> 0)()
-        if (ideaRng < 0.05) {
+        // ~1 in 4 colleague ideas come from a legacy trader (when roster non-empty).
+        if (ideaRng < 0.013) {
+          const legacy = pickLegacyTrader(state.name, market.dayIndex)
+          if (legacy) {
+            newColleagueIdea = buildLegacyColleagueIdea(legacy, market.dayIndex,
+              COMMODITY_LIST[Math.floor(ideaRng * 1000) % COMMODITY_LIST.length].id)
+          }
+        }
+        if (!newColleagueIdea && ideaRng < 0.05) {
           const COLLEAGUES = ['Marcus Webb', 'Elena Kovac', 'James Okonkwo', 'Sofia Reyes', 'Priya Nair']
           const commodities = COMMODITY_LIST.map(c => c.id)
           const cm = commodities[Math.floor(ideaRng * 100) % commodities.length]
@@ -2159,6 +2197,12 @@ function reducer(state, action) {
     case 'CONSUME_EXTREME':
       return { ...state, consumedShockIds: [...state.consumedShockIds, action.id] }
 
+    case 'PUSH_COMMOD_TIMES_ARTICLE': {
+      const log = [...(state.commodTimesLog || []), action.article]
+      if (log.length > 500) log.splice(0, log.length - 500)
+      return { ...state, commodTimesLog: log }
+    }
+
     case 'UPDATE_FLEET':
       return { ...state, fleet: action.fleet }
 
@@ -2364,6 +2408,32 @@ function reducer(state, action) {
     case 'CLEAR_PHASED_EVENT':
       return { ...state, activePhasedEvent: null }
 
+    // Career track — chosen at day 365 from CareerTrackScreen
+    case 'OFFER_CAREER_TRACK': {
+      if (state.careerTrack) return state  // already chose
+      if (state.pendingCareerTrack) return state
+      return { ...state, pendingCareerTrack: true }
+    }
+
+    case 'CHOOSE_CAREER_TRACK': {
+      const id = action.track
+      if (!id) return state
+      const journal = [
+        ...state.journal,
+        { day: state.dayIndex, kind: 'career_track', text: `You picked the ${id.replace('_', ' ')} track.` }
+      ]
+      // Hedge fund track: lift the MD risk caps to reflect a real prop sleeve.
+      // (Bank stays default; trading_house and prop_shop are stubs for now.)
+      const mdRiskMultiplier = id === 'hedge_fund' ? 3 : (id === 'prop_shop' ? 2 : 1)
+      return {
+        ...state,
+        careerTrack: id,
+        pendingCareerTrack: false,
+        mdRiskMultiplier,
+        journal,
+      }
+    }
+
     // F3: End sabbatical — restore stats and return to desk
     case 'END_SABBATICAL': {
       const sab = state.sabbatical
@@ -2504,7 +2574,11 @@ function reducer(state, action) {
 
     // Career event consequences — stat/cash/energy deltas from narrative event choices
     case 'APPLY_CAREER_EVENT': {
-      const { statDeltas, cashDelta, energyDelta, note, eventId } = action
+      const {
+        statDeltas, cashDelta, energyDelta, wellbeingDelta, careerSatDelta,
+        reputationDelta, relationshipDeltas, triggerSabbatical, forceFirmChange,
+        firmCollapse, note, eventId, isLifeEvent: lifeFlag
+      } = action
       const stats = { ...state.stats }
       if (statDeltas) {
         for (const [k, v] of Object.entries(statDeltas)) {
@@ -2515,12 +2589,48 @@ function reducer(state, action) {
       const newEnergy = typeof energyDelta === 'number'
         ? Math.max(0, Math.min(100, state.energy + energyDelta))
         : state.energy
+      const newWellbeing = typeof wellbeingDelta === 'number' && wellbeingDelta !== 0
+        ? clamp(Math.round((state.wellbeing ?? 60) + wellbeingDelta), 0, 100)
+        : state.wellbeing
+      const newCareerSat = typeof careerSatDelta === 'number' && careerSatDelta !== 0
+        ? clamp(Math.round((state.careerSatisfaction ?? 50) + careerSatDelta), 0, 100)
+        : state.careerSatisfaction
+      const newReputation = typeof reputationDelta === 'number' && reputationDelta !== 0
+        ? Math.max(-20, Math.min(20, (state.reputation ?? 0) + reputationDelta))
+        : (state.reputation ?? 0)
+      let charRels = state.characterRelationships
+      if (relationshipDeltas && typeof relationshipDeltas === 'object') {
+        charRels = { ...(state.characterRelationships || {}) }
+        for (const [charId, d] of Object.entries(relationshipDeltas)) {
+          if (typeof d !== 'number') continue
+          charRels[charId] = clamp((charRels[charId] || 0) + d, -10, 10)
+        }
+      }
       const journal = note
-        ? [...state.journal, { day: state.dayIndex, kind: 'career_event', text: note }]
+        ? [...state.journal, { day: state.dayIndex, kind: lifeFlag ? 'life_event' : 'career_event', text: note }]
         : state.journal
-      // Track recent event ids so we don't repeat too soon (keep last 12)
-      const recentCareerEventIds = [...(state.recentCareerEventIds || []).slice(-11), eventId].filter(Boolean)
-      return { ...state, stats, cash: newCash, energy: newEnergy, journal, recentCareerEventIds }
+      // Recent regular event tracking (keep last 12)
+      const recentCareerEventIds = lifeFlag
+        ? (state.recentCareerEventIds || [])
+        : [...(state.recentCareerEventIds || []).slice(-11), eventId].filter(Boolean)
+      // Life events — mark fired and stamp the cooldown
+      const firedLifeEventIds = lifeFlag && eventId
+        ? Array.from(new Set([...(state.firedLifeEventIds || []), eventId]))
+        : (state.firedLifeEventIds || [])
+      const lastLifeEventDay = lifeFlag ? state.dayIndex : (state.lastLifeEventDay || 0)
+      // Sabbatical trigger from a life-event choice
+      const sabbatical = triggerSabbatical && !state.sabbatical
+        ? { startDay: state.dayIndex, wellbeingBonus: 12, focusBonus: 12 }
+        : state.sabbatical
+      const firmStatus = firmCollapse ? 'collapsed' : state.firmStatus
+      const firmChangePending = forceFirmChange ? { fromDay: state.dayIndex, reason: eventId } : state.firmChangePending
+      return {
+        ...state, stats, cash: newCash, energy: newEnergy,
+        wellbeing: newWellbeing, careerSatisfaction: newCareerSat,
+        reputation: newReputation, characterRelationships: charRels,
+        journal, recentCareerEventIds, firedLifeEventIds, lastLifeEventDay,
+        sabbatical, firmStatus, firmChangePending
+      }
     }
 
     // F7: Legacy mode — coach the junior trader
@@ -3033,13 +3143,41 @@ function reducer(state, action) {
 
     case 'SET_MISSION':
       return { ...state, currentMission: action.mission }
+
+    case 'ADD_SOCIETY_ARTICLE': {
+      // Society Page article — appears in CommodTimes and is logged so the
+      // same template doesn't re-fire on every state tick.
+      if (!action.article || !action.logKey) return state
+      const log = state.societyPageLog || []
+      if (log.includes(action.logKey)) return state
+      const commodTimesLog = [...(state.commodTimesLog || []), action.article]
+      if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
+      return {
+        ...state,
+        commodTimesLog,
+        societyPageLog: [...log, action.logKey],
+      }
+    }
+
     case 'COMPLETE_MISSION': {
       const mission = state.currentMission
       if (!mission || mission.completed) return state
+      // Streak: increment if last completion was yesterday's day, reset if older.
+      const today = state.dayIndex
+      const last = state.lastMissionDay
+      const prevStreak = state.missionStreak || 0
+      let newStreak
+      if (last == null) newStreak = 1
+      else if (today === last) newStreak = prevStreak || 1
+      else if (today === last + 1) newStreak = prevStreak + 1
+      else newStreak = 1
       return {
         ...state,
         currentMission: { ...mission, completed: true },
-        completedMissions: [...(state.completedMissions || []), { id: mission.id, day: state.dayIndex }]
+        completedMissions: [...(state.completedMissions || []), { id: mission.id, day: today }],
+        missionStreak: newStreak,
+        bestMissionStreak: Math.max(state.bestMissionStreak || 0, newStreak),
+        lastMissionDay: today,
       }
     }
 
@@ -3473,6 +3611,9 @@ function migrateCareer(c) {
   if (!('seenRegimeIds' in c))       c.seenRegimeIds = []
   if (!('currentMission' in c))      c.currentMission = null
   if (!('completedMissions' in c))   c.completedMissions = []
+  if (!('missionStreak' in c))       c.missionStreak = 0
+  if (!('bestMissionStreak' in c))   c.bestMissionStreak = 0
+  if (!('lastMissionDay' in c))      c.lastMissionDay = null
   // Anti-farming / balance mechanics migration
   if (!('tradesClosedToday' in c))   c.tradesClosedToday = 0
   if (!('lowEquityDays' in c))       c.lowEquityDays = 0
@@ -3533,6 +3674,15 @@ function migrateCareer(c) {
   c.workFocus          = c.workFocus          ?? 60
   c.socialCapital      = c.socialCapital      ?? 50
   c.wellbeing          = c.wellbeing          ?? 60
+
+  // Career depth (life events + tracks)
+  if (!('firedLifeEventIds' in c))    c.firedLifeEventIds = []
+  if (!('lastLifeEventDay' in c))     c.lastLifeEventDay = 0
+  if (!('reputation' in c))           c.reputation = 0
+  if (!('firmStatus' in c))           c.firmStatus = 'ok'
+  if (!('firmChangePending' in c))    c.firmChangePending = null
+  if (!('careerTrack' in c))          c.careerTrack = null
+  if (!('pendingCareerTrack' in c))   c.pendingCareerTrack = false
 
   // Reflection log
   c.reflections = c.reflections || []

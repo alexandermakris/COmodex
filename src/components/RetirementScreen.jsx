@@ -9,6 +9,7 @@ import { useStore, totalEquity } from '../state/store.jsx'
 import { fmtUSD, fmtPct } from '../utils/format.js'
 import { FIRMS } from '../data/firms.js'
 import { CITIES } from '../data/cities.js'
+import { saveLegacyTrader } from '../engine/legacyTraders.js'
 
 function calcLegacyScore(state) {
   const equity = totalEquity(state)
@@ -133,6 +134,7 @@ export default function RetirementScreen() {
   }
 
   const startNew = () => {
+    saveLegacyTrader(state, 'retirement', { legacyScore: score })
     dispatch({ type: 'RETIRE_CONFIRM', legacyScore: score })
   }
 

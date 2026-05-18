@@ -25,14 +25,16 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
     onChoice(idx, event.choices[idx])
   }
 
-  // Auto-dismiss after showing outcome note
+  // Auto-dismiss after showing outcome note. Life events linger longer because
+  // their notes are heavier and the choice should feel like it mattered.
   useEffect(() => {
     if (!showOutcome) return
+    const dwell = event.category === 'LIFE' ? 3800 : 1800
     const t = setTimeout(() => {
       onDismiss()
-    }, 1800)
+    }, dwell)
     return () => clearTimeout(t)
-  }, [showOutcome])
+  }, [showOutcome, event.category])
 
   const chosenOutcome = chosen !== null ? event.choices[chosen]?.outcome : null
 

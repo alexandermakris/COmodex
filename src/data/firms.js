@@ -131,6 +131,96 @@ export const FIRMS = {
     salaryMult: 1.7, bookMult: 3.5, difficulty: 'hard',
     md: 'S. Chen', entryMinRank: 'trader',
     description: 'The energy major that doesn\'t need an introduction. Vitora runs barrels around the world.'
+  },
+
+  // Chicago
+  prairie: {
+    id: 'prairie', name: 'Prairie Grain Co.', shortName: 'Prairie',
+    prestige: 1, city: 'CHICAGO', focus: ['CORN', 'WHEAT_KS'],
+    culture: 'Midwest practical. Long lunches, longer memories. Teaches agri from the ground up.',
+    salaryMult: 0.85, bookMult: 0.7, difficulty: 'easy',
+    md: 'D. Schroeder', entryMinRank: 'intern',
+    description: 'A small grain house on LaSalle Street. Prairie does not pay the best, but they will know your name.'
+  },
+  halloran: {
+    id: 'halloran', name: 'Halloran Grain & Livestock', shortName: 'Halloran',
+    prestige: 2, city: 'CHICAGO', focus: ['CORN', 'SOYBEAN', 'WHEAT_KS'],
+    culture: 'Five-generation CBOT family. Old-school floor culture in an electronic age.',
+    salaryMult: 1.05, bookMult: 1.1, difficulty: 'medium',
+    md: 'M-B. Halloran', entryMinRank: 'analyst',
+    description: 'A CBOT name since 1937. Halloran traded grain when the trains still mattered.'
+  },
+
+  // New York
+  bedrock: {
+    id: 'bedrock', name: 'Bedrock Capital', shortName: 'Bedrock',
+    prestige: 1, city: 'NEW_YORK', focus: ['GOLD', 'SILVER'],
+    culture: 'Mid-tier macro shop. Crisp culture, decent pay, fast learning.',
+    salaryMult: 0.9, bookMult: 0.8, difficulty: 'easy',
+    md: 'C. Becker', entryMinRank: 'intern',
+    description: 'A mid-Manhattan macro shop. Bedrock will hire you out of college if you have the chops.'
+  },
+  schreiber: {
+    id: 'schreiber', name: 'Schreiber Global Macro', shortName: 'Schreiber',
+    prestige: 3, city: 'NEW_YORK', focus: ['GOLD', 'SILVER', 'CRUDE'],
+    culture: 'Goldman alum founder. Brutal hours. Forgives no excuses. Best comp in the world.',
+    salaryMult: 1.8, bookMult: 4.0, difficulty: 'hard',
+    md: 'B. Schreiber', entryMinRank: 'senior',
+    description: 'The macro fund every recruiter mentions and few people actually survive. Three years there and you can write your ticket.'
+  },
+
+  // Shanghai
+  jadeRiver: {
+    id: 'jadeRiver', name: 'Jade River Trading', shortName: 'Jade River',
+    prestige: 1, city: 'SHANGHAI', focus: ['IRON_ORE', 'COPPER'],
+    culture: 'New, hungry, mainland-focused. Asks long hours and gives long careers.',
+    salaryMult: 0.85, bookMult: 0.8, difficulty: 'easy',
+    md: 'Q. Chen', entryMinRank: 'intern',
+    description: 'A Pudong-based metals desk founded in 2017. Jade River grew fast on iron and copper.'
+  },
+  wei: {
+    id: 'wei', name: 'Wei Capital', shortName: 'Wei',
+    prestige: 2, city: 'SHANGHAI', focus: ['IRON_ORE', 'COPPER', 'COAL'],
+    culture: 'Party-adjacent. Cautious. Documents every conversation. Promotes for patience.',
+    salaryMult: 1.1, bookMult: 1.2, difficulty: 'medium',
+    md: 'Z. Wei', entryMinRank: 'analyst',
+    description: 'A Shanghai institution. Wei Capital trades half the iron ore in the Yangtze delta.'
+  },
+
+  // São Paulo
+  pampas: {
+    id: 'pampas', name: 'Pampas Soft Commodities', shortName: 'Pampas',
+    prestige: 1, city: 'SAO_PAULO', focus: ['COFFEE', 'SUGAR'],
+    culture: 'Brazilian boutique. Warm, fast-moving, weather-obsessed.',
+    salaryMult: 0.85, bookMult: 0.7, difficulty: 'easy',
+    md: 'I. Lima', entryMinRank: 'intern',
+    description: 'A boutique softs house in Pinheiros. Pampas trades coffee, sugar, and the weather forecast.'
+  },
+  costa: {
+    id: 'costa', name: 'Costa Soft Commodities', shortName: 'Costa',
+    prestige: 2, city: 'SAO_PAULO', focus: ['COFFEE', 'SOYBEAN', 'SUGAR'],
+    culture: 'Loud, generous, talks its book. Mostly right.',
+    salaryMult: 1.05, bookMult: 1.1, difficulty: 'medium',
+    md: 'B. Costa', entryMinRank: 'analyst',
+    description: 'One of the larger softs houses in Brazil. Costa\'s name moves the Santos basis.'
+  },
+
+  // Lagos
+  delta: {
+    id: 'delta', name: 'Delta Crude Brokers', shortName: 'Delta',
+    prestige: 1, city: 'LAGOS', focus: ['CRUDE', 'BRENT'],
+    culture: 'Scrappy, fast, learns by doing. The desk to start at in West Africa.',
+    salaryMult: 0.85, bookMult: 0.7, difficulty: 'easy',
+    md: 'I. Okafor', entryMinRank: 'intern',
+    description: 'A Niger Delta crude desk. Delta will throw you at real flows in your first month.'
+  },
+  adebayo: {
+    id: 'adebayo', name: 'Adebayo Trading Group', shortName: 'Adebayo',
+    prestige: 2, city: 'LAGOS', focus: ['CRUDE', 'BRENT', 'GOLD'],
+    culture: 'Founder-led. Disciplined. Connected. The most powerful trading floor in West Africa.',
+    salaryMult: 1.15, bookMult: 1.3, difficulty: 'medium',
+    md: 'C. Adebayo', entryMinRank: 'analyst',
+    description: 'Adebayo trained at Glencore, then came home. His firm now moves the African crude market.'
   }
 }
 

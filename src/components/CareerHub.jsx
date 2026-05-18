@@ -25,7 +25,8 @@ function formatTimeAgo(timestamp) {
 export default function CareerHub({
   profile,
   onBack,
-  onNewCareer,     // (slotIndex) => void
+  onNewCareer,     // (slotIndex) => void  — quick-start, sensible defaults
+  onCustomCareer,  // (slotIndex) => void  — opens RunSetup for archetype/modifiers/city
   onLoadSlot,      // (slotIndex) => void
   onLeagues,       // () => void  — enters the season-long Leagues mode
 }) {
@@ -155,7 +156,15 @@ export default function CareerHub({
                         <>
                           <div className="text-[11px] text-text-secondary mt-2">Empty</div>
                           <div className="flex-1" />
-                          <button onClick={() => onNewCareer(i)} className="btn-primary mt-3 text-[12px]">New Career</button>
+                          <button onClick={() => onNewCareer(i)} className="btn-primary mt-3 text-[12px]">Start Career</button>
+                          {onCustomCareer && (
+                            <button
+                              onClick={() => onCustomCareer(i)}
+                              className="mt-1 text-[10px] text-[#8899AA] hover:text-[#C8A84B] transition-colors"
+                            >
+                              Customise run →
+                            </button>
+                          )}
                         </>
                       )}
                     </div>

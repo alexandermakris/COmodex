@@ -1,11 +1,19 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
+import { isStreakAlive } from '../engine/missions.js'
 
 export default function DailyMission() {
   const { state, dispatch } = useStore()
   const mission = state.currentMission
   if (!mission) return null
+
+  const streak = state.missionStreak || 0
+  const best = state.bestMissionStreak || 0
+  const alive = isStreakAlive(state, state.dayIndex)
+  const streakDisplay = mission.completed
+    ? streak
+    : (alive ? streak : 0)
 
   return (
     <motion.div
@@ -15,11 +23,16 @@ export default function DailyMission() {
       style={{ borderColor: mission.completed ? '#48BB78' : '#C8A84B' }}
     >
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="text-micro uppercase tracking-wider" style={{ color: mission.completed ? '#48BB78' : '#C8A84B' }}>
             {mission.completed ? '✓ Mission complete' : "Today's Mission"}
           </div>
           <div className="text-micro text-text-secondary">+{mission.reward} Knowledge</div>
+          {streakDisplay > 0 && (
+            <div className="text-micro text-orange-400 font-semibold" title={`Best: ${best}`}>
+              🔥 {streakDisplay}-day streak
+            </div>
+          )}
         </div>
         <div className="text-data font-semibold mt-0.5">{mission.title}</div>
         <div className="text-data text-text-secondary text-sm">{mission.description}</div>

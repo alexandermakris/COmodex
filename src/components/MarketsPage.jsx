@@ -3,8 +3,8 @@
 //  - The selected commodity falls back to the first available.
 //  - Wrapped in an inline error boundary so one bad chart can't blank the page.
 
-import React, { useState } from 'react'
-import { COMMODITY_LIST, COMMODITIES } from '../engine/commodities.js'
+import React, { useMemo, useState } from 'react'
+import { COMMODITY_LIST, COMMODITIES, COMMODITY_GROUPS } from '../engine/commodities.js'
 import PriceChart from './PriceChart.jsx'
 import Markets from './Markets.jsx'
 import Positions from './Positions.jsx'
@@ -86,6 +86,11 @@ export default function MarketsPage() {
 function MarketsPageBody() {
   const list = COMMODITY_LIST || []
   const [pick, setPick] = useState(list[0]?.id)
+  const [groupFilter, setGroupFilter] = useState('all')
+  const filteredList = useMemo(() => {
+    if (groupFilter === 'all') return list
+    return list.filter(c => c.group === groupFilter)
+  }, [list, groupFilter])
   const { state } = useStore()
 
   const closedTrades = state.closedTrades || []
@@ -117,8 +122,20 @@ function MarketsPageBody() {
         <CommodityChartList />
       </div>
       <div className="space-y-3">
-        <div className="flex gap-1 flex-wrap">
-          {list.map(c => (
+        <div className="flex gap-1 flex-wrap items-center">
+          <button
+            onClick={() => setGroupFilter('all')}
+            className={`px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === 'all' ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
+            All
+          </button>
+          {COMMODITY_GROUPS.map(g => (
+            <button key={g.id} onClick={() => setGroupFilter(g.id)}
+              className={`px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === g.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
+              {g.label}
+            </button>
+          ))}
+          <span className="w-px h-4 bg-border mx-1" />
+          {filteredList.map(c => (
             <button key={c.id} onClick={() => setPick(c.id)}
               className={`px-3 py-1 rounded-md mono text-data ${active === c.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
               {c.symbol}

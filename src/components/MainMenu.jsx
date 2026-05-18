@@ -5,6 +5,7 @@
 
 import React from 'react'
 import CharacterAvatar from './shared/CharacterAvatar.jsx'
+import TraderTierBadge from './shared/TraderTierBadge.jsx'
 import { useAuth } from '../state/authContext.jsx'
 import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
 
@@ -57,6 +58,7 @@ export default function MainMenu({
               )}
             </div>
           </div>
+          <div className="ml-2"><TraderTierBadge size="md" showProgress={true} /></div>
           <div className="text-[10px] text-[#8899AA] group-hover:text-[#C8A84B] transition-colors ml-2">Edit</div>
         </button>
       )}

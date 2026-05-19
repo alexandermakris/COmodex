@@ -15,6 +15,7 @@ import LeaguesLanding from './LeaguesLanding.jsx'
 import CreateLeague from './CreateLeague.jsx'
 import JoinLeague from './JoinLeague.jsx'
 import SponsoredCompetitions from './SponsoredCompetitions.jsx'
+import LeagueGameView from './LeagueGameView.jsx'
 import { MOCK_SPONSORED } from './mockData.js'
 import { listMyLeagues } from './leagueApi.js'
 import { useAuth } from '../../state/authContext.jsx'
@@ -22,6 +23,7 @@ import { useAuth } from '../../state/authContext.jsx'
 export default function OnlineCompetitiveMode({ onExit }) {
   const { user } = useAuth()
   const [phase, setPhase] = useState('landing')
+  const [activeLeagueId, setActiveLeagueId] = useState(null)
   const [yourLeagues, setYourLeagues] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
@@ -62,6 +64,17 @@ export default function OnlineCompetitiveMode({ onExit }) {
     setPhase('landing')
   }
 
+  if (phase === 'league' && activeLeagueId) {
+    return (
+      <LeagueGameView
+        leagueId={activeLeagueId}
+        onExit={() => {
+          setActiveLeagueId(null)
+          setPhase('landing')
+        }}
+      />
+    )
+  }
   if (phase === 'create') {
     return (
       <CreateLeague
@@ -98,9 +111,9 @@ export default function OnlineCompetitiveMode({ onExit }) {
       onCreate={() => setPhase('create')}
       onJoin={() => setPhase('join')}
       onSponsored={() => setPhase('sponsored')}
-      onOpenLeague={(_league) => {
-        // Phase 5: route to the league's trading desk.
-        alert('League trading desk wires in Phase 5 (realtime sync).')
+      onOpenLeague={(league) => {
+        setActiveLeagueId(league.id)
+        setPhase('league')
       }}
     />
   )

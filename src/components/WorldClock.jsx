@@ -12,7 +12,12 @@ const UTC_OFFSETS = {
   GENEVA:    1,
   DUBAI:     4,
   SINGAPORE: 8,
-  HOUSTON:  -6
+  HOUSTON:  -6,
+  CHICAGO:  -6,
+  NEW_YORK: -5,
+  SHANGHAI:  8,
+  SAO_PAULO:-3,
+  LAGOS:     1,
 }
 
 // Market hours in local time (24h)
@@ -21,8 +26,18 @@ const MARKET_HOURS = {
   GENEVA:    { open: 9,   close: 17 },
   DUBAI:     { open: 10,  close: 18 },
   SINGAPORE: { open: 9,   close: 17 },
-  HOUSTON:   { open: 9,   close: 16 }   // NYMEX-ish
+  HOUSTON:   { open: 9,   close: 16 },  // NYMEX-ish
+  CHICAGO:   { open: 8,   close: 15 },  // CME
+  NEW_YORK:  { open: 9,   close: 16 },  // NYMEX / ICE US
+  SHANGHAI:  { open: 9,   close: 15 },  // SHFE
+  SAO_PAULO: { open: 10,  close: 17 },  // B3
+  LAGOS:     { open: 9,   close: 17 },
 }
+
+// Defensive default for any future city we add to CITIES before wiring
+// it into this clock — keeps the trading-desk page from crashing.
+const DEFAULT_HOURS = { open: 9, close: 17 }
+const DEFAULT_OFFSET = 0
 
 // Project the current sim-day to a rolling wall-clock: we use real time
 // mod 24h as "now" within the sim day, so the clocks feel alive even on a
@@ -30,13 +45,14 @@ const MARKET_HOURS = {
 function nowInCity(cityId) {
   const d = new Date()
   const utcH = d.getUTCHours() + d.getUTCMinutes() / 60
-  const local = (utcH + UTC_OFFSETS[cityId] + 24) % 24
+  const offset = UTC_OFFSETS[cityId] ?? DEFAULT_OFFSET
+  const local = (utcH + offset + 24) % 24
   return local
 }
 
 function phase(cityId) {
   const h = nowInCity(cityId)
-  const { open, close } = MARKET_HOURS[cityId]
+  const { open, close } = MARKET_HOURS[cityId] || DEFAULT_HOURS
   if (h >= open && h < close) return 'open'
   if (h >= open - 1 && h < open) return 'pre'
   return 'closed'

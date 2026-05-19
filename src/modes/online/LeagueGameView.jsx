@@ -1,0 +1,380 @@
+// LeagueGameView — the in-league trading desk.
+//
+// Architecture:
+//   1. We load the league row + the caller's membership in one trip.
+//   2. We build (or restore from membership.state) an engine state.
+//   3. We wrap CompetitionDesk inside a StoreProvider so the existing
+//      slider trade UI + chart hero + advance-day pill all work for free.
+//   4. On every reducer tick, we debounce-save the trimmed state +
+//      current equity back to league_members.
+//   5. A LeagueLeaderboard renders alongside, reading from
+//      `list_league_members` and listening to realtime UPDATEs.
+//
+// What we DON'T reuse from Competitions: the simulated-rival leaderboard.
+// In leagues, every entrant is a real Supabase row.
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { StoreProvider, useStore, totalEquity } from '../../state/store.jsx'
+import CompetitionDesk from '../competitions/CompetitionDesk.jsx'
+import { fmtUSD } from '../../utils/format.js'
+import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
+import { buildCompetitionCareer, COMPETITION_START_DAY } from '../competitions/competitionState.js'
+import {
+  loadLeagueWithMembership,
+  listLeagueMembers,
+  saveMyLeagueState,
+  subscribeToLeagueMembers,
+} from './leagueGameApi.js'
+import { useAuth } from '../../state/authContext.jsx'
+import LeagueLeaderboard from './LeagueLeaderboard.jsx'
+import {
+  gold, surface, text as ink, status as st, type as type_, cls,
+} from '../../styles/tokens.js'
+
+// ─── Format middleware ────────────────────────────────────────────────────
+// Same shape as the one inside CompetitionGameView — duplicated rather than
+// shared via a third file because both are short and the dependency
+// direction (online → competitions) would be ugly the other way.
+
+function buildLeagueFormatMiddleware(league) {
+  const fmt = league.format
+  if (fmt === 'all-in') {
+    const tradeOpenActions = new Set(['OPEN_POSITION', 'OPEN_SPREAD', 'OPEN_OPTION'])
+    return (action, state) => {
+      if (!tradeOpenActions.has(action?.type)) return action
+      const haveOpen = (state.positions || []).length > 0
+      const haveClosed = (state.closedTrades || []).length > 0
+      if (haveOpen || haveClosed) return false
+      return action
+    }
+  }
+  if (fmt === 'pairs-week') {
+    return (action, state) => {
+      if (action?.type === 'OPEN_OPTION') return false
+      if (action?.type !== 'OPEN_POSITION') return action
+      const dir = action.payload?.direction
+      if (dir !== 'long' && dir !== 'short') return action
+      let longs = 0, shorts = 0
+      for (const p of (state.positions || [])) {
+        if (p.type === 'spread' || p.type === 'option') continue
+        if (p.direction === 'long') longs++
+        else if (p.direction === 'short') shorts++
+      }
+      const nextLongs = longs + (dir === 'long' ? 1 : 0)
+      const nextShorts = shorts + (dir === 'short' ? 1 : 0)
+      if (Math.abs(nextLongs - nextShorts) > 1) return false
+      return action
+    }
+  }
+  return null
+}
+
+// ─── Adapt league shape → scenario shape ──────────────────────────────────
+// CompetitionDesk and the format banners want a "scenario" object with the
+// shape { id, title, format, durationDays, focusCommodity, speedrunTargetEquity }.
+// Translate a league row into that shape so we can reuse the components verbatim.
+
+function scenarioFromLeague(league) {
+  return {
+    id:                   league.id,
+    title:                league.name,
+    tagline:              league.config?.blurb || null,
+    format:               league.format,
+    durationDays:         league.duration_days,
+    focusCommodity:       league.config?.commodities?.[0] || 'CRUDE',
+    speedrunTargetEquity: league.config?.speedrun_target_equity || 100_000,
+    seed:                 league.seed,
+    historicalEvents:     league.config?.historical_events || [],
+  }
+}
+
+// ─── Initial state factory ────────────────────────────────────────────────
+
+function buildLeagueCareer(league, playerName) {
+  // Reuse the competition-career factory by adapting the league into a
+  // scenario-shape. We add an isLeagueMode flag so future code can tell
+  // them apart.
+  const scenario = scenarioFromLeague(league)
+  // Override starting cash from league config if non-default.
+  const startingCash = league.config?.starting_cash || 50_000
+  const base = buildCompetitionCareer(scenario, playerName)
+  return {
+    ...base,
+    cash: startingCash,
+    initialCash: startingCash,
+    bookSize: Math.max(base.bookSize || 0, startingCash),
+    isLeagueMode: true,
+    isCompetitionMode: false,
+    leagueId: league.id,
+    competitionScenarioId: null,
+    seedLabel: league.name,
+    seedNote: league.config?.blurb || null,
+  }
+}
+
+// ─── Header (glassy, sticky) ──────────────────────────────────────────────
+
+function LeagueHeader({ league, onExit, dayInLeague }) {
+  const { state } = useStore()
+  const equity = totalEquity(state)
+  const initial = state.initialCash || 50_000
+  const pnl = equity - initial
+  const inverse = league.format === 'inverse-week'
+  const pnlGood = inverse ? pnl < 0 : pnl >= 0
+  const pnlColor = pnlGood ? st.profit : st.loss
+
+  return (
+    <div
+      className="sticky top-0 z-40"
+      style={{
+        background: `${surface.deep}E6`,
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        borderBottom: `1px solid ${surface.borderHi}`,
+      }}
+    >
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5 gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <motion.button
+            onClick={onExit}
+            whileHover={{ x: -2 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+            className="text-sm font-medium flex items-center gap-1.5 shrink-0"
+            style={{ color: ink.muted }}
+            onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
+            onMouseLeave={e => (e.currentTarget.style.color = ink.muted)}
+            title="Exit league"
+          >
+            <span>←</span>
+            <span className="hidden sm:inline">Online competitive</span>
+          </motion.button>
+          <div className="w-px h-6 shrink-0" style={{ background: surface.borderHi }} />
+          <div className="min-w-0">
+            <div
+              className="truncate flex items-center gap-2.5"
+              style={{
+                color: ink.hi,
+                fontFamily: type_.serif,
+                fontSize: 'clamp(1rem, 2.4vw, 1.25rem)',
+                fontWeight: 500,
+                letterSpacing: '-0.01em',
+                lineHeight: 1.1,
+              }}
+            >
+              <span className="truncate">{league.name}</span>
+              <span
+                className="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0"
+                style={{
+                  color: gold.warm,
+                  background: gold.faint,
+                  border: `1px solid ${gold.edge}`,
+                  letterSpacing: '0.04em',
+                }}
+              >
+                {FORMAT_LABEL[league.format] || league.format}
+              </span>
+              {league.invite_code && (
+                <span
+                  className="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0"
+                  style={{
+                    color: '#A78BFA',
+                    background: 'rgba(167,139,250,0.10)',
+                    border: '1px solid rgba(167,139,250,0.35)',
+                    letterSpacing: '0.16em',
+                    fontFamily: type_.mono,
+                  }}
+                  title="Invite code — share with friends to invite them"
+                >
+                  {league.invite_code}
+                </span>
+              )}
+            </div>
+            <div className="text-[12px] mt-0.5" style={{ color: ink.faint }}>
+              Day {dayInLeague} of {league.duration_days}
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden md:flex flex-col items-end shrink-0">
+          <div className="text-[11px]" style={{ color: ink.faint }}>
+            Equity
+          </div>
+          <div className="flex items-baseline gap-2 mt-0.5" style={{ fontFamily: type_.mono }}>
+            <span style={{ color: ink.hi, fontSize: 18, fontWeight: 600 }}>
+              {fmtUSD(equity, { decimals: 0 })}
+            </span>
+            <span style={{ color: pnlColor, fontSize: 13, fontWeight: 600 }}>
+              {pnl >= 0 ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Inner (lives inside StoreProvider) ───────────────────────────────────
+
+function LeagueGameInner({ league, membership, onExit }) {
+  const { state } = useStore()
+  const saveTimerRef = useRef(null)
+  const [members, setMembers] = useState([])
+  const [membersLoaded, setMembersLoaded] = useState(false)
+
+  const dayInLeague = Math.max(0, state.dayIndex - COMPETITION_START_DAY)
+  const scenario = useMemo(() => scenarioFromLeague(league), [league.id])
+
+  // Persist state + equity to Supabase, debounced.
+  useEffect(() => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = setTimeout(() => {
+      saveMyLeagueState(league.id, state, totalEquity(state))
+    }, 600)
+    return () => clearTimeout(saveTimerRef.current)
+  }, [state, league.id])
+
+  // Initial leaderboard load.
+  const refreshMembers = useCallback(async () => {
+    try {
+      const rows = await listLeagueMembers(league.id)
+      setMembers(rows)
+      setMembersLoaded(true)
+    } catch (e) {
+      console.warn('refreshMembers failed', e)
+    }
+  }, [league.id])
+
+  useEffect(() => { refreshMembers() }, [refreshMembers])
+
+  // Realtime: re-fetch on any change to league_members for this league.
+  // (We could surgically merge the payload, but a re-list is fine for the
+  // member counts we expect — leagues cap at <20 typical.)
+  useEffect(() => {
+    const channel = subscribeToLeagueMembers(league.id, () => {
+      refreshMembers()
+    })
+    return () => { try { channel.unsubscribe() } catch {} }
+  }, [league.id, refreshMembers])
+
+  return (
+    <div className={cls.page + ' relative'}>
+      <LeagueHeader league={league} onExit={onExit} dayInLeague={dayInLeague} />
+
+      <div className="px-4 sm:px-6 py-5 sm:py-7 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
+          {/* Left: trading desk */}
+          <div>
+            <CompetitionDesk scenario={scenario} dayInComp={dayInLeague} meta={{}} />
+          </div>
+
+          {/* Right: leaderboard rail */}
+          <div>
+            <LeagueLeaderboard
+              members={members}
+              loaded={membersLoaded}
+              league={league}
+              meId={membership.user_id}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Root: load + wrap in StoreProvider ───────────────────────────────────
+
+export default function LeagueGameView({ leagueId, onExit }) {
+  const { user } = useAuth()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [league, setLeague] = useState(null)
+  const [membership, setMembership] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    loadLeagueWithMembership(leagueId)
+      .then(({ league, membership }) => {
+        if (cancelled) return
+        setLeague(league)
+        setMembership(membership)
+      })
+      .catch(e => {
+        if (cancelled) return
+        setError(e.message || 'Could not load league.')
+      })
+      .finally(() => {
+        if (cancelled) return
+        setLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [leagueId, user?.id])
+
+  // Hooks must run unconditionally — compute initialState + middleware even
+  // when league hasn't loaded yet. The values aren't used until we're
+  // past the loading branch.
+  const initialState = useMemo(() => {
+    if (!league || !membership) return null
+    if (membership.state && Object.keys(membership.state).length > 0) {
+      return {
+        ...buildLeagueCareer(league, membership.display_name),
+        ...membership.state,
+      }
+    }
+    return buildLeagueCareer(league, membership.display_name)
+  }, [league, membership])
+
+  const middleware = useMemo(
+    () => (league ? buildLeagueFormatMiddleware(league) : null),
+    [league],
+  )
+
+  if (loading) {
+    return (
+      <div className={cls.page + ' flex items-center justify-center'}>
+        <motion.div
+          animate={{ opacity: [0.4, 1, 0.4] }}
+          transition={{ duration: 1.2, repeat: Infinity }}
+          style={{ color: ink.muted, fontFamily: type_.serif, fontSize: 18 }}
+        >
+          Loading league…
+        </motion.div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className={cls.page + ' flex flex-col items-center justify-center px-6'}>
+        <div
+          className="max-w-md w-full rounded-2xl p-6"
+          style={{
+            background: surface.raised,
+            border: '1px solid rgba(252,129,129,0.4)',
+          }}
+        >
+          <div style={{ color: '#FC8181', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>
+            Could not open league
+          </div>
+          <div style={{ color: ink.body, fontSize: 14, lineHeight: 1.5, marginBottom: 16 }}>
+            {error}
+          </div>
+          <button onClick={onExit} className={cls.ctaSecondary}>
+            Back to leagues
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (!league || !membership || !initialState) return null
+
+  return (
+    <StoreProvider initial={initialState} middleware={middleware}>
+      <LeagueGameInner league={league} membership={membership} onExit={onExit} />
+    </StoreProvider>
+  )
+}

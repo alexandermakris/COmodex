@@ -3363,13 +3363,20 @@ function variableRetrospective(state, pos) {
 
 // ---- Persistence ----
 
+// Max career save slots. Was 3; widened to 10 when Career Mode UI was
+// reworked to show the 3 most-recent on screen with the rest behind a
+// "See all" expansion.
+export const MAX_CAREER_SLOTS = 10
+
 export function listSlots() {
   try {
     const raw = localStorage.getItem(SAVE_INDEX)
-    if (!raw) return [null, null, null]
+    if (!raw) return Array.from({ length: MAX_CAREER_SLOTS }, () => null)
     const idx = JSON.parse(raw)
-    return [0,1,2].map(i => idx[i] || null)
-  } catch { return [null, null, null] }
+    return Array.from({ length: MAX_CAREER_SLOTS }, (_, i) => idx[i] || null)
+  } catch {
+    return Array.from({ length: MAX_CAREER_SLOTS }, () => null)
+  }
 }
 
 /**

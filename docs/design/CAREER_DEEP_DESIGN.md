@@ -1014,5 +1014,276 @@ wrong lesson. **Effort.** L. **Dependencies.** Feature 8 (historic
 moments often *are* crises and the two systems must compose, not
 conflict).
 
+---
+
+### Feature 11: The Visual Trading Floor
+
+*Pitch.* Replace the abstract panel-grid of the daily loop with a stylized
+top-down or isometric view of an actual trading floor — your desk, your
+colleagues' desks, the MD's office, the boardroom — that the player can
+*see* and *move through*.
+
+**The problem.** Today's daily loop is a stack of cards. The "trading
+floor" is a metaphor; the player never sees it. The named colleagues in
+`DeskCharacters.jsx` have no physical presence. The MD's office, mentioned
+constantly, is invisible. The City "places" data in `cities.js` (desk,
+canteen, mdOffice, research, bar) is loaded but only used for stat
+calculations.
+
+**Mechanics.** A new screen — accessible from a "Floor" button in the nav
+— renders the player's current city as a stylized isometric or top-down
+view. Each city has its own art (London is dark wood and brass, Geneva is
+glass and aluminum, Singapore is open-plan glass with skyline visible,
+Houston is shale-country sterile). The player's avatar stands at their
+desk. Colleague avatars stand at theirs, each with a name plate. The MD's
+office is visibly across the floor. The player can click any character to
+trigger a conversation (re-uses dialog systems), click their own desk to
+open trading, click the MD's door to walk to it (a 2-second animation, MD
+greets them), click the canteen to take an energy break. Each click is a
+*minor action* that costs no time but builds presence. Once a day, an
+ambient event fires on the floor — a colleague stands up to celebrate a
+trade, a junior breaks a phone receiver, the MD storms out. These are
+silent ambient animations that just *happen*. The floor view doubles as
+the city's "home" surface.
+
+**UI/UX.** A 1280×720 isometric canvas (or full-screen on desktop). Pixel
+art or stylized vector. Subtle ambient audio loop (phones, low chatter,
+typing). Click interactions use the existing dialog systems. A small
+mini-map shows the floor layout for orientation. The player can choose to
+view from the trading panel instead — the floor is *additive*, not
+replacement.
+
+**Real benchmark.** *Stardew Valley's* town map. *Two Point Hospital's*
+isometric floor. *Disco Elysium's* district views. *Hades's* House of
+Hades. The trading floor becomes a *place*, not a metaphor.
+
+**Files.** New `src/components/TradingFloor.jsx`, new `src/data/floorArt/`
+(per-city sprite sets), new `src/engine/floorAmbient.js`. Hook into
+`DailyLoop.jsx` as an alternate-view toggle.
+
+**Why dramatic.** Today the world is invisible. With this, the world is
+*seen*. Every other narrative system in the product becomes more powerful
+when the player has a place to project it onto.
+
+**Risk.** High — art is expensive and slow. **Effort.** XL.
+**Dependencies.** None blocking, but pairs strongly with Feature 12 (city
+flair) and Feature 3 (Live MD).
+
+---
+
+### Feature 12: City Flair — Each City Feels Different
+
+*Pitch.* Each of the ten cities has its own visual, narrative, and
+mechanical signature so distinct that a screenshot of the daily loop
+betrays which city you're in.
+
+**The problem.** Today all ten cities share the same daily loop, the same
+brief layout, the same event cards, the same ambient news. The MD's name
+changes; almost nothing else does. London and Singapore play identically.
+The Vision document's "your league is the WhatsApp group" pitch relies on
+players having *different stories* — and that demands cities that *feel*
+different.
+
+**Mechanics.** Each city gets a per-city overlay: (a) **palette shift** —
+London leans amber-gold and dark wood; Singapore leans cool steel-blue
+and white; Houston leans bone-pale and rust; Geneva leans aluminum and
+glacier-blue; Lagos leans red earth and gold; Dubai leans desert ivory
+and brass. (b) **regional event deck** — Singapore gets more typhoon
+events; Houston gets more shale/oil-patch events; Geneva gets more
+regulatory events; London gets more press-leak events; New York gets more
+hedge-fund-rivalry events. (c) **city-specific NPCs** — each city has 3–5
+exclusive characters who only appear there (the Lloyds underwriter in
+London, the UN delegate in Geneva, the wildcatter in Houston). (d)
+**ambient news copy** — `CommodTimes` runs city-flavored headlines based
+on current city. (e) **city dread** — each city has a recurring background
+anxiety: Singapore (typhoons, regional crises), Houston (shale dread, gas
+crashes), London (FCA inquiries), Geneva (regulatory cycles), Lagos
+(infrastructure failures, oil theft), Dubai (regional war risk).
+
+**UI/UX.** The palette shift applies through token overrides: each city
+loads a `cityTokens.js` extension that adjusts the gold/surface tokens
+slightly. The header of every screen shows a small city-specific glyph
+(Big Ben, Marina Bay Sands, Oil Derrick, Jet d'Eau). Background ambient
+in the floor view changes per city.
+
+**Real benchmark.** *Yakuza's* Kamurocho vs. Sotenbori vs. Onomichi —
+each city *feels* different. *Final Fantasy XIV's* zone leitmotifs.
+*Civilization VI's* leader-themed UI accents. *Football Manager's*
+nation-specific affordances.
+
+**Files.** Per-city extension files under `src/styles/cityTokens/`,
+per-city event filtering in `engine/events.js`, expanded `cities.js` data,
+new per-city NPC banks under `src/data/cityNPCs/`.
+
+**Why dramatic.** Today every city is functionally identical. With this,
+the city becomes the run's *setting*, not its skin.
+
+**Risk.** Medium — risk of feeling stereotyped if not handled with care
+(consult members from each region). **Effort.** XL. **Dependencies.**
+Feature 11 (floor view) compounds the impact.
+
+---
+
+### Feature 13: The Long-Term Arc — Who Are You Becoming?
+
+*Pitch.* Around year 3 of a career, the game offers the player a
+character-defining choice that bifurcates their late game: become a CEO,
+a professor, a fund manager, a burnout, or a Wall Street ghost.
+
+**The problem.** Late game (VP, Partner) is empty. The eight-rank ladder
+ends at Partner and then… what? Today, the only late-game choice is
+"retire." There's no felt arc to the back half of the career. Players who
+reach VP feel they've finished the game.
+
+**Mechanics.** Around the start of year 3 (day ~700+) and conditional on
+rank ≥ Senior, a new screen (`LongTermArcChoice.jsx`) offers five paths:
+
+1. **The CEO Path.** Stay at the firm, climb to managing partner, run the
+   business. Late-game mechanics: hiring, firm strategy, sector
+   allocation. Bridges to Tycoon mode.
+2. **The Founder Path.** Leave and start your own firm. Late-game
+   mechanics: fund raising, founding team, first LP. Bridges to Tycoon
+   mode in a different shape.
+3. **The Professor Path.** Leave for academia. Late-game mechanics: write
+   research papers, advise governments, become a media talking head. The
+   `ExpertTake.jsx` panel becomes *you*.
+4. **The Whale Path.** Become a celebrated solo trader, a Soros figure.
+   Late-game mechanics: huge solo positions, market-moving trades, FT
+   profiles. The `CommodTimes` writes about you weekly.
+5. **The Burnout Path.** The trading life claims you. Late-game mechanics:
+   declining mood, sabbatical offers, an early retirement that feels
+   chosen, not forced. The mentor's letters become concerned. This is the
+   *honest* path the product owes the player.
+
+Each path unlocks 30–50 days of unique events, dialog, screens, and
+endings.
+
+**UI/UX.** The choice screen presents the five paths as cards with their
+trade-offs (CEO is corporate; Founder is risky; Professor is quiet;
+Whale is loud; Burnout is honest). The player can defer the choice for
+up to 60 days but can't avoid it forever. After choosing, the choice is
+*locked* and the late game restructures.
+
+**Real benchmark.** *Pillars of Eternity's* late-game faction choice.
+*Disco Elysium's* political ideology arc. *Persona 5's* Confidant late-
+rank reveals. *Football Manager's* national-team-coach offers. The choice
+that makes a 200-hour run feel like a *character arc*.
+
+**Files.** New `src/components/LongTermArcChoice.jsx`, new
+`src/engine/lateGameArcs.js`, new path-specific event decks under
+`src/data/lateGameEvents/`, new `RetirementScreen.jsx` variants per path.
+
+**Why dramatic.** Today the late game is a wall. With this, the late
+game is the most-talked-about chapter of the run.
+
+**Risk.** High — five paths is a lot of content and the temptation will
+be to ship one and call it done. Don't. **Effort.** XL. **Dependencies.**
+Pairs with Feature 4 (memoir gets path-specific final chapter).
+
+---
+
+### Feature 14: The Annual Gala
+
+*Pitch.* Each December the entire industry gathers for a black-tie awards
+gala — your firm, your rivals, the press, the legacy traders — and your
+performance, friendships, and rivalries determine your night.
+
+**The problem.** The current year-end is a stack: AnnualReview,
+AnnualDeskAwards, YearEndBonus, AnnualTradingLetter, AnnualReportScreen.
+Five modals fired in sequence. It's overbuilt, fragmented, and feels
+administrative rather than ceremonial.
+
+**Mechanics.** Replace the five modals with a single multi-stage screen:
+**The Annual Gala**. Stages: (a) *arrival* — the player walks in (with
+their partner if they have one in the social system); the screen shows
+the ballroom, the press line, the photographers; (b) *the receiving line*
+— named NPCs greet the player based on relationships (the mentor warm, the
+rival cool, the MD measured, the press hungry); (c) *the awards* — three
+to five awards are presented (Best Junior, Trade of the Year, Desk MVP,
+Lifetime Achievement). The player is nominated for some, wins some,
+watches others go to rivals. Each award win is a full ceremony moment;
+losses are a felt sting. (d) *the speech* — if the player wins an award,
+they get a short text-input "speech" field that becomes a CommodTimes
+quote next morning; (e) *the after-party* — a free-roam scene where the
+player can chat with three to five NPCs of their choice, each conversation
+shaping next year's events (a friendly word with a rival can de-escalate
+the feud; a flirt with a junior trader can start a relationship arc).
+
+**UI/UX.** Full-screen ballroom illustration, slow ambient music, gold
+typography. The receiving line uses portrait cards. Awards use a
+spotlight animation. The after-party uses the same dialog system as the
+desk. The whole gala is ~10 minutes of play and is the *single most
+ceremonial moment of the year*.
+
+**Real benchmark.** *Persona 5's* Phantom Thieves' end-of-school-year
+parties. *Mass Effect 3's* Citadel DLC party. *Stardew Valley's* Fall
+Festival. *The Sopranos'* season finale dinners. The gala is the *event*
+the player anticipates from October onward.
+
+**Files.** New `src/components/AnnualGala.jsx`, deprecate
+AnnualReview.jsx, AnnualDeskAwards.jsx, YearEndBonus.jsx,
+AnnualTradingLetter.jsx, AnnualReportScreen.jsx (collapse into the gala).
+New `src/engine/galaComposer.js`.
+
+**Why dramatic.** Today, the year ends with a queue of admin modals.
+With this, the year ends with a *ceremony* that the player remembers.
+
+**Risk.** Medium — the existing five screens have value that must be
+preserved, not lost. **Effort.** L. **Dependencies.** Feature 13 (late-
+game arcs determine which awards categories are nominated).
+
+---
+
+### Feature 15: The Research Arm
+
+*Pitch.* At Trader rank, the player gains the ability to commission their
+own research — hire analysts who file deep reports on commodities, build
+position theses, and forecast events the desk doesn't see coming.
+
+**The problem.** Today the player consumes research (`ResearchPanel.jsx`,
+`ResearchNote.jsx`, `FundamentalsPanel.jsx`) generated by the engine.
+There's no way for the player to *commission* research — to invest *their
+own resource* in becoming smarter on a specific commodity. The research
+layer is read-only. That's a missed depth opportunity.
+
+**Mechanics.** At Trader rank, the `ResearchPanel.jsx` gains a "Commission"
+button. Player picks a commodity and an angle: macro (where is gold
+going), micro (what is happening at this specific mine), event (will the
+typhoon hit this week). Each commission costs *days* (1–5 days of analyst
+time) and *money* (a research budget that scales with rank). On
+completion, a `ResearchNote.jsx` lands in the inbox written by a named
+analyst (Adrian, your brief writer, plus 2–3 specialist analysts unlocked
+at rank). The note provides a probability estimate ("65% chance gas tops
+$5 this month") and a confidence interval. If the player trades on the
+note and it's right, their decision stat rises and the analyst's
+reputation rises with them. Over a year, the player can build a "house
+view" — a thesis they've spent months building research for, with
+multiple supporting notes — that the CommodTimes might publish if it
+moves the market.
+
+**UI/UX.** A new "Research" tab in the trading floor side panel. Commission
+modal shows analyst availability and pricing. Notes appear in a dedicated
+research inbox styled like internal memos (typewriter font, classified
+header). House view appears in a dedicated long-form panel.
+
+**Real benchmark.** *Football Manager's* scouting reports. *Crusader
+Kings III's* spy missions. *Civilization VI's* eureka research moments.
+Real-world trading desks where commissioned research is a competitive
+edge. The mechanic turns the player from a *consumer* of information into
+a *director* of inquiry.
+
+**Files.** Expand `src/components/ResearchPanel.jsx`,
+`src/components/ResearchNote.jsx`. New `src/engine/researchCommission.js`.
+New `src/data/analysts.js` (named specialist analysts).
+
+**Why dramatic.** Today, the player reads research. With this, the player
+*builds* it.
+
+**Risk.** Medium — research must be useful enough to pay for but not so
+useful it trivializes trading. **Effort.** L. **Dependencies.** Feature 7
+(personalized brief — Adrian is the same NPC).
+
+
+
 
 

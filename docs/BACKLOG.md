@@ -9,143 +9,16 @@ Newest decisions at top of each section.
 - `[PAIR]` — human picks the direction, agent implements against it.
 
 For deep design context, read the relevant bible:
-- `docs/design/CAREER_DEEP_DESIGN.md` (24 features, 15.3k words)
-- `docs/design/TYCOON_DEEP_DESIGN.md` (20 features, 16.5k words)
-- `docs/design/ONLINE_DEEP_DESIGN.md` (25 features, 19.5k words)
-- `docs/design/META_DEEP_DESIGN.md` (20 features, 16.5k words)
+- `docs/design/CAREER_DEEP_DESIGN.md` (24 features — **ALL SHIPPED** ✓)
+- `docs/design/TYCOON_DEEP_DESIGN.md` (20 features)
+- `docs/design/ONLINE_DEEP_DESIGN.md` (25 features)
+- `docs/design/META_DEEP_DESIGN.md` (20 features)
 
 ---
 
 ## In flight
 
-### Career Feature 1 — 90-Second First Trade (in review)
-**Branch:** `feat/career-90s-first-trade` — NOT merged, awaiting human visual verification.
-**What it does:** Brand-new users skip profile-setup + menu, drop straight into a default London Career with the FirstTradeWalkthrough overlay. Post-first-trade, a name-capture modal asks for the real name. Build clean.
-**Test plan:** Sign out → sign in fresh → should land in game with overlay (not menu). Place a trade. After it closes, modal should appear asking for name.
-
----
-
-## Next up — Career Mode features 2-24
-
-All features specified in detail in `docs/design/CAREER_DEEP_DESIGN.md` §Section 3. Each entry below is a one-paragraph dispatch; the bible has 850+ words per feature.
-
-### Career-2. Cinematic Day One Briefing  `[PAIR]`
-**Why:** Currently Day 1 opens like Day 200. Bible §Feature 2: 30-sec cinematic showing date, era, MD, city, day's headline.
-**Files:** new `src/components/DayOneBriefing.jsx`; mount in `DailyLoop.jsx` brief phase when `daysPlayed === 0`.
-**Acceptance:** First brief of a new run shows the cinematic before the regular brief.
-**Effort:** M.
-
-### Career-3. The Live MD  `[PAIR]`
-**Why:** MD has rich personality data (`src/data/characters.js`) used only at end-of-day. Surface them per-trade.
-**Files:** new `src/components/LiveMDReaction.jsx`; integrate into `TradeCloseFlash.jsx` or `DailyLoop.jsx` after CLOSE_POSITION.
-**Acceptance:** Closing a trade pops a 1-line MD reaction tuned to PnL + commodity + persona.
-**Effort:** M.
-
-### Career-4. Career Memoir (PDF export)  `[PAIR]`
-**Why:** Retirement is silent save deletion. Make it an exportable PDF the player wants to share.
-**Files:** new `src/components/CareerMemoirExport.jsx`; trigger from `RetirementScreen.jsx`.
-**Acceptance:** Retiring player downloads a styled PDF with ranks, big trades, MD relationships, era, city moves.
-**Effort:** L.
-
-### Career-5. Mentor's Notebook (expanded)  `[PAIR]`
-**Files:** `src/components/MentorsNotebook.jsx`, `src/data/mentorQuotes.js` (new content table).
-**Acceptance:** Notebook contains 30+ entries referencing the player's actual trade history.
-**Effort:** M.
-
-### Career-6. Career Timeline Scrubber  `[PAIR]`
-**Files:** `src/components/CareerTimeline.jsx` expansion with draggable scrubber + hover preview.
-**Acceptance:** Hovering shows that day's snapshot; click opens a read-only Day Replay.
-**Effort:** L.
-
-### Career-7. Personalised Morning Brief  `[AUTO]`
-**Files:** `src/engine/brief.js` rewrite to consume `state.positions`, `state.closedTrades`.
-**Acceptance:** Brief mentions player's open positions, last 3 closed trades, or rank-appropriate concerns.
-**Effort:** M.
-
-### Career-8. "Where Were You When" Moments  `[AUTO]`
-**Files:** new `src/data/whereWereYouMoments.js`; trigger via `src/engine/events.js`.
-**Acceptance:** 5+ scripted moments fire across a typical career, each generating a special end-of-day card.
-**Effort:** L.
-
-### Career-9. The Friday Cocktail  `[PAIR]`
-**Files:** new `src/components/FridayCocktail.jsx`; trigger from `DailyLoop.jsx` Friday EOD; reuse `ShareableMoment.jsx`.
-**Acceptance:** Friday EOD shows the Wrapped-style card; exportable as image.
-**Effort:** L.
-
-### Career-10. Crisis Playbook  `[PAIR]`
-**Files:** expand existing `src/components/CrisisPlaybook.jsx`; trigger when drawdown > 15%.
-**Acceptance:** Drawdown of 15%+ triggers playbook overlay with 3-4 structured options.
-**Effort:** M.
-
-### Career-11. Visual Trading Floor  `[PAIR]`
-**Files:** new `src/components/TradingFloor.jsx`; mount in `DailyLoop.jsx` trading phase sidebar.
-**Acceptance:** Floor shows 4-6 named colleague avatars with personality-driven status messages.
-**Effort:** L.
-
-### Career-12. City Flair — each city feels different  `[AUTO]`
-**Files:** `src/data/cities.js` extend with `ambient` field; `src/engine/ambient.js` already exists — wire it.
-**Acceptance:** Each of the 10 cities has 5+ city-specific ambient events that fire only when player is there.
-**Effort:** L (mostly content).
-
-### Career-13. The Long-Term Arc — Who Are You Becoming?  `[HUMAN]`
-**Files:** new `src/engine/longArc.js`; surface in `StatsPage.jsx`.
-**Acceptance:** By rank 3, player can see which arc they're trending toward (CEO/professor/burnout/early retirement) with explanation.
-**Effort:** L.
-
-### Career-14. The Annual Gala  `[PAIR]`
-**Files:** new `src/components/AnnualGala.jsx`; trigger from year rollover.
-**Acceptance:** Each in-game year-end fires a 30-sec cinematic with at least 3 named awards.
-**Effort:** L.
-
-### Career-15. The Research Arm  `[PAIR]`
-**Files:** new `src/components/ResearchArm.jsx`; new `src/engine/researchNotes.js`; reuse `ResearchNote.jsx`.
-**Acceptance:** Player can commission a research note; appears next day with directional call + hit-rate disclaimer.
-**Effort:** L.
-
-### Career-16. The Personal Newsfeed  `[PAIR]`
-**Files:** `src/components/CommodTimes.jsx` extend; new `src/engine/personalNewsfeed.js`.
-**Acceptance:** CommodTimes prioritises articles related to player's open positions + recently-traded commodities.
-**Effort:** M.
-
-### Career-17. Era-Specific Lore  `[AUTO]`
-**Files:** `src/data/eras.js` extend with `voice` field; `src/engine/brief.js` + `src/data/characters.js` consume.
-**Acceptance:** Peak Oil MD talks about Saudi diplomacy; Green Transition MD talks about copper grids.
-**Effort:** L (content).
-
-### Career-18. Legacy Trader Web  `[HUMAN]`
-**Files:** `src/engine/legacyTraders.js` extend; integrate into `src/data/npcStories.js`.
-**Acceptance:** Retired trader from a prior save appears with actual stats in a new run as a named market participant.
-**Effort:** L.
-
-### Career-19. Player-Named Markets  `[PAIR]`
-**Files:** new `src/engine/namedTrades.js`; surface in `CareerTimeline.jsx` + `CommodTimes.jsx`.
-**Acceptance:** Trades with P&L > $25k prompt a "name it" dialog; the name appears in subsequent CommodTimes references.
-**Effort:** M.
-
-### Career-20. "What If" Replay  `[PAIR]`
-**Files:** expand `src/components/WhatIfReplay.jsx`; offer from `TradeCloseFlash.jsx` after losses > $5k.
-**Acceptance:** After a loss > $5k, player can re-play that day's chart with "if you'd held / cut earlier" outcomes shown.
-**Effort:** L.
-
-### Career-21. The Bloomberg Moment  `[AUTO]`
-**Files:** `src/engine/commodTimes.js` extend; trigger annually if `state.personalBests.biggestWin > threshold`.
-**Acceptance:** Each in-game year, if player had a notable trade, CommodTimes runs a "Profile" piece about them.
-**Effort:** M.
-
-### Career-22. The Protégé — Mentor a junior  `[PAIR]`
-**Files:** new `src/components/ProtégéHub.jsx`; reuse existing `COACH_JUNIOR` action.
-**Acceptance:** At rank 4+, player has a named junior with stats that drift based on coaching choices.
-**Effort:** L.
-
-### Career-23. Mental Health Texture  `[PAIR]`
-**Files:** `src/components/SabbaticalScreen.jsx` expand; `src/state/store.jsx` mood mechanics.
-**Acceptance:** Sustained low energy/mood triggers a recoverable "burnout" event with structured options.
-**Effort:** M.
-
-### Career-24. Bankruptcy as Story  `[PAIR]`
-**Files:** `src/components/BankruptcyScreen.jsx` rewrite; new `src/engine/bankruptcyArc.js`.
-**Acceptance:** Bankruptcy opens a 30-day comeback arc with structured options.
-**Effort:** L.
+*(Empty.)*
 
 ---
 
@@ -205,11 +78,6 @@ Per `docs/design/META_DEEP_DESIGN.md`.
 ### Meta-5. Capacitor wrap → App Store path  `[HUMAN]`
 **Acceptance:** App boots inside Capacitor shell on iOS; submitted for App Store review.
 
-### Meta-6. Fix Society Page `contrarian_win` dead template  `[AUTO]`
-**Why:** Architect found this — references field `t.contrarian` never populated.
-**Files:** `src/engine/societyPage.js`.
-**Acceptance:** Template fires when player wins a contrarian trade; field populated correctly.
-
 ---
 
 ## Tycoon Mode features (architect: keep but demote)
@@ -235,12 +103,41 @@ Top 3 the architect flagged:
 
 ---
 
-## Done
+## Done — Career Mode (24/24 features shipped 2026-05-19/20)
 
-Move shipped items here with merge SHA + date.
+All Career bible features now on main. Branches were per-batch and have been pruned post-merge.
 
-- ~~OSM-style Leagues refactor — Wave 1 (3 PRs, 2026-05-14)~~ — superseded by Online Competitive Mode merger
-- Online Competitive Mode merger (Phases 1-5) — shipped 2026-05-19
-- Career Mode visual refresh + 10-slot expansion — shipped 2026-05-19
-- Four deep design bibles (Career, Tycoon, Online, Meta) — shipped 2026-05-19
-- Architect launch plan — `arch/launch-plan-20260519` (branch, not merged)
+- **F1 — 90-Second First Trade** (brand-new users skip menu, land in game, name modal after first close)
+- **F2 — Day One Cinematic** (4-5 slide prologue: era + city + MD + your seat)
+- **F3 — Live MD reactions** (toast on every trade close, 10 MDs × 5 buckets, ~120 lines)
+- **F4 — Career Memoir export** (HTML print-to-PDF from RetirementScreen)
+- **F5 — Mentor's Notebook expanded** (25+ observations drawn from real trade history)
+- **F6 — Career Timeline Scrubber** (horizontal scrubbable timeline on StatsPage)
+- **F7 — Personalised morning brief** (era voice + position-aware opener)
+- **F8 — Where Were You When moments** (12 scripted full-screen cards triggered by milestones)
+- **F9 — Friday Cocktail** (Spotify-Wrapped-style weekly recap on Friday EOD)
+- **F10 — Crisis Playbook** (early 15% drawdown trigger + Hide control)
+- **F11 — Visual Trading Floor** (sidebar tile-grid of 5 named city colleagues with daily status)
+- **F12 — City Flair** (5 new cities seeded with 8 ambient lines each)
+- **F13 — Long-term Arc** (CEO / Star / Professor / Lifer / Burnout / Early Exit panel on StatsPage)
+- **F14 — Annual Gala** (year-end cinematic with 3+ named awards)
+- **F15 — Research Arm** (commission directional notes that resolve next day with running hit-rate)
+- **F16 — Personal Newsfeed** (CommodTimes promotes articles relevant to your open positions)
+- **F17 — Era-specific lore** (voice block on each era; per-era briefOpeners + mdPhrases)
+- **F18 — Legacy Trader Web** (retired traders from prior saves appear as named brief mentions)
+- **F19 — Player-named markets** (rename auto-named big trades; name persists in timeline + press)
+- **F20 — What-If Replay polish** (added "if you'd cut at mid-hold" branch)
+- **F21 — Bloomberg Moment** (annual CommodTimes profile when player has a notable trade)
+- **F22 — The Protégé** (junior trader hub at Partner rank with coaching mechanic)
+- **F23 — Mental Health Texture** (3-choice burnout warning before forced sabbatical)
+- **F24 — Bankruptcy as story** (30-day comeback arc with 3 structured paths)
+
+## Done — Other
+
+- **Meta-6** — Society Page `contrarian_win` dead-template fix (architect flagged in META bible §1.18)
+- **Hotfix** — TopBar `← Menu` button + GuidedTutorial "Got it" actually dismisses
+- **Hotfix** — MARKET_HOURS + HEADLINES + cinematic season crashes (newer-commodity / newer-city gaps)
+- **Online Competitive Mode** — Phases 1–5 (menu restructure, Supabase persistence, league creator, invite flow, in-league trading desk, real-time leaderboard, market clock)
+- **4 design bibles** (~68k words, 89 features) — Career / Tycoon / Online / Meta on main
+- **Online Competitive Mode design refresh** (tokens.js + 3-door MainMenu)
+- ~~OSM-style Leagues refactor — Wave 1 (3 PRs, 2026-05-14)~~ — superseded by Online merger

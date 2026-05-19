@@ -6,6 +6,8 @@ import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
 import { evaluateAchievements } from './engine/achievements.js'
 import { maybeProduceSocietyArticle } from './engine/societyPage.js'
+// Career bible Feature 8 — scripted "where were you when" moments.
+import { pickWhereWereYouMoment } from './data/whereWereYouMoments.js'
 import { pickHighlightTrade } from './components/TradeReplay.jsx'
 import LoadingScreen from './components/LoadingScreen.jsx'
 import PWAUpdateBanner from './components/PWAUpdateBanner.jsx'
@@ -400,6 +402,17 @@ function Game({ onExit }) {
     const toUnlock = evaluateAchievements(state)
     toUnlock.forEach(id => dispatch({ type: 'UNLOCK_ACHIEVEMENT', id }))
   }, [state.closedTrades?.length, state.daysPlayed, state.rank, state.streakData?.current, state.commodityMastery])
+
+  // Career bible Feature 8 — Where Were You When moments. Check each
+  // state change for an eligible scripted moment; if one fires and no
+  // other moment is already queued, stage it.
+  useEffect(() => {
+    if (state.pendingWhereWereYou) return  // already showing one
+    const moment = pickWhereWereYouMoment(state)
+    if (moment) {
+      dispatch({ type: 'QUEUE_WHERE_WERE_YOU', id: moment.id })
+    }
+  }, [state.daysPlayed, state.rank, state.peakEquity, state.cash, state.personalBests?.biggestWin, state.personalBests?.biggestLoss, state.lastBloombergMomentDay])
 
   // Society Page — detect milestone-worthy moments and surface them in CommodTimes.
   const prevStateRef = useRef(null)

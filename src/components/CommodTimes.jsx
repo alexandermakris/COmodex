@@ -15,7 +15,39 @@ const SECTIONS = ['All', 'Markets', 'Macro', 'Energy', 'Metals', 'Shipping', 'Ag
 
 export default function CommodTimes({ onClose }) {
   const { state, dispatch } = useStore()
-  const articles = (state.commodTimesLog || []).slice().reverse()   // newest first
+  // Career bible Feature 16 — Personal Newsfeed. Score each article by
+  // relevance to the player's current book + recent trades, then promote
+  // the top-2 most-relevant to the top of the feed. Generic newest-first
+  // order is preserved for the rest so the newspaper feel survives.
+  const rawArticles = (state.commodTimesLog || []).slice().reverse()
+  const articles = useMemo(() => {
+    const openCommodities = new Set((state.positions || []).map(p => p.commodityId))
+    const recentClosed = (state.closedTrades || []).slice(-15)
+    const recentCommodities = new Set(recentClosed.map(t => t.commodityId))
+    const scored = rawArticles.map((a, idx) => {
+      let score = 0
+      if (a.relatedCommodity) {
+        if (openCommodities.has(a.relatedCommodity)) score += 30  // open position — most relevant
+        else if (recentCommodities.has(a.relatedCommodity)) score += 12  // recently-traded
+      }
+      // Profile pieces about the player jump to the top
+      if (a.tags?.includes('bloomberg_moment') || a.tags?.includes('profile')) score += 50
+      // Newer articles get a tiny recency bonus to break ties
+      score += Math.max(0, 5 - idx * 0.1)
+      return { article: a, score, originalIdx: idx }
+    })
+    // Take top-2 by score (if score > 0) and prepend; leave rest in original order
+    const topRelevant = scored
+      .filter(s => s.score >= 12)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 2)
+    if (topRelevant.length === 0) return rawArticles
+    const topIds = new Set(topRelevant.map(s => s.article.id))
+    return [
+      ...topRelevant.map(s => ({ ...s.article, _personalised: true })),
+      ...rawArticles.filter(a => !topIds.has(a.id)),
+    ]
+  }, [rawArticles, state.positions, state.closedTrades])
   const [section, setSection] = useState('All')
   const [search, setSearch] = useState('')
   const [tag, setTag] = useState(null)

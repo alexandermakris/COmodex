@@ -2205,6 +2205,38 @@ function reducer(state, action) {
       // so it doesn't refire mid-week if the player re-enters the desk.
       return { ...state, lastCocktailDay: action.day || state.dayIndex }
 
+    case 'QUEUE_WHERE_WERE_YOU':
+      // Career bible Feature 8 — staged scripted moment id. DailyLoop reads
+      // state.pendingWhereWereYou and renders WhereWereYouCard full-screen.
+      return { ...state, pendingWhereWereYou: action.id }
+
+    case 'CHOOSE_BURNOUT_RESPONSE': {
+      // Career bible Feature 23 — Mental Health Texture.
+      // Player chose 'sabbatical' | 'gear_down' | 'push' in response to
+      // the early burnout warning. Sabbatical triggers the existing forced
+      // path immediately; gear_down sets a flag the engine consults for
+      // position sizing nudges; push just records the choice so the
+      // warning doesn't re-pop.
+      const choice = action.choice
+      let next = { ...state, burnoutChoice: choice, burnoutChoiceDay: state.dayIndex }
+      if (choice === 'sabbatical' && !state.sabbatical) {
+        next.sabbatical = {
+          startDay: state.dayIndex,
+          wellbeingBonus: 12,           // bigger reward for choosing it
+          focusBonus: 12,
+          playerChosen: true,
+        }
+      }
+      return next
+    }
+
+    case 'MARK_WHERE_WERE_YOU_SEEN': {
+      // Player dismissed the moment. Set the per-moment flag and clear the
+      // pending id so the next eligible moment can queue.
+      const flags = { ...(state.flags || {}), [action.flag]: true }
+      return { ...state, pendingWhereWereYou: null, flags }
+    }
+
     case 'RENAME_TRADE': {
       // Career bible Feature 19 — Player-named markets.
       // Renames the most-recent career-defining trade in both the

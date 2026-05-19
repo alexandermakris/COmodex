@@ -1283,6 +1283,257 @@ New `src/data/analysts.js` (named specialist analysts).
 useful it trivializes trading. **Effort.** L. **Dependencies.** Feature 7
 (personalized brief — Adrian is the same NPC).
 
+---
+
+### Feature 16: The Personal Newsfeed
+
+*Pitch.* A daily news stream — `CommodTimes` evolved — that runs *about
+you*. Headlines mention your trades, your firm, your rivals; the player
+reads the news of their own world.
+
+**The problem.** `CommodTimes.jsx` (198 lines) today publishes generic
+market news. Articles rarely mention the player. The newspaper doesn't
+*remember* — it's a static publication rather than the *paper of record*
+of the player's career.
+
+**Mechanics.** Rewrite `CommodTimes` to compose articles that *prioritize*
+the player's world. Daily article candidates: (a) *player-trade
+headlines* — "Khan Capital takes contrarian short on copper" if the player
+just opened a notable copper short; (b) *rival headlines* — "Marlowe
+Capital's Hartwell hedge fails as crude rallies"; (c) *firm headlines* —
+firm-level news that affects the player's seat; (d) *market headlines*
+— the generic ones, demoted; (e) *legacy headlines* — periodic profiles
+of retired traders from the legacy pool. Headlines compose from templates
+seeded by `engine/legacyTraders.js` and a new `engine/playerNews.js`. The
+paper has weekly themed sections: Monday's Energy report, Tuesday's
+Metals report, Wednesday's Agri report, Thursday's Macro report, Friday's
+Profile. The Friday Profile cycles between players (you), rivals, and
+legacy traders — every fourth Friday is *your* profile, and over a year
+you appear in the paper 12+ times. The profile articles get archived to
+your `CareerStoryPanel`.
+
+**UI/UX.** Newspaper UI gets a "Front Page" view (top three headlines,
+full-page layout), a "Sections" view (Energy, Metals, Agri, Macro,
+Profile), and an "Archive" view sortable by month. Articles mentioning
+the player get a small gold star in the margin. The Friday Profile uses
+a dedicated layout with a portrait illustration.
+
+**Real benchmark.** *Football Manager's* in-game press conferences and
+journalist coverage. *Crusader Kings III's* dynasty chronicle. *Yakuza
+Like a Dragon's* business mag mentions. *NBA 2K's* sports media
+coverage. The newspaper becomes the player's *mirror*.
+
+**Files.** Major rewrite of `src/components/CommodTimes.jsx`. Expand
+`src/engine/commodTimes.js`. New `src/engine/playerNews.js`. New
+`src/data/journalists.js` (named bylined journalists).
+
+**Why dramatic.** Today the paper is wallpaper. With this, the paper is
+the *record* of the player's existence in the world. The single most
+powerful narrative-density multiplier in the design.
+
+**Risk.** Medium — quality of the templated headlines matters or it
+reads like spam. **Effort.** L. **Dependencies.** Features 3, 5, 8
+(MD/mentor/historic moments fuel quotes).
+
+---
+
+### Feature 17: Era-Specific Lore
+
+*Pitch.* Each of the six eras has its own visual treatment, its own news
+register, its own NPC dialog flavor, its own market mood — Peak Oil MDs
+talk differently from Green Transition MDs.
+
+**The problem.** `data/eras.js` defines six eras but the only thing that
+changes between them is commodity weights (which commodities trade more
+actively) and a small lore blurb. NPCs talk the same; the news ticker
+reads the same; the visual palette is identical. A Peak Oil run and a
+Green Transition run *play* identically. The era choice is invisible by
+day 3.
+
+**Mechanics.** Each era gets a layered overlay: (a) **MD register
+overlay** — Hartwell during Peak Oil talks about Texas wildcats; the
+same Hartwell during Green Transition talks about hydrogen pilots. Per-
+era dialog templates extend the base MD personality. (b) **News ticker
+overlay** — era-specific news copy in the ticker (Peak Oil: oil-discovery
+stories; Inflation Shock: rate-hike stories; Sanctions World: blocked-
+shipment stories). (c) **CommodTimes overlay** — era-specific journalists
+and beat assignments. (d) **Event deck overlay** — events tagged with era
+weights so each era has its dominant event types. (e) **Visual mood
+overlay** — Peak Oil leans gold and brown (oil money); Green Transition
+leans green and white (clean energy); Inflation Shock leans red (alarm);
+Sanctions World leans steel-grey (cold war); Soft Commodities leans
+amber and earth (harvest); 2008 Replay leans desaturated grey (panic).
+(f) **Era-specific NPC arcs** — a Green Transition run gets a hydrogen-
+startup colleague arc; a Sanctions World run gets a defector colleague
+arc; a 2008 Replay run gets a "the next Lehman" rumor arc.
+
+**UI/UX.** The era's name and year appear small in the top bar (always
+visible). The visual mood overlay applies through token modifications,
+not full re-skins. The MD's portrait gets era-specific styling (era-
+appropriate jacket, era-appropriate background detail).
+
+**Real benchmark.** *Civilization VI's* era-specific city aesthetics.
+*Mad Men's* season-by-season costuming. *Disco Elysium's* district-
+specific dialog. *Crusader Kings III's* era-specific events. The era
+becomes the *world the player lives in*, not just a market filter.
+
+**Files.** Per-era overlay files under `src/data/eras/[era]/`,
+extensions to `src/engine/brief.js`, `src/components/CommodTimes.jsx`,
+`src/components/MDLiveStrip.jsx`. New `src/styles/eraTokens.js`.
+
+**Why dramatic.** Today, the era is a market preset. With this, the era
+is a *world*. Replay value rises sharply — players will pick a different
+era specifically because they want a different world.
+
+**Risk.** High writing cost (6 eras × dialog x city). **Effort.** XL.
+**Dependencies.** Features 3, 5, 16 (MD, mentor, newspaper all hook in).
+
+---
+
+### Feature 18: The Legacy Trader Web
+
+*Pitch.* Retired traders from your previous careers — and from a global
+pool of other players' retirees — appear in your current career as MDs,
+mentors, rivals, headhunters, and CommodTimes legends, weaving a shared
+history across all runs.
+
+**The problem.** `engine/legacyTraders.js` exists and produces some
+effects (the "R. Khan, who founded Khan Asset Management" headhunter
+offer). But the system is invisible to most players. There's no
+dedicated surface that shows the web of retired traders, no way to
+*search* the legacy pool, no felt continuity between runs.
+
+**Mechanics.** Expand `engine/legacyTraders.js` into a richer system:
+(a) every retired Career save (player's own and, optionally, a pool of
+other Exeter CTS members' retirements) is added to a *legacy registry*
+keyed by signature commodity, peak rank, and era; (b) new careers
+encounter these legacy traders in named roles — sometimes as the *MD*
+themselves (a retired player from a Peak Oil run shows up as MD in a
+Green Transition run, with their signature commodity influencing their
+trading philosophy); (c) as *mentors* (Feature 5's mentor bank is
+seeded from the legacy pool); (d) as *rivals* (`LegacyRival.jsx`
+exists); (e) as *journalists' subjects* (the Friday CommodTimes profile
+sometimes profiles a legacy trader, complete with their actual peak P&L
+and signature trade from the original run); (f) as *talking heads* in
+the CommodTimes' "where are they now" Sunday section. A new
+**Hall of Fame** screen lets the player browse the legacy pool — search
+by commodity, era, firm — and read each retiree's memoir.
+
+**UI/UX.** New `HallOfFame.jsx` screen accessible from the main menu.
+Each legacy trader gets a portrait card with their stats, era, key
+trades, and a "read memoir" link to their Feature-4 PDF. Inline
+encounters (MD, mentor, rival) get a small "legacy" badge to flag the
+connection.
+
+**Real benchmark.** *Crusader Kings III's* historical figures who recur
+across dynasties. *Football Manager's* generated regen players named
+after legends. *Death Stranding's* network effect of other players'
+structures. The mechanic gives the player's *previous selves* a place
+in their *current* run.
+
+**Files.** Expand `src/engine/legacyTraders.js`, new
+`src/components/HallOfFame.jsx`. Integration with Feature 4 (memoirs)
+and Feature 5 (mentor bank).
+
+**Why dramatic.** Today, retirement ends the story. With this,
+retirement *begins* the second-order story — your retired self
+inhabits future runs, future players' runs, the world's history.
+
+**Risk.** Medium — privacy/consent if global pool includes other
+players' retirees. Solve with opt-in. **Effort.** L. **Dependencies.**
+Feature 4 (memoir is the legacy trader's record).
+
+---
+
+### Feature 19: Player-Named Markets
+
+*Pitch.* When the player executes a market-moving trade — a position so
+large or so prescient that it shapes the market — the move gets *named
+after them*, and the name persists across the world ("The Khan Squeeze",
+"The Hartwell Hedge").
+
+**The problem.** Today, big trades close with a `TradeCloseFlash` and a
+P&L entry. There's no felt "I moved the market" moment. The biggest
+trades of a career fade into a stats panel rather than into history.
+
+**Mechanics.** Trades that meet specific criteria — top 1% of P&L for
+the career, occurring during a `historic: true` event, with a position
+size in the top decile — get auto-named in the format "The [Surname]
+[Verb]". Verb is picked by trade shape: squeeze (large long that
+triggered a rally), hedge (defensive cross-position), fade (contrarian
+short), call (single-direction prescient bet). The name is suggested
+to the player ("Name your trade: The Khan Copper Squeeze?") with an
+edit option ("The March Copper Story"). Named trades enter a *Player
+Lexicon* — searchable list across all career saves — and are referenced
+in future articles ("Reminds us of the Khan Squeeze of 2008"), future
+mentor letters ("You once moved the copper market; you can do it
+again"), and future CommodTimes Friday profiles. The lexicon is shared
+across the player's profile (so it persists across runs).
+
+**UI/UX.** The naming moment is its own screen — gold typography, the
+trade's P&L curve, three suggested names, a free-text edit field, and a
+"name it" button. The CommodTimes the next morning runs the named-
+trade as a headline ("KHAN SQUEEZES COPPER MARKET — $4.2M IN AN HOUR").
+The Lexicon is a panel under the player's profile.
+
+**Real benchmark.** *Star Wars Outlaws'* signature heists. *Hades's*
+named runs that the narrator remembers. *NBA 2K's* highlight reels.
+Real-world trading desks where the Hunt Brothers' silver squeeze and
+Soros's pound short are talked about *by name* for decades. The mechanic
+turns the player's biggest moments into folklore.
+
+**Risk.** Low. **Effort.** M. **Dependencies.** Feature 8 (historic
+moments often produce named trades), Feature 16 (newspaper carries the
+name).
+
+---
+
+### Feature 20: The "What If" Replay
+
+*Pitch.* After any big trade closes, the player can request a "What If"
+analysis — a 60-second replay of the day that shows the trade alongside
+alternate decisions the player *could* have made, with hindsight P&L.
+
+**The problem.** `WhatIfReplay.jsx` exists as a small skeleton today.
+The full replay system isn't built. After a big loss, the player often
+wants to know "could I have hedged differently? Could I have closed
+earlier?" Today, the answer is "no, the moment is gone." Without
+replay, the player can't *learn* from their biggest decisions.
+
+**Mechanics.** After any trade closes that meets criteria (P&L impact
+in the top decile of the career, occurring on a historic-event day, or
+flagged by the player via a "review later" button), a `WhatIf` becomes
+available. The replay opens a side-by-side view: left side is the
+day as it happened (chart, brief, news, decisions, close); right side
+is an interactive sandbox where the player can re-make the day's
+decisions and see how the P&L curve would have moved. Three preset
+alternates are pre-computed: *the hedge*, *the hold*, *the contrarian*.
+The player can also run a custom alternate. The replay closes with a
+debrief: "your actual outcome: -$8,200. The hedge would have been: +$1,400.
+The hold would have been: -$3,100. The contrarian: +$22,400." No
+guilt-tripping — just honest counterfactuals. The data is sourced from
+the day's `RESOLVE_CARD` and `STEP_MARKET` snapshots stored in state.
+The system extends to the *yearly* level — at year-end, the gala
+includes a "the year's three biggest what-ifs" reel.
+
+**UI/UX.** A "What If" button on the closed-trade view in `TradeArchive`
+and on the day-close summary. The replay opens full-screen with a
+twin-pane layout. The chart in each pane animates simultaneously. The
+debrief uses gold typography with a clear "no judgment, just learning"
+header.
+
+**Real benchmark.** *F1 Manager's* race replay system. *Chess.com's*
+post-game analysis with engine alternates. *Strava's* segment leader
+overlay. *NBA 2K's* highlight reel with alternate plays. The mechanic
+converts the post-trade frustration into a *teaching moment*.
+
+**Risk.** Medium — replay system requires per-day state snapshots,
+which costs memory; archive after 90 days. **Effort.** L.
+**Dependencies.** None — works standalone but pairs with Feature 6
+(timeline replay) and Feature 14 (gala year-end reel).
+
+
+
 
 
 

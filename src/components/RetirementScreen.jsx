@@ -10,6 +10,8 @@ import { fmtUSD, fmtPct } from '../utils/format.js'
 import { FIRMS } from '../data/firms.js'
 import { CITIES } from '../data/cities.js'
 import { saveLegacyTrader } from '../engine/legacyTraders.js'
+// Career bible Feature 4 — Career Memoir export (HTML+print → Save as PDF)
+import CareerMemoirExport from './CareerMemoirExport.jsx'
 
 function calcLegacyScore(state) {
   const equity = totalEquity(state)
@@ -95,6 +97,9 @@ function buildShareCode(state, score) {
 const STAGES = ['intro', 'career', 'trades', 'score', 'done']
 
 export default function RetirementScreen() {
+  // Career bible Feature 4 — Career Memoir export button (toggles overlay).
+  // Hook lives at the top so the Memoir's own modal sits over everything.
+  const [showMemoir, setShowMemoir] = React.useState(false)
   const { state, dispatch } = useStore()
   const [stage, setStage] = useState('intro')
   const [ceremonyPhase, setCeremonyPhase] = useState(0)
@@ -371,7 +376,18 @@ export default function RetirementScreen() {
                   </div>
 
                   {/* Final action */}
-                  <div className="text-center pb-4">
+                  <div className="text-center pb-4 space-y-3">
+                    <button
+                      onClick={() => setShowMemoir(true)}
+                      className="block mx-auto px-8 py-2.5 rounded-full text-data font-semibold"
+                      style={{
+                        background: 'rgba(200,168,75,0.12)',
+                        color: '#E8C56B',
+                        border: '1px solid rgba(200,168,75,0.40)',
+                      }}
+                    >
+                      Export career memoir (PDF) →
+                    </button>
                     <button onClick={startNew} className="btn-primary px-10 py-3 text-body">
                       Begin a new career →
                     </button>
@@ -383,6 +399,8 @@ export default function RetirementScreen() {
         )}
 
       </AnimatePresence>
+
+      {showMemoir && <CareerMemoirExport onClose={() => setShowMemoir(false)} />}
     </div>
   )
 }

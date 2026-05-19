@@ -8,6 +8,10 @@ import React from 'react'
 import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
 import { VARIABLES } from '../engine/variables.js'
 import StatBars from './StatBars.jsx'
+// Career bible Feature 13 — Long-term Arc trajectory panel.
+import LongArcPanel from './LongArcPanel.jsx'
+// Career bible Feature 6 — Career Timeline Scrubber (horizontal, hover-preview).
+import CareerTimelineScrubber from './CareerTimelineScrubber.jsx'
 import { evaluateRank, nextRank } from '../engine/ranks.js'
 import PriceChart from './PriceChart.jsx'
 import { COMMODITY_LIST } from '../engine/commodities.js'
@@ -124,6 +128,8 @@ function StatsPageBody() {
         </div>
 
         <div className="mt-4"><StatBars stats={stats} /></div>
+        <div className="mt-4"><LongArcPanel /></div>
+        <div className="mt-4"><CareerTimelineScrubber /></div>
         <div className="mt-4"><ActionableInsights state={state} /></div>
 
         {/* Promotion objective */}

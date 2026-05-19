@@ -98,6 +98,8 @@ import AnalystHiringPanel from './AnalystHiringPanel.jsx'
 import ProtegeHub from './ProtegeHub.jsx'
 // Career bible Feature 11 — Visual Trading Floor.
 import TradingFloor from './TradingFloor.jsx'
+// Career bible Feature 15 — Research Arm.
+import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
 import FundamentalsPanel from './FundamentalsPanel.jsx'
 import EconomicCycleMeter from './EconomicCycleMeter.jsx'
@@ -1154,6 +1156,7 @@ function DailyLoopInner() {
           <AnalystHiringPanel />
           {state.juniorTrader && <ProtegeHub />}
           <TradingFloor />
+          <ResearchArm />
           <SeasonLeaderboard />
           <RivalLeaderboard />
           <LegacyRival />

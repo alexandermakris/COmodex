@@ -341,7 +341,7 @@ function Slider({ value, min, max, step, onChange, format, suffix, accent }) {
   )
 }
 
-function TradeEntry({ commodityId, onPlaced, allInLocked, pairsConstraint }) {
+function TradeEntry({ commodityId, onPlaced, allInLocked, pairsConstraint, marketClosed, marketClosedLabel }) {
   const { state, dispatch } = useStore()
   const [direction, setDirection] = useState('long')
   const [sizePct, setSizePct] = useState(5)
@@ -356,7 +356,7 @@ function TradeEntry({ commodityId, onPlaced, allInLocked, pairsConstraint }) {
   const notional = equity * (sizePct / 100) * leverage
 
   const directionBlocked = pairsConstraint && pairsConstraint !== direction
-  const disabled = allInLocked || !Number.isFinite(entryPrice) || directionBlocked
+  const disabled = allInLocked || !Number.isFinite(entryPrice) || directionBlocked || marketClosed
 
   // When Pairs Week forces a specific side, snap the toggle.
   useEffect(() => {
@@ -548,7 +548,9 @@ function TradeEntry({ commodityId, onPlaced, allInLocked, pairsConstraint }) {
         className={cls.ctaPrimary + ' w-full'}
         style={{ fontSize: 16, paddingTop: 16, paddingBottom: 16 }}
       >
-        {allInLocked
+        {marketClosed
+          ? (marketClosedLabel || 'Market closed')
+          : allInLocked
           ? 'Locked — All-in already placed'
           : directionBlocked
           ? `Next opening must be ${pairsConstraint}`
@@ -823,6 +825,70 @@ function EquityCard({ inverse, target }) {
   )
 }
 
+// ─── Live market status panel ─────────────────────────────────────────────
+// Used in place of AdvanceDay when the desk is rendered inside a real-time
+// league. Shows market open/closed state + countdown to next tick or open.
+
+function MarketStatus({ liveMarket }) {
+  const open = liveMarket.isOpen
+  const accent = open ? st.profit : st.warn
+  return (
+    <div
+      className="rounded-full px-5 py-4 flex items-center justify-between"
+      style={{
+        background: open
+          ? `linear-gradient(180deg, rgba(72,187,120,0.10) 0%, rgba(72,187,120,0.04) 100%)`
+          : surface.raised,
+        border: `1px solid ${open ? 'rgba(72,187,120,0.40)' : surface.borderHi}`,
+        boxShadow: open ? '0 8px 24px -10px rgba(72,187,120,0.30)' : 'none',
+      }}
+    >
+      <div className="flex items-center gap-2.5">
+        <motion.span
+          animate={open ? { opacity: [0.5, 1, 0.5] } : { opacity: 0.5 }}
+          transition={{ duration: 1.6, repeat: Infinity }}
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ background: accent }}
+        />
+        <div>
+          <div
+            style={{
+              color: accent,
+              fontSize: 11,
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+              fontWeight: 600,
+              lineHeight: 1,
+            }}
+          >
+            {open ? 'Market open' : 'Market closed'}
+          </div>
+          <div
+            className="mt-1"
+            style={{
+              color: ink.muted,
+              fontSize: 12,
+              fontFamily: type_.mono,
+            }}
+          >
+            {open
+              ? `Next tick in ${liveMarket.nextTickIn}`
+              : `Opens in ${liveMarket.opensIn}`}
+          </div>
+        </div>
+      </div>
+      <div className="text-right">
+        <div className="text-[11px]" style={{ color: ink.faint }}>
+          {liveMarket.windowLabel}
+        </div>
+        <div className="text-[11px] tabular-nums mt-0.5" style={{ color: ink.muted, fontFamily: type_.mono }}>
+          {liveMarket.dayLabel}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Advance day pill ──────────────────────────────────────────────────────
 
 function AdvanceDay({ dayInComp, totalDays, disabled, onAdvance }) {
@@ -859,7 +925,11 @@ function AdvanceDay({ dayInComp, totalDays, disabled, onAdvance }) {
 
 // ─── Root desk ──────────────────────────────────────────────────────────────
 
-export default function CompetitionDesk({ scenario, dayInComp, meta }) {
+// `liveMarket` (optional): when provided, swaps the click-to-advance pill
+// for a live market-status panel and disables trade entry while closed.
+// Shape: { isOpen, nextTickIn, opensIn, windowLabel, dayLabel,
+//          marketClosedLabel }
+export default function CompetitionDesk({ scenario, dayInComp, meta, liveMarket }) {
   const { state, dispatch } = useStore()
   const [activeSymbol, setActiveSymbol] = useState(scenario.focusCommodity || DEFAULT_SYMBOLS[0])
 
@@ -921,12 +991,16 @@ export default function CompetitionDesk({ scenario, dayInComp, meta }) {
           className="flex flex-col gap-4"
         >
           <EquityCard inverse={inverse} target={target} />
-          <AdvanceDay
-            dayInComp={dayInComp}
-            totalDays={scenario.durationDays}
-            disabled={atEnd}
-            onAdvance={advanceDay}
-          />
+          {liveMarket ? (
+            <MarketStatus liveMarket={liveMarket} />
+          ) : (
+            <AdvanceDay
+              dayInComp={dayInComp}
+              totalDays={scenario.durationDays}
+              disabled={atEnd}
+              onAdvance={advanceDay}
+            />
+          )}
           <ActivityTicker />
         </motion.div>
       </div>
@@ -941,6 +1015,8 @@ export default function CompetitionDesk({ scenario, dayInComp, meta }) {
             commodityId={activeSymbol}
             allInLocked={allInLocked}
             pairsConstraint={pairsConstraint}
+            marketClosed={liveMarket && !liveMarket.isOpen}
+            marketClosedLabel={liveMarket?.marketClosedLabel}
           />
         </motion.div>
 

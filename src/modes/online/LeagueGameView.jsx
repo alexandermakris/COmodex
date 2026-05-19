@@ -30,8 +30,14 @@ import {
 } from './leagueGameApi.js'
 import { useAuth } from '../../state/authContext.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
+// Phase 6-3 + 6-4 — MVP awards + Friday digest in one panel.
+import LeagueWeeklyAwards from './LeagueWeeklyAwards.jsx'
 // Phase 6-5 — end-of-league celebration screen.
 import LeagueEndScreen from './LeagueEndScreen.jsx'
+// Phase 6-2 — mid-season shock event firing. (getTheme already imported
+// above for the P6-1 header badge — don't re-import.)
+import { pickShockForLeague, isShockApplied, markShockApplied } from '../../engine/leagueShocks.js'
+import BreakingNews from '../../components/BreakingNews.jsx'
 import {
   windowFor,
   isMarketOpen,
@@ -267,6 +273,8 @@ function LeagueGameInner({ league, membership, onExit }) {
   const [members, setMembers] = useState([])
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [now, setNow] = useState(() => new Date())
+  // Phase 6-2 — mid-season shock breaking-news banner
+  const [shockBanner, setShockBanner] = useState(null)
 
   const scenario = useMemo(() => scenarioFromLeague(league), [league.id])
   const tradingWindow = useMemo(() => windowFor(league), [league.id])
@@ -341,6 +349,34 @@ function LeagueGameInner({ league, membership, onExit }) {
 
   useEffect(() => { refreshMembers() }, [refreshMembers])
 
+  // Phase 6-2 — Mid-season shock firing.
+  // When dayInLeague crosses the league's midpoint and this player hasn't
+  // had the shock applied yet (localStorage gate), pick the league's
+  // deterministic shock + dispatch APPLY_EVENT + show a breaking-news
+  // banner. All members get the same shock because seed → pick is stable.
+  useEffect(() => {
+    if (!league?.id || !league.duration_days) return
+    const midpoint = Math.floor(league.duration_days / 2)
+    if (dayInLeague < midpoint) return
+    if (isShockApplied(league.id)) return
+    const theme = getTheme(league.config?.theme_id)
+    const shock = pickShockForLeague(league, theme?.eventBias)
+    if (!shock) return
+    dispatch({
+      type: 'APPLY_EVENT',
+      result: shock.result,
+      source: `league-shock-${league.id}`,
+    })
+    markShockApplied(league.id)
+    setShockBanner({
+      title: shock.name,
+      headline: shock.headline,
+      body: shock.body,
+      summary: shock.summary,
+      category: 'major',
+    })
+  }, [dayInLeague, league.id, league.duration_days, league.config?.theme_id, dispatch])
+
   // Realtime: re-fetch on any change to league_members for this league.
   // (We could surgically merge the payload, but a re-list is fine for the
   // member counts we expect — leagues cap at <20 typical.)
@@ -369,6 +405,14 @@ function LeagueGameInner({ league, membership, onExit }) {
     <div className={cls.page + ' relative'}>
       <LeagueHeader league={league} onExit={onExit} dayInLeague={dayInLeague} />
 
+      {/* Phase 6-2 — mid-season shock breaking-news banner */}
+      {shockBanner && (
+        <BreakingNews
+          event={shockBanner}
+          onDismiss={() => setShockBanner(null)}
+        />
+      )}
+
       <div className="px-4 sm:px-6 py-5 sm:py-7 max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
           {/* Left: trading desk */}
@@ -382,13 +426,17 @@ function LeagueGameInner({ league, membership, onExit }) {
           </div>
 
           {/* Right: leaderboard rail */}
-          <div>
+          <div className="flex flex-col gap-4">
             <LeagueLeaderboard
               members={members}
               loaded={membersLoaded}
               league={league}
               meId={membership.user_id}
             />
+            {/* Phase 6-3/6-4 — MVPs panel (Friday digest morph) */}
+            {membersLoaded && members.length > 0 && (
+              <LeagueWeeklyAwards members={members} league={league} />
+            )}
           </div>
         </div>
       </div>

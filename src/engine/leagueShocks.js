@@ -134,6 +134,33 @@ export function getShock(id) {
   return LEAGUE_SHOCKS.find(s => s.id === id) || null
 }
 
+// ─── Online Phase 6-2: deterministic shock picker ──────────────────────────
+// The original vote-based flow needs a host UI + member chat that the new
+// Online Competitive Mode hasn't built yet. For now, pick ONE shock per
+// league deterministically from (league.seed, theme.eventBias). Same league
+// always gets the same shock, weighted by its theme.
+export function pickShockForLeague(league, themeEventBias = null) {
+  if (!league?.id) return null
+  // Weighted pool by theme category bias (fallback: equal weights).
+  const weighted = []
+  for (const shock of LEAGUE_SHOCKS) {
+    const bias = themeEventBias?.[shock.category] ?? 1
+    const w = Math.max(0.1, bias)
+    weighted.push({ shock, weight: w })
+  }
+  const totalWeight = weighted.reduce((s, x) => s + x.weight, 0)
+  // Seed: combine league seed + a stable salt so the same league always
+  // resolves the same shock, even if recomputed across page loads.
+  const seed = (league.seed ?? 0) >>> 0
+  const r = ((seed * 2654435761) >>> 0) / 0xFFFFFFFF
+  let pickWeight = r * totalWeight
+  for (const x of weighted) {
+    pickWeight -= x.weight
+    if (pickWeight <= 0) return x.shock
+  }
+  return weighted[weighted.length - 1].shock
+}
+
 // ─── Storage ─────────────────────────────────────────────────────────────────
 
 const SHOCK_KEY_PREFIX = 'commodex_league_shock__'

@@ -1736,6 +1736,92 @@ into the most-talked-about chapter.
 **Dependencies.** Features 3 (MD line on firing), 5 (mentor letter
 during dark week), 23 (mental health system overlaps).
 
+---
+
+## SECTION 4 — PLAYER JOURNEY
+
+To check the design against an actual human, let's walk Sarah — a 3rd-year
+Exeter student, the *patron saint* user defined in the Vision document —
+through a year of Career play. This is the integration test for the 24
+features above. If they don't compose, they're not features; they're a
+list.
+
+### Week 1 — Sarah signs in (Features 1, 2, 3)
+
+Sarah signs in on a Sunday night with her @exeter.ac.uk email. The auth
+screen confirms her. The next screen is *not* the main menu. It is the
+**Day One Cinematic** (Feature 2): four slides, 30 seconds, the year is
+2026, the city is London, the MD is R. Hartwell, the desk's expectation
+is $5m. The fourth slide ends with a chair and a chart. She clicks.
+
+She is at the desk. The **90-Second First Trade** (Feature 1) walkthrough
+begins: a chart of crude oil, a guided overlay, three commodities. The
+brief reads "supply scare in the Gulf of Mexico; desk leans long." She
+buys ten lots of crude. The day advances. She closes 90 seconds later up
+$2,400. The **Live MD** (Feature 3) chat strip pops in the corner:
+"Solid first day. Most interns break even. See you tomorrow." She
+screenshots it.
+
+A small form asks: "We need a name for the paperwork." She types
+"Sarah Khan." Day 2 starts. The brief is now signed by Adrian (Feature 7,
+soft preview). She trades twice, closes both, MD reacts to each. Day 3:
+the full **RunSetup** opens but now she *understands what she's
+choosing* — she picks the Inflation Shock era, the Analyst archetype,
+and stays in London. The run reshapes around her. She closes the laptop
+at 11:47pm having played for forty-five minutes.
+
+### Month 3 — Sarah is hooked (Features 5, 7, 9, 10, 16)
+
+Day 90. Sarah has been playing 25 minutes a day, four to five days a
+week. She has reached Analyst rank. Her **mentor** (Feature 5) is
+Jonathan Pendry, a retired softs trader, who has written her three
+letters so far. The third one called out a specific copper trade she
+made in week 7 — she remembers the trade and feels *seen*. The
+**personal newsfeed** (Feature 16) has mentioned her name twice in the
+weekly Friday Profile rotation; she screenshotted both and posted them
+to the society's WhatsApp group with the caption "lol I'm in the FT
+again."
+
+Each **Friday Cocktail** (Feature 9) is now the moment she actively
+looks forward to. Two weeks ago she had a brutal Wednesday (took a
+short on gas right before a Texas freeze; lost $14,000 in two hours);
+the **Crisis Playbook** (Feature 10) appeared with a red-tinted screen
+and four options. She panicked, picked Hold, watched the position
+recover Thursday — and on Friday the Cocktail's narrative framed the
+week as "A Comeback Story." She has shown it to two non-players who
+both asked how to download the app.
+
+### Year 1 — Sarah is recognizable (Features 4, 6, 8, 13, 14, 17, 18, 21)
+
+Day 365. Sarah is now a Senior Trader in Singapore (she took a transfer
+in month 8 because the **era flavor** (Feature 17) of Inflation Shock
+had felt different in Singapore than London and she wanted to feel that
+difference; the city's **floor view** (Feature 11) of glass and skyline
+became her favorite screen). Her cumulative P&L is $4.2m. She has had
+two **Historic Moments** (Feature 8) — the Texas freeze and a sanctions
+shock — and both are pinned in her **Career Timeline** (Feature 6) and
+quoted in mentor letters.
+
+The **Annual Gala** (Feature 14) happens. Sarah walks in (on the gala
+screen), takes congratulations from the mentor, gets a measured handshake
+from Hartwell, and watches the Trade of the Year award go to a rival
+(Marlowe, who hedged the same freeze better). She wins Desk MVP. She
+types her speech — twelve words — and goes to bed. In the morning, the
+CommodTimes runs a profile of her on the front page. Three days later,
+a **FT Bloomberg Moment** (Feature 21) article publishes — a full-page
+profile titled "The Quiet Singapore Trader." She exports the
+Instagram-sized image and posts it. Her society league chat goes off.
+
+Sarah is now in conversations with her real friends about her **virtual
+career**. She has become a *recurring character* in her own social life
+because the Career mode gave her a story to tell. The **legacy trader**
+(Feature 18) Jonathan Pendry — her mentor — is also her teammate's MD
+in a different save, and that has become an in-joke in her year group.
+
+She is not on the edge of churning. She is recruiting.
+
+
+
 
 
 

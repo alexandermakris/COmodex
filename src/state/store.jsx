@@ -1087,6 +1087,44 @@ function reducer(state, action) {
         }
       }
 
+      // Career bible Feature 15 — Research Arm. Resolve any pending notes
+      // commissioned yesterday: pick directional call based on signals,
+      // compute correctness based on overnight price move. Kept on a
+      // separate state field (commissionedResearch) so it doesn't collide
+      // with the existing block-9 researchNotes scoring system above.
+      let newCommissionedResearch = state.commissionedResearch || []
+      if (newCommissionedResearch.some(n => !n.resolved)) {
+        newCommissionedResearch = newCommissionedResearch.map(n => {
+          if (n.resolved) return n
+          if (n.commissionedDay >= market.dayIndex) return n  // not yet due
+          const oldPrice = n.priceAtCommission
+          const newPrice = prices[n.commodityId]
+          if (oldPrice == null || newPrice == null) {
+            return { ...n, resolved: true, direction: 'neutral', actualMove: 0, correct: false }
+          }
+          const actualMove = (newPrice - oldPrice) / oldPrice
+          // Analyst "call" is a noisy version of actual direction —
+          // base accuracy ~60%, sometimes wrong. Use seed for determinism.
+          const seed = (state.seed + n.commissionedDay * 31 + n.commodityId.length) >>> 0
+          const noise = ((Math.imul(seed, 0x9e3779b1) >>> 0) / 0xFFFFFFFF) - 0.5
+          const flip = noise > 0.20  // ~30% chance analyst flips the call
+          const trueDir = actualMove > 0.005 ? 'long' : actualMove < -0.005 ? 'short' : 'neutral'
+          const direction = flip
+            ? (trueDir === 'long' ? 'short' : trueDir === 'short' ? 'long' : 'neutral')
+            : trueDir
+          const correct = direction === trueDir && trueDir !== 'neutral'
+          return {
+            ...n,
+            resolved: true,
+            direction,
+            expectedDirection: direction,
+            actualMove,
+            correct,
+            resolvedDay: market.dayIndex,
+          }
+        })
+      }
+
       // F7: Junior trader step — make a simple trade each day (Partner rank only)
       let newJuniorTrader = state.juniorTrader
       if (state.rank === 'partner' && !newJuniorTrader && state.daysPlayed > 0) {
@@ -1981,6 +2019,10 @@ function reducer(state, action) {
         ...state,
         dayIndex: market.dayIndex,
         prices, variables, history, fleet, energy, daysPlayed, rivals, cohort, ambientCityEvents, commodTimesLog,
+        // Career Feature 15 — persist resolved player-commissioned research
+        commissionedResearch: newCommissionedResearch,
+        // Existing block-9 weekly research-note scoring (kept untouched)
+        researchNotes: newResearchNotes,
         eventLog: cappedEventLog, pendingCascades: newPendingCascades, flags,
         // Career Feature 21 — record when the Bloomberg Moment profile fired
         // so the once-a-year gate works on the next STEP_MARKET.
@@ -2209,6 +2251,29 @@ function reducer(state, action) {
       // Career bible Feature 14 — annual gala records the day so it doesn't
       // fire again until the next year boundary.
       return { ...state, lastGalaDay: action.day || state.dayIndex, pendingGala: false }
+
+    case 'COMMISSION_RESEARCH': {
+      // Career bible Feature 15 — Research Arm. Player spends energy to
+      // commission a directional note that resolves at the next STEP_MARKET.
+      // Lives on state.commissionedResearch (the existing state.researchNotes
+      // is used by an older weekly scoring system — keeping them separate
+      // avoids data collision).
+      if ((state.energy || 0) < 8) return state
+      const cid = action.commodityId
+      if (!cid) return state
+      const note = {
+        commodityId: cid,
+        commissionedDay: state.dayIndex,
+        priceAtCommission: state.prices?.[cid] || null,
+        direction: null,
+        resolved: false,
+      }
+      return {
+        ...state,
+        energy: state.energy - 8,
+        commissionedResearch: [...(state.commissionedResearch || []), note],
+      }
+    }
 
     case 'QUEUE_GALA':
       return { ...state, pendingGala: true }

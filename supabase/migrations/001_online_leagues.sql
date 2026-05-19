@@ -149,18 +149,32 @@ create policy "leagues_update_creator"
 
 -- LEAGUE_MEMBERS policies ---------------------------------------------------
 
+-- Helper: is the current user a member of this league? Wrapped in a
+-- SECURITY DEFINER function so the SELECT policy on league_members doesn't
+-- self-reference league_members (which Postgres rejects as "infinite
+-- recursion detected"). `stable` lets the planner cache the result per
+-- statement.
+create or replace function public.is_league_member(p_league_id uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.league_members
+    where league_id = p_league_id and user_id = auth.uid()
+  );
+$$;
+
+grant execute on function public.is_league_member to authenticated;
+
 -- SELECT: you can see all members of any league you're also a member of.
 -- (Sponsored / public leagues' member rosters are still gated to members
 --  to avoid exposing display names of strangers.)
 create policy "league_members_select_same_league"
   on public.league_members for select
-  using (
-    exists (
-      select 1 from public.league_members me
-      where me.league_id = league_members.league_id
-        and me.user_id   = auth.uid()
-    )
-  );
+  using (public.is_league_member(league_id));
 
 -- INSERT: you can join (= insert your own row) ONLY via the
 -- `join_league_by_invite_code` RPC. Direct insert is allowed for the

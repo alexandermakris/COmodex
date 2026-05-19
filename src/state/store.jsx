@@ -2180,6 +2180,11 @@ function reducer(state, action) {
     case 'SET_CITY':
       return { ...state, cityId: action.cityId }
 
+    case 'MARK_CINEMATIC_SEEN':
+      // Career bible Feature 2 — the day-one prologue cinematic only fires
+      // once per save. Sticky flag set when the player closes it.
+      return { ...state, cinematicSeen: true }
+
     case 'SET_TRADER_NAME': {
       // Used by the 90-Second First Trade flow: a player who started
       // the game under a default name ("Trader") can rename themselves

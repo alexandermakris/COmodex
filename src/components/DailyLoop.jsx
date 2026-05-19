@@ -105,6 +105,8 @@ import GuidedTutorial from './GuidedTutorial.jsx'
 import DayTransition from './DayTransition.jsx'
 import BriefBreakdown from './BriefBreakdown.jsx'
 import FirstTradeWalkthrough from './FirstTradeWalkthrough.jsx'
+// Career bible Feature 2 — prologue cinematic that fires once on day 1.
+import DayOneCinematic from './DayOneCinematic.jsx'
 import DailyMarketQuestion from './DailyMarketQuestion.jsx'
 import PWAInstallPrompt from './PWAInstallPrompt.jsx'
 import DayCloseSummary from './DayCloseSummary.jsx'
@@ -590,6 +592,12 @@ function DailyLoopInner() {
       dispatch({ type: 'START_DAY' })
     }, 200)
   }
+
+  // Career bible Feature 2 — Day One Cinematic: full-screen prologue that
+  // preempts every other interruption on the first day of a new save. Fires
+  // exactly once per save (cinematicSeen sticky flag) so a player returning
+  // mid-career never sees it again.
+  if ((state.daysPlayed || 0) === 0 && !state.cinematicSeen) return <DayOneCinematic />
 
   // F9: Annual review blocks the desk (like promotions)
   if (state.annualReviewPending) return <AnnualReview />

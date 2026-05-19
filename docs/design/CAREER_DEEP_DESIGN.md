@@ -1532,6 +1532,212 @@ which costs memory; archive after 90 days. **Effort.** L.
 **Dependencies.** None — works standalone but pairs with Feature 6
 (timeline replay) and Feature 14 (gala year-end reel).
 
+---
+
+### Feature 21: The Bloomberg Moment
+
+*Pitch.* Once a year on average, an FT-style profile of the player is
+published — full-page article, photographer's portrait, real quotes from
+the player's own decisions — that the player can screenshot and frame.
+
+**The problem.** The Friday Profile in Feature 16 is one beat; the
+*annual* moment of being profiled in the world's most prestigious paper
+is a different one. Today, no such moment exists. A player who has built
+a decade-long career has never been *recognized* by the world the game
+inhabits.
+
+**Mechanics.** Annual condition: player must have peakEquity in the top
+quartile of their cohort, OR have executed a named trade in the year, OR
+have held a public position the FT covered. When the condition fires, a
+full-page in-game article publishes in a special CommodTimes Weekend
+Edition. The article opens with a photographer's portrait (a stylized
+illustration of the player from their avatar data), a headline ("The
+Quiet Force Behind Khan Capital"), a 1,500-word feature that braids
+together the player's real career data (rank arc, signature commodity,
+relationship history, big trades, mentor quotes, MD on-the-record
+comments), and a closing pull quote from the player themselves (a line
+they wrote in their thesis system or a speech they gave at a previous
+gala). The article is an actual artefact — readable cover-to-cover,
+exportable as PDF, shareable as URL. Cited NPCs (MD, mentor, rival) all
+get real quotes generated from their personality engines.
+
+**UI/UX.** The article publishes as a full-screen weekend-edition
+overlay on a Sunday. Player sees a notification ("FT Weekend: Your
+profile is published"). Tapping opens the article. Reading takes 5
+minutes. Export options pre-render for Twitter (1200×675 with pull
+quote) and Instagram (1080×1920 with photo + headline). Article enters
+permanent Hall of Fame.
+
+**Real benchmark.** *Football Manager's* end-of-season magazine
+profiles. *NBA 2K's* MyCareer cover story unlock. *Crusader Kings III's*
+chronicle pages. Real FT Weekend profiles of traders. The mechanic
+converts long-form play into *recognition* — the rarest currency in
+solo games.
+
+**Files.** New `src/components/FTProfile.jsx`, new
+`src/engine/profileComposer.js`, new `src/data/profileTemplates.js`.
+Integration with Features 3, 5, 16, 18.
+
+**Why dramatic.** Today, no recognition. With this, the rarest and most
+treasured moment of a long career.
+
+**Risk.** Medium — the article must read like the FT, not like a
+spreadsheet. **Effort.** L. **Dependencies.** Features 3, 5, 16
+(NPCs, mentor, paper provide source quotes).
+
+---
+
+### Feature 22: The Protégé — Mentor Your Own Junior
+
+*Pitch.* At Senior rank, a junior trader joins your desk. You become
+the mentor. Your decisions, advice, and behavior shape *their* career —
+and they become a legacy trader after you retire.
+
+**The problem.** Late-game has no felt change in *role*. The player
+plays the same junior-trader experience at rank 7 as at rank 3, just
+with bigger limits. The mentor relationship is one-way (you receive
+from your mentor; you give to no one). There's no felt arc from
+"learner" to "teacher" — which is the actual arc of every real
+trading career.
+
+**Mechanics.** At Senior rank (rank 5), a new junior joins the desk —
+named, with a backstory, with stats lower than the player's. They send
+the player one-line "what do you think?" questions every few days
+("Should I open this long? My thesis is…"). The player responds with
+one of three tones: *encourage* (boost their decision stat, lower
+their risk awareness), *caution* (boost their risk awareness, lower
+their decision stat), *teach* (longer-form dialog modal). Over months,
+the junior's stats evolve based on the player's mentorship pattern.
+At Partner rank, the protégé can be promoted to take the player's old
+desk seat, or can leave for another firm (where they become the
+player's competitor). At player retirement, the protégé becomes a
+legacy trader in the global pool, with their *signature commodity*
+weighted toward what the player taught them. The `COACH_JUNIOR` action
+already exists in `store.jsx` — it's the seed.
+
+**UI/UX.** A new "Junior" tab in the Desk Characters panel. Junior's
+questions arrive as a dedicated inbox with red dots. Quick-response
+options for casual interaction; full-modal dialog for deep teaching
+moments. The junior's stat panel shows their growth over time. At
+retirement, a "your protégé" page in the memoir.
+
+**Real benchmark.** *Persona 5's* Confidant where you grow with the
+NPC. *Football Manager's* youth coaching system. *Pokemon's* mentor-
+trainer trope. The mechanic gives the late game a *new role* — and
+gives every retired player a *legacy* in the literal sense.
+
+**Files.** Expand `COACH_JUNIOR` in `src/state/store.jsx`, new
+`src/components/JuniorInbox.jsx`, new `src/engine/protege.js`, new
+`src/data/juniors.js` (junior name/backstory bank).
+
+**Why dramatic.** Late game becomes a different *game*. Player gets to
+*be* the mentor they had.
+
+**Risk.** Medium — junior must matter (player must care about them) or
+the mechanic is busywork. **Effort.** L. **Dependencies.** Features 5
+(mentor system establishes the pattern), 18 (legacy web carries the
+protégé forward).
+
+---
+
+### Feature 23: Mental Health Texture
+
+*Pitch.* Burnout, sabbatical, and recovery are first-class systems —
+not failure states. The game makes space for the human cost of trading,
+and treats it with the seriousness real traders deserve.
+
+**The problem.** `SabbaticalScreen.jsx` exists but is a punishment
+state — your mood crashed, you go on leave, you come back diminished.
+The system treats burnout as a *bug* rather than a *theme*. A
+trader-life sim that ignores the actual mental cost of trading is
+dishonest — and misses the most powerful emotional beats available.
+
+**Mechanics.** Reframe the burnout system as a layered presence. (a)
+*Daily mood texture* — the daily mood readout includes notes that
+acknowledge the work ("rough day. The London close is going to be ugly.
+Get home before midnight tonight."). (b) *Sleep tracking* — energy
+becomes a multi-day rolling average rather than a daily reset, so a
+week of late nights compounds. (c) *Family system* — every player has
+a short backstory (parents, siblings, partner) and a small family
+inbox. Three or four times a year, family events fire (parent's
+birthday, sibling's wedding) and the player chooses to attend (energy/
+mood boost, missed trading day) or skip (energy/mood drain, family
+relationship score down). (d) *Sabbatical-as-feature* — when burnout
+threshold is crossed, the sabbatical is presented as a *choice*, not a
+punishment. The player picks a destination (Cornwall coast, Bali,
+return-to-school, Patagonia), gets 30 in-game days off with a brief
+*memoir* of what they did, returns refreshed with a small permanent
+"perspective" stat bonus. (e) *Therapy unlock* — at any rank, the
+player can opt into seeing a therapist NPC. Weekly 10-minute sessions
+in-game (a single dialog screen with a clinical NPC) that explicitly
+discuss the player's trading patterns. The therapist becomes a
+recurring character with their own subtle arc.
+
+**UI/UX.** Mood/energy moves from a number to a *paragraph* that
+narrates the player's current state. Family inbox is a small letter
+icon in the corner. Sabbatical opens as a serene full-screen postcard
+sequence with photography from the destination. Therapy uses the same
+dialog system as MD conversations, but with a quieter palette.
+
+**Real benchmark.** *Disco Elysium's* internalized thoughts. *Spiritfarer's*
+treatment of grief. *Hellblade's* mental-health support credits. Real
+trading-life accounts (*Liar's Poker*, *Flash Boys*, *Black Edge*). The
+mechanic makes Career *honest* about what the job is.
+
+**Risk.** Medium — must be handled with care (consult mental-health
+guidance). **Effort.** L. **Dependencies.** Pairs with Feature 13
+(burnout is one of the five late-game paths).
+
+---
+
+### Feature 24: Bankruptcy as Story, Not Fail State
+
+*Pitch.* When the player blows up their account — equity to zero, MD
+fires them, the firm collapses — the game does not show "Game Over."
+It shows the first day of the rest of the player's life.
+
+**The problem.** `BankruptcyScreen.jsx` today is essentially a fail
+screen. The player who busts is told their save is over. This is
+*wrong*: real traders bust, recover, and often come back better. A
+roguelite trader-life sim with no recovery path is leaving the most
+interesting arc on the table.
+
+**Mechanics.** When equity hits zero (or sustained losses past the
+recovery threshold), instead of "Game Over" the game shows a
+multi-stage **Bankruptcy Arc**: (a) *the firing* — full-screen, MD's
+office, the MD delivers a personalized line based on relationship
+history (Hartwell if liked: "I'm sorry, Khan. The board's decision."
+Hartwell if disliked: "Get your things."); (b) *the dark week* — seven
+days of in-game time pass with no trading. Each day the player makes
+one small life choice (call my mother / drink alone / go for a run /
+update CV). Mood and perspective evolve. (c) *the rebuild offer* — at
+the end of the week, a small offer arrives: a friend's tiny prop-shop
+needs a trader, $5,000 capital, no MD, free hand. The player can accept
+or retire to start a new save. (d) *the second-act career* — if
+accepted, the player starts again at lower rank in a *new firm*, with
+a "Comeback" status and unique events ("the press wants to interview
+you about your fall"). The comeback path has its own ending — if the
+player recovers to peakEquity > original peakEquity within 2 in-game
+years, they get a special *Phoenix* memoir chapter.
+
+**UI/UX.** No "Game Over" text anywhere. Instead, the firing screen
+uses muted gold (not red — the world doesn't disappear). The dark
+week uses minimalist screens (one image, one choice, one line of
+text). The rebuild offer arrives as a small letter, not a celebratory
+modal. The comeback career uses the same UI as a fresh Career but with
+a permanent "Second Act" badge.
+
+**Real benchmark.** *Hades's* death-as-progress. *Disco Elysium's*
+"you wake up with no memory" framing of failure. *Crusader Kings III's*
+secondary heirs. The mechanic converts the worst moment of a Career
+into the most-talked-about chapter.
+
+**Risk.** Medium — must not trivialize the loss. **Effort.** L.
+**Dependencies.** Features 3 (MD line on firing), 5 (mentor letter
+during dark week), 23 (mental health system overlaps).
+
+
+
 
 
 

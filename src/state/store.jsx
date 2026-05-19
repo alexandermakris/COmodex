@@ -2205,6 +2205,14 @@ function reducer(state, action) {
       // so it doesn't refire mid-week if the player re-enters the desk.
       return { ...state, lastCocktailDay: action.day || state.dayIndex }
 
+    case 'MARK_GALA_SEEN':
+      // Career bible Feature 14 — annual gala records the day so it doesn't
+      // fire again until the next year boundary.
+      return { ...state, lastGalaDay: action.day || state.dayIndex, pendingGala: false }
+
+    case 'QUEUE_GALA':
+      return { ...state, pendingGala: true }
+
     case 'QUEUE_WHERE_WERE_YOU':
       // Career bible Feature 8 — staged scripted moment id. DailyLoop reads
       // state.pendingWhereWereYou and renders WhereWereYouCard full-screen.

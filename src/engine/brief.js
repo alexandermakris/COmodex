@@ -53,14 +53,17 @@ export function generateBrief(state) {
     trend[k] = trend7(state.history.priceHistory[k])
   }
   const ctx = { ...v, trend }
-  // pick 3 commodities to comment on, with focus on city specialism
-  const focus = state.city.focus || ['CRUDE','GOLD']
+  // pick commodities to comment on. HEADLINES only covers the original 5
+  // (CRUDE, NATGAS, GOLD, COPPER, WHEAT) — filter both focus and "others"
+  // through HEADLINES so newer commodities (which the roster grew to 30)
+  // don't crash here when picked.
+  const focus = (state.city.focus || ['CRUDE','GOLD']).filter(k => HEADLINES[k])
   const picks = []
   for (const f of focus) picks.push(f)
-  const others = Object.keys(COMMODITIES).filter(k => !picks.includes(k))
+  const others = Object.keys(HEADLINES).filter(k => !picks.includes(k))
   // Sort others by absolute trend, take the most interesting one
-  others.sort((a,b) => Math.abs(trend[b]) - Math.abs(trend[a]))
-  picks.push(others[0])
+  others.sort((a,b) => Math.abs(trend[b] || 0) - Math.abs(trend[a] || 0))
+  if (others.length > 0) picks.push(others[0])
 
   const lines = picks.map(k => {
     const opts = HEADLINES[k]

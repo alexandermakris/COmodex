@@ -29,6 +29,15 @@ import {
 import { useAuth } from '../../state/authContext.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import {
+  windowFor,
+  isMarketOpen,
+  msUntilOpen,
+  msUntilNextTick,
+  ticksBetween,
+  tradingDaysSinceStart,
+  fmtCountdown,
+} from './leagueTime.js'
+import {
   gold, surface, text as ink, status as st, type as type_, cls,
 } from '../../styles/tokens.js'
 
@@ -111,6 +120,18 @@ function buildLeagueCareer(league, playerName) {
     seedLabel: league.name,
     seedNote: league.config?.blurb || null,
   }
+}
+
+// ─── Small format helpers ─────────────────────────────────────────────────
+
+function pad2(n) { return String(n).padStart(2, '0') }
+
+function shortTz(tz) {
+  // 'Europe/London' → 'LON', 'America/New_York' → 'NYC', else last segment.
+  const map = { 'Europe/London': 'LON', 'America/New_York': 'NYC', 'America/Chicago': 'CHI', 'Asia/Singapore': 'SGP' }
+  if (map[tz]) return map[tz]
+  const tail = tz.split('/').pop() || tz
+  return tail.slice(0, 3).toUpperCase()
 }
 
 // ─── Header (glassy, sticky) ──────────────────────────────────────────────
@@ -217,13 +238,62 @@ function LeagueHeader({ league, onExit, dayInLeague }) {
 // ─── Inner (lives inside StoreProvider) ───────────────────────────────────
 
 function LeagueGameInner({ league, membership, onExit }) {
-  const { state } = useStore()
+  const { state, dispatch } = useStore()
   const saveTimerRef = useRef(null)
   const [members, setMembers] = useState([])
   const [membersLoaded, setMembersLoaded] = useState(false)
+  const [now, setNow] = useState(() => new Date())
 
-  const dayInLeague = Math.max(0, state.dayIndex - COMPETITION_START_DAY)
   const scenario = useMemo(() => scenarioFromLeague(league), [league.id])
+  const tradingWindow = useMemo(() => windowFor(league), [league.id])
+  const startAt = useMemo(() => new Date(league.start_at), [league.start_at])
+
+  // Tick the clock once per second for the countdown UI. Cheap.
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  // Compute the target tick index — how many market ticks should have
+  // happened since league start, given the current wall clock.
+  const targetTicks = useMemo(
+    () => ticksBetween(tradingWindow, startAt, now),
+    [tradingWindow, startAt, now],
+  )
+  const currentTicks = Math.max(0, state.dayIndex - COMPETITION_START_DAY)
+
+  // Catch the engine up to the target tick. Capped per render to avoid
+  // freezing the UI if a user returns after a week — the engine has done
+  // its STEP_MARKET work in the background but we batch it client-side.
+  const CATCHUP_PER_PASS = 40
+  useEffect(() => {
+    if (targetTicks <= currentTicks) return
+    const todo = Math.min(targetTicks - currentTicks, CATCHUP_PER_PASS)
+    for (let i = 0; i < todo; i++) {
+      dispatch({ type: 'STEP_MARKET' })
+    }
+  }, [targetTicks, currentTicks, dispatch])
+
+  // Display day = real trading days since start, not internal tick count.
+  const dayInLeague = useMemo(
+    () => tradingDaysSinceStart(tradingWindow, startAt, now) + 1,
+    [tradingWindow, startAt, now],
+  )
+
+  // Live market state for the desk panel.
+  const liveMarket = useMemo(() => {
+    const open = isMarketOpen(tradingWindow, now)
+    const opensInMs = open ? 0 : msUntilOpen(tradingWindow, now)
+    const tickInMs = open ? msUntilNextTick(tradingWindow, now) : 0
+    return {
+      isOpen: open,
+      nextTickIn: fmtCountdown(tickInMs),
+      opensIn: fmtCountdown(opensInMs),
+      windowLabel: `${pad2(tradingWindow.open_hour)}:00–${pad2(tradingWindow.close_hour)}:00 ${shortTz(tradingWindow.timezone)}`,
+      dayLabel: `Day ${Math.min(dayInLeague, league.duration_days)} / ${league.duration_days}`,
+      marketClosedLabel: open ? null : `Market closed · opens in ${fmtCountdown(opensInMs)}`,
+    }
+  }, [tradingWindow, now, dayInLeague, league.duration_days])
 
   // Persist state + equity to Supabase, debounced.
   useEffect(() => {
@@ -265,7 +335,12 @@ function LeagueGameInner({ league, membership, onExit }) {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
           {/* Left: trading desk */}
           <div>
-            <CompetitionDesk scenario={scenario} dayInComp={dayInLeague} meta={{}} />
+            <CompetitionDesk
+              scenario={scenario}
+              dayInComp={dayInLeague}
+              meta={{}}
+              liveMarket={liveMarket}
+            />
           </div>
 
           {/* Right: leaderboard rail */}

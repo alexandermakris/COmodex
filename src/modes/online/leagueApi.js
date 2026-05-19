@@ -14,6 +14,7 @@
 
 import { supabase } from '../../lib/supabase.js'
 import { loadProfile } from '../../state/playerProfile.js'
+import { DEFAULT_TRADING_WINDOW } from './leagueTime.js'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
@@ -178,6 +179,7 @@ export async function createLeague(config) {
     ...config,
     accent: config.accent || '#C8A84B',
     created_by_name: displayName(),
+    trading_window: config.trading_window || DEFAULT_TRADING_WINDOW,
   }
 
   const { data, error } = await supabase.rpc('create_league_with_member', {

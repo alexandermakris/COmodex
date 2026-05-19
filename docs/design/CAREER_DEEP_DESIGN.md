@@ -1820,6 +1820,140 @@ in a different save, and that has become an in-joke in her year group.
 
 She is not on the edge of churning. She is recruiting.
 
+---
+
+## SECTION 5 — WHAT TO CUT
+
+A design bible is the moment to subtract, not just add. The Career
+codebase has accumulated 182 components, 143 reducer actions, and ~50
+engines. Much of it is *finished but not loved*. The cuts below are
+proposed *before* implementing any of the 24 features above, because
+the new features deserve clean ground.
+
+**Cut 1: The duplicate achievement panel.** `AchievementPanel.jsx` and
+`AchievementsPanel.jsx` both exist. One is dead. Delete the unused one;
+audit imports.
+
+**Cut 2: The forecast game.** `ForecastGame.jsx` asks the player to call
+one commodity's direction every Monday. The mechanic is busywork — it
+does not connect to the trading the player is actually doing. Cut it,
+fold the "Monday call" into the Weekly Focus / Trading Plan flow.
+
+**Cut 3: The cohort consensus panel.** `CohortConsensus.jsx`,
+`CohortLeaderboard.jsx` — Career is a *private* mode. Comparison to a
+synthetic cohort is the wrong texture for a solo narrative game. Move
+this content (if any) into Leagues; remove from Career.
+
+**Cut 4: The five separate year-end modals.** Replaced by the **Annual
+Gala** (Feature 14). Delete `AnnualReview.jsx`, `AnnualDeskAwards.jsx`,
+`YearEndBonus.jsx`, `AnnualTradingLetter.jsx`, `AnnualReportScreen.jsx`
+once the gala lands.
+
+**Cut 5: The legacy trade screen.** `LegacyTradeScreen.jsx` is a thin
+splash modal that the new **Legacy Trader Web** (Feature 18) replaces
+in a much richer form. Delete after Feature 18 ships.
+
+**Cut 6: The hot take / expert take / sentiment gauge thicket.**
+`HotTake.jsx`, `ExpertTake.jsx`, `SentimentGauge.jsx`, `ThesisScorecard.jsx`,
+and `TradeCoachPanel.jsx` overlap heavily. Consolidate into a single
+"Adrian's Take" panel that the personalized brief (Feature 7) writes.
+Cut the rest.
+
+**Cut 7: The two leaderboards.** `Leaderboard.jsx` and
+`CohortLeaderboard.jsx` and `SeasonLeaderboard.jsx` and
+`RivalLeaderboard.jsx` and `BenchmarkTracker.jsx` — five leaderboards
+in a *private solo mode* is incoherent. Keep `RivalLeaderboard.jsx`
+only (one named rival, head-to-head). Delete the rest.
+
+**Cut 8: The PWA install prompt and update banner.** Move to a shared
+infrastructure layer, not Career-specific UI. Out of scope for this
+mode's surface.
+
+**Cut 9: The classroom mode.** `ClassroomMode.jsx` is the seed of a
+pedagogy product — admirable, but not the *game* product. Park it in a
+separate spike; it competes with the trader-life tone.
+
+The cuts above remove ~25 components and ~2,000 lines of code. The
+result: cleaner ground for the 24 new features, less surface area to
+maintain, and a clearer identity for what Career *is*.
+
+---
+
+## SECTION 6 — IMPLEMENTATION ORDER
+
+Six months. Three two-month phases. The order is opinionated; it
+optimizes for *daily engagement payoff* in months 1-2, *narrative
+density* in months 3-4, and *long-arc depth* in months 5-6.
+
+### Phase 1 — Months 1-2: Front Door + Daily Hook
+
+The retention crisis lives in the first session and the daily reopen.
+Fix those before anything else.
+
+1. **Feature 1 — 90-Second First Trade.** First. Recovers ~25% of new
+   players we lose at the front door today.
+2. **Feature 2 — Day One Cinematic.** Pairs with Feature 1; ships
+   together.
+3. **Feature 3 — Live MD.** The single largest "feels different"
+   per-hour return. The new daily hook.
+4. **Feature 7 — Personalized Brief.** Adrian becomes a recurring NPC;
+   morning brief becomes anticipated.
+5. **Feature 9 — Friday Cocktail.** The week now ends with anticipation.
+
+Cuts 1, 6, 7 happen in parallel (delete to make space).
+
+### Phase 2 — Months 3-4: Narrative Density
+
+The product now *engages* daily. Time to make it *resonate*.
+
+6. **Feature 5 — Mentor's Notebook.** The mentor relationship becomes
+   the run's spine.
+7. **Feature 6 — Career Timeline Scrubber.** Player can see and own
+   their story.
+8. **Feature 8 — Historic Moments.** War stories enter the game.
+9. **Feature 16 — Personal Newsfeed.** The world starts *seeing* the
+   player.
+10. **Feature 10 — Crisis Playbook.** Crises become the most-felt
+    moments of the week.
+11. **Feature 12 — City Flair.** Each city now *feels* different.
+
+Cut 4 (year-end modals) — replaced by Feature 14 (planned for Phase 3).
+
+### Phase 3 — Months 5-6: Long-Arc Depth and Recognition
+
+The daily and weekly layers are solid. Now build the *yearly* layer
+and the *career-long* layer.
+
+12. **Feature 4 — Career Memoir.** Retirement becomes shareable.
+13. **Feature 14 — Annual Gala.** The year-end ceremony.
+14. **Feature 13 — Long-Term Arc Choice.** Late game has shape.
+15. **Feature 18 — Legacy Trader Web.** Retired selves persist.
+16. **Feature 21 — FT Bloomberg Moment.** Annual recognition.
+17. **Feature 24 — Bankruptcy Arc.** Failure becomes story.
+
+Features 11 (Trading Floor), 15 (Research Arm), 17 (Era Lore), 19
+(Named Markets), 20 (What-If), 22 (Protégé), and 23 (Mental Health) are
+parked for Phase 4 (months 7+). They are real, they matter, but they
+should not block the core six-month transformation.
+
+### Acceptance bar for each phase
+
+End of Phase 1: a new Exeter member can sign up, play 5 minutes, and
+say "I want to come back tomorrow." End of Phase 2: a member who has
+played for a month can show three non-players a screenshot they took
+voluntarily. End of Phase 3: a member who has played for six months can
+hand a friend a PDF of their career and watch the friend download the
+app. That's the test. If the phases ship and those moments don't happen,
+we built the wrong things.
+
+---
+
+*End of CAREER_DEEP_DESIGN.md. The 24 features above are a North Star,
+not a queue. The Implementation Order is the queue. Update this file
+when the design changes; do not let the code drift away from it without
+saying so here first.*
+
+*Last updated: 2026-05-19. Branch: arch/design-career-20260519.*
 
 
 

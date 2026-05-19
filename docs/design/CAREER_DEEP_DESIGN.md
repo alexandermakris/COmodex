@@ -492,3 +492,282 @@ that matters.
 If we let that collapse happen, we lose Career — and with it the patient
 craft-trainer audience the product's vision document opens with. Don't.
 
+---
+
+## SECTION 3 — TWENTY HUGE FEATURES
+
+This is the build list. Each feature is a dramatic change, not an incremental
+polish. Each is sized roughly equally and each carries the same metadata:
+problem, mechanics, UI, real-world benchmark, file paths, why it is dramatic,
+risk, effort, dependencies. Features are listed roughly in the order they
+should be considered for sequencing — but Section 6 has the actual 6-month
+build order.
+
+---
+
+### Feature 1: The Ninety-Second First Trade
+
+*Pitch.* The new player places their first trade — and feels its outcome —
+within ninety seconds of clicking the sign-in button. No archetype picker, no
+city selector, no character creator first.
+
+**The problem.** Today, a new player crosses six screens (auth → menu →
+CareerHub → RunSetup → Onboarding → DailyLoop) before they see a chart. Two
+to four minutes of menus before the product proves it is interesting. The
+choices we ask them to make (Era? Archetype? City?) are choices they have no
+basis for making. Most drop here. The Vision document's "Minute 1" passage
+is the spec; we haven't built it.
+
+**Mechanics.** First sign-in dumps the player straight into a *pre-built*
+day-one scenario: London desk, R. Hartwell as MD, three commodities visible
+(crude, gold, copper), one situation already drawn, one trade button. A
+guided overlay walks them through: "Here's today's signal: crude is up on a
+supply scare. The desk thinks it's overbought. You can buy, sell, or pass."
+They pick. The market moves. They make or lose money. MD reacts in one line.
+End of day one. Total clicks: three. Total time: 90 seconds. *Then* — and
+only then — the game asks them to name themselves, pick an archetype, and
+choose where they want to wake up tomorrow. The full RunSetup happens on day
+three, after the player has earned the right to care. The first three days
+are scripted: day one is the introduction (London, default MD), day two
+introduces the brief and the situation card, day three offers the
+"customize your career" upgrade where Era/Archetype/City become real choices
+with the player now understanding what each axis means.
+
+**UI/UX.** A new full-screen onboarding sequence (`FirstTradeWalkthrough.jsx`
+already exists as a skeleton, 1 file; this is the dramatic expansion of it).
+Tutorial overlay uses arrows + spotlight, never blocks the chart. The "name
+yourself" moment happens after the first close, framed as the desk's HR
+form: "We need a name for the paperwork." The day-three upgrade screen is
+the *moment* where mode-shape becomes visible — the player picks once and
+the run reshapes around them.
+
+**Real benchmark.** *Slay the Spire's* first combat: you are dropped into
+a fight on a default character, you learn the verbs by using them, character
+selection unlocks afterwards. *Hades's* first run: you fight your way out of
+Tartarus before the game shows you any meta UI. *Balatro's* opening hand
+teaches scoring by playing, not by tutorial.
+
+**Files.** `src/components/FirstTradeWalkthrough.jsx` (expand from
+skeleton), `src/components/Onboarding.jsx` (rewrite — defer name to post-
+first-trade), `src/components/RunSetup.jsx` (move to day-three offer rather
+than mandatory front door), `src/App.jsx` (rerouting), `src/state/store.jsx`
+(new `FIRST_TIME_FLOW` action and gate).
+
+**Why dramatic, not incremental.** The current Onboarding *requires* a
+character before play. Removing that requirement is not a polish — it is a
+re-architecture of the front door. It also requires the run-setup screen to
+be re-conceived as a *mid-game offer* rather than a mandatory step.
+
+**Risk.** Medium — the rest of the codebase assumes `state.name` and
+`state.cityId` are set at game-start. We need defaults that survive until
+the player chooses. **Effort.** L. **Dependencies.** None. **First.**
+
+---
+
+### Feature 2: The Cinematic Day One Briefing
+
+*Pitch.* Day one of every run opens with a 30-second cinematic that frames
+the era, the city, the MD, and the macro setup — like the prologue of a
+prestige TV show.
+
+**The problem.** Today, day one starts with the same brief screen as day
+two and day two hundred. There is no *opening*. Players don't feel they
+are starting *anything*. The Era choice (Peak Oil, Sanctions World, etc.)
+has rich lore in `data/eras.js` that the player never sees. The MD has a
+"style" string that nobody reads. The city has "places" data that defines
+mood. None of this lore lands.
+
+**Mechanics.** New full-screen sequence at day 1 of every Career save. Four
+slides, each ~7 seconds, click-to-advance: (a) the year and the era, with a
+single defining headline ("July 2008. Oil at $147. Everyone you know is rich
+and you've just been hired."); (b) the city, with a photographic establishing
+shot and one line of place flavor ("Singapore. Marina Bay. The Asian session
+opens at 9 a.m. and you are expected at the desk at 8."); (c) the firm and
+the MD, with the MD's photograph (or stylized portrait) and a quoted line in
+their characteristic register ("'Don't make money on day one. Just don't
+lose any.' — R. Hartwell, MD."); (d) the player's seat and the desk's
+expectation ("You have $50,000. The desk's annual target is $5m. You're one
+of seven. Show us what we hired."). For Era-themed runs (Sanctions World, 2008
+Replay), add a fifth slide: the era's foundational news event.
+
+**UI/UX.** Slow fade-ins, gold serifs, real photography or stylized
+illustration. Optional ambient audio (city sound, distant phones). A small
+"skip intro" link bottom-right for repeat players. Re-watchable from a
+"Cinematic" menu under the Save's About panel. The slides should feel like
+the cold open of a prestige drama — title cards, not splash screens.
+
+**Real benchmark.** *Disco Elysium's* opening sequence. *Hades's* first-run
+narration. *Persona 5's* prologue. *Mad Men's* title sequence. The cinematic
+that says "you are entering a *world*."
+
+**Files.** New `src/components/DayOneCinematic.jsx`, new `src/data/
+cinematicSlides.js` (per-era, per-city slide content). Hook into `DailyLoop`
+to render on `dayIndex === 1`.
+
+**Why dramatic.** Today, every run starts identically. This makes each run's
+opening *belong* to that run's era and city. Re-playability rises because
+two careers in different eras *feel* different from the first second.
+
+**Risk.** Low. **Effort.** M. **Dependencies.** Photography or
+illustration sourcing for ten cities × six eras.
+
+---
+
+### Feature 3: The Live MD
+
+*Pitch.* The MD reacts in real time, in dialogue, to every trade — a typed
+line appears in the corner of the screen as you close a position, in
+character.
+
+**The problem.** The MD shows up on Mondays (`MondayMeetingScreen`),
+Fridays (`MDWeeklyConversation`), at rank-ups (`PromotionCeremony`), and
+when limits breach (`MDLimitAlert`). Between those, they're absent. The
+player's most important NPC is invisible 80% of the time. Compare to *Stardew*
+where Robin's reactions are everywhere, or *Persona* where every NPC line is
+delivered in voice. The MD is the single most underused asset in the entire
+product.
+
+**Mechanics.** A persistent MD chat strip pinned to the bottom-right of the
+trading screen, ~280px wide, ~80px tall. After every close, the MD types a
+one-line reaction in their voice. Examples: Hartwell after a big win — "Good
+trade. Don't get used to it." Voss after a panic-close — "We'll discuss this
+in my office Friday." Tan after a loss inside MD limits — "Acceptable. Next."
+The reactions are templated by trade quality × MD personality × current
+relationship score (defined in `engine/mdLimits.js` and the MD's `cities.js`
+entry). 30+ templates per MD, randomized so the same line doesn't appear in
+two consecutive days. The MD also reacts to *event cards* (a sanctions hit
+to a sector you're long in), to *missed opportunities* (a copper rally you
+didn't catch — "You were watching that one, weren't you?"), and to *daily
+mission completion*.
+
+**UI/UX.** Small avatar + name + typing indicator, then the line lands. The
+strip can be collapsed to a single line. Clicking the strip opens a longer
+conversation modal where the MD elaborates (re-using `MDWeeklyConversation`).
+A bell-icon notification when the MD has unread reactions stacked.
+
+**Real benchmark.** *Hades's* boss banter in real time as you fight. *NBA
+2K's* commentary team reacting to plays. *Persona 5's* Morgana's running
+commentary. The MD becomes the *narrator* of the day rather than a Friday
+visitor.
+
+**Files.** New `src/components/MDLiveStrip.jsx`. New
+`src/engine/mdReactions.js` (template bank, picker by trade quality + mood
++ relationship). Hook into `CLOSE_POSITION` reducer in `store.jsx` to
+trigger a reaction selection.
+
+**Why dramatic.** Converts the MD from periodic ceremony into ambient
+presence. The player's relationship to the MD becomes the spine of the run.
+Without this, the MD is set dressing. With this, the MD is the run's
+co-protagonist.
+
+**Risk.** Medium — writing 30+ lines per MD × 8 MDs = 240+ lines. Quality
+must be high or the magic dies. **Effort.** L. **Dependencies.** Feature 4
+(career memoir uses MD lines as material).
+
+---
+
+### Feature 4: The Career Memoir
+
+*Pitch.* When a Career retires, the player downloads a beautifully typeset
+PDF that tells the story of their career — chapters, charts, quotes, the
+big trades — written in the voice of a posthumous biographer.
+
+**The problem.** Retirement today routes to `RetirementScreen.jsx` and the
+save shifts to a "completed" state. There is no artefact. No shareable. No
+keepsake. This is the single most valuable shareable moment in the product
+and we waste it. The Vision document's "Year 2" passage explicitly calls
+out "three retired Careers archived as exportable PDFs — her trading
+memoir." A retired Career today is just a deleted save with nostalgia.
+
+**Mechanics.** On retirement, the game compiles the player's full
+`CareerStoryPanel` history, every mentor letter, every CommodTimes article
+that mentioned them, every legacy-trader event, every rank-up ceremony, and
+every big trade (top 10 P&L closes), into a structured PDF using `react-pdf`
+or a server-side render. The PDF has 12–20 pages: cover (name, dates,
+final rank, photograph), prologue (era + first day), one chapter per city
+they worked in, a portfolio gallery (the 10 best trades as story beats with
+P&L curves), a "characters" section (every MD they worked under, every
+named rival, every mentor), and an epilogue (the retirement scene + the
+mentor's final letter). Typeset in serif, gold accents, FT supplement
+register. The biographer-narrator voice ("Hartwell never trusted him on
+crude, but the gold trade in March of his fourth year is still talked about
+in the Square Mile.") is generated from per-NPC opinion templates.
+
+**UI/UX.** Retirement screen now ends with a "Compile Memoir" button that
+shows a 5-second progress reel ("Gathering trades… Selecting chapters…
+Setting type…"). Then a preview, then download. PDF link is also persistent
+in the player's profile under "Hall of Fame." A shareable web-version URL
+lets the player post their career to social media without forcing a PDF.
+
+**Real benchmark.** *Crusader Kings III's* end-of-game dynasty chronicle.
+*Football Manager's* end-of-career retrospective. *Spotify Wrapped*. *RuneScape*
+adventure logs. The artefact is the bridge between "the player closed the
+game" and "the player showed three friends and recruited them."
+
+**Files.** New `src/engine/memoir.js` (compiler), new `src/components/
+MemoirPreview.jsx`, integrate `react-pdf` or `@react-pdf/renderer`.
+`RetirementScreen.jsx` adds the compile button.
+
+**Why dramatic.** Today retirement is a quiet ending. This makes it a
+*launch event* — the player's keepsake becomes the product's recruitment
+collateral. One memoir on Twitter is worth more than any ad spend.
+
+**Risk.** Medium — PDF rendering can be finicky. **Effort.** L.
+**Dependencies.** Feature 3 (MD lines feed memoir quotes), Feature 6
+(career timeline scrubber data feeds chapters).
+
+---
+
+### Feature 5: The Mentor's Notebook (Expanded)
+
+*Pitch.* The mentor is a real, named character with a multi-year arc — they
+remember your mistakes, callback to your wins, write letters that change
+register as you grow, and ultimately retire and pass you their notebook.
+
+**The problem.** Today's `MentorLetter.jsx` (104 lines) and
+`MentorsNotebook.jsx` exist but are thin. Letters arrive on a regular
+cadence and read like Mad Libs. The mentor doesn't *remember*. The
+relationship doesn't *progress*. There's no payoff to a mentor relationship
+that has lasted a year of in-game time. A player who reads three mentor
+letters has seen the entire pattern.
+
+**Mechanics.** The mentor (assigned at run start, picked from a small bank
+of named retired traders defined in a new `src/data/mentors.js`) accumulates
+*memory*: specific trades the player made, specific mistakes, the player's
+relationship arc. Letters arrive every ~30 days. Each letter has three
+sections: (a) *reaction to recent trades* — "I saw you doubled down on
+copper after the China data. You did the same thing in February. Stop
+doing that."; (b) *a teaching beat* — a market principle illustrated by the
+player's own behavior; (c) *a personal beat* — the mentor's own life arc
+(retirement, illness, a son who's also a trader, a fight with his old MD).
+Over time the register shifts: warm and supportive early, demanding
+mid-career, peer-to-peer by Senior, and finally a "passing the torch"
+letter at Partner where the mentor literally bequeaths their physical
+notebook. The notebook itself becomes a persistent in-game artefact: an
+in-app book the player can read cover-to-cover, with bookmarks, that grows
+page-by-page over the run. Earlier letters become annotated by the player's
+later self.
+
+**UI/UX.** Letters land in a dedicated inbox with a red-dot notification.
+Each letter is presented as actual letterhead — typeset, handwritten
+signature, occasional underlines and margin notes. The Mentor's Notebook
+opens as a full-screen book UI with chapter dividers per career year and a
+table of contents. The "passing the torch" moment at Partner triggers a
+unique ceremony screen.
+
+**Real benchmark.** *Disco Elysium's* skill voices that remember. *Outer
+Wilds's* ship log that grows. *Death Stranding's* Heartman's letters. *Persona
+5's* Confidants where each rank changes the relationship register. The
+mentor becomes the player's *second self* across the run.
+
+**Files.** Expand `src/components/MentorLetter.jsx`,
+`src/components/MentorsNotebook.jsx`, new `src/engine/mentorMemory.js`,
+new `src/data/mentors.js`.
+
+**Why dramatic.** A mentor that *remembers* is a different creature than a
+mentor that *messages*. Converts the relationship from cosmetic to spine.
+
+**Risk.** High writing cost — at least 8 mentors × 12 letters each = ~100
+hand-written letter templates. **Effort.** XL. **Dependencies.** Feature 3
+(MD reactions establish the personality engine).
+

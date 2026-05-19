@@ -16,6 +16,9 @@ import { COMMODITY_LIST, COMMODITY_GROUPS, commoditiesByGroup } from '../../engi
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { RANDOM_LEAGUE_PRESETS } from './mockData.js'
 import { createLeague as apiCreateLeague } from './leagueApi.js'
+// Online Phase 6-1 — themed leagues (Sanctions World, Green Transition,
+// Soft Commodities etc.). Engine lives in src/engine/leagueThemes.js.
+import { LEAGUE_THEMES, DEFAULT_THEME_ID } from '../../engine/leagueThemes.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'
@@ -185,6 +188,10 @@ const DEFAULT_CONFIG = {
   starting_cash: 50_000,
   privacy: 'private',
   twists: { shocks: true, mvp: true, digest: false },
+  // Phase 6-1 — theme shapes the league's world (commodities in spotlight,
+  // event bias, accent colour). Persists in config jsonb; consumed by
+  // LeagueGameView for the header badge and (later) shock/digest pools.
+  theme_id: DEFAULT_THEME_ID,
   blurb: '',
 }
 
@@ -340,6 +347,55 @@ export default function CreateLeague({ onCancel, onCreate }) {
               onChange={v => update({ format: v })}
               columns={2}
             />
+          </Section>
+
+          {/* Phase 6-1 — Theme: shapes commodity spotlight + event bias */}
+          <Section title="Theme" hint="What story does this league tell">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {LEAGUE_THEMES.map(t => {
+                const active = config.theme_id === t.id
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => update({ theme_id: t.id })}
+                    className="text-left rounded-xl p-4 transition-all"
+                    style={{
+                      background: active ? `${t.accent}1a` : '#0A0E1A',
+                      border: `1px solid ${active ? t.accent : '#2D3748'}`,
+                      boxShadow: active ? `0 0 0 1px ${t.accent}88 inset` : 'none',
+                    }}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <span style={{ color: t.accent, fontSize: 18, lineHeight: 1 }}>{t.glyph}</span>
+                      <span
+                        style={{
+                          color: active ? t.accent : '#F7FAFC',
+                          fontFamily: "'Playfair Display', Georgia, serif",
+                          fontSize: 16,
+                          fontWeight: 500,
+                          letterSpacing: '-0.01em',
+                        }}
+                      >
+                        {t.name}
+                      </span>
+                    </div>
+                    <div style={{ color: '#8899AA', fontSize: 12, lineHeight: 1.4, marginBottom: 6 }}>
+                      {t.vibe}
+                    </div>
+                    <div
+                      style={{
+                        color: '#A0AEC0',
+                        fontSize: 11,
+                        fontStyle: 'italic',
+                        fontFamily: "'Playfair Display', serif",
+                      }}
+                    >
+                      "{t.sampleHeadline}"
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
           </Section>
 
           {/* Duration */}

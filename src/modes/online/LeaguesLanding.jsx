@@ -271,9 +271,65 @@ function SponsoredPreview({ sponsored, onOpen }) {
   )
 }
 
+function LoadingCard({ delay = 0 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay }}
+      className="rounded-2xl p-5 sm:p-6"
+      style={{
+        background: surface.raised,
+        border: `1px solid ${surface.borderHi}`,
+        minHeight: 168,
+      }}
+    >
+      <motion.div
+        animate={{ opacity: [0.35, 0.7, 0.35] }}
+        transition={{ duration: 1.4, repeat: Infinity }}
+        className="space-y-3"
+      >
+        <div className="h-5 rounded-md" style={{ background: surface.border, width: '60%' }} />
+        <div className="h-7 rounded-md mt-4" style={{ background: surface.border, width: '40%' }} />
+        <div className="h-3 rounded-md mt-6" style={{ background: surface.border, width: '90%' }} />
+        <div className="h-1 rounded-full" style={{ background: surface.border, width: '100%' }} />
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function ErrorCard({ message, onRetry }) {
+  return (
+    <div
+      className="rounded-2xl p-6 flex flex-col gap-3"
+      style={{
+        background: surface.raised,
+        border: '1px solid rgba(252,129,129,0.4)',
+      }}
+    >
+      <div style={{ color: '#FC8181', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+        Could not load
+      </div>
+      <div style={{ color: ink.body, fontSize: 14, lineHeight: 1.5 }}>
+        {message}
+      </div>
+      <button
+        onClick={onRetry}
+        className={cls.ctaSecondary}
+        style={{ alignSelf: 'flex-start' }}
+      >
+        Try again
+      </button>
+    </div>
+  )
+}
+
 export default function LeaguesLanding({
   yourLeagues,
   sponsored,
+  loading = false,
+  loadError = null,
+  onRetry,
   onExit,
   onCreate,
   onJoin,
@@ -354,7 +410,15 @@ export default function LeaguesLanding({
             </div>
           </div>
 
-          {yourLeagues.length === 0 ? (
+          {loadError ? (
+            <ErrorCard message={loadError} onRetry={onRetry} />
+          ) : loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <LoadingCard delay={0} />
+              <LoadingCard delay={0.06} />
+              <LoadingCard delay={0.12} />
+            </div>
+          ) : yourLeagues.length === 0 ? (
             <EmptyLeaguesCard onCreate={onCreate} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

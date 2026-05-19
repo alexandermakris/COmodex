@@ -15,6 +15,7 @@ import { RUN_MODIFIERS } from '../../data/runModifiers.js'
 import { COMMODITY_LIST, COMMODITY_GROUPS, commoditiesByGroup } from '../../engine/commodities.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { RANDOM_LEAGUE_PRESETS } from './mockData.js'
+import { createLeague as apiCreateLeague } from './leagueApi.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'
@@ -190,6 +191,8 @@ const DEFAULT_CONFIG = {
 export default function CreateLeague({ onCancel, onCreate }) {
   const [config, setConfig] = useState(DEFAULT_CONFIG)
   const [tab, setTab] = useState('extensive')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
 
   const update = (patch) => setConfig(prev => ({ ...prev, ...patch }))
   const toggleArr = (key, value) => {
@@ -213,13 +216,20 @@ export default function CreateLeague({ onCancel, onCreate }) {
     setTab('extensive')
   }
 
-  function handleCreate() {
+  async function handleCreate() {
+    if (submitting) return
     const final = { ...config }
     if (!final.name?.trim()) final.name = 'New league'
-    if (!final.invite_code) final.invite_code = Math.random().toString(36).slice(2, 8).toUpperCase()
-    final.id = `league-${Date.now()}`
     final.accent = gold.base
-    onCreate(final)
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const created = await apiCreateLeague(final)
+      onCreate(created)
+    } catch (e) {
+      setSubmitError(e.message || 'Could not create the league.')
+      setSubmitting(false)
+    }
   }
 
   const enabledCommodityCount = config.commodities.length
@@ -500,23 +510,38 @@ export default function CreateLeague({ onCancel, onCreate }) {
             </div>
           </Section>
 
+          {/* Error banner */}
+          {submitError && (
+            <div
+              className="rounded-xl px-4 py-3 text-[13px]"
+              style={{
+                background: 'rgba(252,129,129,0.10)',
+                border: '1px solid rgba(252,129,129,0.35)',
+                color: '#FEB2B2',
+              }}
+            >
+              {submitError}
+            </div>
+          )}
+
           {/* CTA bar */}
           <div className="flex gap-3 mt-3">
             <button
               onClick={onCancel}
+              disabled={submitting}
               className={cls.ctaQuiet + ' flex-1'}
             >
               Cancel
             </button>
             <motion.button
               onClick={handleCreate}
-              disabled={!canSubmit}
-              whileHover={canSubmit ? { scale: 1.01 } : {}}
-              whileTap={canSubmit ? { scale: 0.97 } : {}}
+              disabled={!canSubmit || submitting}
+              whileHover={canSubmit && !submitting ? { scale: 1.01 } : {}}
+              whileTap={canSubmit && !submitting ? { scale: 0.97 } : {}}
               className={cls.ctaPrimary + ' flex-[2]'}
               style={{ fontSize: 16, paddingTop: 16, paddingBottom: 16 }}
             >
-              Create league
+              {submitting ? 'Creating…' : 'Create league'}
             </motion.button>
           </div>
         </div>

@@ -10,38 +10,15 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { ERAS } from '../../data/eras.js'
+import { lookupLeagueByCode, joinLeagueByCode } from './leagueApi.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'
 
-// Mock "lookup" — returns a fake league config for any code over 4 chars.
-function mockLookup(code) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (!code || code.length < 4) {
-        reject(new Error('That invite code doesn’t look right.'))
-        return
-      }
-      // Return a believable fake league
-      resolve({
-        id: `league-${code.toLowerCase()}`,
-        name: `${code} League`,
-        invite_code: code,
-        format: ['standard', 'speedrun', 'pairs-week', 'lms'][code.length % 4],
-        duration_days: [3, 7, 14, 30][code.length % 4],
-        members: 2 + (code.charCodeAt(0) % 6),
-        starting_cash: 50_000,
-        era_id: ERAS[code.charCodeAt(0) % ERAS.length]?.id || 'peak_oil',
-        created_by_name: 'Alex M.',
-        accent: '#A78BFA',
-      })
-    }, 400)
-  })
-}
-
 export default function JoinLeague({ onCancel, onJoin }) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
+  const [joining, setJoining] = useState(false)
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState(null)
 
@@ -50,7 +27,7 @@ export default function JoinLeague({ onCancel, onJoin }) {
     setBusy(true)
     setError(null)
     try {
-      const league = await mockLookup(code.trim().toUpperCase())
+      const league = await lookupLeagueByCode(code.trim().toUpperCase())
       setPreview(league)
     } catch (e) {
       setError(e.message)
@@ -60,9 +37,17 @@ export default function JoinLeague({ onCancel, onJoin }) {
     }
   }
 
-  function handleJoin() {
-    if (!preview) return
-    onJoin({ ...preview, day_in_league: 0 })
+  async function handleJoin() {
+    if (!preview || joining) return
+    setJoining(true)
+    setError(null)
+    try {
+      const joined = await joinLeagueByCode(preview.invite_code)
+      onJoin(joined)
+    } catch (e) {
+      setError(e.message || 'Could not join the league.')
+      setJoining(false)
+    }
   }
 
   function handleKey(e) {
@@ -226,12 +211,13 @@ export default function JoinLeague({ onCancel, onJoin }) {
 
               <motion.button
                 onClick={handleJoin}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.97 }}
+                disabled={joining}
+                whileHover={joining ? {} : { scale: 1.01 }}
+                whileTap={joining ? {} : { scale: 0.97 }}
                 className={cls.ctaPrimary + ' w-full'}
                 style={{ fontSize: 16, paddingTop: 16, paddingBottom: 16 }}
               >
-                Join this league
+                {joining ? 'Joining…' : 'Join this league'}
               </motion.button>
             </motion.div>
           )}

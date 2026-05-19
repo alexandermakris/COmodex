@@ -372,3 +372,204 @@ post-letter narrative density, no trader-on-trader interaction). What
 follows is what's strong, what's broken, and what to build.
 
 ---
+
+## Section 2 — What Is Working, What Is Wrong
+
+### 2.1 Five strengths worth protecting
+
+**1. The visual voice is unique in the genre.** Black, gold, Playfair
+Display, mono numbers, generous spacing, no chrome, no excess
+iconography. No other commodity-trading game looks like this. No other
+*game* in any genre looks like this. The visual identity reads as
+"private bank app" and that read is precisely correct for a mode about
+running a firm. Every other tycoon game on the App Store leans into
+cartoon stylisation; Tycoon leans into restraint. Protect this. Every
+new surface should look like it belongs in the same supplement.
+
+**2. The letter system is the strongest narrative artefact in the
+entire product.** The founding letter, the office-unlock letter, and the
+year-end letter are three of the best individual screens in COmodex.
+They are exportable, they read like real institutional writing, and
+they produce share artefacts. The voice is settled: clipped, slightly
+literary, faintly anachronistic, never corporate. The infrastructure
+(`html-to-image`, Playfair Display, the letter component pattern) is
+reusable for any new letter we want to add. The model is right; the
+volume needs to scale 10×.
+
+**3. The LP cap-table system genuinely works as a dramatic layer.**
+Eight named LPs, each with a personality, an allocation, a drawdown
+threshold, a prestige requirement. Redemption letters fire when the
+firm hurts the LP's threshold; offer letters fire when prestige earns
+the LP's attention. The three-choice resolution (accept / negotiate /
+fight) gives the player real agency. This is the one Tycoon system
+that produces the *kind* of decisions the rest of the game keeps
+promising: irreversible, in-character, consequential.
+
+**4. The offline-first time model is a real differentiator.** Tycoon
+running while you're not watching is a feature, not a bug. The
+return-screen recap is the strongest single screen in the mode and it
+makes coming back feel like an event. "While you were away…" is the
+mode's signature beat. Cookie Clicker invented this; Tycoon
+re-skinned it correctly for a trading-firm context. The offline cap
+(8 hours) is a reasonable compromise that protects against absurdity
+without punishing casual play.
+
+**5. The difficulty curve scales the right way.** As AUM grows, LP
+drawdown thresholds *tighten*, incident damage scales up 80×, rival
+aggression scales 8×, and regulators start visiting. This is the
+correct shape for a tycoon game — growth makes the game *harder*, not
+easier. Most idle games invert this and become a treadmill. Tycoon
+doesn't. The colossus tier (£1bn+) is a real place to be afraid of.
+
+### 2.2 Eight problems
+
+**1. The mode is mechanically thin once the loop is understood.** A
+five-minute session asks the player to: glance at the AUM counter,
+react to one news event (Long / Hedge / Short / Flat), maybe hire one
+trader, maybe resolve one letter. Once a player has done each of these
+once, every subsequent session is a permutation. The narrative skin
+(rival moves, recap stories) is doing 90% of the work; the underlying
+gameplay is paper-thin.
+
+**2. There is no boardroom screen.** The LP system is letter-driven,
+not conversation-driven. There is no quarterly board meeting, no LP-on-
+LP politics, no co-investor pressure, no place where the player walks
+into a room and sees the cap-table characters as bodies in seats. The
+narrative gestures at a boardroom; the UI never shows one. This is the
+single biggest missing surface.
+
+**3. Three of five strategies are stubs.** Prop Shop, Boutique Vol Fund,
+and Family Office are reskins of Global. The cards exist in the UI but
+the gameplay differentiation does not. A player who picks Family Office
+for the third run gets Global with a different colour and is right to
+feel cheated.
+
+**4. There is no Career → Tycoon bridge.** The strategic vision is
+"reach Partner in Career, found your own firm, transition into Tycoon."
+The implementation is "Tycoon is a separate Main Menu option." This is
+the largest structural gap in the game. It also means Tycoon's
+narrative is divorced from the player's primary identity, weakening
+both modes.
+
+**5. Letter density tails off after week two.** Three letter types is
+not enough for a mode intended to span months. By the second time the
+player hits £1m, they've seen the £1m letter. By month two of play,
+the letter system is exhausted. The mode needs 20+ letter templates
+across more triggers (LP joins, trader leaves, scandal hits, rival
+collapses, press profile, conference invite, succession crisis, etc.)
+to sustain the share-artefact engine.
+
+**6. Trader hiring has no memory.** Fired traders vanish. There is no
+"Lawrence Stein who you fired last August now runs Greycliff's metals
+desk and is about to poach your number two" arc. The trader pool is
+generative; the trader history is non-existent. Adding even a simple
+"alumni" list — fired traders surface in rival news, sometimes try to
+poach, occasionally come back hat-in-hand — would 5× the narrative
+weight of every hire/fire decision.
+
+**7. The press surface is missing entirely.** There is no CommodTimes-
+equivalent for the firm. No TechCrunch-style profile when you cross
+£100m. No FT Weekend feature when your strategy is unusual. No
+Bloomberg Markets piece when you blow up. The mode that most needs a
+press layer — a firm has external observers; a Career trader doesn't —
+has none.
+
+**8. Mobile fit is dubious.** OfficeView's 1,370-line layout has been
+designed for desktop. The trading-floor SVG is wide. The hire roster
+modal is full-screen. The AUM chart needs horizontal space. On a
+phone, the mode either crops aggressively or scrolls in a way that
+feels like a desktop site on mobile, not a phone-native app. Vision
+explicitly bets on phone-first ambient play. Tycoon does not yet
+honour that bet.
+
+### 2.3 The ambient-mode question
+
+Vision describes Tycoon as "the ambient thing she checks between
+meetings." The right comparison is to Strava, to the GitHub streak
+graph, to the weather app — things you glance at, not things you live
+in. The product question is: is Tycoon, as built, actually that?
+
+The honest answer is: **half.** The five-second ambient loop, the
+floating particles, the AUM counter that climbs in the background, the
+"while you were away" recap — those are the ambient half, and they
+work. The hire roster, the LP panel, the OfficeFloor's twelve trader
+animations, the news-reaction window — those are the deep-mode half,
+and they pull the player into 20-minute sessions, not 90-second
+checks.
+
+The mode has, organically, drifted from ambient toward deep. This is
+not bad in itself — a player who's enjoying a 20-minute Tycoon session
+is a delighted player. But it cannibalises Career, which is the
+intended deep mode. And it creates a positioning problem: if Tycoon is
+already a deep mode, then we have *two* deep modes and *no* ambient
+mode, which breaks the four-mode promise from Vision.
+
+The architectural recommendation, foreshadowed in CLAUDE.md and the
+lead-designer pass: **Tycoon should be re-narrowed to ambient.** The
+deep surfaces (boardroom, M&A, succession) should be optional drill-
+downs reached from the ambient surface, not the default experience.
+The 90-second check should be the canonical session. The 20-minute
+session should be the rare deep dive when the player chooses to go in.
+
+This re-narrowing is the architectural through-line of Section 3.
+Every feature is designed to either deepen the ambient surface (so a
+90-second session feels richer) or to be a deep-but-optional
+drill-down (so the player who wants to go deeper has somewhere to go).
+None of the features add new shallow surfaces or expand the default
+session length.
+
+### 2.4 The orphan-status cost
+
+Tycoon doesn't talk to any other mode. This costs the mode in four
+specific ways.
+
+First, **the founder has no biography.** When the player opens Tycoon
+for the first time, the founder is a name and a generic avatar with no
+backstory. Compare to Career, where the player has lived through years
+of identity-formation events. The founder of Greycliff Capital ought
+to have been *somebody* before they opened the firm — Mom's basement,
+ex-Goldman, family money, ex-academic. None of that exists.
+
+Second, **rivals are anonymous.** The named rival firms (Marlowe,
+Hartwell, Vortex) are pure NPCs with no relationship to anyone the
+player has met. If those rivals were retired Career traders from the
+same society, the rival ticker would suddenly carry real social weight.
+
+Third, **the firm has no audience.** Nobody outside the player knows
+the firm exists. In a society league, friends should be able to see
+each other's Tycoon firms — at minimum, AUM and name shown next to a
+league profile. The "stealth wealth" of friends quietly running £200m
+firms would be exactly the kind of social signal Vision keeps asking
+for.
+
+Fourth, **the firm has no post-life.** When a Tycoon firm fails (LP
+mass exodus, scandal, regulatory closure), the firm just resets. There
+is no "Greycliff Capital collapsed in 2024 after a metals trading
+scandal" entry in any other mode's news feed. The firm's existence
+ends with the player's session.
+
+Each of these is fixable cheaply. The orphan status is a choice, not a
+constraint.
+
+### 2.5 The mobile-fit question
+
+Vision and Structure both commit to phone-first. CLAUDE.md acknowledges
+mobile as a load-bearing constraint. OfficeView, as built, was
+designed for a 1440-wide canvas with hover states and modal stacks. On
+a 390-wide iPhone, the experience degrades in specific ways:
+
+- The AUM chart compresses to the point of unreadability.
+- The OfficeFloor crops, hiding traders on smaller desks.
+- The hire roster modal scrolls vertically with full-screen-per-card
+  height.
+- Letters render legibly, but the export-PNG button is below the fold.
+- News-flash overlays cover 80% of the screen and require an extra tap
+  to dismiss.
+
+The mode is not broken on mobile but it is not native. Fixing this is
+not a polish pass — it requires a mobile-first re-layout that treats
+the phone as the canonical surface and desktop as the wider variant.
+This is treated as a first-class feature in Section 3 (the Mobile-First
+Tycoon entry, #20).
+
+---

@@ -66,6 +66,8 @@ const AuthScreen = lazy(() => import('./components/auth/AuthScreen.jsx'))
 // player's real name after the first trade closes (default name was "Trader").
 const FirstTimeNameModal = lazy(() => import('./components/FirstTimeNameModal.jsx'))
 const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
+// Career bible Feature 3 (toast form) — MD live reactions on trade close.
+const MDLiveToast = lazy(() => import('./components/MDLiveToast.jsx'))
 
 // Minimal loading shell shown while the initial Supabase session resolves.
 // Avoids flashing the auth screen for users who already have a session.
@@ -497,6 +499,12 @@ function Game({ onExit }) {
         </Suspense>
       )}
       <TradeCloseFlash />
+      {/* Career bible Feature 3 (toast form) — MD reacts to every trade close.
+          Auto-dismisses after 6s. Lives in the same StoreProvider so it
+          reads the same state. */}
+      <Suspense fallback={null}>
+        <MDLiveToast />
+      </Suspense>
       <BottomNav current={route} onNav={setRoute} onExit={handleExit} />
       {shareableTrade && (
         <Suspense fallback={null}>

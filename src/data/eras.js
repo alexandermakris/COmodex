@@ -21,7 +21,16 @@ export const ERAS = [
     // commodity volatility / event-weight multiplier
     commodityWeight: { CRUDE: 1.8, NATGAS: 1.4, GOLD: 1.0, COPPER: 0.9, WHEAT: 0.9 },
     mentorVoice: 'The Oil Lifer — names every Saudi minister by their kunya. Quotes Yergin.',
-    // rival "firm" name pool — used in engine/rivals.js
+    // Era-specific voice — Feature 17. Consumed by brief generator + MD copy.
+    voice: {
+      briefOpeners: [
+        'OPEC headline tape stayed quiet overnight. The desk is reading between the lines.',
+        'Brent held above the line. The Riyadh meeting is still the only thing that matters this week.',
+        'Inventory print at 10:30. Energy desks are quiet but coiled.',
+      ],
+      mdPhrases: ['the cycle', 'compliance', 'the floor', 'Saudi diplomacy', 'OPEC discipline', '$147'],
+      wireSlug: 'OPEC tape · Brent floor',
+    },
     rivalFirms: [
       'Caspian Hydrocarbons',
       'Gulf Crest Energy',
@@ -40,6 +49,15 @@ export const ERAS = [
     icon: '🌱',
     commodityWeight: { CRUDE: 0.7, NATGAS: 0.8, GOLD: 1.1, COPPER: 1.9, WHEAT: 1.0 },
     mentorVoice: 'The Transition Architect — has a copper chart memorised for every grid in Europe.',
+    voice: {
+      briefOpeners: [
+        'Copper bid in Asia overnight on grid-spend headlines from Brussels.',
+        'Lithium chatter quiet, copper noisy. EU industrial print at 11.',
+        'Carbon credit market opens 9 sharp. Watch the spread.',
+      ],
+      mdPhrases: ['the transition', 'grid spend', 'electrification', 'copper curve', 'ICE ban', 'green premium'],
+      wireSlug: 'EU grid spend · Cu curve',
+    },
     rivalFirms: [
       'Lithion Resources',
       'Verdant Metals Partners',
@@ -58,6 +76,15 @@ export const ERAS = [
     icon: '💸',
     commodityWeight: { CRUDE: 1.0, NATGAS: 1.0, GOLD: 1.7, COPPER: 0.9, WHEAT: 1.6 },
     mentorVoice: 'The Survivor — talks in cycles. Always has a Volcker story.',
+    voice: {
+      briefOpeners: [
+        'CPI print at 13:30. Gold desks are nervous; everyone else is more nervous.',
+        'Real rates back below zero overnight. The hedges that worked yesterday work today.',
+        'Fed speaker at 15:00. The desk has the transcript open in three windows.',
+      ],
+      mdPhrases: ['Volcker', 'the print', 'real rates', 'the cycle', 'the dollar', 'survival'],
+      wireSlug: 'CPI · Fed · gold bid',
+    },
     rivalFirms: [
       'Sovereign Bullion Partners',
       'Hardacre Macro',
@@ -76,6 +103,15 @@ export const ERAS = [
     icon: '🛂',
     commodityWeight: { CRUDE: 1.6, BRENT: 1.7, GOLD: 1.4, WHEAT: 1.4, COPPER: 0.9, NATGAS: 1.2 },
     mentorVoice: 'The Compliance Veteran — knows every loophole and which ones have closed.',
+    voice: {
+      briefOpeners: [
+        'OFAC notice circulated overnight. Compliance has flagged three names; do not touch.',
+        'Black Sea corridor status: status unchanged. The desk is treating that as significant.',
+        'Two Russian houses added to SDN list before 6 a.m. Brent gapped on the open.',
+      ],
+      mdPhrases: ['the list', 'compliance', 'the corridor', 'the rails', 'wet docs', 'OFAC'],
+      wireSlug: 'SDN list · corridor · rails',
+    },
     rivalFirms: [
       'Trafalgar Logistics',
       'Bosphorus Cargoes',
@@ -94,6 +130,15 @@ export const ERAS = [
     icon: '🌾',
     commodityWeight: { CRUDE: 0.7, NATGAS: 0.7, GOLD: 0.9, COPPER: 0.8, WHEAT: 1.6, CORN: 1.6, COFFEE: 1.8, COCOA: 1.8, SUGAR: 1.5 },
     mentorVoice: 'The Ag Specialist — quotes WASDE acreage from memory and tracks river flows.',
+    voice: {
+      briefOpeners: [
+        'NOAA upgraded El Niño to strong overnight. Coffee desk is unusually quiet.',
+        'WASDE drops at 17:00. The whole soft complex is positioning into it.',
+        'Mississippi level fell another foot — barge freight rates are spiking.',
+      ],
+      mdPhrases: ['WASDE', 'the harvest', 'the river', 'the curve', 'NOAA', 'cocoa', 'barge'],
+      wireSlug: 'WASDE · weather · barge freight',
+    },
     rivalFirms: [
       'Mato Grosso Grains',
       'Côte d\'Ivoire Cacao Trading',
@@ -112,6 +157,15 @@ export const ERAS = [
     icon: '🌪️',
     commodityWeight: { CRUDE: 1.4, COPPER: 1.7, GOLD: 1.8, WHEAT: 1.3, NATGAS: 1.1 },
     mentorVoice: 'The Crisis Survivor — has the same suit jacket they wore through Lehman week. Talks in scenarios.',
+    voice: {
+      briefOpeners: [
+        'Counter-party spreads widening overnight. Two desks have asked for collateral top-ups since 6 a.m.',
+        'Interbank funding rate up 40bp from yesterday. The desk is on edge.',
+        'Gold bid into Asia. Copper offered. The flight is on.',
+      ],
+      mdPhrases: ['counter-party', 'Lehman', 'tail risk', 'haven flows', 'the scenario', 'funding'],
+      wireSlug: 'Counter-party · funding · haven flows',
+    },
     rivalFirms: [
       'Stratford Distressed Capital',
       'Tail Risk Partners',

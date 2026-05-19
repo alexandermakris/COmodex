@@ -26,7 +26,7 @@ import { initialiseRivals, stepRivals, leaderboard } from '../engine/rivals.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
 import { rollAmbient } from '../engine/ambient.js'
-import { articleFromEvent, weeklyMarketsArticle, careerArticle, generateAmbientArticle } from '../engine/commodTimes.js'
+import { articleFromEvent, weeklyMarketsArticle, careerArticle, generateAmbientArticle, bloombergMomentArticle } from '../engine/commodTimes.js'
 import { pickLegacyTrader, buildLegacyArticle, buildLegacyColleagueIdea, buildLegacyHeadhunterOffer } from '../engine/legacyTraders.js'
 import { rollClientRequest } from '../data/clientRequests.js'
 import { rollPhasedEvent, phasedEventComplete } from '../engine/phasedEvents.js'
@@ -915,6 +915,18 @@ function reducer(state, action) {
           if (legacyArticle) commodTimesLog = [...commodTimesLog, legacyArticle]
         }
       }
+      // Career bible Feature 21 — The Bloomberg Moment.
+      // Once a year, if the player has a notable trade, CommodTimes runs a
+      // profile piece on them. Self-gated inside bloombergMomentArticle()
+      // via lastBloombergMomentDay; we record the firing day here.
+      let bloombergFired = false
+      try {
+        const moment = bloombergMomentArticle(postStepState)
+        if (moment) {
+          commodTimesLog = [...commodTimesLog, moment]
+          bloombergFired = true
+        }
+      } catch {}
       if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
 
       // F7: Auto-close positions that hit stop-loss or take-profit
@@ -1970,6 +1982,9 @@ function reducer(state, action) {
         dayIndex: market.dayIndex,
         prices, variables, history, fleet, energy, daysPlayed, rivals, cohort, ambientCityEvents, commodTimesLog,
         eventLog: cappedEventLog, pendingCascades: newPendingCascades, flags,
+        // Career Feature 21 — record when the Bloomberg Moment profile fired
+        // so the once-a-year gate works on the next STEP_MARKET.
+        lastBloombergMomentDay: bloombergFired ? market.dayIndex : state.lastBloombergMomentDay,
         completedScheduled: {}, // reset for the new day
         eodReady: false,
         careerSatisfaction, workFocus, socialCapital, wellbeing,

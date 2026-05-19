@@ -7,6 +7,7 @@ import { briefConsequenceLine, activeConsequences } from './consequences.js'
 import { characterByRole, CHARACTERS } from '../data/characters.js'
 import { leaderboard } from './rivals.js'
 import { playerSpecialisation, generateEdgeIntel } from './specialisation.js'
+import { getEra } from '../data/eras.js'
 
 function trend(history, n = 7) {
   const arr = history.slice(-n)
@@ -321,6 +322,37 @@ export function generateBrief(state) {
   try {
     if (state.seedNote && state.daysPlayed <= 1) {
       lines.unshift(state.seedNote)
+    }
+  } catch {}
+
+  // ---- Career bible Feature 17: Era-voice opener ----
+  // Pull a per-era opening line every 4 days. Makes the brief feel like
+  // it's from a Peak Oil desk vs a Sanctions desk vs a Soft Commodities
+  // desk. Data lives on the era object (eras.js .voice.briefOpeners).
+  try {
+    const era = getEra(state.era)
+    const openers = era?.voice?.briefOpeners
+    if (openers && openers.length > 0 && (state.dayIndex % 4) === 1) {
+      const pick = openers[Math.floor((state.dayIndex / 4) + (state.seed || 0)) % openers.length]
+      lines.unshift(pick)
+    }
+  } catch {}
+
+  // ---- Career bible Feature 7: position-aware brief opener ----
+  // If the player has open positions, lead the brief with a directly-
+  // personal acknowledgement before the generic market lines. Fires on
+  // days the player isn't already getting an era opener.
+  try {
+    const positions = state.positions || []
+    if (positions.length > 0 && (state.dayIndex % 4) !== 1 && (state.dayIndex % 3) !== 0) {
+      const totalNotional = positions.reduce((s, p) => s + (p.notional || 0), 0)
+      const lead = positions[0]
+      const cur = state.prices?.[lead.commodityId] ?? lead.entryPrice
+      const move = lead.entryPrice ? ((cur - lead.entryPrice) / lead.entryPrice * 100) : 0
+      const tone = positions.length === 1
+        ? `One position open: ${lead.direction} ${lead.commodityId} (${move >= 0 ? '+' : ''}${move.toFixed(1)}%). The brief below is the world you're trading into.`
+        : `${positions.length} positions open, ~$${(totalNotional / 1000).toFixed(0)}k notional. The brief below is the world they're sitting in.`
+      lines.unshift(tone)
     }
   } catch {}
 

@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { StoreProvider, useStore, totalEquity } from '../../state/store.jsx'
-import DailyLoop from '../../components/DailyLoop.jsx'
 import BreakingNews from '../../components/BreakingNews.jsx'
+import CompetitionDesk from './CompetitionDesk.jsx'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from './scenarios/index.js'
 import {
@@ -13,8 +13,10 @@ import {
   loadCompetitionMeta,
   saveCompetitionMeta,
   isPlayerEliminated,
-  competitionLeaderboard,
 } from './competitionState.js'
+import {
+  gold, surface, text as ink, status as st, type as type_, cls,
+} from '../../styles/tokens.js'
 
 // ─── Format middleware ────────────────────────────────────────────────────────
 // Returns a middleware fn that gates dispatches based on the scenario's format.
@@ -69,117 +71,107 @@ function pairsImbalance(state) {
   return { longs, shorts, diff: longs - shorts }
 }
 
-function ScenarioBanner({ scenario, onExit, dayInComp, meta }) {
-  const { state } = useStore()
-  const equity = totalEquity(state)
-  const initial = state.initialCash || 50_000
-  const pnl = equity - initial
-  const pnlPositive = pnl >= 0
-  const formatLabel = FORMAT_LABEL[scenario.format]
-  const allInLocked =
-    scenario.format === 'all-in' &&
-    ((state.positions?.length || 0) > 0 || (state.closedTrades?.length || 0) > 0)
-  const pairs = scenario.format === 'pairs-week' ? pairsImbalance(state) : null
-  const target = scenario.speedrunTargetEquity || 100_000
-  const speedrunProgress = scenario.format === 'speedrun' ? Math.min(1, Math.max(0, (equity - initial) / (target - initial))) : null
-  const inverse = scenario.format === 'inverse-week'
-  // Inverse Week: losses help, so colour P&L green when negative.
-  const pnlGood = inverse ? !pnlPositive : pnlPositive
-
-  return (
-    <div className="w-full bg-[#0A0E1A] border-b border-[#C8A84B]/20 sticky top-0 z-40 shadow-2xl">
-      <div className="flex items-center justify-between px-4 pt-3 pb-2 gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            onClick={onExit}
-            className="text-[#C8A84B]/60 hover:text-[#C8A84B] text-sm transition-colors flex items-center gap-1 group shrink-0"
-            title="Exit competition"
-          >
-            <span className="group-hover:-translate-x-0.5 transition-transform inline-block">←</span>
-            <span className="hidden sm:inline">Competitions</span>
-          </button>
-          <div className="w-px h-5 bg-[#C8A84B]/20 shrink-0" />
-          <div className="min-w-0">
-            <div
-              className="font-serif text-[#C8A84B] tracking-[0.15em] uppercase leading-none flex items-center gap-2"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(0.85rem, 2vw, 1.05rem)' }}
-            >
-              <span className="truncate">{scenario.title}</span>
-              <span className="text-[9px] tracking-widest normal-case px-1.5 py-0.5 rounded bg-[#C8A84B]/10 border border-[#C8A84B]/30 text-[#C8A84B] shrink-0">
-                {formatLabel}
-              </span>
-            </div>
-            <div className="text-[10px] text-[#C8A84B]/50 tracking-widest uppercase mt-0.5">
-              Day {dayInComp} of {scenario.durationDays}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden md:flex flex-col items-end">
-            <div className="text-[11px] text-[#8899AA] uppercase tracking-widest">Equity</div>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="font-mono text-white text-base font-semibold">{fmtUSD(equity, { decimals: 0 })}</span>
-              <span className={`font-mono text-xs ${pnlGood ? 'text-emerald-400' : 'text-red-400'}`}>
-                {pnlPositive ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {allInLocked && (
-        <div className="px-4 py-1.5 bg-amber-500/10 border-t border-amber-400/30 text-[11px] text-amber-300 text-center">
-          <span className="font-semibold tracking-wider uppercase mr-2">All-In · Locked</span>
-          Your call is in. No second trades — let it ride to the close.
-        </div>
-      )}
-
-      {scenario.format === 'lms' && !meta.eliminated && (
-        <div className="px-4 py-1.5 bg-rose-500/5 border-t border-rose-400/20 text-[11px] text-rose-300/90 text-center">
-          <span className="font-semibold tracking-wider uppercase mr-2">Last Man Standing</span>
-          Bottom 10% eliminated at the end of each day. Stay above the line.
-        </div>
-      )}
-
-      {scenario.format === 'time-travel' && (
-        <div className="px-4 py-1.5 bg-sky-500/5 border-t border-sky-400/20 text-[11px] text-sky-300/90 text-center">
-          <span className="font-semibold tracking-wider uppercase mr-2">Time Travel</span>
-          Real headlines fire on the real days. Trade history as it actually played out.
-        </div>
-      )}
-
-      {scenario.format === 'inverse-week' && (
-        <div className="px-4 py-1.5 bg-fuchsia-500/10 border-t border-fuchsia-400/30 text-[11px] text-fuchsia-300 text-center">
-          <span className="font-semibold tracking-wider uppercase mr-2">Inverse · Lowest wins</span>
-          P&amp;L is scored backwards. Profit pushes you down; losses pull you up. $0 floor — you can&apos;t go below.
-        </div>
-      )}
-
-      {scenario.format === 'pairs-week' && pairs && (
-        <div className={`px-4 py-1.5 border-t text-[11px] text-center ${
+// Format-specific contextual banner shown directly under the header.
+// Sentence case, generous padding, no all-caps tracking-widest.
+function FormatBanner({ scenario, state, meta, allInLocked, target, equity }) {
+  if (allInLocked) {
+    return (
+      <Banner
+        accent="#F6AD55"
+        title="All-in · locked"
+        body="Your call is in. No second trades — let it ride to the close."
+      />
+    )
+  }
+  if (scenario.format === 'lms' && !meta.eliminated) {
+    return (
+      <Banner
+        accent="#FC8181"
+        title="Last man standing"
+        body="Bottom 10% eliminated at the end of each day. Stay above the line."
+      />
+    )
+  }
+  if (scenario.format === 'time-travel') {
+    return (
+      <Banner
+        accent="#63B3ED"
+        title="Time travel"
+        body="Real headlines fire on the real days. Trade history as it actually played out."
+      />
+    )
+  }
+  if (scenario.format === 'inverse-week') {
+    return (
+      <Banner
+        accent="#F687B3"
+        title="Inverse · lowest wins"
+        body="P&L is scored backwards. Profit pushes you down; losses pull you up. $0 floor — you can't go below."
+      />
+    )
+  }
+  if (scenario.format === 'pairs-week') {
+    const pairs = pairsImbalance(state)
+    return (
+      <Banner
+        accent={pairs.diff === 0 ? '#A78BFA' : '#F6AD55'}
+        title={pairs.diff === 0 ? 'Pairs · balanced' : 'Pairs · unpaired leg'}
+        body={
           pairs.diff === 0
-            ? 'bg-indigo-500/5 border-indigo-400/20 text-indigo-300/90'
-            : 'bg-amber-500/10 border-amber-400/30 text-amber-300'
-        }`}>
-          <span className="font-semibold tracking-wider uppercase mr-2">
-            {pairs.diff === 0 ? 'Pairs · Balanced' : 'Pairs · Unpaired leg'}
-          </span>
-          {pairs.diff === 0
             ? 'Book is paired. Either side opens the next leg.'
             : pairs.diff > 0
-              ? 'Open longs exceed shorts. Your next opening must be a SHORT (or a spread).'
-              : 'Open shorts exceed longs. Your next opening must be a LONG (or a spread).'}
-        </div>
-      )}
+            ? 'Open longs exceed shorts. Your next opening must be a short (or a spread).'
+            : 'Open shorts exceed longs. Your next opening must be a long (or a spread).'
+        }
+      />
+    )
+  }
+  if (scenario.format === 'speedrun' && target) {
+    const progress = Math.min(1, Math.max(0, (equity - initial) / (target - initial)))
+    return (
+      <Banner
+        accent="#A3E635"
+        title={`Speedrun · race to ${fmtUSD(target, { decimals: 0 })}`}
+        body={`${fmtUSD(equity, { decimals: 0 })} so far — ${Math.round(progress * 100)}% of the way. First to the target wins.`}
+      />
+    )
+  }
+  return null
+}
 
-      {scenario.format === 'speedrun' && (
-        <div className="px-4 py-1.5 bg-lime-500/8 border-t border-lime-400/30 text-[11px] text-lime-300 text-center">
-          <span className="font-semibold tracking-wider uppercase mr-2">Speedrun · Race to {fmtUSD(target, { decimals: 0 })}</span>
-          {fmtUSD(equity, { decimals: 0 })} so far — {Math.round(speedrunProgress * 100)}% of the way. First to the target wins.
-        </div>
-      )}
-    </div>
+function Banner({ accent, title, body }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="px-5 py-3 border-t flex items-center justify-center gap-3 text-[13px] flex-wrap"
+      style={{
+        background: `${accent}10`,
+        borderColor: `${accent}33`,
+        color: accent,
+      }}
+    >
+      <span className="font-semibold">{title}</span>
+      <span style={{ color: ink.body }}>{body}</span>
+    </motion.div>
+  )
+}
+
+// FormatBanner wrapper that has access to store — needed for pairs imbalance.
+function FormatBannerWrapper({ scenario, meta, allInLocked, target }) {
+  const { state } = useStore()
+  const equity = totalEquity(state)
+  return (
+    <FormatBanner
+      scenario={scenario}
+      state={state}
+      meta={meta}
+      allInLocked={allInLocked}
+      target={target}
+      equity={equity}
+      dayInComp={Math.max(0, state.dayIndex - COMPETITION_START_DAY)}
+    />
   )
 }
 
@@ -191,28 +183,54 @@ function DateLockOverlay({ onClose, scenario }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
     >
       <motion.div
-        initial={{ scale: 0.92, opacity: 0, y: 20 }}
+        initial={{ scale: 0.92, opacity: 0, y: 16 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.95, opacity: 0, y: 10 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-        className="w-full max-w-sm bg-[#0D1220] border border-[#C8A84B]/30 rounded-2xl p-8 text-center shadow-2xl"
+        transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+        className="w-full max-w-sm rounded-3xl p-9 text-center"
+        style={{
+          background: `linear-gradient(180deg, ${surface.warm} 0%, ${surface.raised} 100%)`,
+          border: `1px solid ${gold.edge}`,
+          boxShadow: '0 24px 60px -16px rgba(0,0,0,0.7), 0 0 0 1px rgba(200,168,75,0.10) inset',
+        }}
       >
-        <div className="font-serif text-5xl text-[#C8A84B] mx-auto mb-4 select-none" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>⏳</div>
-        <h2 className="font-serif text-[#C8A84B] text-xl mb-2" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+        <div
+          className="mx-auto mb-5 select-none"
+          style={{
+            fontFamily: type_.serif,
+            fontSize: 56,
+            color: gold.base,
+            lineHeight: 1,
+          }}
+        >
+          ⏳
+        </div>
+        <h2
+          className="mb-3"
+          style={{
+            color: gold.base,
+            fontFamily: type_.serif,
+            fontSize: 24,
+            fontWeight: 500,
+            letterSpacing: '-0.01em',
+          }}
+        >
           Today's session closed
         </h2>
-        <p className="text-[#8899AA] text-sm leading-relaxed mb-6">
+        <p className="mb-7" style={{ color: ink.body, fontSize: 14, lineHeight: 1.55 }}>
           {scenario.title} is date-locked. Come back tomorrow for the next day of trading.
         </p>
-        <button
+        <motion.button
           onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-[#C8A84B]/15 border border-[#C8A84B]/40 text-[#C8A84B] text-sm font-semibold hover:bg-[#C8A84B]/25 transition-colors"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          className={cls.ctaPrimary + ' w-full'}
         >
           Got it
-        </button>
+        </motion.button>
       </motion.div>
     </motion.div>
   )
@@ -231,6 +249,12 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
 
   const dayInComp = Math.max(0, state.dayIndex - COMPETITION_START_DAY)
   const status = competitionStatus(scenario)
+  const equity = totalEquity(state)
+  const positions = state.positions || []
+  const closed = state.closedTrades || []
+  const allInLocked =
+    scenario.format === 'all-in' && (positions.length > 0 || closed.length > 0)
+  const target = scenario.format === 'speedrun' ? (scenario.speedrunTargetEquity || 100_000) : null
 
   // Persist save (debounced)
   useEffect(() => {
@@ -246,7 +270,7 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
     if (state.dayIndex === prevDayRef.current) return
     prevDayRef.current = state.dayIndex
 
-    const equity = totalEquity(state)
+    const eq = totalEquity(state)
     const inCompDay = state.dayIndex - COMPETITION_START_DAY
 
     // 1. Date-lock — can't advance past today's calendar day
@@ -257,7 +281,7 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
 
     // 2. Reached scenario duration → finished
     if (inCompDay >= scenario.durationDays) {
-      const updated = { ...meta, finished: true, finalEquity: Math.round(equity), finishedAt: Date.now() }
+      const updated = { ...meta, finished: true, finalEquity: Math.round(eq), finishedAt: Date.now() }
       setMeta(updated)
       saveCompetitionMeta(scenario.id, updated)
       onFinish(updated)
@@ -266,8 +290,8 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
 
     // 3. LMS elimination check (only if at least day 1 complete)
     if (scenario.format === 'lms' && inCompDay >= 1 && !meta.eliminated) {
-      if (isPlayerEliminated(scenario, equity, inCompDay)) {
-        const updated = { ...meta, eliminated: true, eliminatedAtDay: inCompDay, finalEquity: Math.round(equity), finishedAt: Date.now() }
+      if (isPlayerEliminated(scenario, eq, inCompDay)) {
+        const updated = { ...meta, eliminated: true, eliminatedAtDay: inCompDay, finalEquity: Math.round(eq), finishedAt: Date.now() }
         setMeta(updated)
         saveCompetitionMeta(scenario.id, updated)
         onFinish(updated)
@@ -280,15 +304,15 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
   useEffect(() => {
     if (scenario.format !== 'speedrun') return
     if (meta.finished || meta.eliminated) return
-    const target = scenario.speedrunTargetEquity || 100_000
-    const equity = totalEquity(state)
-    if (equity >= target) {
+    const goal = scenario.speedrunTargetEquity || 100_000
+    const eq = totalEquity(state)
+    if (eq >= goal) {
       const updated = {
         ...meta,
         finished: true,
         speedrunWin: true,
         speedrunDay: dayInComp,
-        finalEquity: Math.round(equity),
+        finalEquity: Math.round(eq),
         finishedAt: Date.now(),
       }
       setMeta(updated)
@@ -300,8 +324,8 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
   // Also: scenario has ended in real-time → push to finish
   useEffect(() => {
     if (status.state === 'ended' && !meta.finished && !meta.eliminated) {
-      const equity = totalEquity(state)
-      const updated = { ...meta, finished: true, finalEquity: Math.round(equity), finishedAt: Date.now() }
+      const eq = totalEquity(state)
+      const updated = { ...meta, finished: true, finalEquity: Math.round(eq), finishedAt: Date.now() }
       setMeta(updated)
       saveCompetitionMeta(scenario.id, updated)
       onFinish(updated)
@@ -344,13 +368,92 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
   }, [dayInComp, scenario.id])
 
   return (
-    <div className="relative min-h-screen bg-[#0A0E1A]">
-      <ScenarioBanner
-        scenario={scenario}
-        onExit={onExit}
-        dayInComp={dayInComp}
-        meta={meta}
-      />
+    <div className={cls.page + ' relative'}>
+      {/* Header — sticky, glassy, gold-accented */}
+      <div
+        className="sticky top-0 z-40"
+        style={{
+          background: `${surface.deep}E6`,
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: `1px solid ${surface.borderHi}`,
+        }}
+      >
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <motion.button
+              onClick={onExit}
+              whileHover={{ x: -2 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+              className="text-sm font-medium flex items-center gap-1.5 shrink-0"
+              style={{ color: ink.muted }}
+              onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
+              onMouseLeave={e => (e.currentTarget.style.color = ink.muted)}
+              title="Exit competition"
+            >
+              <span>←</span>
+              <span className="hidden sm:inline">Competitions</span>
+            </motion.button>
+            <div className="w-px h-6 shrink-0" style={{ background: surface.borderHi }} />
+            <div className="min-w-0">
+              <div
+                className="truncate flex items-center gap-2.5"
+                style={{
+                  color: ink.hi,
+                  fontFamily: type_.serif,
+                  fontSize: 'clamp(1rem, 2.4vw, 1.25rem)',
+                  fontWeight: 500,
+                  letterSpacing: '-0.01em',
+                  lineHeight: 1.1,
+                }}
+              >
+                <span className="truncate">{scenario.title}</span>
+                <span
+                  className="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0"
+                  style={{
+                    color: gold.warm,
+                    background: gold.faint,
+                    border: `1px solid ${gold.edge}`,
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  {FORMAT_LABEL[scenario.format]}
+                </span>
+              </div>
+              <div className="text-[12px] mt-0.5" style={{ color: ink.faint }}>
+                Day {dayInComp} of {scenario.durationDays}
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden md:flex flex-col items-end shrink-0">
+            <div className="text-[11px]" style={{ color: ink.faint }}>
+              Equity
+            </div>
+            <div className="flex items-baseline gap-2 mt-0.5" style={{ fontFamily: type_.mono }}>
+              <span style={{ color: ink.hi, fontSize: 18, fontWeight: 600 }}>
+                {fmtUSD(equity, { decimals: 0 })}
+              </span>
+              <span
+                style={{
+                  color: (scenario.format === 'inverse-week' ? equity - 50000 < 0 : equity - 50000 >= 0) ? st.profit : st.loss,
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+              >
+                {equity - 50000 >= 0 ? '+' : ''}{fmtUSD(equity - 50000, { decimals: 0 })}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <FormatBannerWrapper
+          scenario={scenario}
+          meta={meta}
+          allInLocked={allInLocked}
+          target={target}
+        />
+      </div>
 
       <AnimatePresence>
         {showDateLock && (
@@ -365,7 +468,7 @@ function CompetitionGameInner({ scenario, onExit, onFinish }) {
         />
       )}
 
-      <DailyLoop onExit={onExit} />
+      <CompetitionDesk scenario={scenario} dayInComp={dayInComp} meta={meta} />
     </div>
   )
 }

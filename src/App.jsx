@@ -21,6 +21,10 @@ const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
 const TycoonMode = lazy(() => import('./modes/tycoon/TycoonMode.jsx'))
 const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
+// Online Competitive Mode — merger of Leagues + Competitions. See
+// docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
+// wires Supabase persistence.
+const OnlineCompetitiveMode = lazy(() => import('./modes/online/OnlineCompetitiveMode.jsx'))
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
 const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
 const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
@@ -230,7 +234,7 @@ function AuthedApp() {
         onEditProfile={() => setView('profile-setup')}
         onTycoon={() => setView('tycoon')}
         onCareerHub={() => setView('career-hub')}
-        onCompetitions={() => setView('competitions')}
+        onOnlineCompetitive={() => setView('online-competitive')}
       />
     </Suspense>
   )
@@ -242,7 +246,9 @@ function AuthedApp() {
         onNewCareer={startNew}
         onCustomCareer={startNewCustom}
         onLoadSlot={loadCareer}
-        onLeagues={() => setView('leagues')}
+        // Leagues moved out of Career Hub into Online Competitive Mode.
+        // See docs/ONLINE_COMPETITIVE_SPEC.md. CareerHub hides the door
+        // when onLeagues is undefined.
       />
     </Suspense>
   )
@@ -274,7 +280,15 @@ function AuthedApp() {
   )
   if (view === 'competitions') return (
     <Suspense fallback={<LoadingScreen />}>
+      {/* Legacy route — no longer reachable from MainMenu. Kept so any
+          deep-links / saved-route restore still resolves. Deprecated in
+          Phase 6 once sponsored_templates absorbs the 9 scenarios. */}
       <CompetitionsMode onExit={exitToMenu} />
+    </Suspense>
+  )
+  if (view === 'online-competitive') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <OnlineCompetitiveMode onExit={exitToMenu} />
     </Suspense>
   )
   if (view === 'away') return (

@@ -19,6 +19,8 @@ import { StoreProvider, useStore, totalEquity } from '../../state/store.jsx'
 import CompetitionDesk from '../competitions/CompetitionDesk.jsx'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
+// Phase 6-1 — surface the league's theme as a badge in the header.
+import { getTheme } from '../../engine/leagueThemes.js'
 import { buildCompetitionCareer, COMPETITION_START_DAY } from '../competitions/competitionState.js'
 import {
   loadLeagueWithMembership,
@@ -28,6 +30,8 @@ import {
 } from './leagueGameApi.js'
 import { useAuth } from '../../state/authContext.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
+// Phase 6-5 — end-of-league celebration screen.
+import LeagueEndScreen from './LeagueEndScreen.jsx'
 import {
   windowFor,
   isMarketOpen,
@@ -195,6 +199,26 @@ function LeagueHeader({ league, onExit, dayInLeague }) {
               >
                 {FORMAT_LABEL[league.format] || league.format}
               </span>
+              {/* Phase 6-1 — theme badge */}
+              {(() => {
+                const t = getTheme(league.config?.theme_id)
+                if (!t) return null
+                return (
+                  <span
+                    className="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 inline-flex items-center gap-1"
+                    style={{
+                      color: t.accent,
+                      background: `${t.accent}1a`,
+                      border: `1px solid ${t.accent}55`,
+                      letterSpacing: '0.04em',
+                    }}
+                    title={t.vibe}
+                  >
+                    <span>{t.glyph}</span>
+                    <span>{t.name}</span>
+                  </span>
+                )
+              })()}
               {league.invite_code && (
                 <span
                   className="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0"
@@ -326,6 +350,20 @@ function LeagueGameInner({ league, membership, onExit }) {
     })
     return () => { try { channel.unsubscribe() } catch {} }
   }, [league.id, refreshMembers])
+
+  // Phase 6-5 — when the league has run past its duration, swap the
+  // trading surface for the celebration screen. Players can still exit
+  // back to the leagues list.
+  if (dayInLeague >= league.duration_days) {
+    return (
+      <LeagueEndScreen
+        league={league}
+        members={members}
+        meId={membership.user_id}
+        onExit={onExit}
+      />
+    )
+  }
 
   return (
     <div className={cls.page + ' relative'}>

@@ -341,3 +341,154 @@ between the gold/serif refreshed style and the older slate/sans aesthetic.
   which features they ignore, or where they drop out.
 
 That is the inventory. The next section judges it.
+
+---
+
+## SECTION 2 — WHAT'S WORKING / WHAT'S WRONG
+
+The forensic inventory is neutral. This section is opinionated. It is the
+ruthless honest read of where Career stands on day one of the design refresh.
+It is the diagnostic the rest of this document treats. If the diagnosis is
+wrong, the prescription will be too.
+
+### 2.1 Five biggest strengths
+
+**1. The tone is real.** The literary register — gold accents on near-black,
+Playfair Display serifs on the marquee surfaces, MD dialogue clipped and dry,
+CommodTimes laid out like the FT weekend supplement — is not just a coat of
+paint. It is the *only* trading sim with this tone. Football Manager has the
+spreadsheets; Wallstreet Survivor has the brokerage chrome; Yu-Gi-Oh card
+games have the swelling music. COmodex has *taste*. That is moat-grade. Every
+new feature has to earn its place inside this tone.
+
+**2. The character bench has more bodies than the average mode in the
+genre.** Ten cities, eight MDs, ~30 named desk colleagues across all cities,
+six eras, a legacy-trader pool that grows with every retirement, NPC story
+arcs in `engine/npcStories.js`. The seed of a populated world is real.
+
+**3. The seven-phase day structure works as a *teaching* device.** A
+brand-new player who sits through weekly → brief → situation → event →
+trading → eod has been walked through the actual cognitive sequence a real
+trader runs through: what does my week look like, what's the news, what's
+the decision, what just happened, what do I do, how did it go. That
+structure is a quiet pedagogical win.
+
+**4. The roguelite framing is correct.** Career-as-roguelite (each run
+ends, runs are seeded with Era + Archetype + City, legacy carries forward to
+the next run) gives players permission to fail. They can run aggressive
+strategies they wouldn't try in a "real" career because it's a *run*, not
+their identity. The metaprogression layer (`engine/metaProgression.js`,
+legacy traders, achievements, lifetime stats) gives the deaths weight.
+
+**5. The maximalist year-end ceremony works.** Day 365: AnnualReview +
+AnnualDeskAwards + YearEndBonus + AnnualTradingLetter + AnnualReportScreen.
+It's overbuilt and that's *correct* — anniversary moments in long-form games
+must feel huge. Stardew's seasonal festivals, FFXIV's expansion finales,
+Persona's January 13th: this is the pattern. Career has the bones.
+
+### 2.2 Eight biggest problems
+
+**1. The front door is six clicks long.** Auth → Menu → CareerHub → RunSetup
+→ Onboarding → DailyLoop. Two to four minutes of menus before the player sees
+a price. Slay the Spire puts you in combat in 30 seconds. We are missing
+~25% of new players right here.
+
+**2. The first twenty minutes are great. Hour two grinds.** Situation cards
+repeat. The brief uses 3–4 templates. Promotion is a slow drip. There is no
+per-session "the needle moved" moment strong enough to drag a tired player
+back to the desk at 11pm. Compare OSM (your league position changed since
+yesterday), Stardew (today's weather is new), Hades (you unlocked a weapon
+aspect). Career has *meta-progression* but no *daily payoff*.
+
+**3. 182 components in `src/components/`, ~30 commodities of stories in 17
+commodities of code.** The depth-to-surface ratio is inverted. We have
+182 React files implying a Football Manager-sized world; we have the actual
+content density of a small indie. The product *feels* rich at the menu and
+*thin* by hour eight. Every new component without new content widens this
+gap. **The fix is content density, not new UI.**
+
+**4. Late-game is empty.** The eight-rank ladder runs intern → graduate →
+analyst → junior → trader → senior → VP → partner. The first three are a
+slow drip. The middle three are the meat. **VP and Partner are barely
+implemented.** The player who reaches them finds an empty stage. Firm
+founding exists in code but is rarely encountered. Mentorship of juniors as
+a Partner mechanic doesn't exist yet.
+
+**5. The MD is the most underused asset.** Each city has a named MD with a
+speech style and a weekly meeting. That MD should be the player's
+*relationship anchor* — the central NPC of the run. Today, the MD shows up
+on Mondays, Fridays, and at rank-ups. They should be in the player's
+peripheral vision *every day*. The MD's reaction to the player's last trade
+should land before the trade closes. The MD should be the second character
+on the screen, not a once-a-week visitor.
+
+**6. The retire-to-memoir loop is invisible.** Players who reach retirement
+get `RetirementScreen.jsx` and their save shifts to a "completed" state.
+There is no exportable artefact. No PDF. No shareable link. No "your career
+as a magazine cover." The retirement moment is the *single most valuable
+shareable moment in the entire product* and we waste it.
+
+**7. Daily mission and weekly forecast are disconnected from the player's
+actual story.** Today's mission could be "make three trades in copper" while
+the player's actual story this week is a London regulatory arc on
+natural gas. The mission ignores the arc; the arc ignores the mission. They
+read like two separate games stapled together.
+
+**8. Onboarding gates personality.** New players pick archetype + era + city
+*before they've placed a trade*. They have no basis for the choice. They
+pick whatever sounds cool and immediately regret it three days in when
+they realize "The Mercenary" actually means "no MD relationship." Choices
+should be earned, not assigned.
+
+### 2.3 Visual debt
+
+The refresh introduced `styles/tokens.js` (gold/surface/ink/status/type/
+motion) and applied it cleanly to: MainMenu, CareerHub, RunSetup (partial),
+Onboarding (partial), the new shared cards, BottomNav, PromotionCeremony, the
+year-end ceremony. Everything else — the trading floor (Markets, Positions,
+TradeModal), the deep panels (CommodityDossier, ResearchPanel,
+CorrelationMatrix), the side modals — is on the old slate/sans aesthetic.
+The drift is *visible* the moment a player crosses from CareerHub into
+DailyLoop. This is the most fixable problem in the product and the most
+prestige-degrading: a player who sees clean gold typography at the menu and
+slate spreadsheet chrome at the desk concludes "oh, this is half-built."
+**One sprint of token-application across the daily loop surfaces would do
+more for perceived quality than any new feature.**
+
+### 2.4 The depth/accessibility tension
+
+Career carries the *deep* mode of the product. It is the place where a
+serious player can sink 300 hours and still find new strategy. That depth
+is *correct* — it is the moat. But the same surface that serves the 300-hour
+player must onboard the 0-hour player who has never opened a chart. These
+goals fight. The historical resolution in this codebase has been "add a
+tutorial gate that the new player has to clear before reaching the real
+game." That is the wrong resolution. The right resolution is **progressive
+disclosure**: the first session has one chart, one button, one trade. The
+second session adds the brief. The third adds the situation card. By
+session ten the player is using all seven phases, all sixteen commodities,
+all four side panels — but each system arrived *after* they had earned it,
+not before. **A trading sim that needs a 4-minute tutorial to reach the
+first trade has already lost.**
+
+### 2.5 The risk of collapsing into the Online Competitive mode
+
+Today, Leagues mode is structurally a re-skin of Career: same day loop,
+same rank ladder, same MD relationships, same lifestyle systems, just
+date-locked and shared-seed. The substrate *pulls* the modes together. If
+Career and Leagues continue to share their daily phases verbatim, the
+player will notice within a week that they are playing one game in two
+wrappers, and they will pick whichever wrapper has the social hook (Leagues)
+and stop opening the other (Career).
+
+The mitigation is *not* to make Career and Leagues structurally identical
+and call it "consistency." The mitigation is to make Career visibly,
+texturally *different* in the moments that matter: the story arcs, the
+NPC depth, the retirement memoir, the mentor relationship, the era flavor.
+**Career should feel like a novel. Leagues should feel like a season of
+fantasy sports.** They share the trading engine. They share nothing else
+that matters.
+
+If we let that collapse happen, we lose Career — and with it the patient
+craft-trainer audience the product's vision document opens with. Don't.
+

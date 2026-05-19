@@ -23,6 +23,25 @@ export default function WhatIfReplay() {
 
   const delta = hypotheticalPnl - last.pnl
 
+  // Career bible Feature 20 — "if you'd cut earlier" branch.
+  // Look at price history between entry and exit. Pick the worst point
+  // (for long) or best point (for short, since "earlier cut" on a short
+  // is from a different angle). Compute what would have happened if the
+  // player had stopped out at, say, 80% through the holding period.
+  const hist = state.history?.priceHistory?.[last.commodityId] || []
+  const cutEarlierPnl = (() => {
+    if (!last.entryPrice || !last.exitDay || !last.entryDay) return null
+    const holdDays = last.exitDay - last.entryDay
+    if (holdDays <= 1) return null
+    const earlyDay = last.entryDay + Math.floor(holdDays * 0.5)
+    const earlyPoint = hist.find(h => h.day === earlyDay)
+    if (!earlyPoint) return null
+    const earlyMove = (earlyPoint.price - last.entryPrice) / last.entryPrice
+    const directionMult = last.direction === 'long' ? 1 : -1
+    return earlyMove * (last.notional || last.size * last.entryPrice || 0) * directionMult
+  })()
+  const cutDelta = cutEarlierPnl != null ? cutEarlierPnl - last.pnl : null
+
   const pnlColor = (n) => (n >= 0 ? 'text-profit' : 'text-loss')
 
   let verdict
@@ -88,9 +107,31 @@ export default function WhatIfReplay() {
             </span>
           </div>
 
+          {/* Career bible Feature 20 — "if you'd cut earlier" branch */}
+          {cutEarlierPnl != null && (
+            <div className="flex items-center justify-between border-t border-border pt-2 mt-2">
+              <span className="text-micro text-text-secondary">If cut at mid-hold</span>
+              <div className="text-right">
+                <span className={`mono text-data ${pnlColor(cutEarlierPnl)}`}>
+                  {fmtUSD(cutEarlierPnl, { sign: true })}
+                </span>
+                {cutDelta != null && (
+                  <span className={`text-micro ml-2 ${pnlColor(cutDelta)}`}>
+                    ({fmtUSD(cutDelta, { sign: true })} vs you)
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Verdict */}
           <div className="mt-3 rounded bg-bg-secondary px-3 py-2">
             <span className="text-micro text-text-secondary italic">{verdict}</span>
+            {cutDelta != null && cutDelta > 0 && Math.abs(last.pnl) > 5000 && (
+              <div className="text-micro text-text-secondary italic mt-1">
+                The mid-hold cut would have been the more disciplined exit.
+              </div>
+            )}
           </div>
         </div>
       )}

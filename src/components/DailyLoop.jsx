@@ -93,6 +93,9 @@ import ChallengeModeScreen from './ChallengeModeScreen.jsx'
 import CityArcCard from './CityArcCard.jsx'
 import RankObjectivesPanel from './RankObjectivesPanel.jsx'
 import AnalystHiringPanel from './AnalystHiringPanel.jsx'
+// Career bible Feature 22 — Protégé Hub (self-gates on state.juniorTrader,
+// which the engine creates only at Partner rank).
+import ProtegeHub from './ProtegeHub.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
 import FundamentalsPanel from './FundamentalsPanel.jsx'
 import EconomicCycleMeter from './EconomicCycleMeter.jsx'
@@ -1141,6 +1144,7 @@ function DailyLoopInner() {
           <FactionPanel />
           <ClientPortfolioPanel />
           <AnalystHiringPanel />
+          {state.juniorTrader && <ProtegeHub />}
           <SeasonLeaderboard />
           <RivalLeaderboard />
           <LegacyRival />

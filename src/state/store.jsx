@@ -3294,6 +3294,42 @@ function reducer(state, action) {
     case 'SET_NEAR_BANKRUPTCY':
       return { ...state, nearBankruptcy: action.value }
 
+    case 'START_COMEBACK_ARC': {
+      // Career bible Feature 24 — Bankruptcy as story, not fail state.
+      // Player chose to play through the bankruptcy as a 30-day comeback
+      // arc with a specific structured path. Path determines how the rebuild
+      // looks (junior intern reset / industry pivot / hostile takeover bid).
+      const path = action.path  // 'junior' | 'industry' | 'takeover'
+      const PATH_CONFIG = {
+        junior: { startCash: 25000, days: 30, label: 'Rebuild as junior' },
+        industry: { startCash: 10000, days: 30, label: 'Leave the desk' },
+        takeover: { startCash: 50000, days: 30, label: 'Hostile takeover' },
+      }
+      const cfg = PATH_CONFIG[path] || PATH_CONFIG.junior
+      return {
+        ...state,
+        bankrupt: false,  // un-flag so they can play
+        comebackArc: {
+          path,
+          label: cfg.label,
+          startDay: state.dayIndex,
+          targetDay: state.dayIndex + cfg.days,
+          targetEquity: state.initialCash || 50000,
+          startEquity: cfg.startCash,
+        },
+        cash: cfg.startCash,
+        equity: cfg.startCash,
+        positions: [],
+        runEnded: false,
+        runState: state.runState && state.runState.runEnded
+          ? { ...state.runState, runEnded: null, runEndReason: null }
+          : state.runState,
+      }
+    }
+
+    case 'END_COMEBACK_ARC':
+      return { ...state, comebackArc: null }
+
     case 'START_STORYLINE': {
       const { storylineId, commodityId, startDay } = action
       return {

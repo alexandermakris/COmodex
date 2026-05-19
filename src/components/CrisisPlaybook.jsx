@@ -98,9 +98,34 @@ function ResponseButton({ option, onSelect, acknowledged }) {
 export default function CrisisPlaybook() {
   const { state, dispatch } = useStore()
   const [acknowledged, setAcknowledged] = useState(null)
+  const [dismissedDay, setDismissedDay] = useState(null)
 
-  const crisis = state.crisisMode
+  // Career bible Feature 10 — fire on EITHER the engine's crisisMode flag
+  // (full crisis, set after sustained drawdown / liquidity breach) OR an
+  // earlier-stage drawdown ≥15% from peak equity. The earlier surface
+  // catches problems before they become career-ending, per bible spec.
+  const realCrisis = state.crisisMode
+  const peakEq = state.peakEquity || state.initialCash || 50_000
+  const curEq = (state.cash || 0)
+    + (state.positions || []).reduce((s, p) => {
+        const cur = state.prices?.[p.commodityId] ?? p.entryPrice ?? 0
+        const move = p.entryPrice ? (cur - p.entryPrice) / p.entryPrice : 0
+        return s + (p.notional || 0) * (p.direction === 'long' ? move : -move)
+      }, 0)
+    + (state.cash || 0) * 0  // (don't double-count cash)
+  const livePnLFromPositions = (state.positions || []).reduce((s, p) => {
+    const cur = state.prices?.[p.commodityId] ?? p.entryPrice ?? 0
+    const move = p.entryPrice ? (cur - p.entryPrice) / p.entryPrice : 0
+    return s + (p.notional || 0) * move * (p.direction === 'long' ? 1 : -1)
+  }, 0)
+  const equity = (state.cash || 0) + livePnLFromPositions
+  const drawFromPeak = peakEq > 0 ? (peakEq - equity) / peakEq : 0
+  const earlyCrisis = !realCrisis && drawFromPeak >= 0.15
+
+  // Show neither if no qualifying drawdown, or if dismissed this drawdown episode
+  const crisis = realCrisis || (earlyCrisis ? { peakEquity: peakEq, triggerEquity: equity, recoveryDeadline: null, isEarlyStage: true } : null)
   if (!crisis) return null
+  if (dismissedDay != null && state.dayIndex === dismissedDay) return null
 
   const { peakEquity, triggerEquity, recoveryDeadline } = crisis
   const drawdownPct =
@@ -123,10 +148,19 @@ export default function CrisisPlaybook() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h3 className="text-ui font-semibold text-text-primary">Crisis Playbook</h3>
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-data font-semibold bg-loss/20 text-loss border border-loss/40 uppercase tracking-wide">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-loss animate-pulse" />
-          DRAWDOWN ACTIVE
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-data font-semibold bg-loss/20 text-loss border border-loss/40 uppercase tracking-wide">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-loss animate-pulse" />
+            {crisis.isEarlyStage ? 'EARLY DRAWDOWN' : 'DRAWDOWN ACTIVE'}
+          </span>
+          <button
+            onClick={() => setDismissedDay(state.dayIndex)}
+            className="text-micro text-text-secondary hover:text-text-primary"
+            title="Hide playbook for today"
+          >
+            Hide ✕
+          </button>
+        </div>
       </div>
 
       {/* Drawdown stats */}

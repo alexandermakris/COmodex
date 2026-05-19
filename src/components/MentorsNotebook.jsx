@@ -9,6 +9,11 @@ const MENTOR_NAMES = {
   SINGAPORE: 'David Ng',
   DUBAI:     'Khalid Al-Rashid',
   HOUSTON:   'Patricia Wells',
+  CHICAGO:   'Frank Sullivan',
+  NEW_YORK:  'Rachel Stein',
+  SHANGHAI:  'Wei Lin',
+  SAO_PAULO: 'Lucas Almeida',
+  LAGOS:     'Adaeze Okafor',
 }
 
 function generateObservations(trades, dayIndex) {
@@ -96,6 +101,150 @@ function generateObservations(trades, dayIndex) {
     )
   }
 
+  // ─── Career bible Feature 5 — expanded observation set ────────────────
+  // Adds another ~25 mentor lines drawn from richer trade-history patterns.
+
+  // ---- Big win, big loss ratio ----
+  const wins = trades.filter(t => (t.pnl ?? 0) > 0)
+  const losses = trades.filter(t => (t.pnl ?? 0) < 0)
+  const avgWin = wins.length > 0 ? wins.reduce((s, t) => s + t.pnl, 0) / wins.length : 0
+  const avgLoss = losses.length > 0 ? losses.reduce((s, t) => s + Math.abs(t.pnl), 0) / losses.length : 0
+  if (avgWin > 0 && avgLoss > 0) {
+    const ratio = avgWin / avgLoss
+    if (ratio > 2.5) {
+      observations.push(
+        `Your average win is ${ratio.toFixed(1)}× your average loss. That asymmetry is the heart of the craft. Protect it — don't start chasing small edges.`
+      )
+    } else if (ratio < 0.8) {
+      observations.push(
+        `Your average loss is bigger than your average win (${(1 / ratio).toFixed(1)}×). That math doesn't survive long. Tighten your stops or widen your targets.`
+      )
+    }
+  }
+
+  // ---- Biggest win and biggest loss ----
+  const biggestWin = wins.reduce((b, t) => (t.pnl > (b?.pnl ?? 0) ? t : b), null)
+  const biggestLoss = losses.reduce((b, t) => (t.pnl < (b?.pnl ?? 0) ? t : b), null)
+  if (biggestWin && biggestWin.pnl > 10000) {
+    observations.push(
+      `That ${biggestWin.commodityId} trade printed ${Math.round(biggestWin.pnl / 1000)}k. Worth re-reading your thesis on that one — the setup is the kind you want to repeat.`
+    )
+  }
+  if (biggestLoss && biggestLoss.pnl < -10000) {
+    observations.push(
+      `The ${biggestLoss.commodityId} loss for ${Math.round(Math.abs(biggestLoss.pnl) / 1000)}k is still on the file. Don't bury it. Write what you'd do differently — that's how the loss earns its keep.`
+    )
+  }
+
+  // ---- Stop-loss discipline ----
+  const withStops = trades.filter(t => t.stopLoss != null)
+  const stopUsage = total > 0 ? withStops.length / total : 0
+  if (stopUsage < 0.4 && total >= 15) {
+    observations.push(
+      `Less than 40% of your positions had stop-losses set. That's not a process — that's hope. Set the stop before you click buy.`
+    )
+  } else if (stopUsage > 0.85 && total >= 15) {
+    observations.push(
+      `Stop-loss discipline is excellent — set on most of your positions. That's the muscle that keeps careers long.`
+    )
+  }
+
+  // ---- Diversification ----
+  const numCommodities = Object.keys(commodityCounts).length
+  if (numCommodities === 1 && total >= 10) {
+    observations.push(
+      `Every single trade has been the same commodity. You've built deep knowledge, but the desk doesn't pay you to be a specialist of one. Branch out.`
+    )
+  } else if (numCommodities >= 6 && total >= 20) {
+    observations.push(
+      `You've traded ${numCommodities} different commodities. Breadth is good but watch you're not spreading too thin — depth in two or three usually pays better than dabbling in eight.`
+    )
+  }
+
+  // ---- Direction concentration ----
+  if (longBias > 0.85 && total >= 15) {
+    observations.push(
+      `Almost all your trades are long. You're trading a single direction in a two-sided market. That's not a strategy — that's a guess.`
+    )
+  }
+
+  // ---- Recent win streak / losing streak ----
+  const last5 = trades.slice(-5)
+  const last5Wins = last5.filter(t => t.pnl > 0).length
+  if (last5.length === 5) {
+    if (last5Wins === 5) {
+      observations.push(
+        `Last five trades all in the green. Lovely run. The danger here is over-sizing the sixth — the streak doesn't continue because you want it to.`
+      )
+    } else if (last5Wins === 0) {
+      observations.push(
+        `Five losses in a row. Stop trading for an hour. Re-read what changed in the market. The market isn't punishing you, but your process might be drifting.`
+      )
+    }
+  }
+
+  // ---- Thesis quality ----
+  const thesisTrades = trades.filter(t => (t.thesis?.length ?? 0) >= 30)
+  if (thesisTrades.length >= 10) {
+    const thesisWinRate = thesisTrades.filter(t => t.pnl > 0).length / thesisTrades.length
+    const baseWinRate = winRate
+    if (thesisWinRate > baseWinRate + 0.15) {
+      observations.push(
+        `When you write a real thesis, your win rate is ${Math.round(thesisWinRate * 100)}% — meaningfully higher than your average. The writing is the thinking. Keep doing it.`
+      )
+    }
+  }
+
+  // ---- Trade size discipline ----
+  const sizePcts = trades.map(t => t.sizePct).filter(Number.isFinite)
+  if (sizePcts.length >= 10) {
+    const avgSize = sizePcts.reduce((s, v) => s + v, 0) / sizePcts.length
+    const maxSize = Math.max(...sizePcts)
+    if (maxSize > avgSize * 2.5) {
+      observations.push(
+        `Your largest position was ${maxSize.toFixed(0)}% of book — well above your average of ${avgSize.toFixed(0)}%. Position sizing should be the most boring part of your day. Spikes mean an emotional decision crept in.`
+      )
+    }
+    if (avgSize < 3) {
+      observations.push(
+        `Your average position is ${avgSize.toFixed(1)}% of book — modest. Capital preservation is fine, but at some point under-sizing is its own kind of indiscipline. The high-conviction setups deserve more.`
+      )
+    }
+    if (avgSize > 15) {
+      observations.push(
+        `Average position size ${avgSize.toFixed(0)}% of book is aggressive. One bad week and you've cut your career runway. Re-set the default smaller — let conviction pull size up, not the other way around.`
+      )
+    }
+  }
+
+  // ---- Time-of-week pattern ----
+  const fridayTrades = trades.filter(t => (t.exitDay ?? 0) % 7 === 5)
+  const fridayWinRate = fridayTrades.length > 0
+    ? fridayTrades.filter(t => t.pnl > 0).length / fridayTrades.length
+    : null
+  if (fridayWinRate != null && fridayTrades.length >= 6 && fridayWinRate < 0.3) {
+    observations.push(
+      `Your Friday trades have a ${Math.round(fridayWinRate * 100)}% win rate over ${fridayTrades.length} trades. There's something about how you close the week — probably rushing. Worth slowing the Friday tape down.`
+    )
+  }
+
+  // ---- Closing the book ----
+  if (trades.length >= 30) {
+    const recent10 = trades.slice(-10)
+    const recent10Wins = recent10.filter(t => t.pnl > 0).length
+    const earlier10 = trades.slice(-20, -10)
+    const earlier10Wins = earlier10.filter(t => t.pnl > 0).length
+    if (recent10Wins > earlier10Wins + 3) {
+      observations.push(
+        `The last 10 trades show real improvement over the prior 10. Something clicked. Worth writing down what — those patterns are easy to lose.`
+      )
+    } else if (earlier10Wins > recent10Wins + 3) {
+      observations.push(
+        `Your last 10 trades are weaker than the 10 before. Something changed in your process or in the market. Either way, slow down and figure out which.`
+      )
+    }
+  }
+
   return observations
 }
 
@@ -109,8 +258,10 @@ export default function MentorsNotebook() {
   const MIN_TRADES = 10
   const hasEnough = trades.length >= MIN_TRADES
 
+  // Bible Feature 5: show up to 8 observations so the expanded library
+  // actually surfaces (was hard-capped at 4).
   const observations = hasEnough
-    ? generateObservations(trades, state.dayIndex ?? 0).slice(0, 4)
+    ? generateObservations(trades, state.dayIndex ?? 0).slice(0, 8)
     : []
 
   return (

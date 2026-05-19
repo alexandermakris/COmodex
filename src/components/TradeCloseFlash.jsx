@@ -147,7 +147,26 @@ export default function TradeCloseFlash() {
               style={{ boxShadow: '0 0 70px rgba(200,168,75,0.40)' }}>
               <div className="text-micro mono uppercase tracking-[0.4em] text-gold">Career-Defining Trade</div>
               {f.tradeName && (
-                <div className="text-h font-semibold text-gold italic">"{f.tradeName}"</div>
+                <div className="flex flex-col items-center gap-1">
+                  <div className="text-h font-semibold text-gold italic">"{f.tradeName}"</div>
+                  {/* Career bible Feature 19 — Player-named markets.
+                      Player can override the auto-generated name. The new name
+                      surfaces in CommodTimes / Society Page / timeline. */}
+                  <button
+                    onClick={() => {
+                      const next = window.prompt(
+                        'Name this trade — it\'ll show up in your timeline and the press will reference it.',
+                        f.tradeName
+                      )
+                      if (next && next.trim() && next.trim() !== f.tradeName) {
+                        dispatch({ type: 'RENAME_TRADE', tradeId: f.id, name: next, day: f.day })
+                      }
+                    }}
+                    className="text-micro text-gold/70 hover:text-gold underline"
+                  >
+                    Rename
+                  </button>
+                </div>
               )}
               <div className="text-data text-text-secondary">
                 <span style={{ color: c.colour }}>{c.symbol}</span>

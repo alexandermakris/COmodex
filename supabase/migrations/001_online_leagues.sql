@@ -103,6 +103,15 @@ alter table public.leagues          enable row level security;
 alter table public.league_members   enable row level security;
 alter table public.sponsored_templates enable row level security;
 
+-- Table-level grants. Supabase usually wires these for any new public-schema
+-- table, but if the project's auto-grant defaults weren't set when these
+-- tables were created we'd get "permission denied" even when RLS passes.
+-- Explicit grants make this idempotent and safe to re-run.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.leagues          to authenticated;
+grant select, insert, update on public.league_members   to authenticated;
+grant select                  on public.sponsored_templates to authenticated;
+
 
 -- Drop existing policies so this file is idempotent.
 drop policy if exists "leagues_select_public_or_member"   on public.leagues;

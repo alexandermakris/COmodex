@@ -1,140 +1,225 @@
 // MainMenu.jsx
-// First page of the app. Two doors: Quick Life (snackable) and Career Mode
-// (the umbrella for solo career + Leagues — surfaced
-// inside CareerHub.jsx).
+// Three doors:
+//   1. Run a Firm      — Tycoon mode (build a desk, hire, watch money tick)
+//   2. Career Mode     — the long-form solo career
+//   3. Online Competitive Mode — leagues + sponsored competitions (real players)
+//
+// The "Online Competitive Mode" door is the merger of the old Leagues
+// (formerly inside CareerHub) + Competitions (formerly its own top-level
+// mode). See docs/ONLINE_COMPETITIVE_SPEC.md.
 
 import React from 'react'
+import { motion } from 'framer-motion'
 import CharacterAvatar from './shared/CharacterAvatar.jsx'
 import TraderTierBadge from './shared/TraderTierBadge.jsx'
 import { useAuth } from '../state/authContext.jsx'
 import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
+import {
+  gold, surface, text as ink, type as type_, cls, motion as mo,
+} from '../styles/tokens.js'
+
+function DoorCard({ title, blurb, cta, onClick, accent = false, hue = gold.base, delay = 0 }) {
+  return (
+    <motion.button
+      onClick={onClick}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -3, scale: 1.005 }}
+      whileTap={{ scale: 0.995 }}
+      className="text-left rounded-2xl p-7 sm:p-8 transition-all duration-300 flex flex-col gap-3"
+      style={{
+        background: accent
+          ? `linear-gradient(165deg, ${surface.warm} 0%, ${surface.raised} 100%)`
+          : surface.raised,
+        border: `1px solid ${accent ? hue + '66' : surface.borderHi}`,
+        boxShadow: accent
+          ? `0 16px 40px -20px ${hue}33, 0 1px 0 0 rgba(255,255,255,0.025) inset`
+          : '0 1px 0 0 rgba(255,255,255,0.02) inset',
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.borderColor = hue + 'AA'
+        e.currentTarget.style.boxShadow = `0 18px 44px -16px ${hue}44, 0 1px 0 0 rgba(255,255,255,0.025) inset`
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.borderColor = accent ? hue + '66' : surface.borderHi
+        e.currentTarget.style.boxShadow = accent
+          ? `0 16px 40px -20px ${hue}33, 0 1px 0 0 rgba(255,255,255,0.025) inset`
+          : '0 1px 0 0 rgba(255,255,255,0.02) inset'
+      }}
+    >
+      <div
+        style={{
+          fontFamily: type_.serif,
+          color: hue,
+          fontSize: 'clamp(1.7rem, 4vw, 2rem)',
+          fontWeight: 500,
+          lineHeight: 1.1,
+          letterSpacing: '-0.01em',
+        }}
+      >
+        {title}
+      </div>
+      <div style={{ color: ink.body, fontSize: 14, lineHeight: 1.55 }}>
+        {blurb}
+      </div>
+      <div
+        className="mt-3"
+        style={{
+          color: hue,
+          fontSize: 12,
+          fontWeight: 500,
+          opacity: 0.8,
+        }}
+      >
+        {cta}
+      </div>
+    </motion.button>
+  )
+}
 
 export default function MainMenu({
   profile,
   onEditProfile,
   onTycoon,
   onCareerHub,
-  onCompetitions,
+  onOnlineCompetitive,
 }) {
   const { user, signOut } = useAuth()
-  const competitionsLifetime = loadLifetimeMeta()
-  const badgeCount = unlockedBadgeIds(competitionsLifetime).length
-  return (
-    <div className="min-h-screen flex flex-col items-center p-6 bg-bg-primary">
-      {/* Title */}
-      <div className="mt-16 text-cinema font-semibold text-gold tracking-tight mb-1">CommodEx</div>
-      <div className="text-data text-text-secondary mb-8 mono">Commodity Trading</div>
+  const compLifetime = loadLifetimeMeta()
+  const badgeCount = unlockedBadgeIds(compLifetime).length
 
-      {/* Player profile card — the avatar that follows you across every mode */}
+  return (
+    <div className={cls.page + ' flex flex-col items-center px-5 sm:px-8 py-10'}>
+      {/* Brand wordmark */}
+      <motion.div {...mo.fadeUp} className="mt-8 text-center mb-2">
+        <div
+          style={{
+            fontFamily: type_.serif,
+            color: gold.base,
+            fontSize: 'clamp(2.4rem, 6vw, 3.4rem)',
+            fontWeight: 500,
+            letterSpacing: '-0.02em',
+            lineHeight: 1,
+          }}
+        >
+          COmodex
+        </div>
+        <div
+          className="mt-2"
+          style={{
+            color: gold.warm,
+            fontSize: 11,
+            letterSpacing: '0.36em',
+            textTransform: 'uppercase',
+            fontWeight: 500,
+          }}
+        >
+          Commodity trading
+        </div>
+      </motion.div>
+
+      {/* Player chip */}
       {profile && (
-        <button
+        <motion.button
+          {...mo.fadeUp}
+          transition={{ ...mo.fadeUp.transition, delay: 0.08 }}
           onClick={onEditProfile}
-          className="mb-12 group flex items-center gap-3 px-4 py-2 rounded-2xl border border-[#2D3748] hover:border-[#C8A84B]/50 bg-[#0D1220] transition-colors"
+          whileHover={{ y: -1 }}
+          className="mt-9 mb-14 group flex items-center gap-3 pl-3 pr-5 py-2 rounded-full transition-colors"
+          style={{
+            background: surface.raised,
+            border: `1px solid ${surface.borderHi}`,
+          }}
+          onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
+          onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
           title="Edit profile"
         >
           {profile.appearance ? (
-            <CharacterAvatar
-              appearance={profile.appearance}
-              style={profile.style}
-              size={56}
-            />
+            <CharacterAvatar appearance={profile.appearance} style={profile.style} size={48} />
           ) : (
-            <div className="w-14 h-14 rounded-full bg-[#1A1F2E] border border-[#C8A84B]/30 flex items-center justify-center text-base font-serif text-[#C8A84B]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+            <div
+              className="w-12 h-12 rounded-full flex items-center justify-center"
+              style={{
+                background: surface.deep,
+                border: `1px solid ${gold.edge}`,
+                color: gold.base,
+                fontFamily: type_.serif,
+                fontSize: 15,
+              }}
+            >
               {(profile.name || '·').slice(0, 2).toUpperCase()}
             </div>
           )}
           <div className="text-left">
-            <div className="text-[15px] text-[#F7FAFC] font-serif leading-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+            <div style={{ color: ink.hi, fontSize: 14, fontFamily: type_.serif, fontWeight: 500, lineHeight: 1.1 }}>
               {profile.name}
             </div>
-            <div className="text-[10px] text-[#8899AA] tracking-wider uppercase">
+            <div style={{ color: ink.faint, fontSize: 11, marginTop: 2 }}>
               {profile.traderType || 'Trader'} · OVR {profile.overallRating || '—'}
               {badgeCount > 0 && (
                 <>
-                  <span className="mx-1.5 text-[#2D3748]">·</span>
-                  <span className="text-[#C8A84B]">{badgeCount}/8 badges</span>
+                  <span className="mx-1.5" style={{ color: surface.borderHi }}>·</span>
+                  <span style={{ color: gold.warm }}>{badgeCount}/8 badges</span>
                 </>
               )}
             </div>
           </div>
-          <div className="ml-2"><TraderTierBadge size="md" showProgress={true} /></div>
-          <div className="text-[10px] text-[#8899AA] group-hover:text-[#C8A84B] transition-colors ml-2">Edit</div>
-        </button>
+          <div className="ml-1"><TraderTierBadge size="md" showProgress={true} /></div>
+          <div
+            className="ml-2 text-[11px] transition-colors"
+            style={{ color: ink.faint }}
+          >
+            Edit
+          </div>
+        </motion.button>
       )}
 
-      {/* Top-level doors */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl w-full">
-        {/* RUN A FIRM — the tycoon mode, gold-accented headline */}
+      {/* Three doors */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl w-full">
         {onTycoon && (
-          <button
+          <DoorCard
+            title="Run a firm"
+            blurb="Build a commodity desk. Hire traders. Watch the money tick."
+            cta="Open the desk →"
             onClick={onTycoon}
-            className="card p-7 text-left flex flex-col gap-2 transition-all border-2 border-[#C8A84B]/40 hover:border-[#C8A84B] hover:translate-y-[-2px]"
-          >
-            <div
-              className="font-serif text-2xl text-[#C8A84B]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Run a Firm
-            </div>
-            <div className="text-[12px] text-text-secondary leading-snug">
-              Build a commodity desk. Hire traders. Watch the money tick.
-            </div>
-            <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-3">
-              Open the desk →
-            </div>
-          </button>
+            delay={0.12}
+          />
         )}
-
-        {/* CAREER MODE — umbrella entry */}
         {onCareerHub && (
-          <button
+          <DoorCard
+            title="Career mode"
+            blurb="The long-form trader life. One job, one city, one decade of decisions."
+            cta="Continue →"
             onClick={onCareerHub}
-            className="card p-7 text-left flex flex-col gap-2 transition-all hover:border-[#C8A84B]/50 hover:translate-y-[-2px]"
-          >
-            <div
-              className="font-serif text-2xl"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Career Mode
-            </div>
-            <div className="text-[12px] text-text-secondary leading-snug">
-              The long-form career. Solo, against the world, or with friends.
-            </div>
-            <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-3">
-              Continue →
-            </div>
-          </button>
+            delay={0.16}
+          />
         )}
-
-        {/* COMPETITIONS — short-form open contests */}
-        {onCompetitions && (
-          <button
-            onClick={onCompetitions}
-            className="card p-7 text-left flex flex-col gap-2 transition-all hover:border-[#C8A84B]/50 hover:translate-y-[-2px]"
-          >
-            <div
-              className="font-serif text-2xl"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Competitions
-            </div>
-            <div className="text-[12px] text-text-secondary leading-snug">
-              Weekly themed contests. Fresh $50k. Different rules each format.
-            </div>
-            <div className="text-[10px] text-[#C8A84B]/60 uppercase tracking-widest mt-3">
-              Pick your fight →
-            </div>
-          </button>
+        {onOnlineCompetitive && (
+          <DoorCard
+            title="Online competitive"
+            blurb="Leagues with your friends, sponsored contests with real prizes. Real players, no AI."
+            cta="Find a contest →"
+            onClick={onOnlineCompetitive}
+            accent={true}
+            delay={0.2}
+          />
         )}
       </div>
 
-      {/* Auth footer — small, deliberately understated. */}
-      <div className="mt-12 flex items-center gap-3 text-[10px] tracking-[0.18em] uppercase font-mono text-[#4A5568]">
-        {user?.email && <span className="lowercase tracking-normal text-[#8899AA] normal-case">{user.email}</span>}
+      {/* Auth footer */}
+      <div
+        className="mt-16 flex items-center gap-3 text-[11px]"
+        style={{ color: ink.ghost, fontFamily: type_.mono }}
+      >
+        {user?.email && (
+          <span style={{ color: ink.faint }}>{user.email}</span>
+        )}
         <button
           onClick={() => signOut()}
-          className="hover:text-[#C8A84B] transition-colors"
+          className="transition-colors"
+          onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
+          onMouseLeave={e => (e.currentTarget.style.color = ink.ghost)}
         >
           Sign out
         </button>

@@ -2205,6 +2205,30 @@ function reducer(state, action) {
       // so it doesn't refire mid-week if the player re-enters the desk.
       return { ...state, lastCocktailDay: action.day || state.dayIndex }
 
+    case 'RENAME_TRADE': {
+      // Career bible Feature 19 — Player-named markets.
+      // Renames the most-recent career-defining trade in both the
+      // closedTrades record (so future CommodTimes / Society Page calls
+      // pick it up) and the careerTimeline entry that mirrors it.
+      const newName = (action.name || '').trim().slice(0, 60)
+      if (!newName) return state
+      const targetId = action.tradeId
+      const closed = (state.closedTrades || []).map(t =>
+        t.id === targetId ? { ...t, tradeName: newName } : t
+      )
+      const timeline = (state.careerTimeline || []).map(e =>
+        e.tradeId === targetId || (!e.tradeId && e.tradeName && e.day === action.day)
+          ? { ...e, tradeName: newName, text: e.text ? e.text.replace(/^"[^"]+"/, `"${newName}"`) : e.text }
+          : e
+      )
+      // Also update tradeFlash if it still references this trade so the UI
+      // re-renders with the new name immediately.
+      const tradeFlash = state.tradeFlash && state.tradeFlash.id === targetId
+        ? { ...state.tradeFlash, tradeName: newName }
+        : state.tradeFlash
+      return { ...state, closedTrades: closed, careerTimeline: timeline, tradeFlash }
+    }
+
     case 'SET_TRADER_NAME': {
       // Used by the 90-Second First Trade flow: a player who started
       // the game under a default name ("Trader") can rename themselves

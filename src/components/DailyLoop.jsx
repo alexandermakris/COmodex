@@ -128,6 +128,10 @@ import TheCall from './TheCall.jsx'
 import WeeklyReckoning from './WeeklyReckoning.jsx'
 // Career bible Feature 9 — Friday Cocktail weekly Spotify-Wrapped-style card.
 import FridayCocktail from './FridayCocktail.jsx'
+// Career bible Feature 8 — scripted "where were you when" moments.
+import WhereWereYouCard from './WhereWereYouCard.jsx'
+// Career bible Feature 23 — Mental Health Texture (early burnout warning).
+import BurnoutWarning from './BurnoutWarning.jsx'
 
 const PHASES = ['weekly', 'brief', 'situation', 'event', 'trading', 'eod']
 
@@ -601,6 +605,11 @@ function DailyLoopInner() {
   // mid-career never sees it again.
   if ((state.daysPlayed || 0) === 0 && !state.cinematicSeen) return <DayOneCinematic />
 
+  // Career bible Feature 8 — Where Were You When card. Preempts the day
+  // when a scripted moment is queued. Dispatch from App.jsx detects
+  // eligibility; this just renders.
+  if (state.pendingWhereWereYou) return <WhereWereYouCard />
+
   // Career bible Feature 9 — Friday Cocktail: weekly Spotify-Wrapped-style
   // card. Fires on Friday EOD (calendar.dayOfWeek === 5) after a full week
   // of play, gated by lastCocktailDay so it only fires once per Friday.
@@ -764,6 +773,9 @@ function DailyLoopInner() {
           {phase === 'brief' && activeInterruption === 'mission' && <DailyMission />}
           {/* FirstTradeWalkthrough only on first 2 days with no other interruption */}
           {phase === 'brief' && !activeInterruption && daysPlayed <= 2 && <FirstTradeWalkthrough />}
+          {/* Career bible Feature 23 — early burnout warning in the brief slot
+              when player has been running low. Self-gates internally. */}
+          {phase === 'brief' && <BurnoutWarning />}
 
           {phase === 'brief' && (
             <MobileBriefPrices prices={state.prices} history={state.history} />

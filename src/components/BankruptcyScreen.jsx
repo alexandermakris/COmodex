@@ -1,63 +1,219 @@
-import React from 'react'
+// BankruptcyScreen.jsx
+// Career bible Feature 24 — Bankruptcy as story, not fail state.
+//
+// Was: a terminal screen with "survival mode (book reset to $1k)" + "new
+// career" buttons. The book reset felt arbitrary and the new-career
+// option felt like a failure tax.
+//
+// Now: bankruptcy opens a structured 30-day comeback arc. Player picks
+// from three narrative paths:
+//   - "Rebuild as junior" — start with $25k, same desk, same MD; the desk
+//     remembers but the story continues
+//   - "Leave the desk" — start over in a smaller firm, $10k stake; the
+//     bankruptcy follows you in the legacy ledger
+//   - "Hostile takeover bid" — $50k from a backer; high-stakes 30-day
+//     play to clear the loss before the backer pulls
+//
+// Plus the original "give up" path which saves the legacy and starts fresh.
+
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { saveLegacyTrader } from '../engine/legacyTraders.js'
 
+const PATHS = [
+  {
+    id: 'junior',
+    eyebrow: 'Rebuild',
+    title: 'Take the junior reset',
+    body:
+      'The MD offers a seat back, with a junior\'s book. $25k stake. Same desk, same colleagues, the room knows what happened. Walk back in. Re-earn it.',
+    cta: 'Start the rebuild →',
+    accent: '#48BB78',
+  },
+  {
+    id: 'industry',
+    eyebrow: 'Pivot',
+    title: 'Leave the desk',
+    body:
+      'A smaller firm in another corner of the industry has reached out. $10k stake. Lower book size, fewer eyes. A quieter way back. The bankruptcy follows you in the books — but not on the door.',
+    cta: 'Take the smaller seat →',
+    accent: '#A0AEC0',
+  },
+  {
+    id: 'takeover',
+    eyebrow: 'Bet bigger',
+    title: 'Take the backer\'s money',
+    body:
+      'A family-office contact will stake you $50k for a 30-day proof. Hit your old high-water mark inside the window or they pull. High-stakes, single chance.',
+    cta: 'Make the call →',
+    accent: '#FC8181',
+  },
+]
+
 export default function BankruptcyScreen({ onContinue, onRestart }) {
   const { state, dispatch } = useStore()
   const equity = state.equity || 0
-  const startEquity = state.startingEquity || 10000
+  const startEquity = state.startingEquity || state.initialCash || 10000
   const loss = startEquity - equity
   const lossPct = ((loss / startEquity) * 100).toFixed(0)
+  const [chose, setChose] = useState(null)
+
+  function pickPath(pathId) {
+    setChose(pathId)
+    setTimeout(() => {
+      dispatch({ type: 'START_COMEBACK_ARC', path: pathId })
+      onContinue && onContinue()
+    }, 700)
+  }
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-6"
+      className="fixed inset-0 z-[100] overflow-y-auto"
+      style={{
+        background:
+          'radial-gradient(ellipse at top, rgba(252,129,129,0.20) 0%, #0A0E1A 50%, #050810 100%)',
+      }}
     >
-      <div className="max-w-md w-full space-y-6 text-center">
-        <div className="text-6xl">📉</div>
-        <div>
-          <div className="text-micro uppercase tracking-widest text-loss mb-2">Margin Call</div>
-          <div className="text-h font-bold text-text-primary">Your book is wiped out</div>
-          <div className="text-data text-text-secondary mt-2">
-            You've lost {lossPct}% of your starting capital. The risk desk has stepped in.
-          </div>
-        </div>
-
-        <div className="card p-4 text-left space-y-2">
-          <div className="text-micro uppercase tracking-wider text-text-secondary">What happened</div>
-          <p className="text-data text-text-secondary leading-relaxed">
-            Every trader blows up at least once. The ones who survive learn one thing:
-            position sizing and stop-losses aren't optional. They're what separate
-            a career-ending loss from a recoverable one.
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          <button
-            onClick={() => {
-              dispatch({ type: 'BANKRUPT' })
-              onContinue && onContinue()
+      <div className="max-w-2xl mx-auto px-6 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="text-center mb-12"
+        >
+          <div
+            style={{
+              fontSize: 56,
+              lineHeight: 1,
+              color: '#FC8181',
+              textShadow: '0 0 60px rgba(252,129,129,0.45)',
+              marginBottom: 24,
             }}
-            className="btn-primary w-full text-data"
           >
-            Continue in survival mode (book reset to $1,000)
-          </button>
+            ✕
+          </div>
+          <div
+            style={{
+              color: '#FC8181',
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: '0.36em',
+              textTransform: 'uppercase',
+              marginBottom: 12,
+            }}
+          >
+            Margin call · day {state.dayIndex || 0}
+          </div>
+          <h1
+            style={{
+              color: '#F7FAFC',
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontSize: 'clamp(32px, 5vw, 48px)',
+              lineHeight: 1.1,
+              fontWeight: 500,
+              letterSpacing: '-0.01em',
+              marginBottom: 16,
+            }}
+          >
+            Your book is wiped out.
+          </h1>
+          <div
+            style={{
+              color: '#CBD5E0',
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontStyle: 'italic',
+              fontSize: 17,
+              lineHeight: 1.55,
+              maxWidth: '52ch',
+              margin: '0 auto',
+            }}
+          >
+            {lossPct}% of your starting capital is gone. The risk desk has stepped in.
+            Every trader gets one of these days. What you do next is the story.
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.45, duration: 0.5 }}
+          className="space-y-3 mb-8"
+        >
+          {PATHS.map((p, i) => {
+            const picked = chose === p.id
+            const dimmed = chose && !picked
+            return (
+              <motion.button
+                key={p.id}
+                onClick={() => pickPath(p.id)}
+                disabled={!!chose}
+                whileHover={!chose ? { y: -2 } : {}}
+                whileTap={!chose ? { scale: 0.99 } : {}}
+                className="w-full text-left rounded-2xl p-5 transition-all duration-300 block"
+                style={{
+                  background: picked
+                    ? `linear-gradient(160deg, ${p.accent}22 0%, ${p.accent}08 100%)`
+                    : 'rgba(13,18,32,0.85)',
+                  border: `1px solid ${picked ? p.accent : p.accent + '40'}`,
+                  opacity: dimmed ? 0.4 : 1,
+                  cursor: chose ? 'default' : 'pointer',
+                  boxShadow: picked ? `0 12px 40px -10px ${p.accent}55` : 'none',
+                }}
+              >
+                <div
+                  style={{
+                    color: p.accent,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.24em',
+                    textTransform: 'uppercase',
+                    marginBottom: 8,
+                  }}
+                >
+                  {p.eyebrow}
+                </div>
+                <div
+                  style={{
+                    color: '#F7FAFC',
+                    fontFamily: "'Playfair Display', Georgia, serif",
+                    fontSize: 22,
+                    fontWeight: 500,
+                    marginBottom: 8,
+                  }}
+                >
+                  {p.title}
+                </div>
+                <p style={{ color: '#CBD5E0', fontSize: 14, lineHeight: 1.55 }}>{p.body}</p>
+                <div
+                  style={{
+                    color: p.accent,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    marginTop: 12,
+                  }}
+                >
+                  {p.cta}
+                </div>
+              </motion.button>
+            )
+          })}
+        </motion.div>
+
+        <div className="text-center">
           <button
             onClick={() => {
               saveLegacyTrader(state, 'bankruptcy')
               onRestart && onRestart()
             }}
-            className="btn w-full text-data text-text-secondary"
+            disabled={!!chose}
+            className="text-[12px] underline"
+            style={{ color: '#8899AA', opacity: chose ? 0.3 : 0.8 }}
           >
-            Start a new career
+            Or — close the book and start a new career
           </button>
-        </div>
-
-        <div className="text-micro text-text-secondary opacity-60">
-          Real traders face margin calls. What matters is what you do next.
         </div>
       </div>
     </motion.div>

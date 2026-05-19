@@ -244,27 +244,29 @@ grant execute on function public.create_league_with_member to authenticated;
 
 -- Look up a league by its invite code. Bypasses the SELECT policy because
 -- the caller doesn't have permission to see leagues they're not a member
--- of yet. Returns one row or zero.
+-- of yet. Returns a single jsonb object, or null.
+--
+-- Returns jsonb (not `returns table`) to avoid Postgres' SQL-language
+-- return-type-inference pickiness when output columns share names with
+-- builtin functions like `format`.
 create or replace function public.lookup_league_by_invite_code(p_code text)
-returns table (
-  id            uuid,
-  name          text,
-  config        jsonb,
-  format        text,
-  duration_days int,
-  start_at      timestamptz,
-  end_at        timestamptz,
-  privacy       text,
-  sponsor       jsonb,
-  member_count  bigint
-)
+returns jsonb
 language sql
 security definer
 set search_path = public
 as $$
-  select l.id, l.name, l.config, l.format, l.duration_days,
-         l.start_at, l.end_at, l.privacy, l.sponsor,
-         (select count(*) from public.league_members lm where lm.league_id = l.id) as member_count
+  select jsonb_build_object(
+    'id',            l.id,
+    'name',          l.name,
+    'config',        l.config,
+    'format',        l.format,
+    'duration_days', l.duration_days,
+    'start_at',      l.start_at,
+    'end_at',        l.end_at,
+    'privacy',       l.privacy,
+    'sponsor',       l.sponsor,
+    'member_count',  (select count(*) from public.league_members lm where lm.league_id = l.id)
+  )
   from public.leagues l
   where l.invite_code = upper(p_code)
   limit 1;

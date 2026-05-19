@@ -124,20 +124,20 @@ export async function lookupLeagueByCode(code) {
     console.warn('[leagueApi] lookupLeagueByCode failed:', error)
     throw new Error(error.message || 'Lookup failed.')
   }
-  const row = (data || [])[0]
-  if (!row) throw new Error('No league with that invite code.')
+  // RPC returns a single jsonb object (or null) — see migration.
+  if (!data) throw new Error('No league with that invite code.')
   return {
-    id:            row.id,
-    name:          row.name,
+    id:            data.id,
+    name:          data.name,
     invite_code:   code.trim().toUpperCase(),
-    format:        row.format,
-    duration_days: row.duration_days,
-    members:       Number(row.member_count || 1),
-    starting_cash: row.config?.starting_cash || 50000,
-    era_id:        row.config?.era_id || null,
-    sponsor:       row.sponsor,
-    accent:        row.config?.accent || '#A78BFA',
-    created_by_name: row.config?.created_by_name || 'A trader',
+    format:        data.format,
+    duration_days: data.duration_days,
+    members:       Number(data.member_count || 1),
+    starting_cash: data.config?.starting_cash || 50000,
+    era_id:        data.config?.era_id || null,
+    sponsor:       data.sponsor,
+    accent:        data.config?.accent || '#A78BFA',
+    created_by_name: data.config?.created_by_name || 'A trader',
   }
 }
 

@@ -2180,6 +2180,19 @@ function reducer(state, action) {
     case 'SET_CITY':
       return { ...state, cityId: action.cityId }
 
+    case 'SET_TRADER_NAME': {
+      // Used by the 90-Second First Trade flow: a player who started
+      // the game under a default name ("Trader") can rename themselves
+      // after their first close, without losing any career state.
+      const name = (action.name || '').trim()
+      if (!name) return state
+      return {
+        ...state,
+        name,
+        firstTradeNamed: true,
+      }
+    }
+
     case 'CHANGE_FIRM': {
       const firm = FIRMS[action.firmId]
       if (!firm) return state

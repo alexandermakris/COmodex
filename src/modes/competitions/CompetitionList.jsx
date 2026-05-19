@@ -1,21 +1,57 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { SCENARIOS, FORMAT_LABEL, FORMAT_TAG_COLOR } from './scenarios/index.js'
+import { SCENARIOS, FORMAT_LABEL } from './scenarios/index.js'
 import {
   competitionStatus,
   loadCompetitionMeta,
   loadCompetitionCareer,
 } from './competitionState.js'
 import { computeBadges, loadLifetimeMeta } from './competitionMeta.js'
+import { gold, surface, text as ink, type as type_, motion as mo, cls, formatChip } from '../../styles/tokens.js'
 
 function formatDate(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
-function StatusChip({ status }) {
-  if (status === 'upcoming') return <span className="text-[10px] uppercase tracking-widest text-[#8899AA]">Upcoming</span>
-  if (status === 'ended') return <span className="text-[10px] uppercase tracking-widest text-[#5A6878]">Ended</span>
-  return <span className="text-[10px] uppercase tracking-widest text-emerald-400">Live</span>
+function StatusDot({ status }) {
+  // Sentence-case status pill — replaces ALL-CAPS tracking-widest tag.
+  const cfg = {
+    upcoming: { label: 'Upcoming', dot: '#8899AA', fg: '#A0AEC0' },
+    ended:    { label: 'Ended',    dot: '#5A6878', fg: '#8899AA' },
+    active:   { label: 'Live',     dot: '#48BB78', fg: '#68D391' },
+  }[status] || { label: status, dot: '#A0AEC0', fg: '#A0AEC0' }
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium" style={{ color: cfg.fg }}>
+      <span
+        className="inline-block w-1.5 h-1.5 rounded-full"
+        style={{
+          background: cfg.dot,
+          boxShadow: status === 'active' ? `0 0 0 3px ${cfg.dot}33` : 'none',
+        }}
+      />
+      {cfg.label}
+    </span>
+  )
+}
+
+function LifetimeStat({ value, label, tint }) {
+  return (
+    <div className="flex flex-col items-start">
+      <div
+        className="font-semibold tabular-nums leading-none"
+        style={{
+          color: tint || ink.hi,
+          fontFamily: type_.mono,
+          fontSize: type_.numMd,
+        }}
+      >
+        {value}
+      </div>
+      <div className="text-[12px] mt-1.5" style={{ color: ink.faint }}>
+        {label}
+      </div>
+    </div>
+  )
 }
 
 export default function CompetitionList({ onExit, onOpen, lifetime }) {
@@ -35,128 +71,240 @@ export default function CompetitionList({ onExit, onOpen, lifetime }) {
   const unlockedCount = badges.filter(b => b.unlocked).length
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="flex items-center justify-between mb-8">
-          <button
+    <div className={cls.page}>
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
+        {/* Top nav */}
+        <div className="flex items-center justify-between mb-10">
+          <motion.button
             onClick={onExit}
-            className="text-[#8899AA] hover:text-[#C8A84B] text-sm transition-colors"
+            whileHover={{ x: -3 }}
+            transition={{ type: 'spring', stiffness: 340, damping: 24 }}
+            className="text-[14px] font-medium flex items-center gap-2 transition-colors"
+            style={{ color: ink.muted }}
+            onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
+            onMouseLeave={e => (e.currentTarget.style.color = ink.muted)}
           >
-            ← Main menu
-          </button>
-          <div className="text-[10px] uppercase tracking-[0.3em] text-[#C8A84B]/50">COmodex</div>
+            <span>←</span> Main menu
+          </motion.button>
+          <div className={cls.ceremonialLabel}>COmodex</div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-center mb-10"
-        >
-          <div className="text-[10px] uppercase tracking-[0.4em] text-[#C8A84B]/50 mb-2">Weekly contests</div>
+        {/* Hero */}
+        <motion.header {...mo.fadeUp} className="text-center mb-14">
+          <div className="text-[12px] font-medium mb-3" style={{ color: gold.warm, letterSpacing: '0.04em' }}>
+            Weekly contests
+          </div>
           <h1
-            className="font-serif text-[#C8A84B] mb-3"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(2.2rem, 7vw, 3.4rem)', lineHeight: 1.1 }}
+            className="mb-5"
+            style={{
+              color: gold.base,
+              fontFamily: type_.serif,
+              fontSize: 'clamp(2.6rem, 8vw, 4.2rem)',
+              lineHeight: 1.02,
+              letterSpacing: '-0.02em',
+              fontWeight: 500,
+            }}
           >
             Competitions
           </h1>
-          <p className="text-[#A0AEC0] text-sm max-w-md mx-auto">
-            Short, themed contests open to everyone. Fresh $50k. Fixed seed. Different rules each format — pick your fight.
+          <p
+            className="max-w-xl mx-auto"
+            style={{ color: ink.body, fontSize: type_.bodyLg, lineHeight: 1.55 }}
+          >
+            Short, themed contests open to everyone. Fresh $50,000.
+            Fixed seed. Different rules each format — pick your fight.
           </p>
-        </motion.div>
+        </motion.header>
 
-        {/* Lifetime badge row */}
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="bg-[#0D1220] border border-[#2D3748] rounded-2xl p-4 mb-6"
+        {/* Lifetime panel */}
+        <motion.section
+          {...mo.fadeUp}
+          transition={{ ...mo.fadeUp.transition, delay: 0.08 }}
+          className="mb-10 p-6 sm:p-7 rounded-2xl"
+          style={{
+            background: surface.raised,
+            border: `1px solid ${surface.borderHi}`,
+            boxShadow: '0 1px 0 0 rgba(255,255,255,0.02) inset',
+          }}
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="text-[10px] uppercase tracking-[0.3em] text-[#C8A84B]/60">Lifetime</div>
-            <div className="flex items-center gap-3 text-[11px] text-[#8899AA]">
-              <span><span className="text-white font-semibold">{effectiveLifetime.entered}</span> entered</span>
-              <span className="text-[#2D3748]">·</span>
-              <span><span className="text-emerald-300 font-semibold">{effectiveLifetime.won}</span> won</span>
-              <span className="text-[#2D3748]">·</span>
-              <span><span className="text-[#C8A84B] font-semibold">{effectiveLifetime.streak}</span>w streak</span>
-              <span className="text-[#2D3748]">·</span>
-              <span><span className="text-white font-semibold">{unlockedCount}</span>/8 badges</span>
+          <div className="flex items-baseline justify-between mb-5 flex-wrap gap-2">
+            <h2
+              style={{
+                color: ink.hi,
+                fontFamily: type_.serif,
+                fontSize: 22,
+                lineHeight: 1,
+                fontWeight: 500,
+              }}
+            >
+              Your standing
+            </h2>
+            <div className="text-[12px]" style={{ color: ink.faint }}>
+              Lifetime · across all formats
             </div>
           </div>
+
+          <div className="grid grid-cols-4 gap-6 mb-6">
+            <LifetimeStat value={effectiveLifetime.entered} label="Entered" />
+            <LifetimeStat value={effectiveLifetime.won} label="Won" tint="#68D391" />
+            <LifetimeStat value={`${effectiveLifetime.streak}w`} label="Streak" tint={gold.warm} />
+            <LifetimeStat value={`${unlockedCount}/8`} label="Badges" />
+          </div>
+
           <div className="flex flex-wrap gap-2">
             {badges.map(b => (
               <div
                 key={b.id}
                 title={`${b.label} — ${b.description}`}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] ${
-                  b.unlocked
-                    ? 'border-[#C8A84B]/50 bg-[#C8A84B]/10 text-[#C8A84B]'
-                    : 'border-[#1C2333] bg-transparent text-[#5A6878]'
-                }`}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full transition-colors"
+                style={{
+                  border: `1px solid ${b.unlocked ? gold.edge : surface.border}`,
+                  background: b.unlocked ? gold.faint : 'transparent',
+                  color: b.unlocked ? gold.warm : ink.ghost,
+                  fontSize: 12,
+                }}
               >
-                <span className="text-base leading-none">{b.icon}</span>
+                <span style={{ fontSize: 15, lineHeight: 1 }}>{b.icon}</span>
                 <span className="font-medium">{b.label}</span>
               </div>
             ))}
           </div>
-        </motion.div>
+        </motion.section>
 
-        <div className="space-y-3">
+        {/* Scenarios */}
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2
+            style={{
+              color: ink.hi,
+              fontFamily: type_.serif,
+              fontSize: 22,
+              fontWeight: 500,
+            }}
+          >
+            Open contests
+          </h2>
+          <div className="text-[12px]" style={{ color: ink.faint }}>
+            {items.filter(i => i.status.state === 'active').length} live now
+          </div>
+        </div>
+
+        <div className="grid gap-4">
           {items.map(({ scenario, status, meta, joined }, i) => {
             const isEnded = status.state === 'ended' || meta.finished || meta.eliminated
-            const formatColor = FORMAT_TAG_COLOR[scenario.format] || ''
+            const formatColor = formatChip[scenario.format] || ''
+            const disabled = status.state === 'upcoming' && !joined
+            const ctaLabel = joined && !isEnded ? 'Resume →' : isEnded ? 'View result →' : 'Join →'
+
             return (
               <motion.button
                 key={scenario.id}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.05 }}
+                {...mo.stagger(i)}
+                whileHover={disabled ? {} : { y: -3, scale: 1.005 }}
+                whileTap={disabled ? {} : { scale: 0.995 }}
                 onClick={() => onOpen(scenario)}
-                disabled={status.state === 'upcoming' && !joined}
-                className={`w-full text-left bg-[#0D1220] border border-[#2D3748] rounded-2xl p-5 transition-all
-                  ${status.state === 'upcoming' && !joined
-                    ? 'opacity-60 cursor-not-allowed'
-                    : 'hover:bg-[#111827] hover:border-[#C8A84B]/40 active:scale-[0.995]'
-                  }`}
+                disabled={disabled}
+                className="w-full text-left p-6 sm:p-7 rounded-2xl transition-all duration-300"
+                style={{
+                  background: surface.raised,
+                  border: `1px solid ${surface.borderHi}`,
+                  opacity: disabled ? 0.55 : 1,
+                  cursor: disabled ? 'not-allowed' : 'pointer',
+                  boxShadow: '0 1px 0 0 rgba(255,255,255,0.02) inset',
+                }}
+                onMouseEnter={e => {
+                  if (disabled) return
+                  e.currentTarget.style.background = surface.raisedHi
+                  e.currentTarget.style.borderColor = gold.edge
+                  e.currentTarget.style.boxShadow = '0 8px 28px -12px rgba(200,168,75,0.25), 0 1px 0 0 rgba(255,255,255,0.02) inset'
+                }}
+                onMouseLeave={e => {
+                  if (disabled) return
+                  e.currentTarget.style.background = surface.raised
+                  e.currentTarget.style.borderColor = surface.borderHi
+                  e.currentTarget.style.boxShadow = '0 1px 0 0 rgba(255,255,255,0.02) inset'
+                }}
               >
-                <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <div className="flex items-center gap-2.5 mb-2 flex-wrap">
                       <span
-                        className="font-serif text-[#F7FAFC] text-xl"
-                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        style={{
+                          fontFamily: type_.serif,
+                          color: ink.hi,
+                          fontSize: 'clamp(1.4rem, 3.4vw, 1.7rem)',
+                          fontWeight: 500,
+                          letterSpacing: '-0.01em',
+                          lineHeight: 1.15,
+                        }}
                       >
                         {scenario.title}
                       </span>
-                      <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md border ${formatColor}`}>
+                      <span
+                        className={`px-2.5 py-1 rounded-full border text-[11px] font-medium ${formatColor}`}
+                      >
                         {FORMAT_LABEL[scenario.format]}
                       </span>
                     </div>
-                    <div className="text-[#C8A84B]/70 text-xs italic mb-2">{scenario.tagline}</div>
-                    <p className="text-[#A0AEC0] text-[13px] leading-relaxed">{scenario.description}</p>
+                    <div
+                      className="italic mb-3"
+                      style={{
+                        color: gold.warm,
+                        opacity: 0.85,
+                        fontSize: type_.body,
+                        fontFamily: type_.serif,
+                      }}
+                    >
+                      {scenario.tagline}
+                    </div>
+                    <p style={{ color: ink.body, fontSize: type_.body, lineHeight: 1.6 }}>
+                      {scenario.description}
+                    </p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <StatusChip status={status.state} />
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <StatusDot status={status.state} />
                     {meta.eliminated && (
-                      <span className="text-[10px] uppercase tracking-widest text-rose-400">Eliminated</span>
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                        style={{
+                          color: '#FEB2B2',
+                          background: 'rgba(252,129,129,0.10)',
+                          border: '1px solid rgba(252,129,129,0.30)',
+                        }}
+                      >
+                        Eliminated
+                      </span>
                     )}
                     {joined && !meta.eliminated && status.state !== 'ended' && (
-                      <span className="text-[10px] uppercase tracking-widest text-[#C8A84B]">Entered</span>
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                        style={{
+                          color: gold.warm,
+                          background: gold.faint,
+                          border: `1px solid ${gold.edge}`,
+                        }}
+                      >
+                        Entered
+                      </span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[#8899AA] pt-3 border-t border-[#1C2333]">
-                  <div className="flex items-center gap-3 flex-wrap">
+                <div
+                  className="flex items-center justify-between text-[12px] pt-4 border-t flex-wrap gap-2"
+                  style={{ color: ink.faint, borderColor: surface.border }}
+                >
+                  <div className="flex items-center gap-3 flex-wrap" style={{ fontFamily: type_.mono }}>
                     <span>{formatDate(status.start)} → {formatDate(status.end)}</span>
-                    <span className="text-[#2D3748]">·</span>
+                    <span style={{ color: surface.borderHi }}>·</span>
                     <span>{scenario.durationDays}d</span>
-                    <span className="text-[#2D3748]">·</span>
-                    <span>{scenario.simulatedEntrants} entrants</span>
+                    <span style={{ color: surface.borderHi }}>·</span>
+                    <span>{scenario.simulatedEntrants.toLocaleString('en-US')} entrants</span>
                   </div>
-                  <div className="text-[#C8A84B]/70 font-semibold">
-                    {joined ? 'Resume →' : isEnded ? 'View result →' : 'Join →'}
+                  <div
+                    className="font-semibold text-[13px]"
+                    style={{ color: disabled ? ink.faint : gold.warm }}
+                  >
+                    {ctaLabel}
                   </div>
                 </div>
               </motion.button>
@@ -164,7 +312,10 @@ export default function CompetitionList({ onExit, onOpen, lifetime }) {
           })}
         </div>
 
-        <div className="mt-10 text-center text-[10px] text-[#5A6878] uppercase tracking-[0.3em]">
+        <div
+          className="mt-14 text-center"
+          style={{ color: ink.ghost, fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase' }}
+        >
           Three formats. One platform. Pick your fight.
         </div>
       </div>

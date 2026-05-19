@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist } from './state/store.jsx'
-import { hasProfile, loadProfile } from './state/playerProfile.js'
+import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist, listSlots } from './state/store.jsx'
+import { hasProfile, loadProfile, saveProfile } from './state/playerProfile.js'
 import { useAuth } from './state/authContext.jsx'
 import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
@@ -62,6 +62,9 @@ const PromotionCeremony = lazy(() => import('./components/PromotionCeremony.jsx'
 const ShareableMoment = lazy(() => import('./components/ShareableMoment.jsx'))
 const WhileYouWereAway = lazy(() => import('./components/WhileYouWereAway.jsx'))
 const AuthScreen = lazy(() => import('./components/auth/AuthScreen.jsx'))
+// Career bible Feature 1 — 90-Second First Trade. Modal that asks for the
+// player's real name after the first trade closes (default name was "Trader").
+const FirstTimeNameModal = lazy(() => import('./components/FirstTimeNameModal.jsx'))
 const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
 
 // Minimal loading shell shown while the initial Supabase session resolves.
@@ -122,13 +125,57 @@ function AppInner() {
   return <AuthedApp />
 }
 
+// Career Feature 1 — 90-Second First Trade.
+// A user is "brand new" when they have no profile AND no saved careers.
+// For these users we skip profile-setup and the main menu entirely and
+// drop them into a default Career so their first interaction is a chart,
+// not a form. They'll be asked to name themselves AFTER the first trade
+// closes (via FirstTimeNameModal). Era/archetype/city customization is
+// deferred to a day-3 upgrade screen (separate future feature).
+function isBrandNewUser() {
+  try {
+    return !hasProfile() && listSlots().every((s) => !s)
+  } catch {
+    return false
+  }
+}
+
+function makeFirstTimeCareer() {
+  // Sensible defaults that survive until the player chooses for real.
+  // Slot 0 because it's the first career; if the user already has slots
+  // populated we wouldn't be here (isBrandNewUser would be false).
+  const c = newCareer({
+    name: 'Trader',          // placeholder; FirstTimeNameModal will replace
+    identity: 'disciplined',
+    slot: 0,
+    seedId: 'baseline',
+  })
+  // Stamp the profile too so cross-mode chips don't render "Trader" forever
+  // if the player closes the tab before the name modal fires.
+  try {
+    saveProfile({ name: 'Trader' })
+  } catch {}
+  persist(c)
+  return c
+}
+
 function AuthedApp() {
   // Top-level routing: profile-setup | menu | onboarding | run-setup | game | leagues | tycoon | away
-  // First-time launch shows profile-setup; subsequent launches skip it.
-  const [view, setView] = useState(() => (hasProfile() ? 'menu' : 'profile-setup'))
+  // Brand-new players bypass profile-setup + menu entirely (Feature 1).
+  // Returning players with a profile go straight to the menu.
   const [profile, setProfile] = useState(() => loadProfile())
   const [pendingSlot, setPendingSlot] = useState(null)
-  const [career, setCareer] = useState(null)
+  const [career, setCareer] = useState(() => {
+    // If brand-new, mint a default career immediately so the game can
+    // mount in 'game' view without another state hop.
+    if (isBrandNewUser()) return makeFirstTimeCareer()
+    return null
+  })
+  const [view, setView] = useState(() => {
+    if (career) return 'game'              // brand-new: straight in
+    if (hasProfile()) return 'menu'
+    return 'profile-setup'
+  })
   const [daysMissed, setDaysMissed] = useState(0)
   const [pendingCareer, setPendingCareer] = useState(null)
   const [prefilledInvite, setPrefilledInvite] = useState(null)
@@ -303,6 +350,13 @@ function AuthedApp() {
   if (view === 'game' && career) return (
     <StoreProvider initial={career}>
       <Game onExit={exitToMenu} />
+      {/* Career Feature 1: name-capture after the player's first trade closes.
+          Self-gates via state.firstTradeNamed / state.closedTrades.length, so
+          mounting it on every game render is safe — it stays hidden for
+          returning players. */}
+      <Suspense fallback={null}>
+        <FirstTimeNameModal />
+      </Suspense>
     </StoreProvider>
   )
   return null

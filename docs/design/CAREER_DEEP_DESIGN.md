@@ -771,3 +771,248 @@ mentor that *messages*. Converts the relationship from cosmetic to spine.
 hand-written letter templates. **Effort.** XL. **Dependencies.** Feature 3
 (MD reactions establish the personality engine).
 
+---
+
+### Feature 6: The Career Timeline Scrubber
+
+*Pitch.* A horizontal, zoomable timeline that lets the player scrub through
+their career year by year, day by day, with key moments pinned — and click
+into any pinned moment to replay that day.
+
+**The problem.** `CareerTimeline.jsx` today is 61 lines — a flat list of
+rank-ups. There is no way to *re-live* the career, no way to find "the day
+I shorted gas during the Texas freeze," no way to feel the *shape* of the
+career as a whole. Long-form games need a way for the player to see their
+own narrative.
+
+**Mechanics.** A horizontal scrubbable timeline, defaulting to "career"
+zoom level (one tick = one month), zoomable to "year" (one tick = one week)
+or "month" (one tick = one day). Pinned moments are auto-detected: rank-ups,
+city moves, peak-equity days, max-drawdown days, big P&L closes (top 5%),
+mentor letters received, MD relationship inflection points, CommodTimes
+appearances, achievements unlocked. Each pin shows an icon (gold for wins,
+red for losses, blue for narrative). Clicking a pin opens a "that day"
+modal showing the day's brief, the trade(s) made, the close, the MD's
+reaction, the news. Player can also drop their own custom pins ("the
+freeze trade," "Hartwell promotion") with notes. Scrubber can be locked to
+specific filters (only show P&L peaks, only show narrative beats).
+
+**UI/UX.** Full-screen view accessible from a "Story" button in the top
+nav. The timeline is a wide horizontal band with the player's equity curve
+as the background line and pins as glyphs. Hovering a pin reveals a
+tooltip; clicking opens the day modal. A small mini-timeline in the corner
+of the daily loop's headers shows current position in the career.
+
+**Real benchmark.** *Football Manager's* career history scrubber. *Crusader
+Kings III's* dynasty chronicle scrubber. *iOS Health app's* daily-zoom-down
+scrubber. *Stardew Valley's* end-of-year summary.
+
+**Files.** Expand `src/components/CareerTimeline.jsx`, new
+`src/engine/timelinePins.js`, new `src/components/DayReplayModal.jsx`,
+small mini-timeline component in `src/components/shared/`.
+
+**Why dramatic.** Today the player has *no* way to see their career as a
+whole. This makes the career *legible* — the player can see the shape, find
+the peaks, and feel the arc. Without this, the career is a number that
+goes up and down; with this, it's a *story* the player owns.
+
+**Risk.** Low. **Effort.** L. **Dependencies.** Feeds Feature 4 (memoir
+uses pinned moments as chapter material).
+
+---
+
+### Feature 7: The Personalised Morning Brief
+
+*Pitch.* The morning brief is rewritten every day to reflect *your*
+positions, *your* recent trades, and *your* watchlist — not just the
+market's generic top movers.
+
+**The problem.** Today's `BriefSignalCard.jsx` reads `engine/brief.js`,
+which picks the top three market signals without reference to the player's
+state. A player who is short gold sees the same brief as a player who is
+long gold. The brief is generic. It feels written by a wire service, not
+by the player's analyst.
+
+**Mechanics.** Rewrite `engine/brief.js` to compose the brief as a stacked
+priority queue: (a) *position alerts* — overnight movement on your open
+positions, especially ones that hit your price alert, ones that crossed
+your stop, ones the news ticker mentions; (b) *watchlist alerts* — moves on
+commodities you've recently researched, traded, or set alerts on; (c)
+*macro context* — the top one or two market-wide signals; (d) *yesterday's
+follow-up* — how the trade you closed yesterday is faring overnight (if
+you closed early, did the move continue?). Each section gets one or two
+lines in the analyst's voice. The brief now reads like a personal analyst
+note rather than a market digest. Add a brief-writer NPC ("Adrian," your
+desk analyst) with a fixed voice and a small photo, who is *the* author of
+every morning brief.
+
+**UI/UX.** The morning brief now opens with "Good morning, [name]" and
+Adrian's byline. Each section uses the same FT-supplement typography.
+Position alerts get a small inline P&L delta. Yesterday's follow-up
+includes a "you closed too early / you closed at the peak" judgement line.
+
+**Real benchmark.** *Bloomberg's* personalized intraday alerts. *Slack's*
+unread-summary digest. *Strava's* monthly digest. The brief feels *for the
+player*, not *at the player*.
+
+**Files.** Rewrite `src/engine/brief.js`, expand
+`src/components/BriefSignalCard.jsx`, new `src/components/AdrianByline.jsx`,
+new `src/data/briefWriter.js` (Adrian's voice templates).
+
+**Why dramatic.** Converts the brief from a generic news widget into a
+personal-analyst note. Doubles the felt depth without adding any new
+content surface.
+
+**Risk.** Low. **Effort.** M. **Dependencies.** Feature 3 (analyst NPC
+fits the same personality engine).
+
+---
+
+### Feature 8: The "Where Were You When" Moments
+
+*Pitch.* Two or three times a career, a market event happens that is so
+big it is *historic*. The game pauses, freezes the screen, and asks the
+player to remember where they were and what they did. Years later, the
+memoir asks again.
+
+**The problem.** Big events today (a 2008-style crash, a sanctions shock,
+a flash crash) fire as `GeopoliticalCrisisScreen.jsx` modals and then
+proceed normally. The player handles them, the market resumes, the game
+moves on. There is no *weight* — no recognition that this moment will be
+talked about for the rest of the career.
+
+**Mechanics.** Specific events in `engine/geopoliticalEvents.js` and
+`engine/economicSurprises.js` are tagged `historic: true`. When one fires,
+the screen freezes, the music drops, a full-screen modal opens with: the
+event headline ("MARCH 16, 2008. BEAR STEARNS COLLAPSES."), a real-feeling
+contextual paragraph, and a single text input: "What do you do?" The
+player types a short note (optional). The choice the player then makes —
+hedge, double down, go to cash, hold — is *recorded* in
+`state.historicMoments`. Years later, the mentor's letter references it
+("I remember March 2008. You went to cash. That's why you survived.").
+The memoir has a dedicated "Historic Moments" chapter with the player's
+real-time notes preserved. The CommodTimes runs a retrospective
+("Five Years After the Crash") that quotes the player's note.
+
+**UI/UX.** Full-screen dark modal, music drops to silence, slow text
+animation on the headline. The player's typed note appears in their
+notebook the next day. A small "Historic Moments" badge appears on the
+career timeline at that pin.
+
+**Real benchmark.** *Death Stranding's* mission cutscenes that freeze
+ambient music. *Mass Effect's* virmire moment. *Disco Elysium's* skill
+check failures that the game keeps quoting back. *Football Manager's*
+narrator notes after a cup final.
+
+**Files.** Tag events in `src/engine/geopoliticalEvents.js`,
+`src/engine/economicSurprises.js`. New `src/components/HistoricMomentModal.jsx`.
+New `state.historicMoments` array in `store.jsx`. Feeds back into Feature 4
+(memoir) and Feature 5 (mentor letters).
+
+**Why dramatic.** Creates the player's *war stories* — the moments they
+tell their friends about. Without these, every event is the same weight.
+
+**Risk.** Medium — requires careful selection of which events get the
+tag (too many = devalued; too few = invisible). **Effort.** M.
+**Dependencies.** Features 4 and 5 (callbacks).
+
+---
+
+### Feature 9: The Friday Cocktail
+
+*Pitch.* Every Friday evening, the game shows a beautifully-designed
+weekly digest — Spotify Wrapped for the trading week — that summarizes the
+five days in a way the player wants to screenshot.
+
+**The problem.** Today, Friday closes with `WeeklyReckoning.jsx` (grading
+the Monday forecast) and a Monday recap (`MondayRecap.jsx`). Neither is a
+*moment*. There's no felt end-of-week reward. The player who survives a
+brutal week and gets only a "your forecast was wrong" screen doesn't feel
+the relief or the catharsis of a week ending.
+
+**Mechanics.** New `FridayCocktail.jsx` screen, triggered on the close of
+the fifth trading day each week. The screen is a vertical scrolling
+narrative: (a) the week's headline ("A Week of Two Halves"); (b) P&L curve
+with the week's high and low marked; (c) best trade — name, P&L, a quote;
+(d) worst trade — name, P&L, a charitable framing; (e) week's biggest
+market mover (commodity-level); (f) week's MVP — the colleague or NPC who
+most influenced the week; (g) the desk's one-line take on you; (h) MD's
+one-line take on you; (i) what's coming next week (one teaser from the
+catalyst calendar); (j) a shareable card the player can export. Each
+section uses gold-on-dark typography, big serif numbers, and a unique
+sound cue.
+
+**UI/UX.** Full-screen, slow auto-scroll with optional manual scrub. The
+shareable card at the bottom is sized for Instagram Stories (1080×1920)
+and Twitter (1200×675) — two formats, one tap. The screen is dismissible
+after 30 seconds but most players will sit through it.
+
+**Real benchmark.** *Spotify Wrapped*. *Strava's* weekly recap. *Apple
+Fitness's* monthly summary. The Friday Cocktail is the *anticipation
+moment* the rest of the week builds toward — the Mon-Thu social hook the
+Vision document complains about not existing.
+
+**Files.** New `src/components/FridayCocktail.jsx`, new
+`src/engine/weeklyDigestComposer.js`, hook into the day-close flow in
+`DailyLoop.jsx`. Re-use `ShareableMoment.jsx` for the export card.
+
+**Why dramatic.** Today, the week ends without ceremony. This makes Friday
+the most-anticipated screen of the week, and the screen most likely to
+land on a friend's phone.
+
+**Risk.** Low. **Effort.** M. **Dependencies.** None.
+
+---
+
+### Feature 10: Crisis Playbook
+
+*Pitch.* When the market panics — a flash crash, a circuit breaker, a
+geopolitical shock — the trading floor enters "Panic Mode" with a
+structured set of options that turn chaos into a *decision*, not a freeze.
+
+**The problem.** During a crisis (a `GeopoliticalCrisisScreen` event, a
+flash crash, a phased event escalation), the player is presented with the
+news but the trading UI stays normal. New players freeze — they don't
+know whether to hedge, to wait, to sell. Veteran players spam-click. The
+crisis is the *most interesting* moment of any trading day but it's
+under-supported.
+
+**Mechanics.** When a crisis fires, the UI shifts into Crisis Mode: the
+chart background goes red, the news ticker becomes a single dominant
+banner, the trading panel collapses into a *Crisis Playbook* — a vertical
+set of four pre-built options: (a) *Hedge* (auto-builds an inverse
+position sized to half your largest open exposure); (b) *Hold* (an
+explicit "do nothing, ride it out" choice with a note); (c) *Cut* (close
+your most exposed position at market); (d) *Lean In* (add to your
+position at the new price). Each option shows its expected risk-of-ruin
+percentage and the historical hit rate ("Hedging worked in 6 of the last
+10 sanctions shocks"). The player picks one or escapes back to full
+trading. The playbook is persisted to the day's debrief — the player can
+see "in the Q3 panic I picked Hold and it worked."
+
+**UI/UX.** Full-screen takeover with red accent (only red surface in the
+product). Big serif headers. Each option is a large card. A 30-second
+timer ticks down with a soft pulse — the player can pick any time, but
+the timer creates the felt urgency. After the pick, the screen fades
+back to normal trading.
+
+**Real benchmark.** *XCOM 2's* overwatch panic moments. *Hades's*
+death-defiance triggers. *Slay the Spire's* event cards that pause the
+combat. The Crisis Playbook turns the worst moments of the game into the
+most *interesting* moments of the game.
+
+**Files.** New `src/components/CrisisOverlay.jsx` (skeleton exists),
+expand `src/components/CrisisPlaybook.jsx` (skeleton exists). Hook into
+`engine/geopoliticalEvents.js`, `engine/economicSurprises.js`,
+`engine/phasedEvents.js`.
+
+**Why dramatic.** Today the crisis is a notification. With this, the
+crisis is a *moment* — the most felt 30 seconds of the week.
+
+**Risk.** Medium — risk-of-ruin math must be accurate or it teaches the
+wrong lesson. **Effort.** L. **Dependencies.** Feature 8 (historic
+moments often *are* crises and the two systems must compose, not
+conflict).
+
+
+

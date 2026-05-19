@@ -133,10 +133,21 @@ export function detectSocietyMoment(state, prevState) {
     return { template: 'hot_streak', data: { streak } }
   }
 
-  // Contrarian win — most recent closed trade was profitable against cohort
+  // Contrarian win — most recent closed trade was a profitable, multi-day
+  // thesis-driven position. The original gate (`recentTrade.contrarian`)
+  // referenced a field never populated anywhere in the engine, so the
+  // template never fired (architect found this — see META_DEEP_DESIGN §1.18).
+  // Replaced with a heuristic that fires on the same vibe: profitable trades
+  // held ≥3 days with a written thesis — i.e. a conviction trade that paid.
   const recentTrade = (state.closedTrades || []).slice(-1)[0]
   const prevRecent = (prevState.closedTrades || []).slice(-1)[0]
-  if (recentTrade && recentTrade.id !== prevRecent?.id && recentTrade.pnl > 0 && recentTrade.contrarian && !alreadyFired.has(`contrarian_${recentTrade.id}`)) {
+  const isContrarianWin =
+    recentTrade &&
+    recentTrade.id !== prevRecent?.id &&
+    recentTrade.pnl >= 2000 &&
+    (recentTrade.exitDay - (recentTrade.openedDay || 0) >= 3) &&
+    !!(recentTrade.thesis && recentTrade.thesis.length >= 20)
+  if (isContrarianWin && !alreadyFired.has(`contrarian_${recentTrade.id}`)) {
     return {
       template: 'contrarian_win',
       data: {

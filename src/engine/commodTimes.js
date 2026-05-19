@@ -233,6 +233,60 @@ function trendPct(history) {
 }
 
 // Career piece — generated when a major consequence gets flagged.
+// Career bible Feature 21 — The Bloomberg Moment.
+// Once per in-game year, if the player has a notable trade (biggestWin
+// above a threshold), CommodTimes runs a "Profile" piece about them.
+// Caller (engine/store.js STEP_MARKET or DailyLoop EOD) gates by checking
+// state.lastBloombergMomentDay vs state.dayIndex to avoid re-firing.
+//
+// Returns null if no qualifying trade or already fired this year.
+export function bloombergMomentArticle(state) {
+  if (!state) return null
+  const day = state.dayIndex || 0
+  const cal = calendarFor(day)
+  const lastFiredDay = state.lastBloombergMomentDay || 0
+  const daysSince = day - lastFiredDay
+  // Once per ~252 trading days (a year). First-time threshold also 252.
+  if (daysSince < 252) return null
+  const biggestWin = state.personalBests?.biggestWin || 0
+  if (biggestWin < 15000) return null  // need a real win to write about
+  const name = state.name || 'A junior trader'
+  const city = cityNice(state.cityId)
+  // Find the specific trade that hit the biggest-win mark, if logged
+  const bigTrade = (state.closedTrades || [])
+    .filter(t => t.pnl > 0)
+    .reduce((best, t) => (!best || t.pnl > best.pnl ? t : best), null)
+  const commodity = bigTrade?.commodityId || 'a key commodity'
+  const winK = Math.round(biggestWin / 1000)
+  const rankLabel = state.rank ? String(state.rank).replace(/_/g, ' ') : 'trader'
+
+  const headline = winK >= 100
+    ? `Profile: ${name}, the ${rankLabel} who quietly printed $${winK}k on ${commodity}`
+    : `Profile: ${name}, ${city}'s ${rankLabel} catches the desk's eye`
+  const body = `[Profile] ${name}, a ${rankLabel} on the ${city} desk, has emerged in recent quarters as one of the more interesting names on the floor.
+
+The ${commodity.toLowerCase()} trade earlier this year — printing $${winK}k closed — is the move colleagues now reference when asked who is in form. ${bigTrade?.thesis ? `${name}'s written thesis at the time read, in part: "${bigTrade.thesis.slice(0, 120)}..."` : ''}
+
+"Quiet, prepared, and not easily rattled." That was the assessment of one veteran on the same desk, who asked not to be named. "If you'd told me a year ago this name would be here, I might have hedged. Not now."
+
+${name} declined to comment for this article. The desk's MD did the same.`
+
+  return {
+    id: nextId(day),
+    day,
+    dateLabel: cal.label,
+    headline,
+    section: 'Profiles',
+    body,
+    excerpt: `Profile: ${name}, the ${rankLabel} on the ${city} desk who is quietly running form.`,
+    importance: 3,
+    relatedCommodity: bigTrade?.commodityId || null,
+    relatedEventSource: 'bloomberg_moment',
+    byline: 'CommodTimes Profiles',
+    tags: ['career', 'profile', 'bloomberg_moment'],
+  }
+}
+
 export function careerArticle(state, consequence) {
   const day = state.dayIndex
   const cal = calendarFor(day)

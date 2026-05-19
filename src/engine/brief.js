@@ -8,6 +8,7 @@ import { characterByRole, CHARACTERS } from '../data/characters.js'
 import { leaderboard } from './rivals.js'
 import { playerSpecialisation, generateEdgeIntel } from './specialisation.js'
 import { getEra } from '../data/eras.js'
+import { pickLegacyTraderByCommodity, pickLegacyTrader } from './legacyTraders.js'
 
 function trend(history, n = 7) {
   const arr = history.slice(-n)
@@ -322,6 +323,30 @@ export function generateBrief(state) {
   try {
     if (state.seedNote && state.daysPlayed <= 1) {
       lines.unshift(state.seedNote)
+    }
+  } catch {}
+
+  // ---- Career bible Feature 18: Legacy Trader Web ----
+  // Surface a retired/blown-up trader from a prior save on this device
+  // as a named market participant. Once per ~9 days, with relevance
+  // bias: if the player has an open position whose commodity matches a
+  // legacy trader's signature, pull THAT trader. Otherwise random pick.
+  try {
+    if ((state.dayIndex % 9) === 4) {
+      const openPos = (state.positions || []).filter(p => !p.type || p.type === 'normal' || p.type == null)
+      let trader = null
+      for (const p of openPos) {
+        trader = pickLegacyTraderByCommodity(state.name, p.commodityId, state.seed + state.dayIndex)
+        if (trader) break
+      }
+      if (!trader) trader = pickLegacyTrader(state.name, state.seed + state.dayIndex)
+      if (trader) {
+        const sig = trader.signatureCommodity || 'commodities'
+        const note = trader.reason === 'retirement'
+          ? `${trader.name} — the ${sig.toLowerCase()} specialist who retired a few seasons back — is reportedly back in the conversation on the floor today.`
+          : `${trader.name} — last seen blowing up their book on ${sig.toLowerCase()} — has surfaced at a smaller shop. Mentioned in passing in this morning's call.`
+        lines.push(note)
+      }
     }
   } catch {}
 

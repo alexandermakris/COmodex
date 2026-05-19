@@ -414,6 +414,16 @@ function Game({ onExit }) {
     }
   }, [state.daysPlayed, state.rank, state.peakEquity, state.cash, state.personalBests?.biggestWin, state.personalBests?.biggestLoss, state.lastBloombergMomentDay])
 
+  // Career bible Feature 14 — Annual Gala. Fires every 250 trading days
+  // since the last gala. Self-clears via MARK_GALA_SEEN.
+  useEffect(() => {
+    const lastGala = state.lastGalaDay || 0
+    const daysSince = (state.dayIndex || 0) - lastGala
+    if (daysSince >= 250 && !state.pendingGala && (state.daysPlayed || 0) >= 250) {
+      dispatch({ type: 'QUEUE_GALA' })
+    }
+  }, [state.dayIndex])
+
   // Society Page — detect milestone-worthy moments and surface them in CommodTimes.
   const prevStateRef = useRef(null)
   useEffect(() => {

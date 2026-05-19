@@ -135,6 +135,8 @@ import FridayCocktail from './FridayCocktail.jsx'
 import WhereWereYouCard from './WhereWereYouCard.jsx'
 // Career bible Feature 23 — Mental Health Texture (early burnout warning).
 import BurnoutWarning from './BurnoutWarning.jsx'
+// Career bible Feature 14 — Annual Gala year-end ceremony.
+import AnnualGala from './AnnualGala.jsx'
 
 const PHASES = ['weekly', 'brief', 'situation', 'event', 'trading', 'eod']
 
@@ -612,6 +614,10 @@ function DailyLoopInner() {
   // when a scripted moment is queued. Dispatch from App.jsx detects
   // eligibility; this just renders.
   if (state.pendingWhereWereYou) return <WhereWereYouCard />
+
+  // Career bible Feature 14 — Annual Gala year-end ceremony. Self-stamps
+  // lastGalaDay on dismiss so it only fires once per year.
+  if (state.pendingGala) return <AnnualGala />
 
   // Career bible Feature 9 — Friday Cocktail: weekly Spotify-Wrapped-style
   // card. Fires on Friday EOD (calendar.dayOfWeek === 5) after a full week

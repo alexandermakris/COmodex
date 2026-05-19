@@ -144,22 +144,19 @@ export default function GuidedTutorial() {
                       ? `${5 - state.daysPlayed} training day${5 - state.daysPlayed !== 1 ? 's' : ''} remaining`
                       : 'Training complete after today'}
                   </span>
-                  {displayDay < 5 && (
-                    <button
-                      onClick={() => dispatch({ type: 'ADVANCE_TUTORIAL_DAY' })}
-                      className="btn-primary text-micro"
-                    >
-                      Got it
-                    </button>
-                  )}
-                  {displayDay >= 5 && (
-                    <button
-                      onClick={() => dispatch({ type: 'DISMISS_TUTORIAL' })}
-                      className="btn-primary text-micro"
-                    >
-                      Finish training
-                    </button>
-                  )}
+                  {/* "Got it" dismisses the tutorial. Previously it dispatched
+                      ADVANCE_TUTORIAL_DAY, which updated tutorialProgress.day
+                      but didn't change what this component displayed (the
+                      display reads state.daysPlayed). Net effect: the card
+                      stayed on screen, looking broken. Same action for both
+                      day-buckets now — players can re-open by starting a
+                      new career. */}
+                  <button
+                    onClick={() => dispatch({ type: 'DISMISS_TUTORIAL' })}
+                    className="btn-primary text-micro"
+                  >
+                    {displayDay >= 5 ? 'Finish training' : 'Got it — dismiss'}
+                  </button>
                 </div>
               </div>
             </motion.div>

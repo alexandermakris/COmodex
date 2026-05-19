@@ -42,7 +42,7 @@ const NAV_ITEMS = [
 // Primary keys always shown inline (if unlocked); rest go in the overflow dropdown
 const PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'objectives', 'md']
 
-export default function TopBar({ onNav, current }) {
+export default function TopBar({ onNav, current, onExit }) {
   const { state } = useStore()
   const city = CITIES[state.cityId]
   const era = getEra(state.era)
@@ -76,6 +76,19 @@ export default function TopBar({ onNav, current }) {
       className="hidden lg:flex bg-bg-secondary border-b px-4 py-2 flex-wrap items-center gap-4"
       style={era ? { borderBottomColor: era.accent, boxShadow: `inset 0 -2px 0 0 ${era.accent}` } : undefined}
     >
+      {/* Main menu button — leftmost. Surfaces the previously-hidden exit
+          path from the trading desk back to the top-level menu. */}
+      {onExit && (
+        <button
+          onClick={onExit}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-micro text-text-secondary hover:text-[#C8A84B] hover:bg-bg-primary transition-colors group"
+          title="Back to main menu (auto-saved)"
+        >
+          <span className="group-hover:-translate-x-0.5 transition-transform inline-block">←</span>
+          <span className="hidden sm:inline">Menu</span>
+        </button>
+      )}
+
       <div className="flex items-center gap-2">
         <div className="w-3 h-3 rounded-full" style={{ background: city.tint, boxShadow: `0 0 10px ${city.tint}` }} />
         <div>

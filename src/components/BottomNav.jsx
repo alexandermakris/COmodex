@@ -61,7 +61,7 @@ const MORE_SECTIONS = [
 // Keys already shown as primary tabs — excluded from the More sheet
 const PRIMARY_TAB_KEYS = new Set(PRIMARY_TABS.filter(t => t.key !== 'more').map(t => t.key))
 
-export default function BottomNav({ current, onNav }) {
+export default function BottomNav({ current, onNav, onExit }) {
   const [showMore, setShowMore] = useState(false)
   const { state } = useStore()
   const unlocked = getUnlockedFeatures(state)
@@ -109,7 +109,17 @@ export default function BottomNav({ current, onNav }) {
               className="lg:hidden fixed bottom-16 left-0 right-0 z-[95] bg-[#0D1117] border-t border-[#2D3748] rounded-t-2xl p-4 pb-safe"
             >
               <div className="w-10 h-1 bg-[#2D3748] rounded-full mx-auto mb-4" />
-              <div className="text-micro text-[#A0AEC0] uppercase tracking-wider mb-3">More</div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="text-micro text-[#A0AEC0] uppercase tracking-wider">More</div>
+                {onExit && (
+                  <button
+                    onClick={() => { setShowMore(false); onExit() }}
+                    className="text-micro text-[#C8A84B] hover:text-[#E8C56B] transition-colors flex items-center gap-1"
+                  >
+                    <span>←</span> Main menu
+                  </button>
+                )}
+              </div>
               <div className="flex flex-col gap-4">
                 {MORE_SECTIONS.map(section => {
                   const items = section.items

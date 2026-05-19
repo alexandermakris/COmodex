@@ -396,7 +396,7 @@ function Game({ onExit }) {
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col pb-16 lg:pb-0">
       <PWAUpdateBanner />
-      <TopBar onNav={setRoute} current={route} />
+      <TopBar onNav={setRoute} current={route} onExit={handleExit} />
       <Suspense fallback={<LoadingScreen />}>
         {route === 'day' && <DailyLoop />}
         {route === 'markets' && <MarketsPage />}
@@ -443,7 +443,7 @@ function Game({ onExit }) {
         </Suspense>
       )}
       <TradeCloseFlash />
-      <BottomNav current={route} onNav={setRoute} />
+      <BottomNav current={route} onNav={setRoute} onExit={handleExit} />
       {shareableTrade && (
         <Suspense fallback={null}>
           <ShareableMoment

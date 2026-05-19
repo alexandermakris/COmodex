@@ -2200,6 +2200,11 @@ function reducer(state, action) {
       // once per save. Sticky flag set when the player closes it.
       return { ...state, cinematicSeen: true }
 
+    case 'MARK_COCKTAIL_SEEN':
+      // Career bible Feature 9 — the Friday Cocktail records the day shown
+      // so it doesn't refire mid-week if the player re-enters the desk.
+      return { ...state, lastCocktailDay: action.day || state.dayIndex }
+
     case 'SET_TRADER_NAME': {
       // Used by the 90-Second First Trade flow: a player who started
       // the game under a default name ("Trader") can rename themselves

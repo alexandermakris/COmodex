@@ -126,6 +126,8 @@ import SituationFeedbackCard from './SituationFeedbackCard.jsx'
 import StatGainToast from './StatGainToast.jsx'
 import TheCall from './TheCall.jsx'
 import WeeklyReckoning from './WeeklyReckoning.jsx'
+// Career bible Feature 9 — Friday Cocktail weekly Spotify-Wrapped-style card.
+import FridayCocktail from './FridayCocktail.jsx'
 
 const PHASES = ['weekly', 'brief', 'situation', 'event', 'trading', 'eod']
 
@@ -598,6 +600,18 @@ function DailyLoopInner() {
   // exactly once per save (cinematicSeen sticky flag) so a player returning
   // mid-career never sees it again.
   if ((state.daysPlayed || 0) === 0 && !state.cinematicSeen) return <DayOneCinematic />
+
+  // Career bible Feature 9 — Friday Cocktail: weekly Spotify-Wrapped-style
+  // card. Fires on Friday EOD (calendar.dayOfWeek === 5) after a full week
+  // of play, gated by lastCocktailDay so it only fires once per Friday.
+  try {
+    const isFriday = state.calendar?.dayOfWeek === 5
+    const lastSeen = state.lastCocktailDay || 0
+    const hasNotFiredThisFriday = state.dayIndex - lastSeen >= 6
+    if (isFriday && state.eodReady && state.daysPlayed >= 5 && hasNotFiredThisFriday) {
+      return <FridayCocktail onClose={() => { /* state mutated via dispatch in component */ }} />
+    }
+  } catch {}
 
   // F9: Annual review blocks the desk (like promotions)
   if (state.annualReviewPending) return <AnnualReview />

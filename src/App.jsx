@@ -2,6 +2,10 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist, listSlots } from './state/store.jsx'
 import { hasProfile, loadProfile, saveProfile } from './state/playerProfile.js'
 import { pingStreak } from './utils/dailyStreak.js'
+import { installErrorReporter, track } from './utils/analytics.js'
+
+// Meta F20 — wire global error reporter once.
+installErrorReporter()
 import { useAuth } from './state/authContext.jsx'
 import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
@@ -71,6 +75,14 @@ const FirstTimeNameModal = lazy(() => import('./components/FirstTimeNameModal.js
 const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
 // Career bible Feature 3 (toast form) — MD live reactions on trade close.
 const MDLiveToast = lazy(() => import('./components/MDLiveToast.jsx'))
+const DailyRitual = lazy(() => import('./components/DailyRitual.jsx'))
+const TraderProfilePage = lazy(() => import('./components/TraderProfilePage.jsx'))
+const OnboardingArc = lazy(() => import('./components/OnboardingArc.jsx'))
+const EmailPreviews = lazy(() => import('./components/EmailPreviews.jsx'))
+const ComodexWrapped = lazy(() => import('./components/ComodexWrapped.jsx'))
+const WeeklyRecapCard = lazy(() => import('./components/WeeklyRecapCard.jsx'))
+const SocietyDashboard = lazy(() => import('./components/SocietyDashboard.jsx'))
+const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 
 // Minimal loading shell shown while the initial Supabase session resolves.
 // Avoids flashing the auth screen for users who already have a session.
@@ -178,7 +190,7 @@ function AuthedApp() {
   })
   const [view, setView] = useState(() => {
     if (career) return 'game'              // brand-new: straight in
-    if (hasProfile()) return 'menu'
+    if (hasProfile()) return 'daily'       // Meta F6: Daily Ritual is the anchor
     return 'profile-setup'
   })
   const [daysMissed, setDaysMissed] = useState(0)
@@ -272,7 +284,10 @@ function AuthedApp() {
     }
   }
 
-  const exitToMenu = () => { setCareer(null); setView('menu') }
+  const exitToMenu = () => { setCareer(null); setView('daily') }
+
+  // Meta F20 — track view changes for analytics.
+  useEffect(() => { track(`view.${view}`) }, [view])
 
   // Meta-3 daily streak ping. Fires on every mode-entry transition. The
   // helper is idempotent within a calendar day, so calling repeatedly is
@@ -287,6 +302,49 @@ function AuthedApp() {
     }
   }, [view])
 
+  // Meta F6: Daily Ritual is the default first screen. From there the
+  // player can open the full menu, the profile, or play the daily contest.
+  if (view === 'daily') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <DailyRitual
+        profile={profile}
+        onPlayContest={() => setView('online-competitive')}
+        onAllModes={() => setView('menu')}
+        onProfile={() => setView('profile')}
+      />
+      <Suspense fallback={null}><OnboardingArc /></Suspense>
+    </Suspense>
+  )
+  if (view === 'profile') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <TraderProfilePage profile={profile} onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'mail') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <EmailPreviews profile={profile} onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'wrapped') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <ComodexWrapped profile={profile} onClose={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'recap') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <WeeklyRecapCard profile={profile} onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'society') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <SocietyDashboard onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'hall-of-fame') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <HallOfFamePage onExit={() => setView('daily')} />
+    </Suspense>
+  )
   if (view === 'profile-setup') return (
     <Suspense fallback={<LoadingScreen />}>
       <PlayerProfileSetup onComplete={finishProfileSetup} />
@@ -300,6 +358,13 @@ function AuthedApp() {
         onTycoon={() => setView('tycoon')}
         onCareerHub={() => setView('career-hub')}
         onOnlineCompetitive={() => setView('online-competitive')}
+        onDaily={() => setView('daily')}
+        onProfile={() => setView('profile')}
+        onMail={() => setView('mail')}
+        onWrapped={() => setView('wrapped')}
+        onRecap={() => setView('recap')}
+        onSociety={() => setView('society')}
+        onHallOfFame={() => setView('hall-of-fame')}
       />
     </Suspense>
   )

@@ -74,6 +74,11 @@ const MDLiveToast = lazy(() => import('./components/MDLiveToast.jsx'))
 const DailyRitual = lazy(() => import('./components/DailyRitual.jsx'))
 const TraderProfilePage = lazy(() => import('./components/TraderProfilePage.jsx'))
 const OnboardingArc = lazy(() => import('./components/OnboardingArc.jsx'))
+const EmailPreviews = lazy(() => import('./components/EmailPreviews.jsx'))
+const ComodexWrapped = lazy(() => import('./components/ComodexWrapped.jsx'))
+const WeeklyRecapCard = lazy(() => import('./components/WeeklyRecapCard.jsx'))
+const SocietyDashboard = lazy(() => import('./components/SocietyDashboard.jsx'))
+const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 
 // Minimal loading shell shown while the initial Supabase session resolves.
 // Avoids flashing the auth screen for users who already have a session.
@@ -308,6 +313,31 @@ function AuthedApp() {
       <TraderProfilePage profile={profile} onExit={() => setView('daily')} />
     </Suspense>
   )
+  if (view === 'mail') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <EmailPreviews profile={profile} onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'wrapped') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <ComodexWrapped profile={profile} onClose={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'recap') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <WeeklyRecapCard profile={profile} onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'society') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <SocietyDashboard onExit={() => setView('daily')} />
+    </Suspense>
+  )
+  if (view === 'hall-of-fame') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <HallOfFamePage onExit={() => setView('daily')} />
+    </Suspense>
+  )
   if (view === 'profile-setup') return (
     <Suspense fallback={<LoadingScreen />}>
       <PlayerProfileSetup onComplete={finishProfileSetup} />
@@ -321,6 +351,13 @@ function AuthedApp() {
         onTycoon={() => setView('tycoon')}
         onCareerHub={() => setView('career-hub')}
         onOnlineCompetitive={() => setView('online-competitive')}
+        onDaily={() => setView('daily')}
+        onProfile={() => setView('profile')}
+        onMail={() => setView('mail')}
+        onWrapped={() => setView('wrapped')}
+        onRecap={() => setView('recap')}
+        onSociety={() => setView('society')}
+        onHallOfFame={() => setView('hall-of-fame')}
       />
     </Suspense>
   )

@@ -21,6 +21,26 @@ import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../styles/tokens.js'
 
+function SurfaceLink({ onClick, label }) {
+  return (
+    <button
+      onClick={() => { sfx.click(); onClick && onClick() }}
+      className="px-3 py-1.5 rounded-full text-[11px] transition-colors"
+      style={{
+        background: surface.raised,
+        color: gold.warm,
+        border: `1px solid ${gold.edge}`,
+        fontFamily: type_.mono,
+        letterSpacing: '0.06em',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = gold.faint }}
+      onMouseLeave={e => { e.currentTarget.style.background = surface.raised }}
+    >
+      {label}
+    </button>
+  )
+}
+
 function DoorCard({ title, blurb, cta, onClick, accent = false, hue = gold.base, delay = 0 }) {
   return (
     <motion.button
@@ -87,6 +107,13 @@ export default function MainMenu({
   onTycoon,
   onCareerHub,
   onOnlineCompetitive,
+  onProfile,
+  onMail,
+  onWrapped,
+  onRecap,
+  onSociety,
+  onHallOfFame,
+  onDaily,
 }) {
   const { user, signOut } = useAuth()
   const compLifetime = loadLifetimeMeta()
@@ -247,6 +274,19 @@ export default function MainMenu({
           />
         )}
       </div>
+
+      {/* Meta surface links */}
+      {(onProfile || onMail || onWrapped || onRecap || onSociety || onHallOfFame || onDaily) && (
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+          {onDaily && <SurfaceLink onClick={onDaily} label="🌅 Today" />}
+          {onProfile && <SurfaceLink onClick={onProfile} label="👤 Profile" />}
+          {onSociety && <SurfaceLink onClick={onSociety} label="🏛️ Society" />}
+          {onHallOfFame && <SurfaceLink onClick={onHallOfFame} label="🏆 Hall of Fame" />}
+          {onWrapped && <SurfaceLink onClick={onWrapped} label="🎬 Wrapped" />}
+          {onRecap && <SurfaceLink onClick={onRecap} label="📊 Recap card" />}
+          {onMail && <SurfaceLink onClick={onMail} label="✉️ Mail prefs" />}
+        </div>
+      )}
 
       {/* Auth footer */}
       <div

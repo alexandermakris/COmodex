@@ -17,14 +17,34 @@ import JoinLeague from './JoinLeague.jsx'
 import SponsoredCompetitions from './SponsoredCompetitions.jsx'
 import LeagueGameView from './LeagueGameView.jsx'
 import { MOCK_SPONSORED } from './mockData.js'
-import { listMyLeagues } from './leagueApi.js'
+import { listMyLeagues, listSponsored } from './leagueApi.js'
 import { useAuth } from '../../state/authContext.jsx'
+
+// Map a sponsored_templates row into the shape <SponsoredCompetitions/>
+// expects (matching MOCK_SPONSORED). Phase 6-6 — templates carry the
+// scenario config + sponsor block; the UI flattens that here.
+function templateToCard(row) {
+  const c = row.config || {}
+  return {
+    id: row.id,
+    name: c.name,
+    sponsor: row.sponsor,
+    blurb: c.blurb,
+    prize: c.prize,
+    format: c.format,
+    duration_days: c.duration_days,
+    starts_in_days: 0,
+    members_joined: 0,
+    cap: c.cap || 200,
+  }
+}
 
 export default function OnlineCompetitiveMode({ onExit }) {
   const { user } = useAuth()
   const [phase, setPhase] = useState('landing')
   const [activeLeagueId, setActiveLeagueId] = useState(null)
   const [yourLeagues, setYourLeagues] = useState([])
+  const [sponsored, setSponsored] = useState(MOCK_SPONSORED)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
 
@@ -52,6 +72,17 @@ export default function OnlineCompetitiveMode({ onExit }) {
   useEffect(() => {
     if (phase === 'landing') refreshLeagues()
   }, [phase, refreshLeagues])
+
+  // Featured competitions: try DB first, fall back to mocks if the table
+  // is empty (pre-migration) or the query errors. One-shot per session.
+  useEffect(() => {
+    let cancelled = false
+    listSponsored().then(rows => {
+      if (cancelled || !rows || rows.length === 0) return
+      setSponsored(rows.map(templateToCard))
+    })
+    return () => { cancelled = true }
+  }, [])
 
   function handleLeagueCreated(league) {
     // Optimistic add — the next refresh confirms it from the DB.
@@ -94,7 +125,7 @@ export default function OnlineCompetitiveMode({ onExit }) {
   if (phase === 'sponsored') {
     return (
       <SponsoredCompetitions
-        sponsored={MOCK_SPONSORED}
+        sponsored={sponsored}
         onCancel={() => setPhase('landing')}
         onJoin={handleLeagueJoined}
       />
@@ -103,7 +134,7 @@ export default function OnlineCompetitiveMode({ onExit }) {
   return (
     <LeaguesLanding
       yourLeagues={yourLeagues}
-      sponsored={MOCK_SPONSORED}
+      sponsored={sponsored}
       loading={loading}
       loadError={loadError}
       onRetry={refreshLeagues}

@@ -467,19 +467,19 @@ export default function LeaguesLanding({
                   fontWeight: 500,
                 }}
               >
-                Sponsored competitions
+                Featured competitions
               </h2>
               <span
                 className="px-2 py-0.5 rounded-full text-[10px] font-medium"
                 style={{
-                  color: '#F97316',
-                  background: 'rgba(249,115,22,0.10)',
-                  border: '1px solid rgba(249,115,22,0.3)',
+                  color: gold.warm,
+                  background: gold.faint,
+                  border: `1px solid ${gold.edge}`,
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
                 }}
               >
-                Real prizes
+                Society-curated
               </span>
             </div>
             <button

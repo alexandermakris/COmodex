@@ -8,12 +8,13 @@
 // (formerly inside CareerHub) + Competitions (formerly its own top-level
 // mode). See docs/ONLINE_COMPETITIVE_SPEC.md.
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import CharacterAvatar from './shared/CharacterAvatar.jsx'
 import TraderTierBadge from './shared/TraderTierBadge.jsx'
 import { useAuth } from '../state/authContext.jsx'
 import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
+import { getStreak } from '../utils/dailyStreak.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../styles/tokens.js'
@@ -88,6 +89,10 @@ export default function MainMenu({
   const { user, signOut } = useAuth()
   const compLifetime = loadLifetimeMeta()
   const badgeCount = unlockedBadgeIds(compLifetime).length
+  // Re-read on mount — App.jsx pings on this view, so by the time we
+  // render the streak has already been advanced for the day.
+  const [streak, setStreak] = useState(() => getStreak())
+  useEffect(() => { setStreak(getStreak()) }, [])
 
   return (
     <div className={cls.page + ' flex flex-col items-center px-5 sm:px-8 py-10'}>
@@ -166,6 +171,29 @@ export default function MainMenu({
             </div>
           </div>
           <div className="ml-1"><TraderTierBadge size="md" showProgress={true} /></div>
+          {streak.current > 0 && (
+            <div
+              className="ml-1 flex items-center gap-1 px-2.5 py-1 rounded-full"
+              style={{
+                background: surface.deep,
+                border: `1px solid ${gold.edge}`,
+              }}
+              title={`Daily streak${streak.longest > streak.current ? ` · longest ${streak.longest}` : ''}`}
+            >
+              <span style={{ fontSize: 12 }}>🔥</span>
+              <span
+                className="tabular-nums"
+                style={{
+                  color: gold.warm,
+                  fontFamily: type_.mono,
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                {streak.current}
+              </span>
+            </div>
+          )}
           <div
             className="ml-2 text-[11px] transition-colors"
             style={{ color: ink.faint }}

@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist, listSlots } from './state/store.jsx'
 import { hasProfile, loadProfile, saveProfile } from './state/playerProfile.js'
+import { pingStreak } from './utils/dailyStreak.js'
 import { useAuth } from './state/authContext.jsx'
 import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
@@ -272,6 +273,15 @@ function AuthedApp() {
   }
 
   const exitToMenu = () => { setCareer(null); setView('menu') }
+
+  // Meta-3 daily streak ping. Fires on every mode-entry transition. The
+  // helper is idempotent within a calendar day, so calling repeatedly is
+  // safe — it only advances on the first call of a new local day.
+  useEffect(() => {
+    if (view === 'menu' || view === 'game' || view === 'tycoon' || view === 'online-competitive') {
+      pingStreak()
+    }
+  }, [view])
 
   if (view === 'profile-setup') return (
     <Suspense fallback={<LoadingScreen />}>

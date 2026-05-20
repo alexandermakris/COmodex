@@ -1,0 +1,3350 @@
+{
+  "marketMeta": {
+    "seed": 1729,
+    "daysGenerated": 365,
+    "daysPlayed": 60,
+    "startCash": 50000,
+    "pool": [
+      "CRUDE",
+      "BRENT",
+      "GOLD",
+      "SILVER",
+      "COPPER",
+      "NATGAS",
+      "WHEAT",
+      "CORN",
+      "SOYBEAN",
+      "COCOA",
+      "COFFEE",
+      "SUGAR"
+    ],
+    "windowPrices": {
+      "CRUDE": {
+        "start": 77.4814,
+        "end": 80.8383,
+        "ret": 4.33
+      },
+      "BRENT": {
+        "start": 96.7025,
+        "end": 83.4168,
+        "ret": -13.74
+      },
+      "GOLD": {
+        "start": 1919.1019,
+        "end": 2061.9828,
+        "ret": 7.45
+      },
+      "SILVER": {
+        "start": 23.6023,
+        "end": 25.2802,
+        "ret": 7.11
+      },
+      "COPPER": {
+        "start": 8387.5975,
+        "end": 9316.8829,
+        "ret": 11.08
+      },
+      "NATGAS": {
+        "start": 3.0284,
+        "end": 3.7296,
+        "ret": 23.15
+      },
+      "WHEAT": {
+        "start": 545.0103,
+        "end": 434.9674,
+        "ret": -20.19
+      },
+      "CORN": {
+        "start": 378.0955,
+        "end": 240.4783,
+        "ret": -36.4
+      },
+      "SOYBEAN": {
+        "start": 1369.2461,
+        "end": 1208.5964,
+        "ret": -11.73
+      },
+      "COCOA": {
+        "start": 2456.6823,
+        "end": 2154.7685,
+        "ret": -12.29
+      },
+      "COFFEE": {
+        "start": 135.437,
+        "end": 78.7664,
+        "ret": -41.84
+      },
+      "SUGAR": {
+        "start": 0.1931,
+        "end": 0.1283,
+        "ret": -33.56
+      }
+    },
+    "eventMarkersInWindow": []
+  },
+  "results": [
+    {
+      "botId": "aggro",
+      "botName": "Aggressive Annie",
+      "colour": "#FC8181",
+      "finalEquity": 52156.99,
+      "pnl": 2156.99,
+      "pnlPct": 4.31,
+      "tradeCount": 6,
+      "winCount": 3,
+      "lossCount": 3,
+      "bestTrade": {
+        "id": "t1",
+        "commodityId": "COCOA",
+        "direction": "short",
+        "entryPrice": 2456.6823,
+        "exitPrice": 2283.9829,
+        "openedDay": 0,
+        "closedDay": 4,
+        "holdDays": 4,
+        "notional": 47500,
+        "return": 0.0703,
+        "pnl": 3315.4
+      },
+      "worstTrade": {
+        "id": "t5",
+        "commodityId": "NATGAS",
+        "direction": "long",
+        "entryPrice": 4.2886,
+        "exitPrice": 3.8967,
+        "openedDay": 43,
+        "closedDay": 55,
+        "holdDays": 12,
+        "notional": 55359.75,
+        "return": -0.0914,
+        "pnl": -5086.55
+      },
+      "avgHold": 9,
+      "maxDrawdownPct": -10.45,
+      "dayLog": [
+        {
+          "day": 0,
+          "cash": 2476.25,
+          "equity": 49976.25,
+          "openPositions": 1
+        },
+        {
+          "day": 1,
+          "cash": 2476.25,
+          "equity": 50258.87,
+          "openPositions": 1
+        },
+        {
+          "day": 2,
+          "cash": 2476.25,
+          "equity": 50880.28,
+          "openPositions": 1
+        },
+        {
+          "day": 3,
+          "cash": 2476.25,
+          "equity": 52274.75,
+          "openPositions": 1
+        },
+        {
+          "day": 4,
+          "cash": 53291.65,
+          "equity": 53291.65,
+          "openPositions": 0
+        },
+        {
+          "day": 5,
+          "cash": 2639.27,
+          "equity": 53266.33,
+          "openPositions": 1
+        },
+        {
+          "day": 6,
+          "cash": 2639.27,
+          "equity": 53258.72,
+          "openPositions": 1
+        },
+        {
+          "day": 7,
+          "cash": 2639.27,
+          "equity": 54616.91,
+          "openPositions": 1
+        },
+        {
+          "day": 8,
+          "cash": 2639.27,
+          "equity": 53945.16,
+          "openPositions": 1
+        },
+        {
+          "day": 9,
+          "cash": 2639.27,
+          "equity": 53574.15,
+          "openPositions": 1
+        },
+        {
+          "day": 10,
+          "cash": 2639.27,
+          "equity": 54097.56,
+          "openPositions": 1
+        },
+        {
+          "day": 11,
+          "cash": 55844.3,
+          "equity": 55844.3,
+          "openPositions": 0
+        },
+        {
+          "day": 12,
+          "cash": 2765.69,
+          "equity": 55817.78,
+          "openPositions": 1
+        },
+        {
+          "day": 13,
+          "cash": 2765.69,
+          "equity": 56144.68,
+          "openPositions": 1
+        },
+        {
+          "day": 14,
+          "cash": 2765.69,
+          "equity": 56166.26,
+          "openPositions": 1
+        },
+        {
+          "day": 15,
+          "cash": 2765.69,
+          "equity": 57073.61,
+          "openPositions": 1
+        },
+        {
+          "day": 16,
+          "cash": 2765.69,
+          "equity": 57307.73,
+          "openPositions": 1
+        },
+        {
+          "day": 17,
+          "cash": 2765.69,
+          "equity": 57086.56,
+          "openPositions": 1
+        },
+        {
+          "day": 18,
+          "cash": 2765.69,
+          "equity": 56872.94,
+          "openPositions": 1
+        },
+        {
+          "day": 19,
+          "cash": 2765.69,
+          "equity": 56166.05,
+          "openPositions": 1
+        },
+        {
+          "day": 20,
+          "cash": 2765.69,
+          "equity": 55673.85,
+          "openPositions": 1
+        },
+        {
+          "day": 21,
+          "cash": 2765.69,
+          "equity": 56278.47,
+          "openPositions": 1
+        },
+        {
+          "day": 22,
+          "cash": 2765.69,
+          "equity": 55789.08,
+          "openPositions": 1
+        },
+        {
+          "day": 23,
+          "cash": 2765.69,
+          "equity": 55015.94,
+          "openPositions": 1
+        },
+        {
+          "day": 24,
+          "cash": 2765.69,
+          "equity": 54840.08,
+          "openPositions": 1
+        },
+        {
+          "day": 25,
+          "cash": 2765.69,
+          "equity": 54831.45,
+          "openPositions": 1
+        },
+        {
+          "day": 26,
+          "cash": 2765.69,
+          "equity": 54524.18,
+          "openPositions": 1
+        },
+        {
+          "day": 27,
+          "cash": 2765.69,
+          "equity": 53640.78,
+          "openPositions": 1
+        },
+        {
+          "day": 28,
+          "cash": 2765.69,
+          "equity": 53799.17,
+          "openPositions": 1
+        },
+        {
+          "day": 29,
+          "cash": 2765.69,
+          "equity": 54115.71,
+          "openPositions": 1
+        },
+        {
+          "day": 30,
+          "cash": 2765.69,
+          "equity": 54627.76,
+          "openPositions": 1
+        },
+        {
+          "day": 31,
+          "cash": 2765.69,
+          "equity": 55242.08,
+          "openPositions": 1
+        },
+        {
+          "day": 32,
+          "cash": 55615.61,
+          "equity": 55615.61,
+          "openPositions": 0
+        },
+        {
+          "day": 33,
+          "cash": 2754.36,
+          "equity": 55589.19,
+          "openPositions": 1
+        },
+        {
+          "day": 34,
+          "cash": 2754.36,
+          "equity": 55767.64,
+          "openPositions": 1
+        },
+        {
+          "day": 35,
+          "cash": 2754.36,
+          "equity": 54241.03,
+          "openPositions": 1
+        },
+        {
+          "day": 36,
+          "cash": 2754.36,
+          "equity": 53958.37,
+          "openPositions": 1
+        },
+        {
+          "day": 37,
+          "cash": 2754.36,
+          "equity": 53072.63,
+          "openPositions": 1
+        },
+        {
+          "day": 38,
+          "cash": 2754.36,
+          "equity": 53627.52,
+          "openPositions": 1
+        },
+        {
+          "day": 39,
+          "cash": 2754.36,
+          "equity": 53989.64,
+          "openPositions": 1
+        },
+        {
+          "day": 40,
+          "cash": 2754.36,
+          "equity": 55008.24,
+          "openPositions": 1
+        },
+        {
+          "day": 41,
+          "cash": 2754.36,
+          "equity": 57372.41,
+          "openPositions": 1
+        },
+        {
+          "day": 42,
+          "cash": 58273.42,
+          "equity": 58273.42,
+          "openPositions": 0
+        },
+        {
+          "day": 43,
+          "cash": 2885.99,
+          "equity": 58245.74,
+          "openPositions": 1
+        },
+        {
+          "day": 44,
+          "cash": 2885.99,
+          "equity": 57401.52,
+          "openPositions": 1
+        },
+        {
+          "day": 45,
+          "cash": 2885.99,
+          "equity": 56718.66,
+          "openPositions": 1
+        },
+        {
+          "day": 46,
+          "cash": 2885.99,
+          "equity": 56523.74,
+          "openPositions": 1
+        },
+        {
+          "day": 47,
+          "cash": 2885.99,
+          "equity": 55380.04,
+          "openPositions": 1
+        },
+        {
+          "day": 48,
+          "cash": 2885.99,
+          "equity": 56371.41,
+          "openPositions": 1
+        },
+        {
+          "day": 49,
+          "cash": 2885.99,
+          "equity": 57396.36,
+          "openPositions": 1
+        },
+        {
+          "day": 50,
+          "cash": 2885.99,
+          "equity": 55827.96,
+          "openPositions": 1
+        },
+        {
+          "day": 51,
+          "cash": 2885.99,
+          "equity": 55407.14,
+          "openPositions": 1
+        },
+        {
+          "day": 52,
+          "cash": 2885.99,
+          "equity": 54365.42,
+          "openPositions": 1
+        },
+        {
+          "day": 53,
+          "cash": 2885.99,
+          "equity": 54664.9,
+          "openPositions": 1
+        },
+        {
+          "day": 54,
+          "cash": 2885.99,
+          "equity": 54818.51,
+          "openPositions": 1
+        },
+        {
+          "day": 55,
+          "cash": 53159.19,
+          "equity": 53159.19,
+          "openPositions": 0
+        },
+        {
+          "day": 56,
+          "cash": 2632.71,
+          "equity": 53133.94,
+          "openPositions": 1
+        },
+        {
+          "day": 57,
+          "cash": 2632.71,
+          "equity": 53029.09,
+          "openPositions": 1
+        },
+        {
+          "day": 58,
+          "cash": 2632.71,
+          "equity": 52999.7,
+          "openPositions": 1
+        },
+        {
+          "day": 59,
+          "cash": 2632.71,
+          "equity": 52182.24,
+          "openPositions": 1
+        }
+      ],
+      "trades": [
+        {
+          "id": "t1",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2456.6823,
+          "exitPrice": 2283.9829,
+          "openedDay": 0,
+          "closedDay": 4,
+          "holdDays": 4,
+          "notional": 47500,
+          "return": 0.0703,
+          "pnl": 3315.4
+        },
+        {
+          "id": "t2",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2227.4887,
+          "exitPrice": 2112.9494,
+          "openedDay": 5,
+          "closedDay": 11,
+          "holdDays": 6,
+          "notional": 50627.06,
+          "return": 0.0514,
+          "pnl": 2577.97
+        },
+        {
+          "id": "t3",
+          "commodityId": "SILVER",
+          "direction": "long",
+          "entryPrice": 24.5863,
+          "exitPrice": 24.5049,
+          "openedDay": 12,
+          "closedDay": 32,
+          "holdDays": 20,
+          "notional": 53052.09,
+          "return": -0.0033,
+          "pnl": -202.17
+        },
+        {
+          "id": "t4",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 4.0562,
+          "exitPrice": 4.2643,
+          "openedDay": 33,
+          "closedDay": 42,
+          "holdDays": 9,
+          "notional": 52834.83,
+          "return": 0.0513,
+          "pnl": 2684.23
+        },
+        {
+          "id": "t5",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 4.2886,
+          "exitPrice": 3.8967,
+          "openedDay": 43,
+          "closedDay": 55,
+          "holdDays": 12,
+          "notional": 55359.75,
+          "return": -0.0914,
+          "pnl": -5086.55
+        },
+        {
+          "id": "t6",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 77.3095,
+          "exitPrice": 78.7664,
+          "openedDay": 56,
+          "closedDay": 59,
+          "holdDays": 3,
+          "notional": 50501.23,
+          "return": -0.0188,
+          "pnl": -976.95
+        }
+      ]
+    },
+    {
+      "botId": "conserv",
+      "botName": "Conservative Carl",
+      "colour": "#63B3ED",
+      "finalEquity": 54023.04,
+      "pnl": 4023.04,
+      "pnlPct": 8.05,
+      "tradeCount": 19,
+      "winCount": 14,
+      "lossCount": 5,
+      "bestTrade": {
+        "id": "t13",
+        "commodityId": "SUGAR",
+        "direction": "short",
+        "entryPrice": 0.1414,
+        "exitPrice": 0.1338,
+        "openedDay": 39,
+        "closedDay": 43,
+        "holdDays": 4,
+        "notional": 13043.22,
+        "return": 0.0537,
+        "pnl": 694.53
+      },
+      "worstTrade": {
+        "id": "t4",
+        "commodityId": "NATGAS",
+        "direction": "long",
+        "entryPrice": 3.5957,
+        "exitPrice": 3.4152,
+        "openedDay": 9,
+        "closedDay": 14,
+        "holdDays": 5,
+        "notional": 10417.04,
+        "return": -0.0502,
+        "pnl": -528.13
+      },
+      "avgHold": 4.3,
+      "maxDrawdownPct": -1.61,
+      "dayLog": [
+        {
+          "day": 0,
+          "cash": 37493.75,
+          "equity": 49993.75,
+          "openPositions": 1
+        },
+        {
+          "day": 1,
+          "cash": 37493.75,
+          "equity": 50068.12,
+          "openPositions": 1
+        },
+        {
+          "day": 2,
+          "cash": 37493.75,
+          "equity": 50231.65,
+          "openPositions": 1
+        },
+        {
+          "day": 3,
+          "cash": 37937.95,
+          "equity": 50586.05,
+          "openPositions": 1
+        },
+        {
+          "day": 4,
+          "cash": 37937.95,
+          "equity": 50454.17,
+          "openPositions": 1
+        },
+        {
+          "day": 5,
+          "cash": 37937.95,
+          "equity": 50693.47,
+          "openPositions": 1
+        },
+        {
+          "day": 6,
+          "cash": 28448.72,
+          "equity": 50886.39,
+          "openPositions": 2
+        },
+        {
+          "day": 7,
+          "cash": 41668.18,
+          "equity": 51407.07,
+          "openPositions": 1
+        },
+        {
+          "day": 8,
+          "cash": 41668.18,
+          "equity": 51281.24,
+          "openPositions": 1
+        },
+        {
+          "day": 9,
+          "cash": 31245.92,
+          "equity": 51206.54,
+          "openPositions": 2
+        },
+        {
+          "day": 10,
+          "cash": 31245.92,
+          "equity": 51363.97,
+          "openPositions": 2
+        },
+        {
+          "day": 11,
+          "cash": 41214.72,
+          "equity": 51570.64,
+          "openPositions": 1
+        },
+        {
+          "day": 12,
+          "cash": 30905.89,
+          "equity": 51528.4,
+          "openPositions": 2
+        },
+        {
+          "day": 13,
+          "cash": 30905.89,
+          "equity": 51578.06,
+          "openPositions": 2
+        },
+        {
+          "day": 14,
+          "cash": 40794.8,
+          "equity": 51327.81,
+          "openPositions": 1
+        },
+        {
+          "day": 15,
+          "cash": 30591,
+          "equity": 51300.25,
+          "openPositions": 2
+        },
+        {
+          "day": 16,
+          "cash": 30591,
+          "equity": 51376.26,
+          "openPositions": 2
+        },
+        {
+          "day": 17,
+          "cash": 30591,
+          "equity": 51231.65,
+          "openPositions": 2
+        },
+        {
+          "day": 18,
+          "cash": 30830.55,
+          "equity": 51065,
+          "openPositions": 2
+        },
+        {
+          "day": 19,
+          "cash": 40608.04,
+          "equity": 50747.01,
+          "openPositions": 1
+        },
+        {
+          "day": 20,
+          "cash": 40608.04,
+          "equity": 50793.59,
+          "openPositions": 1
+        },
+        {
+          "day": 21,
+          "cash": 30450.95,
+          "equity": 50867.5,
+          "openPositions": 2
+        },
+        {
+          "day": 22,
+          "cash": 30450.95,
+          "equity": 50934.69,
+          "openPositions": 2
+        },
+        {
+          "day": 23,
+          "cash": 41064.42,
+          "equity": 51274.22,
+          "openPositions": 1
+        },
+        {
+          "day": 24,
+          "cash": 30793.18,
+          "equity": 51335.52,
+          "openPositions": 2
+        },
+        {
+          "day": 25,
+          "cash": 30793.18,
+          "equity": 51624.72,
+          "openPositions": 2
+        },
+        {
+          "day": 26,
+          "cash": 30793.18,
+          "equity": 51430.12,
+          "openPositions": 2
+        },
+        {
+          "day": 27,
+          "cash": 31039.63,
+          "equity": 51782.66,
+          "openPositions": 2
+        },
+        {
+          "day": 28,
+          "cash": 41635.3,
+          "equity": 51915.82,
+          "openPositions": 1
+        },
+        {
+          "day": 29,
+          "cash": 41635.3,
+          "equity": 52248.96,
+          "openPositions": 1
+        },
+        {
+          "day": 30,
+          "cash": 31221.27,
+          "equity": 52214.05,
+          "openPositions": 2
+        },
+        {
+          "day": 31,
+          "cash": 41929.57,
+          "equity": 52488.53,
+          "openPositions": 1
+        },
+        {
+          "day": 32,
+          "cash": 41929.57,
+          "equity": 52567.22,
+          "openPositions": 1
+        },
+        {
+          "day": 33,
+          "cash": 31441.94,
+          "equity": 52599.55,
+          "openPositions": 2
+        },
+        {
+          "day": 34,
+          "cash": 31441.94,
+          "equity": 52578.66,
+          "openPositions": 2
+        },
+        {
+          "day": 35,
+          "cash": 31441.94,
+          "equity": 52192.25,
+          "openPositions": 2
+        },
+        {
+          "day": 36,
+          "cash": 31441.94,
+          "equity": 52238.97,
+          "openPositions": 2
+        },
+        {
+          "day": 37,
+          "cash": 41419.81,
+          "equity": 52043.2,
+          "openPositions": 1
+        },
+        {
+          "day": 38,
+          "cash": 52172.9,
+          "equity": 52172.9,
+          "openPositions": 0
+        },
+        {
+          "day": 39,
+          "cash": 39123.15,
+          "equity": 52166.38,
+          "openPositions": 1
+        },
+        {
+          "day": 40,
+          "cash": 39123.15,
+          "equity": 52083.36,
+          "openPositions": 1
+        },
+        {
+          "day": 41,
+          "cash": 39123.15,
+          "equity": 52341.64,
+          "openPositions": 1
+        },
+        {
+          "day": 42,
+          "cash": 29337.47,
+          "equity": 52382.87,
+          "openPositions": 2
+        },
+        {
+          "day": 43,
+          "cash": 43075.23,
+          "equity": 52982.6,
+          "openPositions": 1
+        },
+        {
+          "day": 44,
+          "cash": 53150.4,
+          "equity": 53150.4,
+          "openPositions": 0
+        },
+        {
+          "day": 45,
+          "cash": 39856.15,
+          "equity": 53143.75,
+          "openPositions": 1
+        },
+        {
+          "day": 46,
+          "cash": 39856.15,
+          "equity": 52870.4,
+          "openPositions": 1
+        },
+        {
+          "day": 47,
+          "cash": 39856.15,
+          "equity": 52986.14,
+          "openPositions": 1
+        },
+        {
+          "day": 48,
+          "cash": 29887.13,
+          "equity": 53426.83,
+          "openPositions": 2
+        },
+        {
+          "day": 49,
+          "cash": 43673.05,
+          "equity": 53785.51,
+          "openPositions": 1
+        },
+        {
+          "day": 50,
+          "cash": 53971.04,
+          "equity": 53971.04,
+          "openPositions": 0
+        },
+        {
+          "day": 51,
+          "cash": 40471.53,
+          "equity": 53964.29,
+          "openPositions": 1
+        },
+        {
+          "day": 52,
+          "cash": 40471.53,
+          "equity": 54119.88,
+          "openPositions": 1
+        },
+        {
+          "day": 53,
+          "cash": 40471.53,
+          "equity": 54284.41,
+          "openPositions": 1
+        },
+        {
+          "day": 54,
+          "cash": 30348.59,
+          "equity": 54345.26,
+          "openPositions": 2
+        },
+        {
+          "day": 55,
+          "cash": 44421.57,
+          "equity": 54491.14,
+          "openPositions": 1
+        },
+        {
+          "day": 56,
+          "cash": 44421.57,
+          "equity": 54548.01,
+          "openPositions": 1
+        },
+        {
+          "day": 57,
+          "cash": 33310.62,
+          "equity": 54485.52,
+          "openPositions": 2
+        },
+        {
+          "day": 58,
+          "cash": 33310.62,
+          "equity": 54332.02,
+          "openPositions": 2
+        },
+        {
+          "day": 59,
+          "cash": 33310.62,
+          "equity": 54033.65,
+          "openPositions": 2
+        }
+      ],
+      "trades": [
+        {
+          "id": "t1",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2456.6823,
+          "exitPrice": 2337.8045,
+          "openedDay": 0,
+          "closedDay": 3,
+          "holdDays": 3,
+          "notional": 12500,
+          "return": 0.0484,
+          "pnl": 598.62
+        },
+        {
+          "id": "t2",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 376.893,
+          "exitPrice": 359.6789,
+          "openedDay": 3,
+          "closedDay": 7,
+          "holdDays": 4,
+          "notional": 12648.09,
+          "return": 0.0457,
+          "pnl": 571.36
+        },
+        {
+          "id": "t3",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2227.8235,
+          "exitPrice": 2112.9494,
+          "openedDay": 6,
+          "closedDay": 11,
+          "holdDays": 5,
+          "notional": 9484.49,
+          "return": 0.0516,
+          "pnl": 484.31
+        },
+        {
+          "id": "t4",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 3.5957,
+          "exitPrice": 3.4152,
+          "openedDay": 9,
+          "closedDay": 14,
+          "holdDays": 5,
+          "notional": 10417.04,
+          "return": -0.0502,
+          "pnl": -528.13
+        },
+        {
+          "id": "t6",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 334.7321,
+          "exitPrice": 323.9127,
+          "openedDay": 15,
+          "closedDay": 18,
+          "holdDays": 3,
+          "notional": 10198.7,
+          "return": 0.0323,
+          "pnl": 324.55
+        },
+        {
+          "id": "t5",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2105.5018,
+          "exitPrice": 2211.9729,
+          "openedDay": 12,
+          "closedDay": 19,
+          "holdDays": 7,
+          "notional": 10303.68,
+          "return": -0.0506,
+          "pnl": -526.19
+        },
+        {
+          "id": "t8",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 319.2574,
+          "exitPrice": 304.5861,
+          "openedDay": 21,
+          "closedDay": 23,
+          "holdDays": 2,
+          "notional": 10152.01,
+          "return": 0.046,
+          "pnl": 461.45
+        },
+        {
+          "id": "t7",
+          "commodityId": "COPPER",
+          "direction": "long",
+          "entryPrice": 9078.501,
+          "exitPrice": 9366.8477,
+          "openedDay": 18,
+          "closedDay": 27,
+          "holdDays": 9,
+          "notional": 10278.56,
+          "return": 0.0318,
+          "pnl": 321.32
+        },
+        {
+          "id": "t9",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 300.329,
+          "exitPrice": 290.5375,
+          "openedDay": 24,
+          "closedDay": 28,
+          "holdDays": 4,
+          "notional": 10266.1,
+          "return": 0.0326,
+          "pnl": 329.57
+        },
+        {
+          "id": "t10",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 109.1385,
+          "exitPrice": 105.2868,
+          "openedDay": 27,
+          "closedDay": 31,
+          "holdDays": 4,
+          "notional": 10348.27,
+          "return": 0.0353,
+          "pnl": 360.04
+        },
+        {
+          "id": "t12",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 4.0562,
+          "exitPrice": 3.863,
+          "openedDay": 33,
+          "closedDay": 37,
+          "holdDays": 4,
+          "notional": 10482.39,
+          "return": -0.0476,
+          "pnl": -504.53
+        },
+        {
+          "id": "t11",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 282.7115,
+          "exitPrice": 273.2196,
+          "openedDay": 30,
+          "closedDay": 38,
+          "holdDays": 8,
+          "notional": 10408.82,
+          "return": 0.0336,
+          "pnl": 344.27
+        },
+        {
+          "id": "t13",
+          "commodityId": "SUGAR",
+          "direction": "short",
+          "entryPrice": 0.1414,
+          "exitPrice": 0.1338,
+          "openedDay": 39,
+          "closedDay": 43,
+          "holdDays": 4,
+          "notional": 13043.22,
+          "return": 0.0537,
+          "pnl": 694.53
+        },
+        {
+          "id": "t14",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 90.4823,
+          "exitPrice": 87.7137,
+          "openedDay": 42,
+          "closedDay": 44,
+          "holdDays": 2,
+          "notional": 9780.79,
+          "return": 0.0306,
+          "pnl": 294.38
+        },
+        {
+          "id": "t15",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 84.8529,
+          "exitPrice": 81.6283,
+          "openedDay": 45,
+          "closedDay": 49,
+          "holdDays": 4,
+          "notional": 13287.6,
+          "return": 0.038,
+          "pnl": 498.31
+        },
+        {
+          "id": "t16",
+          "commodityId": "WHEAT",
+          "direction": "short",
+          "entryPrice": 446.4609,
+          "exitPrice": 431.2742,
+          "openedDay": 48,
+          "closedDay": 50,
+          "holdDays": 2,
+          "notional": 9964.04,
+          "return": 0.034,
+          "pnl": 333.95
+        },
+        {
+          "id": "t17",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 80.0674,
+          "exitPrice": 76.5843,
+          "openedDay": 51,
+          "closedDay": 55,
+          "holdDays": 4,
+          "notional": 13492.76,
+          "return": 0.0435,
+          "pnl": 580.22
+        },
+        {
+          "id": "t18",
+          "commodityId": "WHEAT",
+          "direction": "short",
+          "entryPrice": 421.8585,
+          "exitPrice": 434.9674,
+          "openedDay": 54,
+          "closedDay": 59,
+          "holdDays": 5,
+          "notional": 10117.88,
+          "return": -0.0311,
+          "pnl": -319.46
+        },
+        {
+          "id": "t19",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 77.47,
+          "exitPrice": 78.7664,
+          "openedDay": 57,
+          "closedDay": 59,
+          "holdDays": 2,
+          "notional": 11105.39,
+          "return": -0.0167,
+          "pnl": -191.39
+        }
+      ]
+    },
+    {
+      "botId": "contra",
+      "botName": "Contrarian Coco",
+      "colour": "#9F7AEA",
+      "finalEquity": 36114.86,
+      "pnl": -13885.14,
+      "pnlPct": -27.77,
+      "tradeCount": 22,
+      "winCount": 3,
+      "lossCount": 19,
+      "bestTrade": {
+        "id": "t5",
+        "commodityId": "NATGAS",
+        "direction": "short",
+        "entryPrice": 3.4947,
+        "exitPrice": 3.3224,
+        "openedDay": 8,
+        "closedDay": 16,
+        "holdDays": 8,
+        "notional": 12795.03,
+        "return": 0.0493,
+        "pnl": 624.44
+      },
+      "worstTrade": {
+        "id": "t11",
+        "commodityId": "NATGAS",
+        "direction": "short",
+        "entryPrice": 3.5829,
+        "exitPrice": 3.967,
+        "openedDay": 26,
+        "closedDay": 31,
+        "holdDays": 5,
+        "notional": 16461.95,
+        "return": -0.1072,
+        "pnl": -1773.01
+      },
+      "avgHold": 6.9,
+      "maxDrawdownPct": -27.77,
+      "dayLog": [
+        {
+          "day": 0,
+          "cash": 24987.5,
+          "equity": 49987.5,
+          "openPositions": 1
+        },
+        {
+          "day": 1,
+          "cash": 24987.5,
+          "equity": 49838.75,
+          "openPositions": 1
+        },
+        {
+          "day": 2,
+          "cash": 12487.5,
+          "equity": 49505.45,
+          "openPositions": 2
+        },
+        {
+          "day": 3,
+          "cash": 12487.5,
+          "equity": 48758.09,
+          "openPositions": 2
+        },
+        {
+          "day": 4,
+          "cash": 17849.85,
+          "equity": 48319.09,
+          "openPositions": 2
+        },
+        {
+          "day": 5,
+          "cash": 17849.85,
+          "equity": 47950.71,
+          "openPositions": 2
+        },
+        {
+          "day": 6,
+          "cash": 8920.46,
+          "equity": 47711.43,
+          "openPositions": 3
+        },
+        {
+          "day": 7,
+          "cash": 8920.46,
+          "equity": 46598.68,
+          "openPositions": 3
+        },
+        {
+          "day": 8,
+          "cash": 12788.63,
+          "equity": 46317.16,
+          "openPositions": 3
+        },
+        {
+          "day": 9,
+          "cash": 24522.5,
+          "equity": 45817.07,
+          "openPositions": 2
+        },
+        {
+          "day": 10,
+          "cash": 12255.12,
+          "equity": 45643.63,
+          "openPositions": 3
+        },
+        {
+          "day": 11,
+          "cash": 12255.12,
+          "equity": 45633.52,
+          "openPositions": 3
+        },
+        {
+          "day": 12,
+          "cash": 12255.12,
+          "equity": 45398.26,
+          "openPositions": 3
+        },
+        {
+          "day": 13,
+          "cash": 20605.05,
+          "equity": 45203.82,
+          "openPositions": 2
+        },
+        {
+          "day": 14,
+          "cash": 10297.38,
+          "equity": 45761.25,
+          "openPositions": 3
+        },
+        {
+          "day": 15,
+          "cash": 10297.38,
+          "equity": 46129.25,
+          "openPositions": 3
+        },
+        {
+          "day": 16,
+          "cash": 11852.49,
+          "equity": 46377.21,
+          "openPositions": 3
+        },
+        {
+          "day": 17,
+          "cash": 11852.49,
+          "equity": 46276.22,
+          "openPositions": 3
+        },
+        {
+          "day": 18,
+          "cash": 11852.49,
+          "equity": 46221.14,
+          "openPositions": 3
+        },
+        {
+          "day": 19,
+          "cash": 11852.49,
+          "equity": 46836.33,
+          "openPositions": 3
+        },
+        {
+          "day": 20,
+          "cash": 11852.49,
+          "equity": 46564.67,
+          "openPositions": 3
+        },
+        {
+          "day": 21,
+          "cash": 11852.49,
+          "equity": 46332.17,
+          "openPositions": 3
+        },
+        {
+          "day": 22,
+          "cash": 11839.23,
+          "equity": 45796.13,
+          "openPositions": 3
+        },
+        {
+          "day": 23,
+          "cash": 24190,
+          "equity": 45495.52,
+          "openPositions": 2
+        },
+        {
+          "day": 24,
+          "cash": 12088.95,
+          "equity": 45245.99,
+          "openPositions": 3
+        },
+        {
+          "day": 25,
+          "cash": 23195.59,
+          "equity": 44568.24,
+          "openPositions": 2
+        },
+        {
+          "day": 26,
+          "cash": 16453.72,
+          "equity": 44473.38,
+          "openPositions": 2
+        },
+        {
+          "day": 27,
+          "cash": 16453.72,
+          "equity": 45228.67,
+          "openPositions": 2
+        },
+        {
+          "day": 28,
+          "cash": 8222.74,
+          "equity": 45199.89,
+          "openPositions": 3
+        },
+        {
+          "day": 29,
+          "cash": 8222.74,
+          "equity": 44277.38,
+          "openPositions": 3
+        },
+        {
+          "day": 30,
+          "cash": 8222.74,
+          "equity": 43549.68,
+          "openPositions": 3
+        },
+        {
+          "day": 31,
+          "cash": 22911.68,
+          "equity": 42264.61,
+          "openPositions": 2
+        },
+        {
+          "day": 32,
+          "cash": 17037.12,
+          "equity": 41912.04,
+          "openPositions": 2
+        },
+        {
+          "day": 33,
+          "cash": 17037.12,
+          "equity": 41383.1,
+          "openPositions": 2
+        },
+        {
+          "day": 34,
+          "cash": 8514.3,
+          "equity": 41362.88,
+          "openPositions": 3
+        },
+        {
+          "day": 35,
+          "cash": 8514.3,
+          "equity": 41843.09,
+          "openPositions": 3
+        },
+        {
+          "day": 36,
+          "cash": 8514.3,
+          "equity": 42103.86,
+          "openPositions": 3
+        },
+        {
+          "day": 37,
+          "cash": 8514.3,
+          "equity": 42078.94,
+          "openPositions": 3
+        },
+        {
+          "day": 38,
+          "cash": 8514.3,
+          "equity": 41728.55,
+          "openPositions": 3
+        },
+        {
+          "day": 39,
+          "cash": 16184.58,
+          "equity": 41445.54,
+          "openPositions": 2
+        },
+        {
+          "day": 40,
+          "cash": 12081.82,
+          "equity": 40908.21,
+          "openPositions": 2
+        },
+        {
+          "day": 41,
+          "cash": 28026.72,
+          "equity": 39876.73,
+          "openPositions": 1
+        },
+        {
+          "day": 42,
+          "cash": 14006.35,
+          "equity": 39827.25,
+          "openPositions": 2
+        },
+        {
+          "day": 43,
+          "cash": 14006.35,
+          "equity": 39204.16,
+          "openPositions": 2
+        },
+        {
+          "day": 44,
+          "cash": 6999.67,
+          "equity": 39106.15,
+          "openPositions": 3
+        },
+        {
+          "day": 45,
+          "cash": 20134.18,
+          "equity": 38599.39,
+          "openPositions": 2
+        },
+        {
+          "day": 46,
+          "cash": 15726.37,
+          "equity": 38576.54,
+          "openPositions": 2
+        },
+        {
+          "day": 47,
+          "cash": 15726.37,
+          "equity": 38589.18,
+          "openPositions": 2
+        },
+        {
+          "day": 48,
+          "cash": 7859.25,
+          "equity": 37940.8,
+          "openPositions": 3
+        },
+        {
+          "day": 49,
+          "cash": 7859.25,
+          "equity": 37440.34,
+          "openPositions": 3
+        },
+        {
+          "day": 50,
+          "cash": 11124.74,
+          "equity": 37056.08,
+          "openPositions": 3
+        },
+        {
+          "day": 51,
+          "cash": 11124.74,
+          "equity": 37048.5,
+          "openPositions": 3
+        },
+        {
+          "day": 52,
+          "cash": 9252.59,
+          "equity": 37120.1,
+          "openPositions": 3
+        },
+        {
+          "day": 53,
+          "cash": 9252.59,
+          "equity": 36751.69,
+          "openPositions": 3
+        },
+        {
+          "day": 54,
+          "cash": 9252.59,
+          "equity": 36620.91,
+          "openPositions": 3
+        },
+        {
+          "day": 55,
+          "cash": 9252.59,
+          "equity": 36524.5,
+          "openPositions": 3
+        },
+        {
+          "day": 56,
+          "cash": 9252.59,
+          "equity": 36490.1,
+          "openPositions": 3
+        },
+        {
+          "day": 57,
+          "cash": 9252.59,
+          "equity": 36257.83,
+          "openPositions": 3
+        },
+        {
+          "day": 58,
+          "cash": 9735.2,
+          "equity": 36115.33,
+          "openPositions": 3
+        },
+        {
+          "day": 59,
+          "cash": 9735.2,
+          "equity": 36128.29,
+          "openPositions": 3
+        }
+      ],
+      "trades": [
+        {
+          "id": "t1",
+          "commodityId": "COCOA",
+          "direction": "long",
+          "entryPrice": 2456.6823,
+          "exitPrice": 2283.9829,
+          "openedDay": 0,
+          "closedDay": 4,
+          "holdDays": 4,
+          "notional": 25000,
+          "return": -0.0703,
+          "pnl": -1769.95
+        },
+        {
+          "id": "t3",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 126.258,
+          "exitPrice": 117.9138,
+          "openedDay": 4,
+          "closedDay": 8,
+          "holdDays": 4,
+          "notional": 17858.78,
+          "return": -0.0661,
+          "pnl": -1189.19
+        },
+        {
+          "id": "t2",
+          "commodityId": "CORN",
+          "direction": "long",
+          "entryPrice": 377.2983,
+          "exitPrice": 354.5395,
+          "openedDay": 2,
+          "closedDay": 9,
+          "holdDays": 7,
+          "notional": 12493.75,
+          "return": -0.0603,
+          "pnl": -759.88
+        },
+        {
+          "id": "t4",
+          "commodityId": "COCOA",
+          "direction": "long",
+          "entryPrice": 2227.8235,
+          "exitPrice": 2085.4091,
+          "openedDay": 6,
+          "closedDay": 13,
+          "holdDays": 7,
+          "notional": 8924.92,
+          "return": -0.0639,
+          "pnl": -574.99
+        },
+        {
+          "id": "t5",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 3.4947,
+          "exitPrice": 3.3224,
+          "openedDay": 8,
+          "closedDay": 16,
+          "holdDays": 8,
+          "notional": 12795.03,
+          "return": 0.0493,
+          "pnl": 624.44
+        },
+        {
+          "id": "t6",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 117.7094,
+          "exitPrice": 113.7032,
+          "openedDay": 10,
+          "closedDay": 22,
+          "holdDays": 12,
+          "notional": 12261.25,
+          "return": -0.034,
+          "pnl": -423.44
+        },
+        {
+          "id": "t8",
+          "commodityId": "SILVER",
+          "direction": "short",
+          "entryPrice": 25.2768,
+          "exitPrice": 24.2147,
+          "openedDay": 16,
+          "closedDay": 23,
+          "holdDays": 7,
+          "notional": 11858.42,
+          "return": 0.042,
+          "pnl": 492.35
+        },
+        {
+          "id": "t9",
+          "commodityId": "CORN",
+          "direction": "long",
+          "entryPrice": 314.188,
+          "exitPrice": 294.7563,
+          "openedDay": 22,
+          "closedDay": 25,
+          "holdDays": 3,
+          "notional": 11845.15,
+          "return": -0.0618,
+          "pnl": -738.51
+        },
+        {
+          "id": "t7",
+          "commodityId": "SUGAR",
+          "direction": "long",
+          "entryPrice": 0.1738,
+          "exitPrice": 0.1642,
+          "openedDay": 14,
+          "closedDay": 26,
+          "holdDays": 12,
+          "notional": 10302.53,
+          "return": -0.0552,
+          "pnl": -574.22
+        },
+        {
+          "id": "t11",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 3.5829,
+          "exitPrice": 3.967,
+          "openedDay": 26,
+          "closedDay": 31,
+          "holdDays": 5,
+          "notional": 16461.95,
+          "return": -0.1072,
+          "pnl": -1773.01
+        },
+        {
+          "id": "t10",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 111.0903,
+          "exitPrice": 102.7382,
+          "openedDay": 24,
+          "closedDay": 32,
+          "holdDays": 8,
+          "notional": 12095,
+          "return": -0.0752,
+          "pnl": -915.39
+        },
+        {
+          "id": "t12",
+          "commodityId": "CORN",
+          "direction": "long",
+          "entryPrice": 290.5375,
+          "exitPrice": 271.0268,
+          "openedDay": 28,
+          "closedDay": 39,
+          "holdDays": 11,
+          "notional": 8226.86,
+          "return": -0.0672,
+          "pnl": -556.58
+        },
+        {
+          "id": "t14",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 98.8396,
+          "exitPrice": 92.7695,
+          "openedDay": 34,
+          "closedDay": 40,
+          "holdDays": 6,
+          "notional": 8518.56,
+          "return": -0.0614,
+          "pnl": -527.42
+        },
+        {
+          "id": "t13",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 3.9406,
+          "exitPrice": 4.1931,
+          "openedDay": 32,
+          "closedDay": 41,
+          "holdDays": 9,
+          "notional": 17045.65,
+          "return": -0.0641,
+          "pnl": -1100.75
+        },
+        {
+          "id": "t16",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 90.4823,
+          "exitPrice": 84.8529,
+          "openedDay": 42,
+          "closedDay": 45,
+          "holdDays": 3,
+          "notional": 14013.36,
+          "return": -0.0622,
+          "pnl": -878.85
+        },
+        {
+          "id": "t15",
+          "commodityId": "SUGAR",
+          "direction": "long",
+          "entryPrice": 0.1423,
+          "exitPrice": 0.1335,
+          "openedDay": 40,
+          "closedDay": 46,
+          "holdDays": 6,
+          "notional": 12087.86,
+          "return": -0.0618,
+          "pnl": -753.57
+        },
+        {
+          "id": "t18",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 86.5985,
+          "exitPrice": 79.3059,
+          "openedDay": 46,
+          "closedDay": 50,
+          "holdDays": 4,
+          "notional": 15734.24,
+          "return": -0.0842,
+          "pnl": -1332.87
+        },
+        {
+          "id": "t17",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 4.2232,
+          "exitPrice": 3.988,
+          "openedDay": 44,
+          "closedDay": 52,
+          "holdDays": 8,
+          "notional": 7003.18,
+          "return": 0.0557,
+          "pnl": 386.52
+        },
+        {
+          "id": "t20",
+          "commodityId": "CORN",
+          "direction": "long",
+          "entryPrice": 259.3017,
+          "exitPrice": 238.3997,
+          "openedDay": 50,
+          "closedDay": 58,
+          "holdDays": 8,
+          "notional": 11130.31,
+          "return": -0.0806,
+          "pnl": -902.77
+        },
+        {
+          "id": "t19",
+          "commodityId": "WHEAT",
+          "direction": "long",
+          "entryPrice": 446.4609,
+          "exitPrice": 434.9674,
+          "openedDay": 48,
+          "closedDay": 59,
+          "holdDays": 11,
+          "notional": 7863.18,
+          "return": -0.0257,
+          "pnl": -206.36
+        },
+        {
+          "id": "t21",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 79.1441,
+          "exitPrice": 78.7664,
+          "openedDay": 52,
+          "closedDay": 59,
+          "holdDays": 7,
+          "notional": 9257.22,
+          "return": -0.0048,
+          "pnl": -48.81
+        },
+        {
+          "id": "t22",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 3.8161,
+          "exitPrice": 3.7296,
+          "openedDay": 58,
+          "closedDay": 59,
+          "holdDays": 1,
+          "notional": 9740.07,
+          "return": -0.0227,
+          "pnl": -225.65
+        }
+      ]
+    },
+    {
+      "botId": "trend",
+      "botName": "Trend-rider Tomás",
+      "colour": "#48BB78",
+      "finalEquity": 62553.57,
+      "pnl": 12553.57,
+      "pnlPct": 25.11,
+      "tradeCount": 16,
+      "winCount": 13,
+      "lossCount": 3,
+      "bestTrade": {
+        "id": "t1",
+        "commodityId": "COCOA",
+        "direction": "short",
+        "entryPrice": 2456.6823,
+        "exitPrice": 2227.4887,
+        "openedDay": 0,
+        "closedDay": 5,
+        "holdDays": 5,
+        "notional": 40000,
+        "return": 0.0933,
+        "pnl": 3711.76
+      },
+      "worstTrade": {
+        "id": "t12",
+        "commodityId": "NATGAS",
+        "direction": "long",
+        "entryPrice": 4.1703,
+        "exitPrice": 3.8967,
+        "openedDay": 45,
+        "closedDay": 55,
+        "holdDays": 10,
+        "notional": 39591.94,
+        "return": -0.0656,
+        "pnl": -2617.3
+      },
+      "avgHold": 8.8,
+      "maxDrawdownPct": -6.77,
+      "dayLog": [
+        {
+          "day": 0,
+          "cash": 9980,
+          "equity": 49980,
+          "openPositions": 1
+        },
+        {
+          "day": 1,
+          "cash": 2695.14,
+          "equity": 50214.35,
+          "openPositions": 2
+        },
+        {
+          "day": 2,
+          "cash": 2695.14,
+          "equity": 50977.25,
+          "openPositions": 2
+        },
+        {
+          "day": 3,
+          "cash": 2695.14,
+          "equity": 52215.68,
+          "openPositions": 2
+        },
+        {
+          "day": 4,
+          "cash": 2695.14,
+          "equity": 53334.96,
+          "openPositions": 2
+        },
+        {
+          "day": 5,
+          "cash": 54281.04,
+          "equity": 54281.04,
+          "openPositions": 0
+        },
+        {
+          "day": 6,
+          "cash": 10834.5,
+          "equity": 54259.33,
+          "openPositions": 1
+        },
+        {
+          "day": 7,
+          "cash": 2162.57,
+          "equity": 55419.79,
+          "openPositions": 2
+        },
+        {
+          "day": 8,
+          "cash": 2162.57,
+          "equity": 55048.61,
+          "openPositions": 2
+        },
+        {
+          "day": 9,
+          "cash": 2162.57,
+          "equity": 54648.11,
+          "openPositions": 2
+        },
+        {
+          "day": 10,
+          "cash": 2162.57,
+          "equity": 55193.98,
+          "openPositions": 2
+        },
+        {
+          "day": 11,
+          "cash": 2162.57,
+          "equity": 56610.41,
+          "openPositions": 2
+        },
+        {
+          "day": 12,
+          "cash": 2162.57,
+          "equity": 56929.4,
+          "openPositions": 2
+        },
+        {
+          "day": 13,
+          "cash": 2162.57,
+          "equity": 57438.87,
+          "openPositions": 2
+        },
+        {
+          "day": 14,
+          "cash": 2162.57,
+          "equity": 57900.46,
+          "openPositions": 2
+        },
+        {
+          "day": 15,
+          "cash": 2162.57,
+          "equity": 57642.24,
+          "openPositions": 2
+        },
+        {
+          "day": 16,
+          "cash": 2162.57,
+          "equity": 57352.82,
+          "openPositions": 2
+        },
+        {
+          "day": 17,
+          "cash": 2162.57,
+          "equity": 56297.64,
+          "openPositions": 2
+        },
+        {
+          "day": 18,
+          "cash": 2162.57,
+          "equity": 55481.67,
+          "openPositions": 2
+        },
+        {
+          "day": 19,
+          "cash": 2162.57,
+          "equity": 54628.86,
+          "openPositions": 2
+        },
+        {
+          "day": 20,
+          "cash": 2162.57,
+          "equity": 53983.46,
+          "openPositions": 2
+        },
+        {
+          "day": 21,
+          "cash": 46486.64,
+          "equity": 55353.63,
+          "openPositions": 1
+        },
+        {
+          "day": 22,
+          "cash": 13750.76,
+          "equity": 55636.07,
+          "openPositions": 1
+        },
+        {
+          "day": 23,
+          "cash": 6109.2,
+          "equity": 56912.31,
+          "openPositions": 2
+        },
+        {
+          "day": 24,
+          "cash": 2539.05,
+          "equity": 57527.75,
+          "openPositions": 3
+        },
+        {
+          "day": 25,
+          "cash": 2539.05,
+          "equity": 58355.36,
+          "openPositions": 3
+        },
+        {
+          "day": 26,
+          "cash": 2539.05,
+          "equity": 57572.97,
+          "openPositions": 3
+        },
+        {
+          "day": 27,
+          "cash": 2539.05,
+          "equity": 58310.23,
+          "openPositions": 3
+        },
+        {
+          "day": 28,
+          "cash": 2539.05,
+          "equity": 59135.57,
+          "openPositions": 3
+        },
+        {
+          "day": 29,
+          "cash": 47935.42,
+          "equity": 59476,
+          "openPositions": 2
+        },
+        {
+          "day": 30,
+          "cash": 10199.65,
+          "equity": 59621.34,
+          "openPositions": 3
+        },
+        {
+          "day": 31,
+          "cash": 10199.65,
+          "equity": 60291.83,
+          "openPositions": 3
+        },
+        {
+          "day": 32,
+          "cash": 10199.65,
+          "equity": 60627.61,
+          "openPositions": 3
+        },
+        {
+          "day": 33,
+          "cash": 10199.65,
+          "equity": 60781.7,
+          "openPositions": 3
+        },
+        {
+          "day": 34,
+          "cash": 10199.65,
+          "equity": 60534.85,
+          "openPositions": 3
+        },
+        {
+          "day": 35,
+          "cash": 10199.65,
+          "equity": 60222.3,
+          "openPositions": 3
+        },
+        {
+          "day": 36,
+          "cash": 2814.94,
+          "equity": 60628.29,
+          "openPositions": 3
+        },
+        {
+          "day": 37,
+          "cash": 2814.94,
+          "equity": 60325.19,
+          "openPositions": 3
+        },
+        {
+          "day": 38,
+          "cash": 10814.38,
+          "equity": 61007.02,
+          "openPositions": 2
+        },
+        {
+          "day": 39,
+          "cash": 2422.19,
+          "equity": 61375.16,
+          "openPositions": 3
+        },
+        {
+          "day": 40,
+          "cash": 2422.19,
+          "equity": 60973.23,
+          "openPositions": 3
+        },
+        {
+          "day": 41,
+          "cash": 2422.19,
+          "equity": 62050.93,
+          "openPositions": 3
+        },
+        {
+          "day": 42,
+          "cash": 14655.46,
+          "equity": 62870.91,
+          "openPositions": 2
+        },
+        {
+          "day": 43,
+          "cash": 2925.23,
+          "equity": 63268.64,
+          "openPositions": 3
+        },
+        {
+          "day": 44,
+          "cash": 43823.64,
+          "equity": 64418.33,
+          "openPositions": 2
+        },
+        {
+          "day": 45,
+          "cash": 13488.46,
+          "equity": 64796,
+          "openPositions": 2
+        },
+        {
+          "day": 46,
+          "cash": 2692.3,
+          "equity": 64682.3,
+          "openPositions": 3
+        },
+        {
+          "day": 47,
+          "cash": 2692.3,
+          "equity": 63836.86,
+          "openPositions": 3
+        },
+        {
+          "day": 48,
+          "cash": 2692.3,
+          "equity": 64885.57,
+          "openPositions": 3
+        },
+        {
+          "day": 49,
+          "cash": 2692.3,
+          "equity": 65671.76,
+          "openPositions": 3
+        },
+        {
+          "day": 50,
+          "cash": 14386.38,
+          "equity": 64846.07,
+          "openPositions": 2
+        },
+        {
+          "day": 51,
+          "cash": 2871.52,
+          "equity": 64565.87,
+          "openPositions": 3
+        },
+        {
+          "day": 52,
+          "cash": 2871.52,
+          "equity": 64169.03,
+          "openPositions": 3
+        },
+        {
+          "day": 53,
+          "cash": 2871.52,
+          "equity": 64538.39,
+          "openPositions": 3
+        },
+        {
+          "day": 54,
+          "cash": 2871.52,
+          "equity": 64637.48,
+          "openPositions": 3
+        },
+        {
+          "day": 55,
+          "cash": 39846.17,
+          "equity": 63781.84,
+          "openPositions": 2
+        },
+        {
+          "day": 56,
+          "cash": 10337.37,
+          "equity": 63662.85,
+          "openPositions": 3
+        },
+        {
+          "day": 57,
+          "cash": 10337.37,
+          "equity": 63762.85,
+          "openPositions": 3
+        },
+        {
+          "day": 58,
+          "cash": 9682.71,
+          "equity": 63218.71,
+          "openPositions": 3
+        },
+        {
+          "day": 59,
+          "cash": 9682.71,
+          "equity": 62580.45,
+          "openPositions": 3
+        }
+      ],
+      "trades": [
+        {
+          "id": "t1",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2456.6823,
+          "exitPrice": 2227.4887,
+          "openedDay": 0,
+          "closedDay": 5,
+          "holdDays": 5,
+          "notional": 40000,
+          "return": 0.0933,
+          "pnl": 3711.76
+        },
+        {
+          "id": "t2",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 136.5073,
+          "exitPrice": 125.323,
+          "openedDay": 1,
+          "closedDay": 5,
+          "holdDays": 4,
+          "notional": 7281.22,
+          "return": 0.0819,
+          "pnl": 592.92
+        },
+        {
+          "id": "t3",
+          "commodityId": "COCOA",
+          "direction": "short",
+          "entryPrice": 2227.8235,
+          "exitPrice": 2180.5759,
+          "openedDay": 6,
+          "closedDay": 21,
+          "holdDays": 15,
+          "notional": 43424.83,
+          "return": 0.0212,
+          "pnl": 899.24
+        },
+        {
+          "id": "t4",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 120.769,
+          "exitPrice": 113.7032,
+          "openedDay": 7,
+          "closedDay": 22,
+          "holdDays": 15,
+          "notional": 8667.6,
+          "return": 0.0585,
+          "pnl": 502.78
+        },
+        {
+          "id": "t5",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 314.188,
+          "exitPrice": 287.6939,
+          "openedDay": 22,
+          "closedDay": 29,
+          "holdDays": 7,
+          "notional": 41885.32,
+          "return": 0.0843,
+          "pnl": 3511.06
+        },
+        {
+          "id": "t7",
+          "commodityId": "SUGAR",
+          "direction": "short",
+          "entryPrice": 0.1643,
+          "exitPrice": 0.1488,
+          "openedDay": 24,
+          "closedDay": 36,
+          "holdDays": 12,
+          "notional": 3568.37,
+          "return": 0.0943,
+          "pnl": 334.85
+        },
+        {
+          "id": "t6",
+          "commodityId": "COPPER",
+          "direction": "long",
+          "entryPrice": 9017.7715,
+          "exitPrice": 9449.3447,
+          "openedDay": 23,
+          "closedDay": 38,
+          "holdDays": 15,
+          "notional": 7637.73,
+          "return": 0.0479,
+          "pnl": 361.71
+        },
+        {
+          "id": "t9",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 3.931,
+          "exitPrice": 4.2643,
+          "openedDay": 36,
+          "closedDay": 42,
+          "holdDays": 6,
+          "notional": 11282.31,
+          "return": 0.0848,
+          "pnl": 950.96
+        },
+        {
+          "id": "t8",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 282.7115,
+          "exitPrice": 258.7228,
+          "openedDay": 30,
+          "closedDay": 44,
+          "holdDays": 14,
+          "notional": 37716.91,
+          "return": 0.0849,
+          "pnl": 3181.51
+        },
+        {
+          "id": "t10",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 94.9597,
+          "exitPrice": 84.8529,
+          "openedDay": 39,
+          "closedDay": 45,
+          "holdDays": 6,
+          "notional": 8387.99,
+          "return": 0.1064,
+          "pnl": 888.56
+        },
+        {
+          "id": "t13",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 86.5985,
+          "exitPrice": 79.3059,
+          "openedDay": 46,
+          "closedDay": 50,
+          "holdDays": 4,
+          "notional": 10790.77,
+          "return": 0.0842,
+          "pnl": 903.31
+        },
+        {
+          "id": "t12",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 4.1703,
+          "exitPrice": 3.8967,
+          "openedDay": 45,
+          "closedDay": 55,
+          "holdDays": 10,
+          "notional": 39591.94,
+          "return": -0.0656,
+          "pnl": -2617.3
+        },
+        {
+          "id": "t11",
+          "commodityId": "SUGAR",
+          "direction": "short",
+          "entryPrice": 0.1338,
+          "exitPrice": 0.1293,
+          "openedDay": 43,
+          "closedDay": 58,
+          "holdDays": 15,
+          "notional": 11724.36,
+          "return": 0.0336,
+          "pnl": 388.46
+        },
+        {
+          "id": "t14",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 80.0674,
+          "exitPrice": 78.7664,
+          "openedDay": 51,
+          "closedDay": 59,
+          "holdDays": 8,
+          "notional": 11509.1,
+          "return": 0.0162,
+          "pnl": 181.25
+        },
+        {
+          "id": "t15",
+          "commodityId": "WHEAT",
+          "direction": "short",
+          "entryPrice": 421.5016,
+          "exitPrice": 434.9674,
+          "openedDay": 56,
+          "closedDay": 59,
+          "holdDays": 3,
+          "notional": 29494.05,
+          "return": -0.0319,
+          "pnl": -957
+        },
+        {
+          "id": "t16",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 238.3997,
+          "exitPrice": 240.4783,
+          "openedDay": 58,
+          "closedDay": 59,
+          "holdDays": 1,
+          "notional": 12761.1,
+          "return": -0.0087,
+          "pnl": -117.64
+        }
+      ]
+    },
+    {
+      "botId": "random",
+      "botName": "Coinflip Casey",
+      "colour": "#A0AEC0",
+      "finalEquity": 53664.66,
+      "pnl": 3664.66,
+      "pnlPct": 7.33,
+      "tradeCount": 33,
+      "winCount": 13,
+      "lossCount": 20,
+      "bestTrade": {
+        "id": "t21",
+        "commodityId": "COFFEE",
+        "direction": "short",
+        "entryPrice": 94.9597,
+        "exitPrice": 87.7137,
+        "openedDay": 39,
+        "closedDay": 44,
+        "holdDays": 5,
+        "notional": 37974.51,
+        "return": 0.0763,
+        "pnl": 2878.7
+      },
+      "worstTrade": {
+        "id": "t1",
+        "commodityId": "SOYBEAN",
+        "direction": "long",
+        "entryPrice": 1369.2461,
+        "exitPrice": 1328.7813,
+        "openedDay": 0,
+        "closedDay": 5,
+        "holdDays": 5,
+        "notional": 29653.18,
+        "return": -0.0296,
+        "pnl": -891.16
+      },
+      "avgHold": 4.3,
+      "maxDrawdownPct": -3.28,
+      "dayLog": [
+        {
+          "day": 0,
+          "cash": 20331.99,
+          "equity": 49985.17,
+          "openPositions": 1
+        },
+        {
+          "day": 1,
+          "cash": 10573.08,
+          "equity": 48900.31,
+          "openPositions": 2
+        },
+        {
+          "day": 2,
+          "cash": 10573.08,
+          "equity": 48930.63,
+          "openPositions": 2
+        },
+        {
+          "day": 3,
+          "cash": 19905.8,
+          "equity": 48546.65,
+          "openPositions": 1
+        },
+        {
+          "day": 4,
+          "cash": 11280.67,
+          "equity": 48648.8,
+          "openPositions": 2
+        },
+        {
+          "day": 5,
+          "cash": 40042.69,
+          "equity": 48870.29,
+          "openPositions": 1
+        },
+        {
+          "day": 6,
+          "cash": 40042.69,
+          "equity": 48860.51,
+          "openPositions": 1
+        },
+        {
+          "day": 7,
+          "cash": 40042.69,
+          "equity": 48840.01,
+          "openPositions": 1
+        },
+        {
+          "day": 8,
+          "cash": 26689.53,
+          "equity": 48949.67,
+          "openPositions": 2
+        },
+        {
+          "day": 9,
+          "cash": 26689.53,
+          "equity": 49143.93,
+          "openPositions": 2
+        },
+        {
+          "day": 10,
+          "cash": 18308.84,
+          "equity": 49278.74,
+          "openPositions": 3
+        },
+        {
+          "day": 11,
+          "cash": 18308.84,
+          "equity": 49291.43,
+          "openPositions": 3
+        },
+        {
+          "day": 12,
+          "cash": 26728.99,
+          "equity": 49497.23,
+          "openPositions": 2
+        },
+        {
+          "day": 13,
+          "cash": 17511.96,
+          "equity": 49697.38,
+          "openPositions": 3
+        },
+        {
+          "day": 14,
+          "cash": 13753.15,
+          "equity": 49685.25,
+          "openPositions": 4
+        },
+        {
+          "day": 15,
+          "cash": 13753.15,
+          "equity": 49832.58,
+          "openPositions": 4
+        },
+        {
+          "day": 16,
+          "cash": 13306.11,
+          "equity": 49703.48,
+          "openPositions": 4
+        },
+        {
+          "day": 17,
+          "cash": 13306.11,
+          "equity": 50137.95,
+          "openPositions": 4
+        },
+        {
+          "day": 18,
+          "cash": 13306.11,
+          "equity": 50438.46,
+          "openPositions": 4
+        },
+        {
+          "day": 19,
+          "cash": 28134.29,
+          "equity": 50428.11,
+          "openPositions": 3
+        },
+        {
+          "day": 20,
+          "cash": 6565.41,
+          "equity": 50645.39,
+          "openPositions": 3
+        },
+        {
+          "day": 21,
+          "cash": 24072.33,
+          "equity": 50760.45,
+          "openPositions": 1
+        },
+        {
+          "day": 22,
+          "cash": 15965.19,
+          "equity": 50914.08,
+          "openPositions": 2
+        },
+        {
+          "day": 23,
+          "cash": 23946.08,
+          "equity": 50555.35,
+          "openPositions": 1
+        },
+        {
+          "day": 24,
+          "cash": 5787.08,
+          "equity": 50103.08,
+          "openPositions": 2
+        },
+        {
+          "day": 25,
+          "cash": 31614.5,
+          "equity": 49607.44,
+          "openPositions": 1
+        },
+        {
+          "day": 26,
+          "cash": 31614.5,
+          "equity": 49721.66,
+          "openPositions": 1
+        },
+        {
+          "day": 27,
+          "cash": 6696.56,
+          "equity": 49809.97,
+          "openPositions": 2
+        },
+        {
+          "day": 28,
+          "cash": 3108.4,
+          "equity": 49550.93,
+          "openPositions": 3
+        },
+        {
+          "day": 29,
+          "cash": 3108.4,
+          "equity": 49719.73,
+          "openPositions": 3
+        },
+        {
+          "day": 30,
+          "cash": 6636.92,
+          "equity": 49731.82,
+          "openPositions": 2
+        },
+        {
+          "day": 31,
+          "cash": 14452.27,
+          "equity": 49826.01,
+          "openPositions": 2
+        },
+        {
+          "day": 32,
+          "cash": 3966.83,
+          "equity": 49724.64,
+          "openPositions": 3
+        },
+        {
+          "day": 33,
+          "cash": 3966.83,
+          "equity": 49380.8,
+          "openPositions": 3
+        },
+        {
+          "day": 34,
+          "cash": 28514.87,
+          "equity": 49244.41,
+          "openPositions": 2
+        },
+        {
+          "day": 35,
+          "cash": 19998.64,
+          "equity": 49882.8,
+          "openPositions": 3
+        },
+        {
+          "day": 36,
+          "cash": 10342.69,
+          "equity": 49871.39,
+          "openPositions": 2
+        },
+        {
+          "day": 37,
+          "cash": 11933.11,
+          "equity": 49588.76,
+          "openPositions": 2
+        },
+        {
+          "day": 38,
+          "cash": 6359.95,
+          "equity": 49356.35,
+          "openPositions": 2
+        },
+        {
+          "day": 39,
+          "cash": 11401.04,
+          "equity": 49375.55,
+          "openPositions": 1
+        },
+        {
+          "day": 40,
+          "cash": 8846.37,
+          "equity": 50250.14,
+          "openPositions": 2
+        },
+        {
+          "day": 41,
+          "cash": 4803.52,
+          "equity": 50823.79,
+          "openPositions": 3
+        },
+        {
+          "day": 42,
+          "cash": 8824.84,
+          "equity": 51210.66,
+          "openPositions": 2
+        },
+        {
+          "day": 43,
+          "cash": 6619.65,
+          "equity": 51698.61,
+          "openPositions": 3
+        },
+        {
+          "day": 44,
+          "cash": 47472.85,
+          "equity": 52420.98,
+          "openPositions": 2
+        },
+        {
+          "day": 45,
+          "cash": 52413.39,
+          "equity": 52413.39,
+          "openPositions": 0
+        },
+        {
+          "day": 46,
+          "cash": 28125.45,
+          "equity": 52401.25,
+          "openPositions": 1
+        },
+        {
+          "day": 47,
+          "cash": 11578.86,
+          "equity": 52791.84,
+          "openPositions": 2
+        },
+        {
+          "day": 48,
+          "cash": 5677.55,
+          "equity": 52429.94,
+          "openPositions": 3
+        },
+        {
+          "day": 49,
+          "cash": 20223.33,
+          "equity": 52008.94,
+          "openPositions": 2
+        },
+        {
+          "day": 50,
+          "cash": 9331.53,
+          "equity": 52758.24,
+          "openPositions": 3
+        },
+        {
+          "day": 51,
+          "cash": 9331.53,
+          "equity": 53057.13,
+          "openPositions": 3
+        },
+        {
+          "day": 52,
+          "cash": 5790.54,
+          "equity": 53503.92,
+          "openPositions": 4
+        },
+        {
+          "day": 53,
+          "cash": 5790.54,
+          "equity": 53251.27,
+          "openPositions": 4
+        },
+        {
+          "day": 54,
+          "cash": 5790.54,
+          "equity": 52972.91,
+          "openPositions": 4
+        },
+        {
+          "day": 55,
+          "cash": 9213.52,
+          "equity": 53902.92,
+          "openPositions": 3
+        },
+        {
+          "day": 56,
+          "cash": 7075.62,
+          "equity": 53352.76,
+          "openPositions": 4
+        },
+        {
+          "day": 57,
+          "cash": 4131.88,
+          "equity": 53280.83,
+          "openPositions": 4
+        },
+        {
+          "day": 58,
+          "cash": 32624.98,
+          "equity": 53911.26,
+          "openPositions": 3
+        },
+        {
+          "day": 59,
+          "cash": 17234.21,
+          "equity": 53683.24,
+          "openPositions": 4
+        }
+      ],
+      "trades": [
+        {
+          "id": "t2",
+          "commodityId": "COCOA",
+          "direction": "long",
+          "entryPrice": 2442.0655,
+          "exitPrice": 2337.8045,
+          "openedDay": 1,
+          "closedDay": 3,
+          "holdDays": 2,
+          "notional": 9754.04,
+          "return": -0.0427,
+          "pnl": -421.31
+        },
+        {
+          "id": "t1",
+          "commodityId": "SOYBEAN",
+          "direction": "long",
+          "entryPrice": 1369.2461,
+          "exitPrice": 1328.7813,
+          "openedDay": 0,
+          "closedDay": 5,
+          "holdDays": 5,
+          "notional": 29653.18,
+          "return": -0.0296,
+          "pnl": -891.16
+        },
+        {
+          "id": "t5",
+          "commodityId": "BRENT",
+          "direction": "long",
+          "entryPrice": 93.9632,
+          "exitPrice": 94.4998,
+          "openedDay": 10,
+          "closedDay": 12,
+          "holdDays": 2,
+          "notional": 8376.5,
+          "return": 0.0057,
+          "pnl": 43.65
+        },
+        {
+          "id": "t7",
+          "commodityId": "GOLD",
+          "direction": "long",
+          "entryPrice": 1982.9182,
+          "exitPrice": 1983.7687,
+          "openedDay": 14,
+          "closedDay": 16,
+          "holdDays": 2,
+          "notional": 3756.93,
+          "return": 0.0004,
+          "pnl": -0.27
+        },
+        {
+          "id": "t4",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 360.2608,
+          "exitPrice": 320.0853,
+          "openedDay": 8,
+          "closedDay": 19,
+          "holdDays": 11,
+          "notional": 13346.49,
+          "return": 0.1115,
+          "pnl": 1481.7
+        },
+        {
+          "id": "t8",
+          "commodityId": "SUGAR",
+          "direction": "long",
+          "entryPrice": 0.1715,
+          "exitPrice": 0.1741,
+          "openedDay": 16,
+          "closedDay": 20,
+          "holdDays": 4,
+          "notional": 4201.61,
+          "return": 0.0152,
+          "pnl": 61.6
+        },
+        {
+          "id": "t3",
+          "commodityId": "WHEAT",
+          "direction": "short",
+          "entryPrice": 531.4431,
+          "exitPrice": 493.8299,
+          "openedDay": 4,
+          "closedDay": 21,
+          "holdDays": 17,
+          "notional": 8620.82,
+          "return": 0.0708,
+          "pnl": 605.83
+        },
+        {
+          "id": "t6",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 115.0852,
+          "exitPrice": 117.9908,
+          "openedDay": 13,
+          "closedDay": 21,
+          "holdDays": 8,
+          "notional": 9212.43,
+          "return": -0.0252,
+          "pnl": -237.2
+        },
+        {
+          "id": "t9",
+          "commodityId": "COPPER",
+          "direction": "long",
+          "entryPrice": 8996.3472,
+          "exitPrice": 9066.1138,
+          "openedDay": 20,
+          "closedDay": 21,
+          "holdDays": 1,
+          "notional": 25819.17,
+          "return": 0.0078,
+          "pnl": 187.32
+        },
+        {
+          "id": "t11",
+          "commodityId": "SILVER",
+          "direction": "long",
+          "entryPrice": 24.573,
+          "exitPrice": 24.2147,
+          "openedDay": 22,
+          "closedDay": 23,
+          "holdDays": 1,
+          "notional": 8103.09,
+          "return": -0.0146,
+          "pnl": -122.2
+        },
+        {
+          "id": "t10",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 3.4866,
+          "exitPrice": 3.5973,
+          "openedDay": 21,
+          "closedDay": 25,
+          "holdDays": 4,
+          "notional": 26688.11,
+          "return": -0.0318,
+          "pnl": -860.7
+        },
+        {
+          "id": "t14",
+          "commodityId": "COCOA",
+          "direction": "long",
+          "entryPrice": 2174.1855,
+          "exitPrice": 2140.2028,
+          "openedDay": 28,
+          "closedDay": 30,
+          "holdDays": 2,
+          "notional": 3586.37,
+          "return": -0.0156,
+          "pnl": -57.85
+        },
+        {
+          "id": "t12",
+          "commodityId": "WHEAT",
+          "direction": "short",
+          "entryPrice": 502.4215,
+          "exitPrice": 494.8835,
+          "openedDay": 24,
+          "closedDay": 31,
+          "holdDays": 7,
+          "notional": 18149.92,
+          "return": 0.015,
+          "pnl": 263.23
+        },
+        {
+          "id": "t13",
+          "commodityId": "GOLD",
+          "direction": "long",
+          "entryPrice": 2046.039,
+          "exitPrice": 2017.6967,
+          "openedDay": 27,
+          "closedDay": 34,
+          "holdDays": 7,
+          "notional": 24905.49,
+          "return": -0.0139,
+          "pnl": -357.45
+        },
+        {
+          "id": "t16",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 3.9406,
+          "exitPrice": 3.931,
+          "openedDay": 32,
+          "closedDay": 36,
+          "holdDays": 4,
+          "notional": 10480.2,
+          "return": 0.0024,
+          "pnl": 20.29
+        },
+        {
+          "id": "t17",
+          "commodityId": "GOLD",
+          "direction": "short",
+          "entryPrice": 2045.3206,
+          "exitPrice": 2045.9304,
+          "openedDay": 35,
+          "closedDay": 36,
+          "holdDays": 1,
+          "notional": 8511.97,
+          "return": -0.0003,
+          "pnl": -6.79
+        },
+        {
+          "id": "t15",
+          "commodityId": "SOYBEAN",
+          "direction": "short",
+          "entryPrice": 1297.5728,
+          "exitPrice": 1270.3548,
+          "openedDay": 31,
+          "closedDay": 37,
+          "holdDays": 6,
+          "notional": 10592.51,
+          "return": 0.021,
+          "pnl": 216.89
+        },
+        {
+          "id": "t19",
+          "commodityId": "COPPER",
+          "direction": "long",
+          "entryPrice": 9361.3216,
+          "exitPrice": 9449.3447,
+          "openedDay": 37,
+          "closedDay": 38,
+          "holdDays": 1,
+          "notional": 9214.37,
+          "return": 0.0094,
+          "pnl": 82.03
+        },
+        {
+          "id": "t18",
+          "commodityId": "WHEAT",
+          "direction": "long",
+          "entryPrice": 501.6814,
+          "exitPrice": 493.6343,
+          "openedDay": 36,
+          "closedDay": 39,
+          "holdDays": 3,
+          "notional": 28647.3,
+          "return": -0.016,
+          "pnl": -473.83
+        },
+        {
+          "id": "t20",
+          "commodityId": "GOLD",
+          "direction": "long",
+          "entryPrice": 2042.1102,
+          "exitPrice": 2042.9927,
+          "openedDay": 38,
+          "closedDay": 39,
+          "holdDays": 1,
+          "notional": 14862.13,
+          "return": 0.0004,
+          "pnl": -1.01
+        },
+        {
+          "id": "t23",
+          "commodityId": "WHEAT",
+          "direction": "short",
+          "entryPrice": 493.8739,
+          "exitPrice": 496.0111,
+          "openedDay": 41,
+          "closedDay": 42,
+          "holdDays": 1,
+          "notional": 4040.83,
+          "return": -0.0043,
+          "pnl": -19.51
+        },
+        {
+          "id": "t21",
+          "commodityId": "COFFEE",
+          "direction": "short",
+          "entryPrice": 94.9597,
+          "exitPrice": 87.7137,
+          "openedDay": 39,
+          "closedDay": 44,
+          "holdDays": 5,
+          "notional": 37974.51,
+          "return": 0.0763,
+          "pnl": 2878.7
+        },
+        {
+          "id": "t22",
+          "commodityId": "CORN",
+          "direction": "short",
+          "entryPrice": 277.172,
+          "exitPrice": 260.6339,
+          "openedDay": 40,
+          "closedDay": 45,
+          "holdDays": 5,
+          "notional": 2553.4,
+          "return": 0.0597,
+          "pnl": 151.08
+        },
+        {
+          "id": "t24",
+          "commodityId": "SOYBEAN",
+          "direction": "long",
+          "entryPrice": 1219.3711,
+          "exitPrice": 1237.664,
+          "openedDay": 43,
+          "closedDay": 45,
+          "holdDays": 2,
+          "notional": 2204.1,
+          "return": 0.015,
+          "pnl": 31.96
+        },
+        {
+          "id": "t25",
+          "commodityId": "SOYBEAN",
+          "direction": "short",
+          "entryPrice": 1216.4098,
+          "exitPrice": 1218.5535,
+          "openedDay": 46,
+          "closedDay": 49,
+          "holdDays": 3,
+          "notional": 24275.8,
+          "return": -0.0018,
+          "pnl": -54.92
+        },
+        {
+          "id": "t26",
+          "commodityId": "SILVER",
+          "direction": "long",
+          "entryPrice": 25.5855,
+          "exitPrice": 25.2911,
+          "openedDay": 47,
+          "closedDay": 49,
+          "holdDays": 2,
+          "notional": 16538.32,
+          "return": -0.0115,
+          "pnl": -198.57
+        },
+        {
+          "id": "t30",
+          "commodityId": "COFFEE",
+          "direction": "long",
+          "entryPrice": 79.1441,
+          "exitPrice": 76.5843,
+          "openedDay": 52,
+          "closedDay": 55,
+          "holdDays": 3,
+          "notional": 3539.22,
+          "return": -0.0323,
+          "pnl": -116.24
+        },
+        {
+          "id": "t29",
+          "commodityId": "COCOA",
+          "direction": "long",
+          "entryPrice": 2195.8383,
+          "exitPrice": 2183.9517,
+          "openedDay": 50,
+          "closedDay": 57,
+          "holdDays": 7,
+          "notional": 10886.36,
+          "return": -0.0054,
+          "pnl": -64.37
+        },
+        {
+          "id": "t28",
+          "commodityId": "NATGAS",
+          "direction": "short",
+          "entryPrice": 4.2228,
+          "exitPrice": 3.8161,
+          "openedDay": 49,
+          "closedDay": 58,
+          "holdDays": 9,
+          "notional": 26001.85,
+          "return": 0.0963,
+          "pnl": 2491.25
+        },
+        {
+          "id": "t27",
+          "commodityId": "CORN",
+          "direction": "long",
+          "entryPrice": 264.138,
+          "exitPrice": 240.4783,
+          "openedDay": 48,
+          "closedDay": 59,
+          "holdDays": 11,
+          "notional": 5898.37,
+          "return": -0.0896,
+          "pnl": -531.29
+        },
+        {
+          "id": "t31",
+          "commodityId": "COPPER",
+          "direction": "short",
+          "entryPrice": 9217.3441,
+          "exitPrice": 9316.8829,
+          "openedDay": 56,
+          "closedDay": 59,
+          "holdDays": 3,
+          "notional": 2136.83,
+          "return": -0.0108,
+          "pnl": -24.14
+        },
+        {
+          "id": "t32",
+          "commodityId": "CRUDE",
+          "direction": "long",
+          "entryPrice": 81.8898,
+          "exitPrice": 80.8383,
+          "openedDay": 57,
+          "closedDay": 59,
+          "holdDays": 2,
+          "notional": 13758.84,
+          "return": -0.0128,
+          "pnl": -183.55
+        },
+        {
+          "id": "t33",
+          "commodityId": "NATGAS",
+          "direction": "long",
+          "entryPrice": 3.7296,
+          "exitPrice": 3.7296,
+          "openedDay": 59,
+          "closedDay": 59,
+          "holdDays": 0,
+          "notional": 15383.07,
+          "return": 0,
+          "pnl": -7.69
+        }
+      ]
+    }
+  ]
+}

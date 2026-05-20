@@ -1,6 +1,6 @@
 # Backlog
 
-Living list of what to build next. Operator reads top of file each cycle.
+Living list of what's actually left to ship.
 Newest decisions at top of each section.
 
 **Owner tags:**
@@ -9,209 +9,106 @@ Newest decisions at top of each section.
 - `[PAIR]` — human picks the direction, agent implements against it.
 
 For deep design context, read the relevant bible:
-- `docs/design/CAREER_DEEP_DESIGN.md` (24 features, 15.3k words)
-- `docs/design/TYCOON_DEEP_DESIGN.md` (20 features, 16.5k words)
-- `docs/design/ONLINE_DEEP_DESIGN.md` (25 features, 19.5k words)
-- `docs/design/META_DEEP_DESIGN.md` (20 features, 16.5k words)
+- `docs/design/CAREER_DEEP_DESIGN.md` (24 features — **ALL SHIPPED** ✓)
+- `docs/design/TYCOON_DEEP_DESIGN.md` (20 features — **ALL SHIPPED** ✓)
+- `docs/design/ONLINE_DEEP_DESIGN.md` (25 features — **ALL SHIPPED** ✓)
+- `docs/design/META_DEEP_DESIGN.md` (20 features — **18/20 shipped** — F8 + F19 blocked on HUMAN config)
 
 ---
 
 ## In flight
 
-### Career Feature 1 — 90-Second First Trade (in review)
-**Branch:** `feat/career-90s-first-trade` — NOT merged, awaiting human visual verification.
-**What it does:** Brand-new users skip profile-setup + menu, drop straight into a default London Career with the FirstTradeWalkthrough overlay. Post-first-trade, a name-capture modal asks for the real name. Build clean.
-**Test plan:** Sign out → sign in fresh → should land in game with overlay (not menu). Place a trade. After it closes, modal should appear asking for name.
+*(Empty — every bible feature that's shippable by code is shipped.)*
 
 ---
 
-## Next up — Career Mode features 2-24
+## Next up — Blocked-on-HUMAN
 
-All features specified in detail in `docs/design/CAREER_DEEP_DESIGN.md` §Section 3. Each entry below is a one-paragraph dispatch; the bible has 850+ words per feature.
+These are the only feature-level items left. Both require user setup that no autonomous agent can do.
 
-### Career-2. Cinematic Day One Briefing  `[PAIR]`
-**Why:** Currently Day 1 opens like Day 200. Bible §Feature 2: 30-sec cinematic showing date, era, MD, city, day's headline.
-**Files:** new `src/components/DayOneBriefing.jsx`; mount in `DailyLoop.jsx` brief phase when `daysPlayed === 0`.
-**Acceptance:** First brief of a new run shows the cinematic before the regular brief.
-**Effort:** M.
+### Meta F8 / Meta-4. PWA push notifications  `[HUMAN]`
+**What's needed:** generate VAPID keys, add to env, configure a push service (Web-Push from Node, or a managed sender). Once those exist, wire `serviceWorker.subscribe()` + a `tokens` table.
+**Owner:** the human running the app.
 
-### Career-3. The Live MD  `[PAIR]`
-**Why:** MD has rich personality data (`src/data/characters.js`) used only at end-of-day. Surface them per-trade.
-**Files:** new `src/components/LiveMDReaction.jsx`; integrate into `TradeCloseFlash.jsx` or `DailyLoop.jsx` after CLOSE_POSITION.
-**Acceptance:** Closing a trade pops a 1-line MD reaction tuned to PnL + commodity + persona.
-**Effort:** M.
-
-### Career-4. Career Memoir (PDF export)  `[PAIR]`
-**Why:** Retirement is silent save deletion. Make it an exportable PDF the player wants to share.
-**Files:** new `src/components/CareerMemoirExport.jsx`; trigger from `RetirementScreen.jsx`.
-**Acceptance:** Retiring player downloads a styled PDF with ranks, big trades, MD relationships, era, city moves.
-**Effort:** L.
-
-### Career-5. Mentor's Notebook (expanded)  `[PAIR]`
-**Files:** `src/components/MentorsNotebook.jsx`, `src/data/mentorQuotes.js` (new content table).
-**Acceptance:** Notebook contains 30+ entries referencing the player's actual trade history.
-**Effort:** M.
-
-### Career-6. Career Timeline Scrubber  `[PAIR]`
-**Files:** `src/components/CareerTimeline.jsx` expansion with draggable scrubber + hover preview.
-**Acceptance:** Hovering shows that day's snapshot; click opens a read-only Day Replay.
-**Effort:** L.
-
-### Career-7. Personalised Morning Brief  `[AUTO]`
-**Files:** `src/engine/brief.js` rewrite to consume `state.positions`, `state.closedTrades`.
-**Acceptance:** Brief mentions player's open positions, last 3 closed trades, or rank-appropriate concerns.
-**Effort:** M.
-
-### Career-8. "Where Were You When" Moments  `[AUTO]`
-**Files:** new `src/data/whereWereYouMoments.js`; trigger via `src/engine/events.js`.
-**Acceptance:** 5+ scripted moments fire across a typical career, each generating a special end-of-day card.
-**Effort:** L.
-
-### Career-9. The Friday Cocktail  `[PAIR]`
-**Files:** new `src/components/FridayCocktail.jsx`; trigger from `DailyLoop.jsx` Friday EOD; reuse `ShareableMoment.jsx`.
-**Acceptance:** Friday EOD shows the Wrapped-style card; exportable as image.
-**Effort:** L.
-
-### Career-10. Crisis Playbook  `[PAIR]`
-**Files:** expand existing `src/components/CrisisPlaybook.jsx`; trigger when drawdown > 15%.
-**Acceptance:** Drawdown of 15%+ triggers playbook overlay with 3-4 structured options.
-**Effort:** M.
-
-### Career-11. Visual Trading Floor  `[PAIR]`
-**Files:** new `src/components/TradingFloor.jsx`; mount in `DailyLoop.jsx` trading phase sidebar.
-**Acceptance:** Floor shows 4-6 named colleague avatars with personality-driven status messages.
-**Effort:** L.
-
-### Career-12. City Flair — each city feels different  `[AUTO]`
-**Files:** `src/data/cities.js` extend with `ambient` field; `src/engine/ambient.js` already exists — wire it.
-**Acceptance:** Each of the 10 cities has 5+ city-specific ambient events that fire only when player is there.
-**Effort:** L (mostly content).
-
-### Career-13. The Long-Term Arc — Who Are You Becoming?  `[HUMAN]`
-**Files:** new `src/engine/longArc.js`; surface in `StatsPage.jsx`.
-**Acceptance:** By rank 3, player can see which arc they're trending toward (CEO/professor/burnout/early retirement) with explanation.
-**Effort:** L.
-
-### Career-14. The Annual Gala  `[PAIR]`
-**Files:** new `src/components/AnnualGala.jsx`; trigger from year rollover.
-**Acceptance:** Each in-game year-end fires a 30-sec cinematic with at least 3 named awards.
-**Effort:** L.
-
-### Career-15. The Research Arm  `[PAIR]`
-**Files:** new `src/components/ResearchArm.jsx`; new `src/engine/researchNotes.js`; reuse `ResearchNote.jsx`.
-**Acceptance:** Player can commission a research note; appears next day with directional call + hit-rate disclaimer.
-**Effort:** L.
-
-### Career-16. The Personal Newsfeed  `[PAIR]`
-**Files:** `src/components/CommodTimes.jsx` extend; new `src/engine/personalNewsfeed.js`.
-**Acceptance:** CommodTimes prioritises articles related to player's open positions + recently-traded commodities.
-**Effort:** M.
-
-### Career-17. Era-Specific Lore  `[AUTO]`
-**Files:** `src/data/eras.js` extend with `voice` field; `src/engine/brief.js` + `src/data/characters.js` consume.
-**Acceptance:** Peak Oil MD talks about Saudi diplomacy; Green Transition MD talks about copper grids.
-**Effort:** L (content).
-
-### Career-18. Legacy Trader Web  `[HUMAN]`
-**Files:** `src/engine/legacyTraders.js` extend; integrate into `src/data/npcStories.js`.
-**Acceptance:** Retired trader from a prior save appears with actual stats in a new run as a named market participant.
-**Effort:** L.
-
-### Career-19. Player-Named Markets  `[PAIR]`
-**Files:** new `src/engine/namedTrades.js`; surface in `CareerTimeline.jsx` + `CommodTimes.jsx`.
-**Acceptance:** Trades with P&L > $25k prompt a "name it" dialog; the name appears in subsequent CommodTimes references.
-**Effort:** M.
-
-### Career-20. "What If" Replay  `[PAIR]`
-**Files:** expand `src/components/WhatIfReplay.jsx`; offer from `TradeCloseFlash.jsx` after losses > $5k.
-**Acceptance:** After a loss > $5k, player can re-play that day's chart with "if you'd held / cut earlier" outcomes shown.
-**Effort:** L.
-
-### Career-21. The Bloomberg Moment  `[AUTO]`
-**Files:** `src/engine/commodTimes.js` extend; trigger annually if `state.personalBests.biggestWin > threshold`.
-**Acceptance:** Each in-game year, if player had a notable trade, CommodTimes runs a "Profile" piece about them.
-**Effort:** M.
-
-### Career-22. The Protégé — Mentor a junior  `[PAIR]`
-**Files:** new `src/components/ProtégéHub.jsx`; reuse existing `COACH_JUNIOR` action.
-**Acceptance:** At rank 4+, player has a named junior with stats that drift based on coaching choices.
-**Effort:** L.
-
-### Career-23. Mental Health Texture  `[PAIR]`
-**Files:** `src/components/SabbaticalScreen.jsx` expand; `src/state/store.jsx` mood mechanics.
-**Acceptance:** Sustained low energy/mood triggers a recoverable "burnout" event with structured options.
-**Effort:** M.
-
-### Career-24. Bankruptcy as Story  `[PAIR]`
-**Files:** `src/components/BankruptcyScreen.jsx` rewrite; new `src/engine/bankruptcyArc.js`.
-**Acceptance:** Bankruptcy opens a 30-day comeback arc with structured options.
-**Effort:** L.
+### Meta F19 / Meta-5. Capacitor wrap → App Store path  `[HUMAN]`
+**What's needed:** Apple Developer Program ($99/yr), App Store Connect listing, iOS signing cert. Then `npx cap init` + `npx cap add ios` + a TestFlight build.
+**Owner:** the human running the app.
 
 ---
 
-## Next up — Cross-cutting (Meta features)
+## Operational / business
 
-Per `docs/design/META_DEEP_DESIGN.md`.
+These aren't code. They're the things that make the shipped surfaces real.
 
-### Meta-4. PWA push notifications  `[HUMAN]`
-**Acceptance:** Web push works; can send "your league has a new shock event" notifications.
-
-### Meta-5. Capacitor wrap → App Store path  `[HUMAN]`
-**Acceptance:** App boots inside Capacitor shell on iOS; submitted for App Store review.
-
-### Meta-6. Fix Society Page `contrarian_win` dead template  `[AUTO]`
-**Why:** Architect found this — references field `t.contrarian` never populated.
-**Files:** `src/engine/societyPage.js`.
-**Acceptance:** Template fires when player wins a contrarian trade; field populated correctly.
+- **Real Featured Competitions** — `sponsored_templates` is seeded with 3 Exeter CTS Committee cards. The committee needs to actually run them (announce on socials, collect winners, send prizes).
+- **First 50 players** — Society Sunday is the natural soft-launch contest.
+- **Mail backend** — Resend / Postmark / SES setup so Morning Brief (F9) + Re-engagement (F10) email templates can send for real. Templates already written in `src/components/EmailPreviews.jsx`.
+- **Analytics sink** — currently logs to `localStorage` via `src/utils/analytics.js`. Swap `flush()` for PostHog/Mixpanel/Plausible when ready.
+- **Real Cup brackets** — `cup_brackets` table exists; the committee needs to actually run the 2026 draw + populate Round of 256 to make `ExeterCupView` show real data.
+- **Society aggregation** — `society_scores` table exists; a scheduled job needs to compute aggregate points per society per term.
 
 ---
 
-## Tycoon Mode features (architect: keep but demote)
+## Online v2 — engineering followups
 
-Per `docs/design/TYCOON_DEEP_DESIGN.md` §Section 3 (20 features). Architect recommended one focused Milestone-B sprint, then done — no roadmap parity with Career or Online. Top 3:
+The v1 UI for these features uses localStorage. The DB substrate
+(migration 004) is shipped — the swap is mostly mechanical.
 
-### Tycoon-1. The Real Boardroom  `[PAIR]`
-### Tycoon-2. Hire from real careers (cross-device talent pool)  `[HUMAN]`
-### Tycoon-3. The First Scandal Arc  `[PAIR]`
+### v2-1. Wire LeagueChat to `league_messages` + realtime
+**Files:** `src/modes/online/LeagueChat.jsx`, `src/modes/online/leagueApi.js`
+**Acceptance:** Messages from member A appear instantly in member B's view of the same league.
 
-(Full list: see TYCOON_DEEP_DESIGN.md.)
+### v2-2. Wire LeagueDraft to `league_drafts`
+**Acceptance:** Pre-season picks visible to all members.
 
----
+### v2-3. Wire LeagueMidSeasonTrade to `league_trade_proposals`
+**Acceptance:** Proposal arrives in counterparty's view; accept/reject mutates equity.
 
-## Online Competitive — full feature list (beyond Phase 6)
+### v2-4. Wire SharedPortfolioInvite to `shared_portfolios`
+**Acceptance:** Both partners see one equity + can both trade against it.
 
-All 25 bible features now have UI on main. v2 wiring (DB migrations
-that turn local-only state into real multiplayer) is the remaining
-work — see `docs/design/ONLINE_DEEP_DESIGN.md` §Section 3 for the
-v2 requirements per feature.
+### v2-5. Wire ExeterCupView to `cup_brackets`
+**Acceptance:** Real bracket data replaces the seeded 16-entrant mock.
+
+### v2-6. Wire TopSocietiesView to `society_scores`
+**Acceptance:** Real aggregate points replace the seeded 8-society mock.
+
+### v2-7. Transfer-window fee waiver
+**Files:** `src/engine/firmEngine.js` (or wherever league trade fees compute) — check `league.config.twists.transfer_window` + current window, zero the fee + insert a row into `league_fee_waivers`.
+**Acceptance:** Trades in the window pay zero fee; the log row appears.
 
 ---
 
 ## Done
 
-Move shipped items here with merge SHA + date.
+### Career Mode (24/24 features)
 
-- ~~OSM-style Leagues refactor — Wave 1 (3 PRs, 2026-05-14)~~ — superseded by Online Competitive Mode merger
-- Online Competitive Mode merger (Phases 1-5) — shipped 2026-05-19
-- Career Mode visual refresh + 10-slot expansion — shipped 2026-05-19
-- Four deep design bibles (Career, Tycoon, Online, Meta) — shipped 2026-05-19
-- Architect launch plan — `arch/launch-plan-20260519` (branch, not merged)
-- Meta sweep — shipped 2026-05-20
-  - Meta-1 Visual sweep: Auth + Tycoon shell now route through `src/styles/tokens.js`
-  - Meta-2 Sound design pass: `src/utils/sound.js` Web Audio synth, store-middleware autowiring, 32 surfaces, mute toggle
-  - Meta-3 Daily streak counter: `src/utils/dailyStreak.js`, 🔥 chip on MainMenu, ping on every mode entry
-- Online Beyond-Phase-6 — all 19 remaining bible features shipped 2026-05-20
-  - Batch 1: F10 Captain Pick · F17 Profile Badges · F19 Handicap · F20 Blind League · F24 Deep-link Invites
-  - Batch 2: F5 Friend-of-friend visibility · F7 Power Rankings · F8 Hall of Fame · F23 Top Society leaderboard
-  - Batch 3: F4 League trash-talk · F12 Commissioner/Deputy roles · F15 Rivalry auto-detection
-  - Batch 4: F13 Pre-season Draft · F14 Mid-season Trade · F22 Daily Featured Contest
-  - Batch 5: F6 Exeter Cup · F9 Transfer Window · F11 Mini-Cup · F16 Live Mode · F18 Shared Portfolio
-- Online Phase 6 — close the merger — shipped 2026-05-20
-  - P6-1 Themed leagues picker in Create flow + badge in LeagueGameView header
-  - P6-2 Mid-season shocks fire deterministically; BreakingNews banner
-  - P6-3 Weekly MVP awards rail (Leader / Biggest mover / Wooden spoon)
-  - P6-4 Friday digest morph of the same panel (top-strip + commentary)
-  - P6-5 End-of-league cinematic (`LeagueEndScreen.jsx`)
-  - P6-6 sponsored_templates seeded (3 Exeter CTS cards via migration 003); UI reads from DB with mock fallback
-  - P6-7 Sponsored → Featured rename; Exeter CTS Committee as first curator
-  - P6-8 Deleted `src/modes/leagues/` + 4/5 files in `src/modes/competitions/`; pruned dangling App.jsx routes
+All Career bible features shipped on main. Branches pruned post-merge.
+
+- F1 90-Second First Trade · F2 Day One Cinematic · F3 Live MD reactions · F4 Career Memoir export · F5 Mentor's Notebook expanded · F6 Career Timeline Scrubber · F7 Personalised morning brief · F8 Where Were You moments · F9 Friday Cocktail · F10 Crisis Playbook · F11 Visual Trading Floor · F12 City Flair · F13 Long-term Arc · F14 Annual Gala · F15 Research Arm · F16 Personal Newsfeed · F17 Era-specific lore · F18 Legacy Trader Web · F19 Player-named markets · F20 What-If Replay polish · F21 Bloomberg Moment · F22 The Protégé · F23 Mental Health Texture · F24 Bankruptcy as story
+
+### Tycoon Mode (20/20 features)
+
+- T1 Real Boardroom · T2 Cross-device Talent Pool · T3 Named Rival Tracker · T4 Firm Origin Story · T5 CommodTimes Firm Press · T6 Trading Floor Viz · T7 First Scandal Arc · T8 M&A System · T9 Strategy Templates · T10 Recruit Pipeline · T11 Trader-led Research Notes · T12 Culture System · T13 Quarterly Conferences · T14 The 10-K · T15 Succession Crisis · T16 LP Redemption Defense · T17 Strategy Drift · T18 Global Offices · T19 Whistleblower Arc · T20 Mobile-first Tycoon
+
+### Online Competitive Mode (25/25 features)
+
+- Phases 1–5: menu restructure, Supabase persistence, league creator, invite flow, in-league trading desk, real-time leaderboard, market clock
+- Phase 6 close-out (P6-1…P6-8): themes / shocks / awards / digest / end / featured-seed / featured-rename / cleanup
+- Beyond-P6 (Batches 1-5): F4 chat · F5 friend-of-friend · F7 Power Rankings · F8 Hall of Fame · F10 Captain Pick · F12 roles · F13 Draft · F14 Mid-season Trade · F15 Rivalry detection · F17 Profile Badges · F19 Handicap · F20 Blind league · F22 Daily Featured Contest · F23 Top Society leaderboard · F24 Deep-link invites · F6 Exeter Cup · F9 Transfer Window · F11 Mini-Cup · F16 Live Mode · F18 Shared Portfolio
+- Online v2 SQL substrate: migration 004 (league_messages, league_drafts, league_trade_proposals, shared_portfolios, cup_brackets, society_scores, league_fee_waivers + RLS + realtime)
+
+### Meta features (18/20)
+
+- F1 90-sec first trade · F2 7-day onboarding arc · F3 Trader DNA · F4 University-first onboarding · F5 Trader Profile page · F6 Daily Ritual · F7 Streak counter · F9 Morning brief preview · F10 Re-engagement preview · F11 COmodex Wrapped · F12 Weekly recap card · F13 Career Memoir PDF · F14 Society dashboard · F15 Hall of Fame · F16 Visual sweep (tokens) · F17 Sound design pass · F18 Micro-interactions (haptics) · F20 Analytics + error reporting
+- **NOT shipped:** F8 push (needs VAPID), F19 Capacitor (needs Apple dev acct)
+
+### Other
+
+- **Hotfix** — TopBar `← Menu` button + GuidedTutorial "Got it" actually dismisses
+- **Hotfix** — MARKET_HOURS + HEADLINES + cinematic season crashes
+- **Meta-6** — Society Page `contrarian_win` dead-template fix
+- **4 design bibles** (~68k words, 89 features)
+- **Online Competitive Mode design refresh** (tokens.js + 3-door MainMenu)
+- **Architect launch plan** — `arch/launch-plan-20260519`
+- ~~OSM-style Leagues refactor — Wave 1~~ — superseded by Online merger

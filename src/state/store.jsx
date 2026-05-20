@@ -413,8 +413,16 @@ function reducer(state, action) {
           return sum / Math.max(1, ids.length)
         } catch { return 0 }
       })()
-      const steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet)
-      state = { ...ensured, careerCohort: steppedCohort }
+      let steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet)
+      // Career v2 Phase 3 — fire the cohort review cinematic every 60 days.
+      let pendingCohortReview = state.pendingCohortReview || null
+      const lastQuarter = steppedCohort.lastReviewQuarter || 0
+      const dueQuarterIndex = Math.floor(state.dayIndex / 60)
+      if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
+        pendingCohortReview = { quarterIndex: dueQuarterIndex, firedDay: state.dayIndex }
+        steppedCohort = { ...steppedCohort, lastReviewQuarter: dueQuarterIndex }
+      }
+      state = { ...ensured, careerCohort: steppedCohort, pendingCohortReview }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
       const upcoming = upcomingScheduled(state.dayIndex)
@@ -2895,6 +2903,9 @@ function reducer(state, action) {
       return { ...state, researchNotes: [...(state.researchNotes || []), entry].slice(-20) }
     }
 
+    case 'DISMISS_COHORT_REVIEW': {
+      return { ...state, pendingCohortReview: null }
+    }
     case 'DISMISS_QUARTERLY_REVIEW': {
       const { bookSizeChange } = action
       const newBookSize = bookSizeChange < 0

@@ -99,6 +99,7 @@ import ProtegeHub from './ProtegeHub.jsx'
 // Career bible Feature 11 — Visual Trading Floor.
 import TradingFloor from './TradingFloor.jsx'
 import CohortSidebar from './CohortSidebar.jsx'
+import CohortQuarterlyReview from './CohortQuarterlyReview.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1211,6 +1212,9 @@ function DailyLoopInner() {
       {showStressTest && <StressTest onClose={() => setShowStressTest(false)} />}
       {/* Block 12: Trade builder wizard */}
       {state.showTradeBuilder && <TradeBuilderWizard onClose={() => dispatch({ type: 'TOGGLE_TRADE_BUILDER' })} />}
+
+      {/* Career v2 Phase 3 — cohort quarterly review cinematic */}
+      <CohortQuarterlyReview />
 
       {/* Always-visible "Make a trade" CTA. Opens TradeBuilderWizard
           regardless of phase so the player never has to hunt for the

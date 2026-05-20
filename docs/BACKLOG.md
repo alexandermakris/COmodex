@@ -153,15 +153,6 @@ All features specified in detail in `docs/design/CAREER_DEEP_DESIGN.md` §Sectio
 
 Per `docs/design/META_DEEP_DESIGN.md`.
 
-### Meta-1. Visual sweep — apply `src/styles/tokens.js` to Auth + MainMenu + Tycoon  `[PAIR]`
-**Acceptance:** All three surfaces use the design tokens (gold/dark palette, Playfair, generous spacing). No visual bifurcation.
-
-### Meta-2. Sound design pass — use `src/utils/sound.js` everywhere meaningful  `[AUTO]`
-**Acceptance:** ≥30 components fire sounds at the right moment (trade-open, trade-close, day-tick, achievement, error, modal-spring).
-
-### Meta-3. Streak counter (cross-mode daily ritual)  `[PAIR]`
-**Acceptance:** Player profile shows current streak; each day player opens any mode, streak +1.
-
 ### Meta-4. PWA push notifications  `[HUMAN]`
 **Acceptance:** Web push works; can send "your league has a new shock event" notifications.
 
@@ -207,6 +198,10 @@ Move shipped items here with merge SHA + date.
 - Career Mode visual refresh + 10-slot expansion — shipped 2026-05-19
 - Four deep design bibles (Career, Tycoon, Online, Meta) — shipped 2026-05-19
 - Architect launch plan — `arch/launch-plan-20260519` (branch, not merged)
+- Meta sweep — shipped 2026-05-20
+  - Meta-1 Visual sweep: Auth + Tycoon shell now route through `src/styles/tokens.js`
+  - Meta-2 Sound design pass: `src/utils/sound.js` Web Audio synth, store-middleware autowiring, 32 surfaces, mute toggle
+  - Meta-3 Daily streak counter: `src/utils/dailyStreak.js`, 🔥 chip on MainMenu, ping on every mode entry
 - Online Phase 6 — close the merger — shipped 2026-05-20
   - P6-1 Themed leagues picker in Create flow + badge in LeagueGameView header
   - P6-2 Mid-season shocks fire deterministically; BreakingNews banner

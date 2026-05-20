@@ -3,6 +3,7 @@ import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
 import { evaluateRank, progressToNext, nextRank, tenureStatus } from '../engine/ranks.js'
 import { FIRMS } from '../data/firms.js'
+import { isMarketOpen, marketHoursForCity } from '../data/citiesV2.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
 import { getEra } from '../data/eras.js'
@@ -41,6 +42,31 @@ const NAV_ITEMS = [
 
 // Primary keys always shown inline (if unlocked); rest go in the overflow dropdown
 const PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'objectives', 'md']
+
+function MarketOpenBadge({ cityId }) {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+  if (!cityId) return null
+  const open = isMarketOpen(cityId)
+  const hours = marketHoursForCity(cityId)
+  return (
+    <span
+      className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider flex items-center gap-1"
+      style={{
+        color: open ? '#48BB78' : '#8899AA',
+        background: open ? 'rgba(72,187,120,0.10)' : 'rgba(160,174,192,0.10)',
+        border: `1px solid ${open ? 'rgba(72,187,120,0.30)' : 'rgba(160,174,192,0.20)'}`,
+      }}
+      title={`${hours.open}–${hours.close} ${hours.tz}`}
+    >
+      <span className="w-1 h-1 rounded-full" style={{ background: open ? '#48BB78' : '#5A6878' }} />
+      {open ? 'Open' : 'Closed'}
+    </span>
+  )
+}
 
 export default function TopBar({ onNav, current, onExit }) {
   const { state } = useStore()
@@ -123,6 +149,7 @@ export default function TopBar({ onNav, current, onExit }) {
                 {FIRMS[state.firmId].specialtyLabel}
               </span>
             )}
+            <MarketOpenBadge cityId={state.cityId} />
           </div>
         )}
       </div>

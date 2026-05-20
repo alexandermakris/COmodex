@@ -22,43 +22,6 @@ For deep design context, read the relevant bible:
 
 ---
 
-## Next up — Online Phase 6 (close the merger — architect's #1 priority)
-
-Per `docs/LAUNCH_PLAN.md` on branch `arch/launch-plan-20260519`: until done, Online Competitive is a regression from what it replaced.
-
-### Online-P6-1. Port themed leagues to new Online surface  `[PAIR]`
-**Files:** `src/modes/online/CreateLeague.jsx`, `src/engine/leagueThemes.js` (exists, unported).
-**Acceptance:** Create flow has a "theme" picker (Sanctions World, Green Transition, etc.).
-
-### Online-P6-2. Wire mid-season shocks  `[AUTO]`
-**Files:** `src/modes/online/LeagueGameView.jsx`, `src/engine/leagueShocks.js` (exists).
-**Acceptance:** Halfway through a league, a shock event fires for all members.
-
-### Online-P6-3. Port weekly MVP awards  `[AUTO]`
-**Files:** `src/engine/leagueAwards.js` (exists); surface in `LeagueLeaderboard.jsx`.
-**Acceptance:** End of each in-game week, league shows 3 awards (best trade, biggest comeback, worst pick).
-
-### Online-P6-4. Port Friday digest  `[AUTO]`
-**Files:** `src/engine/leagueDigest.js` (exists); new `src/modes/online/FridayDigest.jsx`.
-**Acceptance:** Each Friday, league members see Power Rankings + commentary digest.
-
-### Online-P6-5. End-of-league cinematic  `[PAIR]`
-**Files:** new `src/modes/online/LeagueEndScreen.jsx`.
-**Acceptance:** League ending shows celebration card with final leaderboard + shareable.
-
-### Online-P6-6. Migrate 9 Competition scenarios → sponsored_templates  `[HUMAN]`
-**Files:** `supabase/migrations/003_seed_sponsored_templates.sql` (new); `src/modes/online/SponsoredCompetitions.jsx` read from DB.
-**Acceptance:** SponsoredCompetitions shows real DB-backed featured contests.
-
-### Online-P6-7. Rename Sponsored → Featured + first real curator  `[HUMAN]`
-**Why:** Per architect: the mock Bloomberg/IG/ICE cards are a credibility tax.
-**Acceptance:** Branding shows "Featured"; first curated tile is "Exeter CTS Committee".
-
-### Online-P6-8. Delete deprecated `src/modes/leagues/` + old `CompetitionsMode.jsx`  `[AUTO]`
-**Acceptance:** No imports remain; old dirs removed; build clean.
-
----
-
 ## Next up — Cross-cutting (Meta features)
 
 Per `docs/design/META_DEEP_DESIGN.md`.
@@ -138,6 +101,16 @@ All Career bible features now on main. Branches were per-batch and have been pru
 - **Hotfix** — TopBar `← Menu` button + GuidedTutorial "Got it" actually dismisses
 - **Hotfix** — MARKET_HOURS + HEADLINES + cinematic season crashes (newer-commodity / newer-city gaps)
 - **Online Competitive Mode** — Phases 1–5 (menu restructure, Supabase persistence, league creator, invite flow, in-league trading desk, real-time leaderboard, market clock)
+- **Online Phase 6** — close the merger — shipped 2026-05-20
+  - P6-1 Themed leagues picker in Create flow + badge in LeagueGameView header
+  - P6-2 Mid-season shocks fire deterministically; BreakingNews banner
+  - P6-3 Weekly MVP awards rail (Leader / Biggest mover / Wooden spoon)
+  - P6-4 Friday digest morph of the same panel (top-strip + commentary)
+  - P6-5 End-of-league cinematic (`LeagueEndScreen.jsx`)
+  - P6-6 sponsored_templates seeded (3 Exeter CTS cards via migration 003); UI reads from DB with mock fallback
+  - P6-7 Sponsored → Featured rename; Exeter CTS Committee as first curator
+  - P6-8 Deleted `src/modes/leagues/` + 4/5 files in `src/modes/competitions/`; pruned dangling App.jsx routes
 - **4 design bibles** (~68k words, 89 features) — Career / Tycoon / Online / Meta on main
 - **Online Competitive Mode design refresh** (tokens.js + 3-door MainMenu)
+- **Architect launch plan** — `arch/launch-plan-20260519` (branch, not merged)
 - ~~OSM-style Leagues refactor — Wave 1 (3 PRs, 2026-05-14)~~ — superseded by Online merger

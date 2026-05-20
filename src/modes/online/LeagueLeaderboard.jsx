@@ -9,8 +9,9 @@ import {
   gold, surface, text as ink, status as st, type as type_,
 } from '../../styles/tokens.js'
 
-function MemberRow({ member, i, isMe, inverse }) {
+function MemberRow({ member, i, isMe, inverse, blind }) {
   const initial = 50_000
+  const hideForBlind = blind && !isMe
   const pnl = member.equity - initial
   const pnlGood = inverse ? pnl < 0 : pnl >= 0
   const pnlColor = pnlGood ? st.profit : st.loss
@@ -73,12 +74,25 @@ function MemberRow({ member, i, isMe, inverse }) {
         )}
       </div>
       <div className="text-right">
-        <div className="tabular-nums" style={{ color: ink.hi, fontFamily: type_.mono, fontSize: 13, fontWeight: 600 }}>
-          {fmtUSD(member.equity, { decimals: 0 })}
-        </div>
-        <div className="tabular-nums text-[11px]" style={{ color: pnlColor, fontFamily: type_.mono }}>
-          {pnl >= 0 ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
-        </div>
+        {hideForBlind ? (
+          <>
+            <div className="tabular-nums" style={{ color: ink.faint, fontFamily: type_.mono, fontSize: 13, fontWeight: 600 }}>
+              ●●●●●
+            </div>
+            <div className="tabular-nums text-[11px]" style={{ color: ink.ghost, fontFamily: type_.mono }}>
+              blind
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="tabular-nums" style={{ color: ink.hi, fontFamily: type_.mono, fontSize: 13, fontWeight: 600 }}>
+              {fmtUSD(member.equity, { decimals: 0 })}
+            </div>
+            <div className="tabular-nums text-[11px]" style={{ color: pnlColor, fontFamily: type_.mono }}>
+              {pnl >= 0 ? '+' : ''}{fmtUSD(pnl, { decimals: 0 })}
+            </div>
+          </>
+        )}
       </div>
     </motion.div>
   )
@@ -86,11 +100,18 @@ function MemberRow({ member, i, isMe, inverse }) {
 
 export default function LeagueLeaderboard({ members, loaded, league, meId }) {
   const inverse = league.format === 'inverse-week'
+  // F20: Blind league — sort by display_name so position numbers don't
+  // leak the ranking. Members still see their own equity (handled in row).
+  const blind = !!(league?.config?.twists?.blind || league?.blind)
   const sorted = useMemo(() => {
     const cp = [...(members || [])]
+    if (blind) {
+      cp.sort((a, b) => (a.display_name || '').localeCompare(b.display_name || ''))
+      return cp.map((m, i) => ({ ...m, position: i + 1 }))
+    }
     cp.sort((a, b) => inverse ? a.equity - b.equity : b.equity - a.equity)
     return cp.map((m, i) => ({ ...m, position: i + 1 }))
-  }, [members, inverse])
+  }, [members, inverse, blind])
 
   return (
     <div className="flex flex-col gap-4 sticky top-24">
@@ -112,6 +133,22 @@ export default function LeagueLeaderboard({ members, loaded, league, meId }) {
             }}
           >
             Leaderboard
+            {blind && (
+              <span
+                className="ml-2 align-middle text-[10px] px-1.5 py-0.5 rounded-full"
+                style={{
+                  color: gold.warm,
+                  background: gold.faint,
+                  border: `1px solid ${gold.edge}`,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  fontFamily: type_.mono,
+                }}
+                title="Blind league — P&L hidden until the end"
+              >
+                Blind
+              </span>
+            )}
           </h3>
           <div className="flex items-center gap-1.5 text-[11px]" style={{ color: ink.faint }}>
             <motion.span
@@ -136,7 +173,7 @@ export default function LeagueLeaderboard({ members, loaded, league, meId }) {
           <div>
             <AnimatePresence initial={false}>
               {sorted.map((m, i) => (
-                <MemberRow key={m.user_id} member={m} i={i} isMe={m.user_id === meId} inverse={inverse} />
+                <MemberRow key={m.user_id} member={m} i={i} isMe={m.user_id === meId} inverse={inverse} blind={blind} />
               ))}
             </AnimatePresence>
           </div>
@@ -186,10 +223,59 @@ export default function LeagueLeaderboard({ members, loaded, league, meId }) {
               {league.invite_code}
             </div>
             <CopyButton text={league.invite_code} />
+            <ShareLinkButton league={league} />
           </div>
         </div>
       )}
     </div>
+  )
+}
+
+// Online F24: Deep-link league invites. Builds a join URL the recipient
+// can tap in WhatsApp / iMessage; uses navigator.share when available
+// (mobile native share sheet) and falls back to clipboard copy.
+function buildJoinUrl(code) {
+  try {
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    return `${origin}/?join=${encodeURIComponent(code)}`
+  } catch {
+    return `?join=${encodeURIComponent(code)}`
+  }
+}
+
+function ShareLinkButton({ league }) {
+  const [copied, setCopied] = React.useState(false)
+  const url = buildJoinUrl(league.invite_code)
+  return (
+    <button
+      onClick={async () => {
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: `Join my COmodex league — ${league.name}`,
+              text: `${league.name} on COmodex. Tap to join.`,
+              url,
+            })
+            return
+          }
+        } catch { /* user cancelled or share failed — fall through */ }
+        try {
+          await navigator.clipboard?.writeText(url)
+          setCopied(true)
+          setTimeout(() => setCopied(false), 1600)
+        } catch {}
+      }}
+      className="px-3 py-2 rounded-lg text-[12px] font-medium transition-colors"
+      style={{
+        background: surface.deep,
+        color: gold.warm,
+        border: `1px solid ${gold.edge}`,
+        fontFamily: type_.mono,
+      }}
+      title="Share a one-tap join link"
+    >
+      {copied ? '✓ Link' : 'Share'}
+    </button>
   )
 }
 

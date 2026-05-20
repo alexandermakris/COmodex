@@ -19,6 +19,7 @@ import { createLeague as apiCreateLeague } from './leagueApi.js'
 // Online Phase 6-1 — themed leagues (Sanctions World, Green Transition,
 // Soft Commodities etc.). Engine lives in src/engine/leagueThemes.js.
 import { LEAGUE_THEMES, DEFAULT_THEME_ID } from '../../engine/leagueThemes.js'
+import { computeStrengthRating, readLeagueHistory } from '../../engine/leagueExtras.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'
@@ -171,7 +172,7 @@ function rollRandomConfig() {
     scoring: 'equity',
     starting_cash: preset.starting_cash,
     privacy: 'private',
-    twists: { shocks: true, mvp: true, digest: false },
+    twists: { shocks: true, mvp: true, digest: false, captain: false, handicap: false, blind: false },
     blurb: preset.blurb,
   }
 }
@@ -528,6 +529,11 @@ export default function CreateLeague({ onCancel, onCreate }) {
                 { key: 'shocks', label: 'Mid-season shocks', blurb: 'Random macro events fire halfway through.' },
                 { key: 'mvp', label: 'MVP awards', blurb: 'Hand out awards beyond #1 — best trade, biggest comeback, worst pick.' },
                 { key: 'digest', label: 'Friday digest', blurb: 'Auto-published Power Rankings every Friday.' },
+                // Online Batch 1 additions (F10/F19/F20). Stored in
+                // twists.* so config jsonb stays one flat object.
+                { key: 'captain', label: 'Captain pick (F10)', blurb: 'Each week, each player picks one commodity. 2× P&L on it. Public on Monday.' },
+                { key: 'handicap', label: `Handicap (F19) · your rating ${Math.round(computeStrengthRating() * 100)}`, blurb: 'Strong players start with -10% equity, new players +10%. Keeps the race close.' },
+                { key: 'blind', label: 'Blind league (F20)', blurb: 'P&L hidden until the end. You see positions, not who\'s winning.' },
               ].map(t => (
                 <button
                   key={t.key}

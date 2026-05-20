@@ -9,6 +9,7 @@ import PriceChart from './PriceChart.jsx'
 import Markets from './Markets.jsx'
 import Positions from './Positions.jsx'
 import { useStore } from '../state/store.jsx'
+import { commodityPoolForFirm } from '../data/firms.js'
 import { fmtUSD } from '../utils/format.js'
 import Sparkline from './Sparkline.jsx'
 
@@ -16,6 +17,11 @@ import Sparkline from './Sparkline.jsx'
 function CommodityChartList() {
   const { state } = useStore()
   const [expandedChart, setExpandedChart] = useState(null)
+
+  // Career v2 — show only commodities in your firm's pool. Older saves
+  // without a firmId get the default 6-commodity pool.
+  const pool = commodityPoolForFirm(state.firmId)
+  const listed = COMMODITY_LIST.filter(c => pool.includes(c.id))
 
   const closedTrades = state.closedTrades || []
   const getMarkers = (commodityId) => {
@@ -29,8 +35,8 @@ function CommodityChartList() {
 
   return (
     <div className="card p-3 space-y-1">
-      <div className="text-text-secondary text-micro uppercase tracking-wider mb-2">Price Charts</div>
-      {COMMODITY_LIST.map(c => {
+      <div className="text-text-secondary text-micro uppercase tracking-wider mb-2">Price Charts · your desk</div>
+      {listed.map(c => {
         const commodityId = c.id
         return (
           <div key={commodityId}>
@@ -84,14 +90,16 @@ export default function MarketsPage() {
 }
 
 function MarketsPageBody() {
-  const list = COMMODITY_LIST || []
+  const { state } = useStore()
+  // Career v2 — Markets panel only shows your firm's pool.
+  const pool = commodityPoolForFirm(state.firmId)
+  const list = useMemo(() => (COMMODITY_LIST || []).filter(c => pool.includes(c.id)), [pool])
   const [pick, setPick] = useState(list[0]?.id)
   const [groupFilter, setGroupFilter] = useState('all')
   const filteredList = useMemo(() => {
     if (groupFilter === 'all') return list
     return list.filter(c => c.group === groupFilter)
   }, [list, groupFilter])
-  const { state } = useStore()
 
   const closedTrades = state.closedTrades || []
   const getMarkers = (commodityId) => {

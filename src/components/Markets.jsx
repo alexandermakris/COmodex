@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useStore } from '../state/store.jsx'
 import { COMMODITY_LIST } from '../engine/commodities.js'
 import Sparkline from './Sparkline.jsx'
 import { fmtPct, fmtUSD } from '../utils/format.js'
 import TradeModal from './TradeModal.jsx'
+import { commodityPoolForFirm } from '../data/firms.js'
 
 // Plain-English one-liner for why a commodity is moving
 function getTodayContext(commodityId, variables, trend) {
@@ -45,13 +46,16 @@ function getTodayContext(commodityId, variables, trend) {
 export default function Markets({ compact = false }) {
   const { state } = useStore()
   const [trade, setTrade] = useState(null)
+  // Career v2 — filter the Markets panel to your firm's pool.
+  const pool = useMemo(() => commodityPoolForFirm(state.firmId), [state.firmId])
+  const listed = useMemo(() => COMMODITY_LIST.filter(c => pool.includes(c.id)), [pool])
 
   if (compact) {
     // Compact sidebar version — unchanged minimal display
     return (
       <div className="card p-3 space-y-2">
         <div className="text-text-secondary text-micro uppercase tracking-wider">Markets</div>
-        {COMMODITY_LIST.map(c => {
+        {listed.map(c => {
           const hist = state.history.priceHistory[c.id]
           const last = state.prices[c.id]
           const yesterday = hist[hist.length - 2]?.price ?? last
@@ -80,7 +84,7 @@ export default function Markets({ compact = false }) {
         <div className="mono text-micro text-text-secondary">{state.calendar?.label}</div>
       </div>
 
-      {COMMODITY_LIST.map(c => {
+      {listed.map(c => {
         const hist = state.history.priceHistory[c.id] || []
         const last = state.prices[c.id] || 0
         const yesterday = hist[hist.length - 2]?.price ?? last

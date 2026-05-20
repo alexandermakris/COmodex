@@ -111,7 +111,20 @@ export default function TopBar({ onNav, current, onExit }) {
         <div className="chip border-gold text-gold">{rank.label}</div>
         <div className="w-24 stat-bar"><div className="h-full bg-gold" style={{ width: `${prog * 100}%` }} /></div>
         {next && <div className="text-micro text-text-secondary">→ {next.label}</div>}
-        {FIRMS[state.firmId] && <div className="text-micro text-text-secondary hidden lg:block">· {FIRMS[state.firmId].shortName}</div>}
+        {FIRMS[state.firmId] && (
+          <div className="text-micro text-text-secondary hidden lg:flex items-center gap-1.5">
+            <span>· {FIRMS[state.firmId].shortName}</span>
+            {FIRMS[state.firmId].specialtyLabel && (
+              <span
+                className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider"
+                style={{ color: '#C8A84B', background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.30)' }}
+                title="Your desk's specialty"
+              >
+                {FIRMS[state.firmId].specialtyLabel}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="flex-1" />

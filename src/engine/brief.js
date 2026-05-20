@@ -3,6 +3,7 @@
 // consistent with what the simulation is doing.
 
 import { COMMODITIES } from './commodities.js'
+import { commodityPoolForFirm } from '../data/firms.js'
 import { briefConsequenceLine, activeConsequences } from './consequences.js'
 import { characterByRole, CHARACTERS } from '../data/characters.js'
 import { leaderboard } from './rivals.js'
@@ -59,13 +60,26 @@ export function generateBrief(state) {
   // (CRUDE, NATGAS, GOLD, COPPER, WHEAT) — filter both focus and "others"
   // through HEADLINES so newer commodities (which the roster grew to 30)
   // don't crash here when picked.
-  const focus = (state.city.focus || ['CRUDE','GOLD']).filter(k => HEADLINES[k])
+  //
+  // Career v2 — also constrain to the player's firm commodity pool when
+  // present, so the brief stops mentioning commodities the player can't
+  // actually trade at their desk.
+  // Career v2 — derive pool from the player's firm; null means no filter
+  // (older saves without firmId fall through unchanged).
+  const pool = state.firmId
+    ? commodityPoolForFirm(state.firmId)
+    : null
+  const inPool = (k) => !pool || pool.includes(k)
+  const focus = (state.city.focus || ['CRUDE','GOLD']).filter(k => HEADLINES[k] && inPool(k))
   const picks = []
   for (const f of focus) picks.push(f)
-  const others = Object.keys(HEADLINES).filter(k => !picks.includes(k))
+  const others = Object.keys(HEADLINES).filter(k => !picks.includes(k) && inPool(k))
   // Sort others by absolute trend, take the most interesting one
   others.sort((a,b) => Math.abs(trend[b] || 0) - Math.abs(trend[a] || 0))
   if (others.length > 0) picks.push(others[0])
+  // If pool filtering left us with nothing, fall back to whatever HEADLINES
+  // has so the brief never renders empty.
+  if (picks.length === 0) picks.push('CRUDE')
 
   const lines = picks.map(k => {
     const opts = HEADLINES[k]

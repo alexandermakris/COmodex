@@ -180,12 +180,10 @@ Per `docs/design/TYCOON_DEEP_DESIGN.md` §Section 3 (20 features). Architect rec
 
 ## Online Competitive — full feature list (beyond Phase 6)
 
-(See `docs/design/ONLINE_DEEP_DESIGN.md` §Section 3 for all 25 features.)
-
-Top 3 the architect flagged:
-- Themes carousel in Create flow (wires existing `engine/leagueThemes.js`)
-- Deep-link league invites via URL share
-- End-of-league cinematic worth screenshotting
+All 25 bible features now have UI on main. v2 wiring (DB migrations
+that turn local-only state into real multiplayer) is the remaining
+work — see `docs/design/ONLINE_DEEP_DESIGN.md` §Section 3 for the
+v2 requirements per feature.
 
 ---
 
@@ -202,6 +200,12 @@ Move shipped items here with merge SHA + date.
   - Meta-1 Visual sweep: Auth + Tycoon shell now route through `src/styles/tokens.js`
   - Meta-2 Sound design pass: `src/utils/sound.js` Web Audio synth, store-middleware autowiring, 32 surfaces, mute toggle
   - Meta-3 Daily streak counter: `src/utils/dailyStreak.js`, 🔥 chip on MainMenu, ping on every mode entry
+- Online Beyond-Phase-6 — all 19 remaining bible features shipped 2026-05-20
+  - Batch 1: F10 Captain Pick · F17 Profile Badges · F19 Handicap · F20 Blind League · F24 Deep-link Invites
+  - Batch 2: F5 Friend-of-friend visibility · F7 Power Rankings · F8 Hall of Fame · F23 Top Society leaderboard
+  - Batch 3: F4 League trash-talk · F12 Commissioner/Deputy roles · F15 Rivalry auto-detection
+  - Batch 4: F13 Pre-season Draft · F14 Mid-season Trade · F22 Daily Featured Contest
+  - Batch 5: F6 Exeter Cup · F9 Transfer Window · F11 Mini-Cup · F16 Live Mode · F18 Shared Portfolio
 - Online Phase 6 — close the merger — shipped 2026-05-20
   - P6-1 Themed leagues picker in Create flow + badge in LeagueGameView header
   - P6-2 Mid-season shocks fire deterministically; BreakingNews banner

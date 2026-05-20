@@ -40,45 +40,50 @@ export const MOCK_YOUR_LEAGUES = [
   },
 ]
 
+// Phase 6-7 — "Featured" competitions (renamed from Sponsored). First
+// curator is the Exeter CTS society committee — the realest possible
+// sponsor. Real corporate brands (Bloomberg, IG, ICE) are a v1.1
+// conversation per the architect plan: they read as a credibility tax
+// when shipped without a real relationship.
 export const MOCK_SPONSORED = [
   {
-    id: 'sponsored-bloomberg-001',
-    name: 'Bloomberg Energy Week',
-    sponsor: { name: 'Bloomberg', logo_text: 'B', accent: '#F97316' },
+    id: 'featured-exeter-cts-001',
+    name: 'Exeter CTS · Society Sunday',
+    sponsor: { name: 'Exeter CTS Committee', logo_text: 'CTS', accent: '#C8A84B' },
     blurb:
-      'The energy complex moves on real headlines. Trade crude, gas, gasoline. Top 3 split a desk demo at Bloomberg London.',
-    prize: 'Bloomberg Terminal demo + £500',
+      'Open to every member of the Exeter Commodity Trading Society. Trade through Sunday — top 3 get the next term\'s society dues covered.',
+    prize: 'Term dues covered · top 3',
     format: 'standard',
-    duration_days: 7,
-    starts_in_days: 2,
-    members_joined: 1247,
-    cap: 5000,
-  },
-  {
-    id: 'sponsored-ig-001',
-    name: 'IG Speedrun Sunday',
-    sponsor: { name: 'IG', logo_text: 'IG', accent: '#EF4444' },
-    blurb:
-      'Race from $50k to $100k. Fastest trader wins. One day only. Winner takes the trophy and a £250 spread-bet credit.',
-    prize: '£250 IG account credit',
-    format: 'speedrun',
     duration_days: 1,
-    starts_in_days: 5,
-    members_joined: 412,
-    cap: 1000,
+    starts_in_days: 4,
+    members_joined: 38,
+    cap: 200,
   },
   {
-    id: 'sponsored-ice-001',
-    name: 'ICE Last Trader Standing',
-    sponsor: { name: 'ICE', logo_text: 'ICE', accent: '#0EA5E9' },
+    id: 'featured-exeter-cts-002',
+    name: 'Exeter Cup · Volatility Week',
+    sponsor: { name: 'Exeter CTS Committee', logo_text: 'CTS', accent: '#C8A84B' },
     blurb:
-      'Bottom 10% eliminated daily. Survive the week. Winner gets a day-on-the-desk at ICE Futures Europe.',
-    prize: 'Day on the desk · ICE Futures Europe',
+      'The annual society week-long contest. Survive volatility, ride the prints. Winner gets their name on the cup and on the committee\'s LinkedIn.',
+    prize: 'Exeter Cup + committee LinkedIn post',
     format: 'lms',
     duration_days: 7,
-    starts_in_days: 9,
-    members_joined: 854,
-    cap: 2000,
+    starts_in_days: 11,
+    members_joined: 84,
+    cap: 200,
+  },
+  {
+    id: 'featured-exeter-cts-003',
+    name: 'Exeter CTS · Speedrun Friday',
+    sponsor: { name: 'Exeter CTS Committee', logo_text: 'CTS', accent: '#C8A84B' },
+    blurb:
+      'Race from $50k to $100k in one trading day. Fastest committee-verified trader gets featured in the society newsletter.',
+    prize: 'Newsletter feature · 200+ readers',
+    format: 'speedrun',
+    duration_days: 1,
+    starts_in_days: 2,
+    members_joined: 12,
+    cap: 100,
   },
 ]
 

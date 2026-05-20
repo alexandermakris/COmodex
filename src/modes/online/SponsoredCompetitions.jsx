@@ -79,7 +79,7 @@ function SponsoredCard({ item, i, onJoin }) {
                 lineHeight: 1,
               }}
             >
-              Sponsored by
+              Curated by
             </div>
             <div style={{ color: ink.hi, fontSize: 13, fontWeight: 600, marginTop: 2 }}>
               {item.sponsor.name}
@@ -206,7 +206,7 @@ export default function SponsoredCompetitions({ sponsored, onCancel, onJoin }) {
             style={{ color: '#F97316', fontSize: 12, letterSpacing: '0.04em', fontWeight: 500 }}
           >
             <span>🏆</span>
-            <span>Brand-sponsored · real prizes</span>
+            <span>Society-curated · real prizes</span>
           </div>
           <h1
             className="mb-4"
@@ -219,7 +219,7 @@ export default function SponsoredCompetitions({ sponsored, onCancel, onJoin }) {
               letterSpacing: '-0.02em',
             }}
           >
-            Sponsored competitions
+            Featured competitions
           </h1>
           <p
             className="max-w-2xl"
@@ -242,7 +242,7 @@ export default function SponsoredCompetitions({ sponsored, onCancel, onJoin }) {
           className="mt-12 text-center text-[12px] italic"
           style={{ color: ink.ghost, fontFamily: type_.serif }}
         >
-          Prizes are administered by the sponsoring partner. By joining you
+          Prizes are administered by the curating society. By joining you
           agree to share your final equity and display name with that partner.
         </div>
       </div>

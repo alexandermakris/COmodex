@@ -18,11 +18,11 @@ import TopBar from './components/TopBar.jsx'
 // Lazy-loaded route components — split into separate chunks for faster initial load
 const MainMenu = lazy(() => import('./components/MainMenu.jsx'))
 const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
-const LeaguesMode = lazy(() => import('./modes/leagues/LeaguesMode.jsx'))
+// LeaguesMode + CompetitionsMode were deleted in Online Phase 6-8 cleanup.
+// Their functionality now lives in src/modes/online/OnlineCompetitiveMode.jsx.
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
 const TycoonMode = lazy(() => import('./modes/tycoon/TycoonMode.jsx'))
-const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
 // Online Competitive Mode — merger of Leagues + Competitions. See
 // docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
 // wires Supabase persistence.
@@ -316,25 +316,13 @@ function AuthedApp() {
       <Onboarding slot={pendingSlot} onComplete={finishOnboarding} />
     </Suspense>
   )
-  if (view === 'leagues') return (
-    <Suspense fallback={<LoadingScreen />}>
-      <LeaguesMode
-        onExit={exitToMenu}
-        prefilledInvite={prefilledInvite}
-      />
-    </Suspense>
-  )
+  // Legacy 'leagues' and 'competitions' routes were deleted in
+  // Online Phase 6-8 cleanup. Anyone with a saved 'leagues' or
+  // 'competitions' view state hits the catch-all `return null` and
+  // a refresh sends them to the menu.
   if (view === 'tycoon') return (
     <Suspense fallback={<LoadingScreen />}>
       <TycoonMode profile={profile} onExit={exitToMenu} />
-    </Suspense>
-  )
-  if (view === 'competitions') return (
-    <Suspense fallback={<LoadingScreen />}>
-      {/* Legacy route — no longer reachable from MainMenu. Kept so any
-          deep-links / saved-route restore still resolves. Deprecated in
-          Phase 6 once sponsored_templates absorbs the 9 scenarios. */}
-      <CompetitionsMode onExit={exitToMenu} />
     </Suspense>
   )
   if (view === 'online-competitive') return (

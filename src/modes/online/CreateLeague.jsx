@@ -172,7 +172,7 @@ function rollRandomConfig() {
     scoring: 'equity',
     starting_cash: preset.starting_cash,
     privacy: 'private',
-    twists: { shocks: true, mvp: true, digest: false, captain: false, handicap: false, blind: false, draft: false },
+    twists: { shocks: true, mvp: true, digest: false, captain: false, handicap: false, blind: false, draft: false, transfer_window: false, pair_entries: false },
     blurb: preset.blurb,
   }
 }
@@ -535,6 +535,8 @@ export default function CreateLeague({ onCancel, onCreate }) {
                 { key: 'handicap', label: `Handicap (F19) · your rating ${Math.round(computeStrengthRating() * 100)}`, blurb: 'Strong players start with -10% equity, new players +10%. Keeps the race close.' },
                 { key: 'blind', label: 'Blind league (F20)', blurb: 'P&L hidden until the end. You see positions, not who\'s winning.' },
                 { key: 'draft', label: 'Pre-season draft (F13)', blurb: 'Members claim 3 commodities each before kickoff. Different starting hands, different stories.' },
+                { key: 'transfer_window', label: 'Transfer window (F9)', blurb: '24-hour mid-season fee-free rebalance. Visible to all. Best for 30+ day leagues.' },
+                { key: 'pair_entries', label: 'Pair entries (F18)', blurb: 'Allow two members to share one portfolio and one rank. Cooperative entry.' },
               ].map(t => (
                 <button
                   key={t.key}

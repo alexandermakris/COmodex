@@ -337,6 +337,7 @@ export default function LeaguesLanding({
   onSponsored,
   onLegacy,
   onSocieties,
+  onCup,
   onOpenLeague,
 }) {
   const atCap = yourLeagues.length >= ACTIVE_LEAGUE_CAP
@@ -502,9 +503,9 @@ export default function LeaguesLanding({
           <SponsoredPreview sponsored={sponsored} onOpen={onSponsored} />
         </section>
 
-        {/* F8 + F23 — Hall of Fame + Top Societies entry tiles */}
-        {(onLegacy || onSocieties) && (
-          <section className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* F8 + F23 + F6 — Hall of Fame + Top Societies + Exeter Cup tiles */}
+        {(onLegacy || onSocieties || onCup) && (
+          <section className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4">
             {onLegacy && (
               <button
                 onClick={onLegacy}
@@ -533,6 +534,37 @@ export default function LeaguesLanding({
                 </div>
                 <div style={{ color: ink.body, fontSize: 13 }}>
                   Re-read the leagues you've won, the ones you lost, the seasons that made the chat what it is.
+                </div>
+              </button>
+            )}
+            {onCup && (
+              <button
+                onClick={onCup}
+                className="text-left rounded-2xl p-6 transition-all"
+                style={{
+                  background: `linear-gradient(165deg, ${gold.faint} 0%, ${surface.raised} 70%)`,
+                  border: `1px solid ${gold.edge}`,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = gold.base)}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = gold.edge)}
+              >
+                <div
+                  className="mb-1.5"
+                  style={{
+                    color: gold.warm,
+                    fontSize: 10,
+                    letterSpacing: '0.28em',
+                    textTransform: 'uppercase',
+                    fontFamily: type_.mono,
+                  }}
+                >
+                  🏆 Exeter Cup
+                </div>
+                <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 19, marginBottom: 4 }}>
+                  The year has a shape.
+                </div>
+                <div style={{ color: ink.body, fontSize: 13 }}>
+                  Society-wide knockout. February to May. One champion, on the trophy.
                 </div>
               </button>
             )}

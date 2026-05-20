@@ -12,11 +12,12 @@
 // Self-contained — pulls everything from the membership rows + the league
 // row passed in by LeagueGameView. No engine wiring beyond that.
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { getTheme } from '../../engine/leagueThemes.js'
+import { sfx } from '../../utils/sound.js'
 import {
   gold, surface, text as ink, status as st, type as type_, cls,
 } from '../../styles/tokens.js'
@@ -48,6 +49,11 @@ export default function LeagueEndScreen({ league, members, meId, onExit }) {
   const pnlGood = inverse ? !pnlPositive : pnlPositive
   const top3 = sorted.slice(0, 3)
   const won = position === 1
+
+  useEffect(() => {
+    sfx.cinematic()
+    if (won) setTimeout(() => sfx.achievement(), 500)
+  }, [won])
 
   function copyShareText() {
     const sign = pnl >= 0 ? '+' : ''

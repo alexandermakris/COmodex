@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { pickReaction } from '../engine/mdReactions.js'
+import { sfx } from '../utils/sound.js'
 
 const BUCKET_TONE = {
   bigWin:    { accent: '#48BB78', glyph: '✓' },
@@ -39,6 +40,7 @@ export default function MDLiveToast() {
     if (!reaction) return
     keyRef.current += 1
     setActive({ reaction, key: keyRef.current })
+    sfx.click()
     if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current)
     dismissTimerRef.current = setTimeout(() => setActive(null), 6000)
     return () => {

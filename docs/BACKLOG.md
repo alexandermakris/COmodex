@@ -26,15 +26,6 @@ For deep design context, read the relevant bible:
 
 Per `docs/design/META_DEEP_DESIGN.md`.
 
-### Meta-1. Visual sweep — apply `src/styles/tokens.js` to Auth + MainMenu + Tycoon  `[PAIR]`
-**Acceptance:** All three surfaces use the design tokens (gold/dark palette, Playfair, generous spacing). No visual bifurcation.
-
-### Meta-2. Sound design pass — use `src/utils/sound.js` everywhere meaningful  `[AUTO]`
-**Acceptance:** ≥30 components fire sounds at the right moment (trade-open, trade-close, day-tick, achievement, error, modal-spring).
-
-### Meta-3. Streak counter (cross-mode daily ritual)  `[PAIR]`
-**Acceptance:** Player profile shows current streak; each day player opens any mode, streak +1.
-
 ### Meta-4. PWA push notifications  `[HUMAN]`
 **Acceptance:** Web push works; can send "your league has a new shock event" notifications.
 
@@ -97,6 +88,10 @@ All Career bible features now on main. Branches were per-batch and have been pru
 
 ## Done — Other
 
+- **Meta sweep** — shipped 2026-05-20
+  - **Meta-1** Visual sweep: Auth + Tycoon shell now route through `src/styles/tokens.js`
+  - **Meta-2** Sound design pass: `src/utils/sound.js` Web Audio synth, store-middleware autowiring, 32 surfaces, mute toggle
+  - **Meta-3** Daily streak counter: `src/utils/dailyStreak.js`, 🔥 chip on MainMenu, ping on every mode entry
 - **Meta-6** — Society Page `contrarian_win` dead-template fix (architect flagged in META bible §1.18)
 - **Hotfix** — TopBar `← Menu` button + GuidedTutorial "Got it" actually dismisses
 - **Hotfix** — MARKET_HOURS + HEADLINES + cinematic season crashes (newer-commodity / newer-city gaps)

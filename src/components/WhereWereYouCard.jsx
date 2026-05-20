@@ -6,14 +6,16 @@
 // Dismissing dispatches MARK_WHERE_WERE_YOU_SEEN which sets the per-
 // moment flag so it never fires again for this save.
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { WHERE_WERE_YOU_MOMENTS, flagFieldFor } from '../data/whereWereYouMoments.js'
+import { sfx } from '../utils/sound.js'
 
 export default function WhereWereYouCard() {
   const { state, dispatch } = useStore()
   const id = state.pendingWhereWereYou
+  useEffect(() => { if (id) sfx.cinematic() }, [id])
   if (!id) return null
   const moment = WHERE_WERE_YOU_MOMENTS.find(m => m.id === id)
   if (!moment) return null

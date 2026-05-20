@@ -15,6 +15,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
+import { sfx } from '../utils/sound.js'
 
 const YEAR_LENGTH = 250
 
@@ -173,6 +174,7 @@ export default function AnnualGala() {
   )
   const slide = slides[idx]
 
+  useEffect(() => { sfx.cinematic() }, [])
   useEffect(() => {
     if (closing) return
     const t = setTimeout(() => {

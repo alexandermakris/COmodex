@@ -13,6 +13,30 @@ import {
   createFirm,
   catchUpOnLoad,
 } from '../../engine/firmEngine.js'
+import { gold, surface, type as type_ } from '../../styles/tokens.js'
+
+function LoadingScrim() {
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ background: surface.deep }}
+    >
+      <div
+        className="animate-pulse"
+        style={{
+          color: gold.warm,
+          opacity: 0.55,
+          fontFamily: type_.mono,
+          fontSize: 11,
+          letterSpacing: '0.28em',
+          textTransform: 'uppercase',
+        }}
+      >
+        Opening the desk…
+      </div>
+    </div>
+  )
+}
 
 export default function TycoonMode({ profile, onExit }) {
   const [phase, setPhase] = useState('loading') // loading | founding | offlineCatchUp | playing
@@ -49,25 +73,13 @@ export default function TycoonMode({ profile, onExit }) {
     return () => { if (state) saveFirm(state) }
   }, [state])
 
-  if (phase === 'loading') {
-    return (
-      <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center">
-        <div className="text-[#C8A84B]/50 text-xs uppercase tracking-widest animate-pulse">Opening the desk…</div>
-      </div>
-    )
-  }
+  if (phase === 'loading') return <LoadingScrim />
 
   if (phase === 'founding') {
     return <FoundingCinematic founder={profile} onDone={handleFoundingDone} />
   }
 
-  if (!state) {
-    return (
-      <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center">
-        <div className="text-[#C8A84B]/50 text-xs uppercase tracking-widest animate-pulse">Opening the desk…</div>
-      </div>
-    )
-  }
+  if (!state) return <LoadingScrim />
 
   if (phase === 'offlineCatchUp') {
     return (

@@ -22,6 +22,7 @@ import { useStore } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
 import { getEra } from '../data/eras.js'
 import { buildSlides } from '../data/cinematicSlides.js'
+import { sfx } from '../utils/sound.js'
 
 const SLIDE_MS = 7000  // auto-advance after this. Click also advances.
 
@@ -29,6 +30,8 @@ export default function DayOneCinematic() {
   const { state, dispatch } = useStore()
   const [idx, setIdx] = useState(0)
   const [closing, setClosing] = useState(false)
+
+  useEffect(() => { sfx.cinematic() }, [])
 
   const city = CITIES[state.cityId] || null
   const era = getEra(state.era) || null

@@ -48,6 +48,10 @@ import EventLog from './EventLog.jsx'
 import FirmMonogram from './FirmMonogram.jsx'
 import CinematicNewsFlash from './CinematicNewsFlash.jsx'
 import NetRateGauge from './NetRateGauge.jsx'
+import Boardroom from './Boardroom.jsx'
+import RivalsPanel from './RivalsPanel.jsx'
+import StrategyTemplatesPanel from './StrategyTemplatesPanel.jsx'
+import FirmOriginStory from './FirmOriginStory.jsx'
 
 const COMMIT_INTERVAL_SEC = 5     // commit + save every N seconds
 const TICK_INTERVAL_MS    = 100   // 10fps render tick — smooth-enough counter
@@ -86,6 +90,8 @@ export default function OfficeView({ state, setState, onExit }) {
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [showLPs, setShowLPs] = useState(false)
   const [showNetwork, setShowNetwork] = useState(false)
+  const [showOrigin, setShowOrigin] = useState(false)
+  const [showRivals, setShowRivals] = useState(false)
   const [selectedTraderId, setSelectedTraderId] = useState(null)  // expanded desk
   const crossedRef = useRef(new Set(state.crossedMilestones || []))
   const particleIdRef = useRef(0)
@@ -636,6 +642,45 @@ export default function OfficeView({ state, setState, onExit }) {
           />
         )}
       </AnimatePresence>
+
+      {/* Tycoon T1/T3/T4/T9 panel cluster — sidebar floats top-right on desktop */}
+      <div className="fixed top-24 right-4 z-20 flex flex-col gap-2 hidden lg:flex" style={{ width: 280 }}>
+        <div className="flex flex-wrap gap-2">
+          <Boardroom state={state} />
+          <button
+            onClick={() => setShowRivals(v => !v)}
+            className="px-3 py-2 rounded-lg text-[11px] font-medium transition-colors"
+            style={{
+              background: showRivals ? '#FC818133' : 'rgba(13,18,32,0.86)',
+              color: '#FC8181',
+              border: `1px solid #FC818155`,
+              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+            }}
+          >
+            ⚔️ Rivals
+          </button>
+          <button
+            onClick={() => setShowOrigin(true)}
+            className="px-3 py-2 rounded-lg text-[11px] font-medium transition-colors"
+            style={{
+              background: 'rgba(13,18,32,0.86)',
+              color: '#C8A84B',
+              border: `1px solid rgba(200,168,75,0.45)`,
+              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+            }}
+          >
+            📜 Origin
+          </button>
+        </div>
+        <StrategyTemplatesPanel state={state} />
+        {showRivals && <RivalsPanel state={state} />}
+      </div>
+
+      {showOrigin && <FirmOriginStory state={state} onClose={() => setShowOrigin(false)} />}
 
       {/* Live activity feed — always-on rolling event log */}
       <EventLog state={state} />

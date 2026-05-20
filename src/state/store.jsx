@@ -8,6 +8,7 @@ import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
+import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -195,6 +196,7 @@ export function newCareer(opts = {}) {
     characterRelationships: {},          // charId → number (-10…10)
     characterMemory: {},                 // charId → [{day, text}]
     cohort: initialiseCohort(seed),      // intern/graduate leaderboard peers
+    careerCohort: null,                  // v2 firm-rank cohort (initialised lazily after newCareer returns)
     // Personal wellbeing metrics (0-100 gauges)
     careerSatisfaction: startSatisfaction,
     workFocus: 60,
@@ -375,6 +377,13 @@ function _applyStartingBonuses(state, startingBonusIds) {
   return s
 }
 
+// Initialise the v2 career cohort if the state doesn't have one yet. Called
+// lazily by the daily reducer so existing saves migrate on next play.
+function _ensureCareerCohort(state) {
+  if (state.careerCohort && state.careerCohort.members) return state
+  return { ...state, careerCohort: freshCareerCohort(state) }
+}
+
 export function newCareerWithSeed({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId }) {
   const base = newCareer({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus, archetypeId, modifierIds, cityId, startingBonusIds, eraId })
   const withBonuses = _applyStartingBonuses(base, startingBonusIds)
@@ -390,6 +399,23 @@ function reducer(state, action) {
       return action.state
 
     case 'START_DAY': {
+      // Career v2 — lazily init + step the cohort every day so the sidebar
+      // shows fresh per-day equity. Step uses a small market-correlated
+      // component so a market move pulls the whole cohort with it.
+      const ensured = _ensureCareerCohort(state)
+      const cohortWithMe = syncCareerCohortPlayer(ensured.careerCohort, ensured.equity || ensured.cash || 50000)
+      const dailyMarketRet = (() => {
+        try {
+          const prices = state.prices, prev = state.pricesAtDayStart || prices
+          const ids = Object.keys(prices).slice(0, 5)
+          let sum = 0
+          for (const id of ids) sum += ((prices[id] - prev[id]) / (prev[id] || 1)) || 0
+          return sum / Math.max(1, ids.length)
+        } catch { return 0 }
+      })()
+      const steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet)
+      state = { ...ensured, careerCohort: steppedCohort }
+      // continue with original logic
       const cal = calendarFor(state.dayIndex)
       const upcoming = upcomingScheduled(state.dayIndex)
       const enrichedCalendar = { ...cal, upcoming }

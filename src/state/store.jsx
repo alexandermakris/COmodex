@@ -9,6 +9,7 @@ import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
 import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
+import { computeAnnualBonus } from '../engine/bonusPool.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -2313,8 +2314,20 @@ function reducer(state, action) {
       }
     }
 
-    case 'QUEUE_GALA':
-      return { ...state, pendingGala: true }
+    case 'QUEUE_GALA': {
+      // Career v2 Phase 5 — compute the bonus when the gala is queued
+      // so the cinematic can read it. Accumulates into personalWealth.
+      const payout = computeAnnualBonus(state)
+      const bonusHistory = [...(state.bonusHistory || []), payout]
+      const personalWealth = (state.personalWealth || 0) + (payout.bonusPaid || 0)
+      return {
+        ...state,
+        pendingGala: true,
+        pendingBonus: payout,
+        bonusHistory,
+        personalWealth,
+      }
+    }
 
     case 'QUEUE_WHERE_WERE_YOU':
       // Career bible Feature 8 — staged scripted moment id. DailyLoop reads

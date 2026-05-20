@@ -144,6 +144,15 @@ export default function TopBar({ onNav, current, onExit }) {
         <div className={`mono text-micro ${pnlColour(equity - state.initialCash)}`}>
           {fmtPct(eRet)} · open {fmtUSD(pnl, { sign: true, decimals: 0 })}
         </div>
+        {(state.personalWealth || 0) > 0 && (
+          <div
+            className="mt-1 text-[10px] tabular-nums"
+            style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace' }}
+            title="Accumulated bonus + life wealth (separate from book equity)"
+          >
+            💰 {fmtUSD(state.personalWealth, { decimals: 0 })}
+          </div>
+        )}
       </div>
 
       <div className="flex gap-1 items-center">

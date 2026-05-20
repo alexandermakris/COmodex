@@ -33,6 +33,13 @@ import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 // Phase 6-3 + 6-4 — MVP awards + Friday digest in one panel.
 import LeagueWeeklyAwards from './LeagueWeeklyAwards.jsx'
 import LeagueCaptainPick from './LeagueCaptainPick.jsx'
+import LeagueChat from './LeagueChat.jsx'
+import LeagueDraft from './LeagueDraft.jsx'
+import LeagueMidSeasonTrade from './LeagueMidSeasonTrade.jsx'
+import LeagueTransferWindow from './LeagueTransferWindow.jsx'
+import LeagueMiniCup from './LeagueMiniCup.jsx'
+import LiveModeIndicator from './LiveModeIndicator.jsx'
+import SharedPortfolioInvite from './SharedPortfolioInvite.jsx'
 // Phase 6-5 — end-of-league celebration screen.
 import LeagueEndScreen from './LeagueEndScreen.jsx'
 // Phase 6-2 — mid-season shock event firing. (getTheme already imported
@@ -436,6 +443,22 @@ function LeagueGameInner({ league, membership, onExit }) {
             />
             {/* Online F10 — Captain Pick (opt-in via twists.captain) */}
             <LeagueCaptainPick league={league} />
+            {/* Online F13 — Pre-Season Draft (opt-in via twists.draft) */}
+            <LeagueDraft league={league} />
+            {/* Online F14 — Mid-Season Trade (always available, 1 voucher) */}
+            {membersLoaded && members.length > 1 && (
+              <LeagueMidSeasonTrade league={league} members={members} meId={membership.user_id} />
+            )}
+            {/* Online F9 — Transfer Window (opt-in via twists.transfer_window) */}
+            <LeagueTransferWindow league={league} />
+            {/* Online F11 — Mid-Season Mini-Cup (auto for 15+ day leagues) */}
+            {membersLoaded && <LeagueMiniCup league={league} members={members} />}
+            {/* Online F16 — Live mode indicator (auto during shocks / final 30m) */}
+            <LiveModeIndicator league={league} members={members} activeShock={null} />
+            {/* Online F18 — Shared portfolio invite (opt-in via twists.pair_entries) */}
+            {membersLoaded && members.length > 1 && (
+              <SharedPortfolioInvite league={league} members={members} meId={membership.user_id} />
+            )}
             {/* Phase 6-3/6-4 — MVPs panel (Friday digest morph) */}
             {membersLoaded && members.length > 0 && (
               <LeagueWeeklyAwards members={members} league={league} />
@@ -443,6 +466,8 @@ function LeagueGameInner({ league, membership, onExit }) {
           </div>
         </div>
       </div>
+      {/* Online F4 — League chat (always available, collapsed by default) */}
+      <LeagueChat league={league} meId={membership.user_id} meName={membership.display_name} />
     </div>
   )
 }

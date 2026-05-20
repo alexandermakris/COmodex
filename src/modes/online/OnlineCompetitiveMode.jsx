@@ -18,6 +18,7 @@ import SponsoredCompetitions from './SponsoredCompetitions.jsx'
 import LeagueGameView from './LeagueGameView.jsx'
 import LeagueLegacyView from './LeagueLegacyView.jsx'
 import TopSocietiesView from './TopSocietiesView.jsx'
+import ExeterCupView from './ExeterCupView.jsx'
 import { MOCK_SPONSORED } from './mockData.js'
 import { listMyLeagues, listSponsored } from './leagueApi.js'
 import { useAuth } from '../../state/authContext.jsx'
@@ -139,6 +140,9 @@ export default function OnlineCompetitiveMode({ onExit }) {
   if (phase === 'societies') {
     return <TopSocietiesView onExit={() => setPhase('landing')} />
   }
+  if (phase === 'cup') {
+    return <ExeterCupView onExit={() => setPhase('landing')} />
+  }
   return (
     <LeaguesLanding
       yourLeagues={yourLeagues}
@@ -152,6 +156,7 @@ export default function OnlineCompetitiveMode({ onExit }) {
       onSponsored={() => setPhase('sponsored')}
       onLegacy={() => setPhase('legacy')}
       onSocieties={() => setPhase('societies')}
+      onCup={() => setPhase('cup')}
       onOpenLeague={(league) => {
         setActiveLeagueId(league.id)
         setPhase('league')

@@ -18,6 +18,7 @@ import {
   gold, surface, text as ink, status as st, type as type_,
 } from '../../styles/tokens.js'
 import { commentaryFor } from '../../engine/leagueCommentary.js'
+import { topRivalry } from '../../engine/leagueRivalries.js'
 
 function dollars(n) {
   return fmtUSD(n, { decimals: 0, sign: true })
@@ -132,6 +133,8 @@ export default function LeagueWeeklyAwards({ members, league }) {
     ).map((m, i) => ({ ...m, position: i + 1 }))
     return commentaryFor(sorted, { startCash: startingCashFor(league), weekIndex: Math.floor(Date.now() / (7 * 86400000)) })
   }, [monday, members, league])
+  // F15 — algorithmic rivalry callout. Shown always when one is detected.
+  const rivalry = useMemo(() => topRivalry(members), [members])
   if (!awards) return null
   const { leader, woodenSpoon, biggestMover, startCash, inverse } = awards
   // Don't show wooden spoon if only 1 member, and skip if same as leader
@@ -252,6 +255,35 @@ export default function LeagueWeeklyAwards({ members, league }) {
             />
           )}
         </div>
+
+        {rivalry && (
+          <div
+            className="mt-4 pt-3 px-3 py-2 rounded-lg"
+            style={{
+              background: `${st.warn}1a`,
+              border: `1px solid ${st.warn}55`,
+            }}
+          >
+            <div
+              className="mb-1 text-[10px]"
+              style={{
+                color: st.warn,
+                fontFamily: type_.mono,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                fontWeight: 700,
+              }}
+            >
+              ⚔️ Rivalry of the week
+            </div>
+            <div
+              className="text-[12px] italic"
+              style={{ color: ink.hi, fontFamily: type_.serif, lineHeight: 1.45 }}
+            >
+              {rivalry.headline}
+            </div>
+          </div>
+        )}
 
         {friday && (
           <div

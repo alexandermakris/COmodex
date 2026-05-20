@@ -17,6 +17,7 @@ import { fmtUSD } from '../../utils/format.js'
 import {
   gold, surface, text as ink, status as st, type as type_,
 } from '../../styles/tokens.js'
+import { commentaryFor } from '../../engine/leagueCommentary.js'
 
 function dollars(n) {
   return fmtUSD(n, { decimals: 0, sign: true })
@@ -57,6 +58,12 @@ function isFridayLocal() {
   // Friday = day 5 in JS getDay() (Sun=0)
   const d = new Date()
   return d.getDay() === 5
+}
+
+// F7: Monday = Power Rankings morph.
+function isMondayLocal() {
+  const d = new Date()
+  return d.getDay() === 1
 }
 
 function AwardRow({ icon, label, name, value, accent, sub }) {
@@ -115,6 +122,16 @@ function AwardRow({ icon, label, name, value, accent, sub }) {
 export default function LeagueWeeklyAwards({ members, league }) {
   const awards = useMemo(() => computeAwards(members, league), [members, league])
   const friday = isFridayLocal()
+  const monday = isMondayLocal()
+  // F7: build power rankings on Monday.
+  const ranked = useMemo(() => {
+    if (!monday || !members || members.length === 0) return null
+    const inverseSort = league.format === 'inverse-week'
+    const sorted = [...members].sort((a, b) =>
+      inverseSort ? (a.equity || 0) - (b.equity || 0) : (b.equity || 0) - (a.equity || 0),
+    ).map((m, i) => ({ ...m, position: i + 1 }))
+    return commentaryFor(sorted, { startCash: startingCashFor(league), weekIndex: Math.floor(Date.now() / (7 * 86400000)) })
+  }, [monday, members, league])
   if (!awards) return null
   const { leader, woodenSpoon, biggestMover, startCash, inverse } = awards
   // Don't show wooden spoon if only 1 member, and skip if same as leader
@@ -157,6 +174,27 @@ export default function LeagueWeeklyAwards({ members, league }) {
           <span className="text-[11px]" style={{ color: ink.faint, fontFamily: type_.mono }}>
             Week in review
           </span>
+        </div>
+      )}
+      {monday && !friday && (
+        <div
+          className="px-5 py-3 flex items-baseline justify-between"
+          style={{ borderBottom: `1px solid ${gold.edge}` }}
+        >
+          <div className="flex items-center gap-2">
+            <span style={{ fontSize: 14 }}>📊</span>
+            <span
+              style={{
+                color: gold.warm,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.28em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Power Rankings · Monday
+            </span>
+          </div>
         </div>
       )}
 
@@ -228,6 +266,68 @@ export default function LeagueWeeklyAwards({ members, league }) {
             {leader && woodenSpoon && leader.user_id !== woodenSpoon.user_id
               ? `${leader.display_name.split(' ')[0]} leads. ${woodenSpoon.display_name.split(' ')[0]} chases. ${members.length} members in. The week resumes Monday.`
               : `${members.length} member${members.length === 1 ? '' : 's'} in the league. The week resumes Monday.`}
+          </div>
+        )}
+
+        {/* F7 — Monday Power Rankings */}
+        {monday && ranked && ranked.length > 0 && (
+          <div className="mt-4 pt-3" style={{ borderTop: `1px solid ${surface.border}` }}>
+            <div
+              className="mb-2"
+              style={{
+                color: gold.warm,
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: '0.24em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Power Rankings
+            </div>
+            <div className="flex flex-col gap-2">
+              {ranked.map(r => (
+                <div
+                  key={r.user_id}
+                  className="px-3 py-2 rounded-lg"
+                  style={{ background: surface.deep, border: `1px solid ${surface.border}` }}
+                >
+                  <div className="flex items-baseline gap-2 mb-1">
+                    <span
+                      className="tabular-nums"
+                      style={{
+                        color: r.position === 1 ? gold.warm : ink.faint,
+                        fontFamily: type_.mono,
+                        fontSize: 11,
+                        fontWeight: 600,
+                      }}
+                    >
+                      #{r.position}
+                    </span>
+                    <span
+                      className="truncate"
+                      style={{ color: ink.hi, fontSize: 12, fontFamily: type_.serif }}
+                    >
+                      {r.display_name}
+                    </span>
+                    <span
+                      className="ml-auto tabular-nums text-[10px]"
+                      style={{
+                        color: r.week_pnl_pct >= 0 ? st.profit : st.loss,
+                        fontFamily: type_.mono,
+                      }}
+                    >
+                      {r.week_pnl_label}
+                    </span>
+                  </div>
+                  <div
+                    className="text-[11px] italic"
+                    style={{ color: ink.body, fontFamily: type_.serif, lineHeight: 1.4 }}
+                  >
+                    {r.blurb}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

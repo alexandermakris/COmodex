@@ -20,6 +20,7 @@ import { getTheme } from '../../engine/leagueThemes.js'
 import { sfx } from '../../utils/sound.js'
 import { evaluateLeagueFinish, awardBadges, BADGE_INDEX } from '../../engine/leagueBadges.js'
 import { recordLeagueFinish } from '../../engine/leagueExtras.js'
+import { archiveLeague } from '../../engine/leagueLegacy.js'
 import {
   gold, surface, text as ink, status as st, type as type_, cls,
 } from '../../styles/tokens.js'
@@ -71,6 +72,7 @@ export default function LeagueEndScreen({ league, members, meId, onExit }) {
       final_rank: position,
       member_count: total,
     })
+    archiveLeague({ league, members, meId, theme })
   }, [won, position, total])
 
   function copyShareText() {

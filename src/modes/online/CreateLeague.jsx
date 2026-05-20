@@ -172,7 +172,7 @@ function rollRandomConfig() {
     scoring: 'equity',
     starting_cash: preset.starting_cash,
     privacy: 'private',
-    twists: { shocks: true, mvp: true, digest: false, captain: false, handicap: false, blind: false },
+    twists: { shocks: true, mvp: true, digest: false, captain: false, handicap: false, blind: false, draft: false },
     blurb: preset.blurb,
   }
 }
@@ -534,6 +534,7 @@ export default function CreateLeague({ onCancel, onCreate }) {
                 { key: 'captain', label: 'Captain pick (F10)', blurb: 'Each week, each player picks one commodity. 2× P&L on it. Public on Monday.' },
                 { key: 'handicap', label: `Handicap (F19) · your rating ${Math.round(computeStrengthRating() * 100)}`, blurb: 'Strong players start with -10% equity, new players +10%. Keeps the race close.' },
                 { key: 'blind', label: 'Blind league (F20)', blurb: 'P&L hidden until the end. You see positions, not who\'s winning.' },
+                { key: 'draft', label: 'Pre-season draft (F13)', blurb: 'Members claim 3 commodities each before kickoff. Different starting hands, different stories.' },
               ].map(t => (
                 <button
                   key={t.key}

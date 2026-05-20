@@ -34,6 +34,8 @@ import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 import LeagueWeeklyAwards from './LeagueWeeklyAwards.jsx'
 import LeagueCaptainPick from './LeagueCaptainPick.jsx'
 import LeagueChat from './LeagueChat.jsx'
+import LeagueDraft from './LeagueDraft.jsx'
+import LeagueMidSeasonTrade from './LeagueMidSeasonTrade.jsx'
 // Phase 6-5 — end-of-league celebration screen.
 import LeagueEndScreen from './LeagueEndScreen.jsx'
 // Phase 6-2 — mid-season shock event firing. (getTheme already imported
@@ -437,6 +439,12 @@ function LeagueGameInner({ league, membership, onExit }) {
             />
             {/* Online F10 — Captain Pick (opt-in via twists.captain) */}
             <LeagueCaptainPick league={league} />
+            {/* Online F13 — Pre-Season Draft (opt-in via twists.draft) */}
+            <LeagueDraft league={league} />
+            {/* Online F14 — Mid-Season Trade (always available, 1 voucher) */}
+            {membersLoaded && members.length > 1 && (
+              <LeagueMidSeasonTrade league={league} members={members} meId={membership.user_id} />
+            )}
             {/* Phase 6-3/6-4 — MVPs panel (Friday digest morph) */}
             {membersLoaded && members.length > 0 && (
               <LeagueWeeklyAwards members={members} league={league} />

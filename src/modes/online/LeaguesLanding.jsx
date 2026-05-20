@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { ACTIVE_LEAGUE_CAP } from './mockData.js'
+import DailyContestCard from './DailyContestCard.jsx'
 import {
   gold, surface, text as ink, status as st, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'
@@ -393,6 +394,9 @@ export default function LeaguesLanding({
             humans. No AI rivals.
           </p>
         </motion.header>
+
+        {/* F22 — Daily Featured Contest */}
+        <DailyContestCard />
 
         {/* Region 1: Your leagues */}
         <section className="mb-12">

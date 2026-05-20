@@ -33,6 +33,7 @@ import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 // Phase 6-3 + 6-4 — MVP awards + Friday digest in one panel.
 import LeagueWeeklyAwards from './LeagueWeeklyAwards.jsx'
 import LeagueCaptainPick from './LeagueCaptainPick.jsx'
+import LeagueChat from './LeagueChat.jsx'
 // Phase 6-5 — end-of-league celebration screen.
 import LeagueEndScreen from './LeagueEndScreen.jsx'
 // Phase 6-2 — mid-season shock event firing. (getTheme already imported
@@ -443,6 +444,8 @@ function LeagueGameInner({ league, membership, onExit }) {
           </div>
         </div>
       </div>
+      {/* Online F4 — League chat (always available, collapsed by default) */}
+      <LeagueChat league={league} meId={membership.user_id} meName={membership.display_name} />
     </div>
   )
 }

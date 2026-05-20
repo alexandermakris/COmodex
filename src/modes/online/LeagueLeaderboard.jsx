@@ -11,7 +11,9 @@ import {
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { listOtherLeaguesForMember } from './leagueApi.js'
 
-function MemberRow({ member, i, isMe, inverse, blind, leagueId }) {
+function MemberRow({ member, i, isMe, inverse, blind, leagueId, commissionerId, deputyId }) {
+  const isCommissioner = member.user_id && member.user_id === commissionerId
+  const isDeputy = member.user_id && member.user_id === deputyId
   const initial = 50_000
   const hideForBlind = blind && !isMe
   const pnl = member.equity - initial
@@ -86,6 +88,38 @@ function MemberRow({ member, i, isMe, inverse, blind, leagueId }) {
             }}
           >
             Out
+          </span>
+        )}
+        {isCommissioner && (
+          <span
+            className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
+            style={{
+              color: gold.warm,
+              background: gold.faint,
+              border: `1px solid ${gold.edge}`,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              fontFamily: type_.mono,
+            }}
+            title="Commissioner — the league creator"
+          >
+            🏛️ Commish
+          </span>
+        )}
+        {isDeputy && !isCommissioner && (
+          <span
+            className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
+            style={{
+              color: ink.body,
+              background: surface.deep,
+              border: `1px solid ${surface.borderHi}`,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              fontFamily: type_.mono,
+            }}
+            title="Deputy — promoted by the commissioner"
+          >
+            Deputy
           </span>
         )}
       </div>
@@ -235,7 +269,17 @@ export default function LeagueLeaderboard({ members, loaded, league, meId }) {
           <div>
             <AnimatePresence initial={false}>
               {sorted.map((m, i) => (
-                <MemberRow key={m.user_id} member={m} i={i} isMe={m.user_id === meId} inverse={inverse} blind={blind} leagueId={league.id} />
+                <MemberRow
+                  key={m.user_id}
+                  member={m}
+                  i={i}
+                  isMe={m.user_id === meId}
+                  inverse={inverse}
+                  blind={blind}
+                  leagueId={league.id}
+                  commissionerId={league.created_by}
+                  deputyId={league.config?.deputy_user_id}
+                />
               ))}
             </AnimatePresence>
           </div>

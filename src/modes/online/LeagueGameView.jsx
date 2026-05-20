@@ -32,6 +32,7 @@ import { useAuth } from '../../state/authContext.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
 // Phase 6-3 + 6-4 — MVP awards + Friday digest in one panel.
 import LeagueWeeklyAwards from './LeagueWeeklyAwards.jsx'
+import LeagueCaptainPick from './LeagueCaptainPick.jsx'
 // Phase 6-5 — end-of-league celebration screen.
 import LeagueEndScreen from './LeagueEndScreen.jsx'
 // Phase 6-2 — mid-season shock event firing. (getTheme already imported
@@ -433,6 +434,8 @@ function LeagueGameInner({ league, membership, onExit }) {
               league={league}
               meId={membership.user_id}
             />
+            {/* Online F10 — Captain Pick (opt-in via twists.captain) */}
+            <LeagueCaptainPick league={league} />
             {/* Phase 6-3/6-4 — MVPs panel (Friday digest morph) */}
             {membersLoaded && members.length > 0 && (
               <LeagueWeeklyAwards members={members} league={league} />

@@ -18,6 +18,9 @@ import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { getTheme } from '../../engine/leagueThemes.js'
 import { sfx } from '../../utils/sound.js'
+import { evaluateLeagueFinish, awardBadges, BADGE_INDEX } from '../../engine/leagueBadges.js'
+import { recordLeagueFinish } from '../../engine/leagueExtras.js'
+import { archiveLeague } from '../../engine/leagueLegacy.js'
 import {
   gold, surface, text as ink, status as st, type as type_, cls,
 } from '../../styles/tokens.js'
@@ -50,10 +53,27 @@ export default function LeagueEndScreen({ league, members, meId, onExit }) {
   const top3 = sorted.slice(0, 3)
   const won = position === 1
 
+  // F17: evaluate badges + record history at league end.
+  const [newBadges, setNewBadges] = useState([])
   useEffect(() => {
     sfx.cinematic()
     if (won) setTimeout(() => sfx.achievement(), 500)
-  }, [won])
+    const ids = evaluateLeagueFinish({
+      league,
+      finalRank: position,
+      memberCount: total,
+      leagueDays: league.duration_days || 7,
+      undefeatedDays: won ? (league.duration_days || 7) : 0,
+    })
+    const fresh = awardBadges(ids)
+    if (fresh.length > 0) setNewBadges(fresh)
+    recordLeagueFinish({
+      league_id: league.id,
+      final_rank: position,
+      member_count: total,
+    })
+    archiveLeague({ league, members, meId, theme })
+  }, [won, position, total])
 
   function copyShareText() {
     const sign = pnl >= 0 ? '+' : ''
@@ -263,6 +283,55 @@ export default function LeagueEndScreen({ league, members, meId, onExit }) {
                     <div className="text-right tabular-nums" style={{ color: ink.hi, fontFamily: type_.mono, fontSize: 16, fontWeight: 600 }}>
                       {dollars(m.equity)}
                     </div>
+                  </div>
+                )
+              })}
+            </div>
+          </motion.div>
+        )}
+
+        {/* F17 — newly earned badges */}
+        {newBadges.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="rounded-2xl px-5 py-4 mb-6"
+            style={{
+              background: `linear-gradient(165deg, ${gold.faint} 0%, ${surface.raised} 100%)`,
+              border: `1px solid ${gold.edge}`,
+            }}
+          >
+            <div
+              className="mb-3 flex items-center gap-2"
+              style={{
+                color: gold.warm,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.24em',
+                textTransform: 'uppercase',
+              }}
+            >
+              <span>🎖️</span>
+              <span>{newBadges.length} new badge{newBadges.length === 1 ? '' : 's'}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {newBadges.map(b => {
+                const meta = BADGE_INDEX[b.id]
+                if (!meta) return null
+                return (
+                  <div
+                    key={b.id}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full"
+                    style={{
+                      background: surface.deep,
+                      border: `1px solid ${gold.edge}`,
+                    }}
+                  >
+                    <span>{meta.icon}</span>
+                    <span style={{ color: ink.hi, fontSize: 12, fontFamily: type_.serif }}>
+                      {meta.name}
+                    </span>
                   </div>
                 )
               })}

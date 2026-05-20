@@ -16,6 +16,7 @@ import { useAuth } from '../state/authContext.jsx'
 import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
 import { getStreak } from '../utils/dailyStreak.js'
 import { sfx } from '../utils/sound.js'
+import { readEarnedBadges, BADGES } from '../engine/leagueBadges.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../styles/tokens.js'
@@ -95,6 +96,8 @@ export default function MainMenu({
   const [streak, setStreak] = useState(() => getStreak())
   useEffect(() => { setStreak(getStreak()) }, [])
   const [muted, setMuted] = useState(() => sfx.isMuted())
+  const [badges, setBadges] = useState(() => readEarnedBadges())
+  useEffect(() => { setBadges(readEarnedBadges()) }, [])
 
   return (
     <div className={cls.page + ' flex flex-col items-center px-5 sm:px-8 py-10'}>
@@ -168,6 +171,14 @@ export default function MainMenu({
                 <>
                   <span className="mx-1.5" style={{ color: surface.borderHi }}>·</span>
                   <span style={{ color: gold.warm }}>{badgeCount}/8 badges</span>
+                </>
+              )}
+              {badges.length > 0 && (
+                <>
+                  <span className="mx-1.5" style={{ color: surface.borderHi }}>·</span>
+                  <span style={{ color: gold.warm }} title="League badges">
+                    {badges.length}/{BADGES.length} 🎖️
+                  </span>
                 </>
               )}
             </div>

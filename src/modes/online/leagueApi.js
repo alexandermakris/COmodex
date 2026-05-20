@@ -142,6 +142,33 @@ export async function lookupLeagueByCode(code) {
   }
 }
 
+// F5: friend-of-friend visibility. Returns the *other* public leagues
+// a given member is in (excluding the calling league). Empty array if
+// the query errors so the UI can render a no-op gracefully.
+//
+// v1: queries league_members rows for the user_id, joins to leagues
+// to surface name + format. RLS already gates the leagues SELECT to
+// leagues the *caller* can also see, which is exactly what we want —
+// you'll only see other leagues if you're also a member of those.
+// That's strictly more conservative than the bible's "public-discoverable"
+// tier, which lands in a later batch with a privacy column.
+export async function listOtherLeaguesForMember(userId, excludeLeagueId) {
+  if (!userId) return []
+  const { data, error } = await supabase
+    .from('league_members')
+    .select('league_id, leagues:league_id(id, name, format, duration_days)')
+    .eq('user_id', userId)
+    .neq('league_id', excludeLeagueId)
+    .limit(8)
+  if (error) {
+    console.warn('[leagueApi] listOtherLeaguesForMember failed:', error)
+    return []
+  }
+  return (data || [])
+    .map(r => r.leagues)
+    .filter(Boolean)
+}
+
 // Sponsored competitions live in `sponsored_templates`. Phase 3 seeds this
 // table in Phase 6 — until then this returns []. The mock data in the UI
 // stays the source of truth during the transition.

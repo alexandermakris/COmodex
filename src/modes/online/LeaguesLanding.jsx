@@ -334,6 +334,8 @@ export default function LeaguesLanding({
   onCreate,
   onJoin,
   onSponsored,
+  onLegacy,
+  onSocieties,
   onOpenLeague,
 }) {
   const atCap = yourLeagues.length >= ACTIVE_LEAGUE_CAP
@@ -495,6 +497,74 @@ export default function LeaguesLanding({
 
           <SponsoredPreview sponsored={sponsored} onOpen={onSponsored} />
         </section>
+
+        {/* F8 + F23 — Hall of Fame + Top Societies entry tiles */}
+        {(onLegacy || onSocieties) && (
+          <section className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {onLegacy && (
+              <button
+                onClick={onLegacy}
+                className="text-left rounded-2xl p-6 transition-all"
+                style={{
+                  background: surface.raised,
+                  border: `1px solid ${surface.borderHi}`,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = gold.edge)}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = surface.borderHi)}
+              >
+                <div
+                  className="mb-1.5"
+                  style={{
+                    color: gold.warm,
+                    fontSize: 10,
+                    letterSpacing: '0.28em',
+                    textTransform: 'uppercase',
+                    fontFamily: type_.mono,
+                  }}
+                >
+                  🎖️ Hall of Fame
+                </div>
+                <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 19, marginBottom: 4 }}>
+                  Every league, archived.
+                </div>
+                <div style={{ color: ink.body, fontSize: 13 }}>
+                  Re-read the leagues you've won, the ones you lost, the seasons that made the chat what it is.
+                </div>
+              </button>
+            )}
+            {onSocieties && (
+              <button
+                onClick={onSocieties}
+                className="text-left rounded-2xl p-6 transition-all"
+                style={{
+                  background: surface.raised,
+                  border: `1px solid ${surface.borderHi}`,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = gold.edge)}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = surface.borderHi)}
+              >
+                <div
+                  className="mb-1.5"
+                  style={{
+                    color: gold.warm,
+                    fontSize: 10,
+                    letterSpacing: '0.28em',
+                    textTransform: 'uppercase',
+                    fontFamily: type_.mono,
+                  }}
+                >
+                  🏛️ Top Societies
+                </div>
+                <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 19, marginBottom: 4 }}>
+                  Exeter vs everyone.
+                </div>
+                <div style={{ color: ink.body, fontSize: 13 }}>
+                  Every member's play counts toward your society's standing. The varsity match nobody asked for.
+                </div>
+              </button>
+            )}
+          </section>
+        )}
       </div>
     </div>
   )

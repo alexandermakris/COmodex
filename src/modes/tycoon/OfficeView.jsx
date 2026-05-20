@@ -56,6 +56,13 @@ import FirmPressSection from './FirmPressSection.jsx'
 import ScandalArc from './ScandalArc.jsx'
 import MAndAPanel from './MAndAPanel.jsx'
 import RecruitPipeline from './RecruitPipeline.jsx'
+import TraderResearchNotes from './TraderResearchNotes.jsx'
+import CulturePanel from './CulturePanel.jsx'
+import QuarterlyConference from './QuarterlyConference.jsx'
+import AnnualReport from './AnnualReport.jsx'
+import { SuccessionArc, WhistleblowerArc } from './SuccessionAndWhistleblower.jsx'
+import LpRedemptionDefense from './LpRedemptionDefense.jsx'
+import GlobalOffices from './GlobalOffices.jsx'
 
 const COMMIT_INTERVAL_SEC = 5     // commit + save every N seconds
 const TICK_INTERVAL_MS    = 100   // 10fps render tick — smooth-enough counter
@@ -96,6 +103,7 @@ export default function OfficeView({ state, setState, onExit }) {
   const [showNetwork, setShowNetwork] = useState(false)
   const [showOrigin, setShowOrigin] = useState(false)
   const [showRivals, setShowRivals] = useState(false)
+  const [show10K, setShow10K] = useState(false)
   const [selectedTraderId, setSelectedTraderId] = useState(null)  // expanded desk
   const crossedRef = useRef(new Set(state.crossedMilestones || []))
   const particleIdRef = useRef(0)
@@ -647,8 +655,30 @@ export default function OfficeView({ state, setState, onExit }) {
         )}
       </AnimatePresence>
 
-      {/* Tycoon T1/T3/T4/T9 panel cluster — sidebar floats top-right on desktop */}
-      <div className="fixed top-24 right-4 z-20 flex flex-col gap-2 hidden lg:flex" style={{ width: 280 }}>
+      {/* Tycoon T20: Mobile-first — bottom-sheet trigger on small screens */}
+      <button
+        onClick={() => {
+          const el = document.getElementById('tycoon-sidebar')
+          if (el) el.classList.toggle('!flex')
+        }}
+        className="lg:hidden fixed bottom-4 right-4 z-30 px-4 py-2 rounded-full text-[11px] font-medium"
+        style={{
+          background: '#C8A84B',
+          color: '#0A0E1A',
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          boxShadow: '0 8px 24px -6px rgba(200,168,75,0.5)',
+        }}
+      >
+        ☰ Firm
+      </button>
+      {/* Tycoon panel cluster — sidebar floats top-right on desktop, full sheet on mobile */}
+      <div
+        id="tycoon-sidebar"
+        className="hidden lg:flex fixed top-24 right-4 z-20 flex-col gap-2 max-h-[calc(100vh-7rem)] overflow-y-auto"
+        style={{ width: 280 }}
+      >
         <div className="flex flex-wrap gap-2">
           <Boardroom state={state} />
           <button
@@ -680,15 +710,37 @@ export default function OfficeView({ state, setState, onExit }) {
             📜 Origin
           </button>
         </div>
+        <button
+          onClick={() => setShow10K(true)}
+          className="px-3 py-2 rounded-lg text-[11px] font-medium transition-colors"
+          style={{
+            background: 'rgba(13,18,32,0.86)',
+            color: '#C8A84B',
+            border: `1px solid rgba(200,168,75,0.45)`,
+            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+          }}
+        >
+          📄 10-K
+        </button>
         <StrategyTemplatesPanel state={state} />
+        <CulturePanel state={state} />
         {showRivals && <RivalsPanel state={state} />}
         <FirmPressSection state={state} />
+        <TraderResearchNotes state={state} />
         <RecruitPipeline state={state} />
         <MAndAPanel state={state} />
+        <GlobalOffices state={state} />
       </div>
 
       {showOrigin && <FirmOriginStory state={state} onClose={() => setShowOrigin(false)} />}
+      {show10K && <AnnualReport state={state} onClose={() => setShow10K(false)} />}
       <ScandalArc state={state} setState={setState} />
+      <SuccessionArc state={state} setState={setState} />
+      <WhistleblowerArc state={state} setState={setState} />
+      <LpRedemptionDefense state={state} setState={setState} />
+      <QuarterlyConference state={state} />
 
       {/* Live activity feed — always-on rolling event log */}
       <EventLog state={state} />

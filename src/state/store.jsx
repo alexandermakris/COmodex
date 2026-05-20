@@ -5,6 +5,7 @@ import React, { createContext, useContext, useEffect, useMemo, useReducer } from
 import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
 import { sfx } from '../utils/sound.js'
+import { observeTrade } from '../engine/traderDNA.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -3939,7 +3940,20 @@ export function StoreProvider({ initial, middleware, children }) {
         case 'OPEN_POSITION':
         case 'OPEN_SPREAD':
         case 'OPEN_OPTION':       sfx.tradeOpen(); break
-        case 'CLOSE_POSITION':    sfx.tradeClose(); break
+        case 'CLOSE_POSITION':    {
+          sfx.tradeClose()
+          // Meta F3 — silently observe behaviour for Trader DNA.
+          try {
+            const trade = action.trade || {}
+            observeTrade({
+              sizePct: Math.min(1, (trade.notional || 0) / Math.max(1, trade.equity || 50000)),
+              durationDays: trade.holdDays || 0,
+              wasConsensus: !!trade.consensus,
+              wasCatalyst: !!trade.catalyst,
+            })
+          } catch {}
+          break
+        }
         case 'START_DAY':         sfx.dayTick(); break
         case 'UNLOCK_ACHIEVEMENT':sfx.achievement(); break
         case 'QUEUE_GALA':

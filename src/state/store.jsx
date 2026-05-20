@@ -6,6 +6,8 @@ import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
+import { haptics } from '../utils/haptics.js'
+import { track } from '../utils/analytics.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -3934,14 +3936,16 @@ export function StoreProvider({ initial, middleware, children }) {
   stateRef.current = state
   const wrappedDispatch = useMemo(() => {
     const fireSound = (action) => {
-      // Meta-2: every dispatch routes through here, so this single map
-      // wires sound into every component that dispatches the action.
+      // Meta-2 + F18 + F20: every dispatch routes through here, so this
+      // single map wires sound + haptics + analytics into every component.
+      try { track(`action.${action.type}`) } catch {}
       switch (action.type) {
         case 'OPEN_POSITION':
         case 'OPEN_SPREAD':
-        case 'OPEN_OPTION':       sfx.tradeOpen(); break
+        case 'OPEN_OPTION':       sfx.tradeOpen(); haptics.tap(); break
         case 'CLOSE_POSITION':    {
           sfx.tradeClose()
+          haptics.pop()
           // Meta F3 — silently observe behaviour for Trader DNA.
           try {
             const trade = action.trade || {}
@@ -3955,7 +3959,7 @@ export function StoreProvider({ initial, middleware, children }) {
           break
         }
         case 'START_DAY':         sfx.dayTick(); break
-        case 'UNLOCK_ACHIEVEMENT':sfx.achievement(); break
+        case 'UNLOCK_ACHIEVEMENT':sfx.achievement(); haptics.success(); break
         case 'QUEUE_GALA':
         case 'QUEUE_WHERE_WERE_YOU': sfx.cinematic(); break
         case 'START_COMEBACK_ARC':sfx.cinematic(); break

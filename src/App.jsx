@@ -2,6 +2,10 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist, listSlots } from './state/store.jsx'
 import { hasProfile, loadProfile, saveProfile } from './state/playerProfile.js'
 import { pingStreak } from './utils/dailyStreak.js'
+import { installErrorReporter, track } from './utils/analytics.js'
+
+// Meta F20 — wire global error reporter once.
+installErrorReporter()
 import { useAuth } from './state/authContext.jsx'
 import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
@@ -281,6 +285,9 @@ function AuthedApp() {
   }
 
   const exitToMenu = () => { setCareer(null); setView('daily') }
+
+  // Meta F20 — track view changes for analytics.
+  useEffect(() => { track(`view.${view}`) }, [view])
 
   // Meta-3 daily streak ping. Fires on every mode-entry transition. The
   // helper is idempotent within a calendar day, so calling repeatedly is

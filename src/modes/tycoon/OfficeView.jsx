@@ -52,6 +52,10 @@ import Boardroom from './Boardroom.jsx'
 import RivalsPanel from './RivalsPanel.jsx'
 import StrategyTemplatesPanel from './StrategyTemplatesPanel.jsx'
 import FirmOriginStory from './FirmOriginStory.jsx'
+import FirmPressSection from './FirmPressSection.jsx'
+import ScandalArc from './ScandalArc.jsx'
+import MAndAPanel from './MAndAPanel.jsx'
+import RecruitPipeline from './RecruitPipeline.jsx'
 
 const COMMIT_INTERVAL_SEC = 5     // commit + save every N seconds
 const TICK_INTERVAL_MS    = 100   // 10fps render tick — smooth-enough counter
@@ -678,9 +682,13 @@ export default function OfficeView({ state, setState, onExit }) {
         </div>
         <StrategyTemplatesPanel state={state} />
         {showRivals && <RivalsPanel state={state} />}
+        <FirmPressSection state={state} />
+        <RecruitPipeline state={state} />
+        <MAndAPanel state={state} />
       </div>
 
       {showOrigin && <FirmOriginStory state={state} onClose={() => setShowOrigin(false)} />}
+      <ScandalArc state={state} setState={setState} />
 
       {/* Live activity feed — always-on rolling event log */}
       <EventLog state={state} />

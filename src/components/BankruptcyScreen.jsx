@@ -16,10 +16,11 @@
 //
 // Plus the original "give up" path which saves the legacy and starts fresh.
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { saveLegacyTrader } from '../engine/legacyTraders.js'
+import { sfx } from '../utils/sound.js'
 
 const PATHS = [
   {
@@ -53,6 +54,7 @@ const PATHS = [
 
 export default function BankruptcyScreen({ onContinue, onRestart }) {
   const { state, dispatch } = useStore()
+  useEffect(() => { sfx.cinematic() }, [])
   const equity = state.equity || 0
   const startEquity = state.startingEquity || state.initialCash || 10000
   const loss = startEquity - equity

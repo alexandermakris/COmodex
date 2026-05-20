@@ -4,6 +4,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
+import { sfx } from '../utils/sound.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -3931,11 +3932,38 @@ export function StoreProvider({ initial, middleware, children }) {
   const stateRef = React.useRef(state)
   stateRef.current = state
   const wrappedDispatch = useMemo(() => {
-    if (typeof middleware !== 'function') return dispatch
+    const fireSound = (action) => {
+      // Meta-2: every dispatch routes through here, so this single map
+      // wires sound into every component that dispatches the action.
+      switch (action.type) {
+        case 'OPEN_POSITION':
+        case 'OPEN_SPREAD':
+        case 'OPEN_OPTION':       sfx.tradeOpen(); break
+        case 'CLOSE_POSITION':    sfx.tradeClose(); break
+        case 'START_DAY':         sfx.dayTick(); break
+        case 'UNLOCK_ACHIEVEMENT':sfx.achievement(); break
+        case 'QUEUE_GALA':
+        case 'QUEUE_WHERE_WERE_YOU': sfx.cinematic(); break
+        case 'START_COMEBACK_ARC':sfx.cinematic(); break
+        case 'CRISIS_REDUCE_BOOK':
+        case 'CRISIS_HEDGE':
+        case 'CRISIS_ADD':        sfx.click(); break
+        case 'CHOOSE_BURNOUT_RESPONSE': sfx.modalSpring(); break
+        case 'RENAME_TRADE':      sfx.click(); break
+        case 'SET_TRADER_NAME':   sfx.achievement(); break
+        case 'COMMISSION_RESEARCH': sfx.click(); break
+        default: break
+      }
+    }
+    if (typeof middleware !== 'function') {
+      return (action) => { fireSound(action); dispatch(action) }
+    }
     return (action) => {
       const result = middleware(action, stateRef.current)
       if (result === false) return
-      dispatch(result && result !== true ? result : action)
+      const final = result && result !== true ? result : action
+      fireSound(final)
+      dispatch(final)
     }
   }, [middleware])
 

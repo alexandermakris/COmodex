@@ -15,6 +15,7 @@ import TraderTierBadge from './shared/TraderTierBadge.jsx'
 import { useAuth } from '../state/authContext.jsx'
 import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
 import { getStreak } from '../utils/dailyStreak.js'
+import { sfx } from '../utils/sound.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../styles/tokens.js'
@@ -22,7 +23,7 @@ import {
 function DoorCard({ title, blurb, cta, onClick, accent = false, hue = gold.base, delay = 0 }) {
   return (
     <motion.button
-      onClick={onClick}
+      onClick={() => { sfx.click(); onClick && onClick() }}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
@@ -93,6 +94,7 @@ export default function MainMenu({
   // render the streak has already been advanced for the day.
   const [streak, setStreak] = useState(() => getStreak())
   useEffect(() => { setStreak(getStreak()) }, [])
+  const [muted, setMuted] = useState(() => sfx.isMuted())
 
   return (
     <div className={cls.page + ' flex flex-col items-center px-5 sm:px-8 py-10'}>
@@ -243,6 +245,20 @@ export default function MainMenu({
         {user?.email && (
           <span style={{ color: ink.faint }}>{user.email}</span>
         )}
+        <button
+          onClick={() => {
+            const next = sfx.toggleMuted()
+            setMuted(next)
+            if (!next) sfx.click()
+          }}
+          className="transition-colors"
+          onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
+          onMouseLeave={e => (e.currentTarget.style.color = ink.ghost)}
+          title={muted ? 'Sound off — click to enable' : 'Sound on — click to mute'}
+        >
+          {muted ? 'Sound: off' : 'Sound: on'}
+        </button>
+        <span style={{ color: surface.borderHi }}>·</span>
         <button
           onClick={() => signOut()}
           className="transition-colors"

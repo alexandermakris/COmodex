@@ -3,16 +3,18 @@
 // Fires on Friday EOD. Vertical narrative: headline, P&L line, best trade,
 // worst trade, theme, MD take, desk take. Dismissible. Shareable later.
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { composeWeeklyDigest } from '../engine/weeklyDigestComposer.js'
+import { sfx } from '../utils/sound.js'
 
 export default function FridayCocktail({ onClose }) {
   const { state, dispatch } = useStore()
   const digest = useMemo(() => composeWeeklyDigest(state), [state])
   const [copied, setCopied] = useState(false)
 
+  useEffect(() => { if (digest) sfx.cinematic() }, [!!digest])
   if (!digest) return null
 
   const pnlGood = digest.weekPnL >= 0

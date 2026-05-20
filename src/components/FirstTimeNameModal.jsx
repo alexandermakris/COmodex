@@ -19,6 +19,7 @@ import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { updateProfile, hasProfile } from '../state/playerProfile.js'
+import { sfx } from '../utils/sound.js'
 
 // Don't fire while the player is mid-flow on another modal (promotion,
 // retirement, etc.). The Game component already gates those — this just
@@ -46,7 +47,7 @@ export default function FirstTimeNameModal() {
       setVisible(false)
       return
     }
-    const id = setTimeout(() => setVisible(true), 800)
+    const id = setTimeout(() => { setVisible(true); sfx.modalSpring() }, 800)
     return () => clearTimeout(id)
   }, [state.closedTrades?.length, state.firstTradeNamed])
 

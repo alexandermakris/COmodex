@@ -8,9 +8,10 @@
 //
 // Existing forced-sabbatical flow (SabbaticalScreen) is unchanged.
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
+import { sfx } from '../utils/sound.js'
 
 export default function BurnoutWarning() {
   const { state, dispatch } = useStore()
@@ -27,6 +28,7 @@ export default function BurnoutWarning() {
     (lowDays >= 3 || wellbeing <= 25) &&
     (state.daysPlayed || 0) > 8
 
+  useEffect(() => { if (shouldShow) sfx.error() }, [shouldShow])
   if (!shouldShow) return null
 
   function choose(choice) {

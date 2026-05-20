@@ -279,7 +279,11 @@ function AuthedApp() {
   // safe — it only advances on the first call of a new local day.
   useEffect(() => {
     if (view === 'menu' || view === 'game' || view === 'tycoon' || view === 'online-competitive') {
-      pingStreak()
+      const result = pingStreak()
+      if (result.advanced) {
+        // Lazy-import to avoid pulling sound module into the auth-only path.
+        import('./utils/sound.js').then(m => m.sfx.streakUp())
+      }
     }
   }, [view])
 

@@ -115,6 +115,7 @@ import TradingExtras from './TradingExtras.jsx'
 import TradeJournalWeeklyGrade from './TradeJournalWeeklyGrade.jsx'
 import CareerArcCinematic from './CareerArcCinematic.jsx'
 import CityWorldPanel from './CityWorldPanel.jsx'
+import CareerArchivePage from './CareerArchivePage.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -290,6 +291,7 @@ export default function DailyLoop() {
 }
 
 function DailyLoopInner() {
+  const [archiveOpen, setArchiveOpen] = useState(false)
   const { state, dispatch } = useStore()
   const [phase, setPhase] = useState(() => isMonday(state) ? 'weekly' : 'brief')
   const [eventQueue, setEventQueue] = useState([])
@@ -1246,6 +1248,24 @@ function DailyLoopInner() {
       <PartnerRetirementCinematic />
       <CareerArcCinematic />
       <CohortChatToast />
+      {archiveOpen && <CareerArchivePage onExit={() => setArchiveOpen(false)} />}
+      {/* Floating archive pill — bottom-left */}
+      <button
+        onClick={() => setArchiveOpen(true)}
+        className="fixed left-4 bottom-4 z-30 px-3 py-2 rounded-full text-[10px]"
+        style={{
+          background: 'rgba(13,18,32,0.85)',
+          color: '#E8C56B',
+          border: '1px solid rgba(200,168,75,0.45)',
+          fontFamily: 'JetBrains Mono, monospace',
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          boxShadow: '0 8px 20px -8px rgba(0,0,0,0.4)',
+        }}
+        title="Open Career archive — cohort, alumni, timeline, memoir, plaque, Triple Crown"
+      >
+        📚 Archive
+      </button>
 
       {/* "Make a trade" CTA. Career v2 Batch F — adapts to phase:
           • In `trading` phase: visible + emphasised

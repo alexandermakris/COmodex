@@ -890,6 +890,54 @@ function reducer(state, action) {
       return { ...state, mentorTipClaimed: state.dayIndex, cash: state.cash + 250 }
     case 'COHORT_PREDICTION_PLACE':
       return { ...state, cohortPrediction: { targetId: action.targetId, choice: action.choice, atDay: state.dayIndex } }
+    case 'COFFEE_RUN': {
+      const next = { ...state, coffeeRunToday: state.dayIndex }
+      const stats = { ...(state.stats || {}) }
+      if (action.kind === 'kno') stats.knowledge = (stats.knowledge || 0) + 1
+      if (action.kind === 'risk') stats.risk = (stats.risk || 0) + 1
+      next.stats = stats
+      return next
+    }
+    case 'START_RESEARCH':
+      return { ...state, activeResearch: { ...action.topic, startedDay: state.dayIndex, dueDay: (state.dayIndex || 0) + 5 } }
+    case 'COMPLETE_RESEARCH': {
+      const stats = { ...(state.stats || {}), knowledge: (state.stats?.knowledge || 0) + 2 }
+      return {
+        ...state,
+        activeResearch: null,
+        stats,
+        firmResearchArchive: [
+          ...(state.firmResearchArchive || []),
+          { ...state.activeResearch, completedDay: state.dayIndex },
+        ],
+      }
+    }
+    case 'FIRST_CLIENT_CALL': {
+      const lpName = 'Maple Capital'
+      const lpId = 'maple_capital'
+      return {
+        ...state,
+        firstClientCallDone: true,
+        firstClientCallLp: lpName,
+        lpArcs: {
+          ...(state.lpArcs || {}),
+          [lpId]: { stage: 'introduced', sentiment: 60 + (action.delta || 0), last_contact_day: state.dayIndex },
+        },
+      }
+    }
+    case 'SELECT_MENTEE':
+      return { ...state, menteeIds: [...(state.menteeIds || []), action.menteeId] }
+    case 'BOARDROOM_VOTE':
+      return {
+        ...state,
+        lastBoardroomMonth: action.month,
+        boardroomVotes: [...(state.boardroomVotes || []), { decision: action.decision, month: action.month, atDay: state.dayIndex }],
+      }
+    case 'SIGN_YEAR_END_LETTER':
+      return {
+        ...state,
+        lastYearEndLetter: { tone: action.tone, highlight: action.highlight, year: action.year, signedDay: state.dayIndex },
+      }
 
     case 'CLEAR_TRADE_FLASH':
       return { ...state, tradeFlash: null }

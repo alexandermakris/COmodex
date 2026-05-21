@@ -110,6 +110,7 @@ import CrossTrainingPanel from './CrossTrainingPanel.jsx'
 import CohortChatToast from './CohortChatToast.jsx'
 import CohortSocialPanel from './CohortSocialPanel.jsx'
 import MorningRoutine from './MorningRoutine.jsx'
+import RankContentPanel from './RankContentPanel.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1168,6 +1169,7 @@ function DailyLoopInner() {
           <AnalystHiringPanel />
           {state.juniorTrader && <ProtegeHub />}
           <CohortPromotionStatus />
+          <RankContentPanel />
           <MorningRoutine />
           <CohortSocialPanel />
           <FounderOffer />

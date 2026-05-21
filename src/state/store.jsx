@@ -16,6 +16,7 @@ import { chatterForPlayerTrade, chatterForNpcSelf, gossipForWeek, lunchInvitatio
 import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
 import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs.js'
 import { nextArcToFire } from '../engine/careerArcs.js'
+import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -541,6 +542,30 @@ function reducer(state, action) {
           pendingCareerArc = nextArcToFire(state) || null
         } catch {}
       }
+      // Career 50 Tier 3 — cohort polish: rivalry arc + NPC life events.
+      let activeRivalryArc = state.activeRivalryArc || null
+      let cohortNpcLifeEvent = state.cohortNpcLifeEvent || null
+      let lastNpcLifeEvent = state.lastNpcLifeEvent || {}
+      if (!activeRivalryArc && pendingCohortReview) {
+        try {
+          if (shouldFireRivalryArc({ ...state, careerCohort: steppedCohort })) {
+            activeRivalryArc = buildRivalryArc({ ...state, careerCohort: steppedCohort })
+          }
+        } catch {}
+      }
+      // Expire stale rivalry arcs
+      if (activeRivalryArc && (state.dayIndex - activeRivalryArc.startedDay) > activeRivalryArc.durationDays) {
+        activeRivalryArc = null
+      }
+      if (!cohortNpcLifeEvent) {
+        try {
+          const event = rollNpcLifeEvent({ ...state, careerCohort: steppedCohort, lastNpcLifeEvent }, state.dayIndex || 0)
+          if (event) {
+            cohortNpcLifeEvent = event
+            lastNpcLifeEvent = { ...lastNpcLifeEvent, [event.npcId]: state.dayIndex || 0 }
+          }
+        } catch {}
+      }
       state = {
         ...ensured,
         careerCohort: steppedCohort,
@@ -552,6 +577,9 @@ function reducer(state, action) {
         pendingLunch,
         pendingNightOut,
         pendingCareerArc,
+        activeRivalryArc,
+        cohortNpcLifeEvent,
+        lastNpcLifeEvent,
         cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
@@ -895,6 +923,8 @@ function reducer(state, action) {
       return { ...state, pendingLunch: null }
     case 'CLEAR_GOSSIP':
       return { ...state, pendingGossip: null }
+    case 'CLEAR_NPC_LIFE_EVENT':
+      return { ...state, cohortNpcLifeEvent: null }
     case 'CLAIM_MENTOR_TIP':
       return { ...state, mentorTipClaimed: state.dayIndex, cash: state.cash + 250 }
     case 'COHORT_PREDICTION_PLACE':

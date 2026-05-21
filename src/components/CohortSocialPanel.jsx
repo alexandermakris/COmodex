@@ -77,15 +77,43 @@ function NightOutCard({ night, onAccept, onDecline }) {
   )
 }
 
+function LifeEventCard({ event, onDismiss }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+      className="rounded-xl px-3 py-2.5"
+      style={{ background: 'rgba(99,179,237,0.08)', border: '1px solid rgba(99,179,237,0.30)' }}
+    >
+      <div style={{ color: '#63B3ED', fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, marginBottom: 4 }}>
+        🎈 Cohort news
+      </div>
+      <div style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' }}>
+        {event.text}
+      </div>
+      <button onClick={onDismiss} className="mt-2 text-[10px] uppercase" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}>
+        Dismiss
+      </button>
+    </motion.div>
+  )
+}
+
 export default function CohortSocialPanel() {
   const { state, dispatch } = useStore()
   const gossip = state.pendingGossip
   const lunch = state.pendingLunch
   const night = state.pendingNightOut
-  if (!gossip && !lunch && !night) return null
+  const life = state.cohortNpcLifeEvent
+  if (!gossip && !lunch && !night && !life) return null
   return (
     <div className="flex flex-col gap-2">
       <AnimatePresence>
+        {life && (
+          <LifeEventCard
+            key={life.id}
+            event={life}
+            onDismiss={() => { dispatch({ type: 'CLEAR_NPC_LIFE_EVENT' }); sfx.click() }}
+          />
+        )}
         {gossip && (
           <GossipCard
             key={gossip.id}

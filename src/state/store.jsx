@@ -938,6 +938,20 @@ function reducer(state, action) {
         ...state,
         lastYearEndLetter: { tone: action.tone, highlight: action.highlight, year: action.year, signedDay: state.dayIndex },
       }
+    case 'GRADE_WEEK': {
+      const stats = { ...(state.stats || {}) }
+      // Thesis grades nudge decision; chase = neutral; mistake = small risk bump for honesty
+      ;(action.grades || []).forEach(g => {
+        if (g.grade === 'thesis')  stats.decision = (stats.decision || 0) + 0.5
+        if (g.grade === 'mistake') stats.risk = (stats.risk || 0) + 0.3
+      })
+      return {
+        ...state,
+        stats,
+        lastGradedWeek: action.week,
+        weeklyGrades: [...(state.weeklyGrades || []), { week: action.week, grades: action.grades, gradedDay: state.dayIndex }],
+      }
+    }
 
     case 'CLEAR_TRADE_FLASH':
       return { ...state, tradeFlash: null }

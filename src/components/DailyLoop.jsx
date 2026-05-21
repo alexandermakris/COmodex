@@ -111,6 +111,8 @@ import CohortChatToast from './CohortChatToast.jsx'
 import CohortSocialPanel from './CohortSocialPanel.jsx'
 import MorningRoutine from './MorningRoutine.jsx'
 import RankContentPanel from './RankContentPanel.jsx'
+import TradingExtras from './TradingExtras.jsx'
+import TradeJournalWeeklyGrade from './TradeJournalWeeklyGrade.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1170,6 +1172,8 @@ function DailyLoopInner() {
           {state.juniorTrader && <ProtegeHub />}
           <CohortPromotionStatus />
           <RankContentPanel />
+          <TradeJournalWeeklyGrade />
+          <TradingExtras />
           <MorningRoutine />
           <CohortSocialPanel />
           <FounderOffer />

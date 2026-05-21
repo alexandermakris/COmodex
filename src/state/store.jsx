@@ -975,6 +975,27 @@ function reducer(state, action) {
         ],
       }
     }
+    case 'BOOK_TRAVEL': {
+      const p = action.payload
+      const stats = { ...(state.stats || {}), knowledge: (state.stats?.knowledge || 0) + (p.reward?.knowledge || 0) }
+      return {
+        ...state,
+        stats,
+        energy: Math.max(0, (state.energy || 80) - (p.energyCost || 15)),
+        travelHistory: [...(state.travelHistory || []), { ...p, atDay: state.dayIndex }],
+      }
+    }
+    case 'BUY_APARTMENT': {
+      const apt = action.apartment
+      if ((state.personalWealth || 0) < apt.cost) return state
+      return {
+        ...state,
+        apartment: apt,
+        personalWealth: (state.personalWealth || 0) - apt.cost,
+        wellbeing: Math.min(100, (state.wellbeing || 60) + (apt.moodBoost || 0)),
+        careerTimeline: [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'apartment', text: `Bought ${apt.label}.` }],
+      }
+    }
     case 'GRADE_WEEK': {
       const stats = { ...(state.stats || {}) }
       // Thesis grades nudge decision; chase = neutral; mistake = small risk bump for honesty

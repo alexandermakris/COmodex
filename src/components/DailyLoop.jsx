@@ -114,6 +114,7 @@ import RankContentPanel from './RankContentPanel.jsx'
 import TradingExtras from './TradingExtras.jsx'
 import TradeJournalWeeklyGrade from './TradeJournalWeeklyGrade.jsx'
 import CareerArcCinematic from './CareerArcCinematic.jsx'
+import CityWorldPanel from './CityWorldPanel.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1173,6 +1174,7 @@ function DailyLoopInner() {
           {state.juniorTrader && <ProtegeHub />}
           <CohortPromotionStatus />
           <RankContentPanel />
+          <CityWorldPanel />
           <TradeJournalWeeklyGrade />
           <TradingExtras />
           <MorningRoutine />

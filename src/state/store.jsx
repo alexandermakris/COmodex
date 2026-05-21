@@ -10,6 +10,8 @@ import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
 import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
 import { computeAnnualBonus } from '../engine/bonusPool.js'
+import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
+import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -417,13 +419,43 @@ function reducer(state, action) {
       let steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet)
       // Career v2 Phase 3 — fire the cohort review cinematic every 60 days.
       let pendingCohortReview = state.pendingCohortReview || null
+      let cohortQuartersInBand = state.cohortQuartersInBand || 0
+      let cohortQuartersAtBottom = state.cohortQuartersAtBottom || 0
+      let cohortSlotOpen = state.cohortSlotOpen || false
       const lastQuarter = steppedCohort.lastReviewQuarter || 0
       const dueQuarterIndex = Math.floor(state.dayIndex / 60)
       if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
         pendingCohortReview = { quarterIndex: dueQuarterIndex, firedDay: state.dayIndex }
         steppedCohort = { ...steppedCohort, lastReviewQuarter: dueQuarterIndex }
+        // Career v2 Phase 4 — quarterly counters + slot roll.
+        try {
+          const ranked = rankedCareerCohort(steppedCohort)
+          const me = ranked.find(r => r.isPlayer)
+          if (me) {
+            const cfg = COHORT_PROMOTION[state.rank || 'intern']
+            const inBand = cfg && me.position <= cfg.topN
+            const bottomThreshold = Math.ceil(ranked.length * 0.8)
+            const isBottom = me.position >= bottomThreshold
+            cohortQuartersInBand = inBand ? cohortQuartersInBand + 1 : 0
+            cohortQuartersAtBottom = isBottom ? cohortQuartersAtBottom + 1 : 0
+            // Slot opening roll — only for slotted ranks (junior+).
+            if (cfg && cfg.slotOpenPerYear != null) {
+              const probPerQuarter = cfg.slotOpenPerYear / 4
+              if (Math.random() < probPerQuarter) cohortSlotOpen = true
+            } else {
+              cohortSlotOpen = true  // unlimited slots at low ranks
+            }
+          }
+        } catch {}
       }
-      state = { ...ensured, careerCohort: steppedCohort, pendingCohortReview }
+      state = {
+        ...ensured,
+        careerCohort: steppedCohort,
+        pendingCohortReview,
+        cohortQuartersInBand,
+        cohortQuartersAtBottom,
+        cohortSlotOpen,
+      }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
       const upcoming = upcomingScheduled(state.dayIndex)

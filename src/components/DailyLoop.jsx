@@ -100,6 +100,7 @@ import ProtegeHub from './ProtegeHub.jsx'
 import TradingFloor from './TradingFloor.jsx'
 import CohortSidebar from './CohortSidebar.jsx'
 import CohortQuarterlyReview from './CohortQuarterlyReview.jsx'
+import CohortPromotionStatus from './CohortPromotionStatus.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1157,6 +1158,7 @@ function DailyLoopInner() {
           <ClientPortfolioPanel />
           <AnalystHiringPanel />
           {state.juniorTrader && <ProtegeHub />}
+          <CohortPromotionStatus />
           <CohortSidebar />
           <TradingFloor />
           <ResearchArm />

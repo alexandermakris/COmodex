@@ -105,6 +105,8 @@ import TransferOffers from './TransferOffers.jsx'
 import PartnerArcsPanel from './PartnerArcsPanel.jsx'
 import ManageOutCinematic from './ManageOutCinematic.jsx'
 import PartnerRetirementCinematic from './PartnerRetirementCinematic.jsx'
+import FounderOffer from './FounderOffer.jsx'
+import CrossTrainingPanel from './CrossTrainingPanel.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1163,7 +1165,9 @@ function DailyLoopInner() {
           <AnalystHiringPanel />
           {state.juniorTrader && <ProtegeHub />}
           <CohortPromotionStatus />
+          <FounderOffer />
           <TransferOffers />
+          <CrossTrainingPanel />
           <PartnerArcsPanel />
           <CohortSidebar />
           <TradingFloor />

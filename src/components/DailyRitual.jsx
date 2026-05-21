@@ -1,44 +1,195 @@
 // DailyRitual.jsx — Meta F6: The Daily Ritual
 //
-// New "today" entry screen. Shows the daily contest (already a real
-// feature), the day's catalyst, the streak chip, and three quick
-// CTAs to the modes. Replaces MainMenu as the default first screen
-// (MainMenu remains accessible via "All modes").
+// Today-anchored landing surface. Replaces MainMenu as the default
+// post-login screen but still surfaces every mode door directly so
+// the player never has to click through a generic menu first.
 
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import {
   gold, surface, text as ink, type as type_, status as st, cls,
 } from '../styles/tokens.js'
+import CharacterAvatar from './shared/CharacterAvatar.jsx'
 import { getStreak } from '../utils/dailyStreak.js'
 import { getTodayContest, getTodayResult } from '../engine/dailyContest.js'
+import { readEarnedBadges, BADGES } from '../engine/leagueBadges.js'
+import { sfx } from '../utils/sound.js'
 
-const CATALYSTS = [
-  'OPEC+ statement at 14:00 — energy desks pre-positioned long.',
-  'Fed minutes drop after market close — gold tape watched.',
-  'Brazil weather forecast tail-risk — softs implied vol bid.',
-  'LME inventory release at noon — copper tight, zinc not.',
-  'Yields cratered overnight; flight-to-safety bid in metals.',
-  'Geopolitical headline risk; energy + grains both bid.',
-  'Earnings from a mega-cap miner; copper screens watched.',
-]
-
-function todaysCatalyst(seed) {
-  return CATALYSTS[Math.abs(seed) % CATALYSTS.length]
+// Catalysts keyed by day-of-week + commodity-class so the line feels
+// less random and more like a real morning brief. Each tuple is
+// (commodity-class, catalyst-text). Day-of-week + seed picks one.
+const CATALYSTS_BY_CLASS = {
+  energy: [
+    'OPEC+ statement at 14:00 — energy desks pre-positioned long.',
+    'EIA inventory release at 15:30 BST. Crude balance is the read.',
+    'Refinery maintenance window in the Gulf — gasoline crack widening.',
+    'Permian shut-ins fading; supply chatter into next month\'s contract.',
+  ],
+  metals: [
+    'LME inventory release at noon — copper tight, zinc not.',
+    'Yields cratered overnight; flight-to-safety bid in metals.',
+    'Chile mine workers vote tonight — copper supply tail risk.',
+    'Earnings from a mega-cap miner; copper screens watched.',
+  ],
+  softs: [
+    'Brazil weather forecast tail-risk — softs implied vol bid.',
+    'CONAB safra estimate due — sugar and soy in focus.',
+    'West African cocoa harvest tracker — premiums softening.',
+    'Vietnam coffee export quota leak; arabica reacting.',
+  ],
+  macro: [
+    'Fed minutes drop after market close — gold tape watched.',
+    'Geopolitical headline risk; energy + grains both bid.',
+    'USD index above 105 — pressure on the broad commodity complex.',
+    'BoE statement at noon; metals bid into the print.',
+  ],
 }
 
-export default function DailyRitual({ profile, onPlayContest, onAllModes, onProfile }) {
+function todaysCatalyst(seed, firmPool) {
+  // Pick a class based on firmPool composition.
+  const energySet = ['CRUDE','BRENT','NATGAS','GASOLINE','HEATING_OIL','COAL']
+  const metalsSet = ['GOLD','SILVER','COPPER','PLATINUM','PALLADIUM','NICKEL','ZINC','ALUMINIUM','IRON_ORE']
+  const softsSet  = ['COCOA','COFFEE','SUGAR','COTTON','PALM_OIL']
+  const counts = { energy: 0, metals: 0, softs: 0, macro: 0 }
+  ;(firmPool || []).forEach(id => {
+    if (energySet.includes(id)) counts.energy++
+    else if (metalsSet.includes(id)) counts.metals++
+    else if (softsSet.includes(id)) counts.softs++
+    else counts.macro++
+  })
+  const cls = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'macro'
+  const pool = CATALYSTS_BY_CLASS[cls] || CATALYSTS_BY_CLASS.macro
+  // Use seed + day-of-week for variation.
+  const dow = new Date().getDay()
+  return pool[Math.abs(seed + dow) % pool.length]
+}
+
+function ModeDoor({ title, blurb, accent, onClick, delay }) {
+  return (
+    <motion.button
+      onClick={() => { sfx.click(); onClick && onClick() }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.99 }}
+      className="text-left rounded-2xl p-5 transition-all duration-300 flex flex-col gap-1.5 h-full"
+      style={{
+        background: surface.raised,
+        border: `1px solid ${accent}55`,
+        boxShadow: `0 12px 32px -22px ${accent}33`,
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.borderColor = accent + 'AA'
+        e.currentTarget.style.boxShadow = `0 14px 36px -16px ${accent}55`
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.borderColor = accent + '55'
+        e.currentTarget.style.boxShadow = `0 12px 32px -22px ${accent}33`
+      }}
+    >
+      <div
+        style={{
+          fontFamily: type_.serif,
+          color: accent,
+          fontSize: 'clamp(1.3rem, 3vw, 1.55rem)',
+          fontWeight: 500,
+          lineHeight: 1.1,
+          letterSpacing: '-0.01em',
+        }}
+      >
+        {title}
+      </div>
+      <div style={{ color: ink.body, fontSize: 13, lineHeight: 1.45 }}>
+        {blurb}
+      </div>
+      <div className="mt-auto pt-2" style={{ color: accent, fontSize: 11, fontWeight: 500, opacity: 0.75, fontFamily: type_.mono, letterSpacing: '0.06em' }}>
+        Enter →
+      </div>
+    </motion.button>
+  )
+}
+
+export default function DailyRitual({
+  profile, onPlayContest, onAllModes, onProfile,
+  onCareer, onTycoon, onOnline, onSociety, onHallOfFame, onWrapped,
+}) {
   const streak = useMemo(() => getStreak(), [])
   const contest = useMemo(() => getTodayContest(), [])
   const result = useMemo(() => getTodayResult(), [])
-  const catalyst = useMemo(() => todaysCatalyst(contest.seed), [contest.seed])
+  const catalyst = useMemo(() => todaysCatalyst(contest.seed, null), [contest.seed])
+  const badges = useMemo(() => readEarnedBadges(), [])
 
   return (
     <div className={cls.page}>
-      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10">
-        <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
+        {/* Brand bar + player chip */}
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-between mb-10"
+        >
           <div
-            className="mb-1"
+            style={{
+              fontFamily: type_.serif,
+              color: gold.base,
+              fontSize: 'clamp(1.4rem, 3vw, 1.7rem)',
+              fontWeight: 500,
+              letterSpacing: '-0.01em',
+              lineHeight: 1,
+            }}
+          >
+            COmodex
+          </div>
+          {profile && (
+            <button
+              onClick={() => { sfx.click(); onProfile && onProfile() }}
+              className="flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full transition-colors"
+              style={{
+                background: surface.raised,
+                border: `1px solid ${surface.borderHi}`,
+              }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
+            >
+              {profile.appearance ? (
+                <CharacterAvatar appearance={profile.appearance} style={profile.style} size={32} />
+              ) : (
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                  style={{
+                    background: surface.deep,
+                    border: `1px solid ${gold.edge}`,
+                    color: gold.base,
+                    fontFamily: type_.serif,
+                    fontSize: 12,
+                  }}
+                >
+                  {(profile.name || '·').slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="text-left">
+                <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 12, lineHeight: 1 }}>
+                  {profile.name}
+                </div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[10px]" style={{ color: ink.faint, fontFamily: type_.mono }}>
+                  <span style={{ color: gold.warm }}>🔥 {streak.current}</span>
+                  {badges.length > 0 && (
+                    <>
+                      <span style={{ color: ink.ghost }}>·</span>
+                      <span>{badges.length}/{BADGES.length} 🎖️</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </button>
+          )}
+        </motion.div>
+
+        {/* Hero */}
+        <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+          <div
+            className="mb-2"
             style={{
               color: gold.warm,
               fontSize: 11,
@@ -49,86 +200,127 @@ export default function DailyRitual({ profile, onPlayContest, onAllModes, onProf
           >
             {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
           </div>
-          <h1 style={{ color: gold.base, fontFamily: type_.serif, fontSize: 'clamp(2.4rem, 6vw, 3.4rem)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.02em' }}>
-            Today.
+          <h1 style={{ color: gold.base, fontFamily: type_.serif, fontSize: 'clamp(2.6rem, 7vw, 3.8rem)', fontWeight: 500, lineHeight: 1.02, letterSpacing: '-0.02em' }}>
+            Welcome back, {(profile?.name || 'Trader').split(' ')[0]}.
           </h1>
-          {streak.current > 0 && (
-            <div className="mt-3 flex items-center gap-2 text-[13px]" style={{ color: ink.body }}>
-              <span>🔥</span>
-              <span style={{ color: gold.warm, fontFamily: type_.mono, fontWeight: 600 }}>{streak.current}-day streak</span>
-              <span style={{ color: ink.ghost }}>·</span>
-              <span>Welcome back, {profile?.name || 'Trader'}.</span>
-            </div>
-          )}
+          <p className="mt-3 max-w-xl" style={{ color: ink.body, fontSize: 15, lineHeight: 1.55 }}>
+            One screen, one minute, every day. Pick where you want to spend the next session.
+          </p>
         </motion.header>
 
-        {/* Catalyst block */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className="rounded-2xl px-6 py-5 mb-6"
-          style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}
-        >
-          <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, marginBottom: 6 }}>
-            Today's catalyst
-          </div>
-          <p style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 18, lineHeight: 1.4 }}>
-            {catalyst}
-          </p>
-        </motion.div>
+        {/* Top row: catalyst (left) + daily contest (right) */}
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+            className="md:col-span-2 rounded-2xl px-6 py-5"
+            style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}
+          >
+            <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, marginBottom: 8 }}>
+              📡 Today's catalyst
+            </div>
+            <p style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 17, lineHeight: 1.4 }}>
+              {catalyst}
+            </p>
+          </motion.div>
 
-        {/* Daily contest CTA */}
-        <motion.button
-          onClick={onPlayContest}
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-          whileHover={{ y: -2 }}
-          className="w-full text-left rounded-3xl px-6 py-5 mb-6"
-          style={{
-            background: `linear-gradient(165deg, ${gold.faint} 0%, ${surface.raised} 70%, ${surface.deep} 100%)`,
-            border: `1px solid ${gold.edge}`,
-            boxShadow: '0 16px 40px -20px rgba(200,168,75,0.30)',
-          }}
-        >
-          <div className="flex items-baseline justify-between mb-2">
-            <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono }}>
-              🌅 Daily contest
+          <motion.button
+            onClick={() => { sfx.click(); onPlayContest && onPlayContest() }}
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            whileHover={{ y: -2 }}
+            className="md:col-span-3 text-left rounded-2xl px-6 py-5"
+            style={{
+              background: `linear-gradient(135deg, ${gold.faint} 0%, ${surface.raised} 65%, ${surface.deep} 100%)`,
+              border: `1px solid ${gold.edge}`,
+              boxShadow: '0 16px 40px -22px rgba(200,168,75,0.30)',
+            }}
+          >
+            <div className="flex items-baseline justify-between mb-1.5">
+              <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono }}>
+                🌅 Daily contest · Wordle for finance
+              </div>
+              <div className="text-[10px]" style={{ color: result ? st.profit : gold.warm, fontFamily: type_.mono, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                {result ? '✓ played' : 'Open'}
+              </div>
             </div>
-            <div className="text-[10px]" style={{ color: ink.faint, fontFamily: type_.mono }}>
-              {result ? '✓ played' : 'Open'}
+            <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 22, fontWeight: 500, marginBottom: 6, lineHeight: 1.1 }}>
+              {contest.title}
             </div>
-          </div>
-          <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 20, fontWeight: 500, marginBottom: 6 }}>
-            {contest.title}
-          </div>
-          <div style={{ color: ink.body, fontSize: 13 }}>
-            {result
-              ? `You picked ${result.direction} ${result.pick}. ${result.pnl >= 0 ? '+' : ''}$${Math.abs(result.pnl).toLocaleString()}.`
-              : contest.pitch}
-          </div>
-        </motion.button>
+            <div style={{ color: ink.body, fontSize: 13, lineHeight: 1.5 }}>
+              {result
+                ? `You picked ${result.direction} ${result.pick}. ${result.pnl >= 0 ? '+' : ''}$${Math.abs(result.pnl).toLocaleString()}.`
+                : contest.pitch}
+            </div>
+          </motion.button>
+        </div>
 
-        {/* Quick mode tiles */}
+        {/* The three mode doors */}
+        <div className="mb-6">
+          <div className="mb-3" style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono }}>
+            Where to next
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {onCareer && (
+              <ModeDoor
+                title="Career"
+                blurb="The long-form trader life. One job, one city, a decade of decisions."
+                accent={gold.base}
+                onClick={onCareer}
+                delay={0.15}
+              />
+            )}
+            {onTycoon && (
+              <ModeDoor
+                title="Run a firm"
+                blurb="Build a commodity desk. Hire traders. Watch the money tick."
+                accent="#9F7AEA"
+                onClick={onTycoon}
+                delay={0.2}
+              />
+            )}
+            {onOnline && (
+              <ModeDoor
+                title="Online"
+                blurb="Leagues with your friends. Sponsored contests with real prizes."
+                accent="#63B3ED"
+                onClick={onOnline}
+                delay={0.25}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Secondary links */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-          className="grid grid-cols-2 gap-3"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}
+          className="flex flex-wrap items-center gap-2 pt-2"
         >
-          <button onClick={onAllModes} className="text-left px-5 py-4 rounded-2xl transition-colors" style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}>
-            <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: type_.mono }}>
-              All modes
-            </div>
-            <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 16, marginTop: 4 }}>
-              Open the menu
-            </div>
-          </button>
-          <button onClick={onProfile} className="text-left px-5 py-4 rounded-2xl transition-colors" style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}>
-            <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: type_.mono }}>
-              Profile
-            </div>
-            <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 16, marginTop: 4 }}>
-              {profile?.name || 'You'} →
-            </div>
-          </button>
+          {onProfile     && <Pill onClick={onProfile}     label="👤 Profile" />}
+          {onSociety     && <Pill onClick={onSociety}     label="🏛️ Society" />}
+          {onHallOfFame  && <Pill onClick={onHallOfFame}  label="🏆 Hall of Fame" />}
+          {onWrapped     && <Pill onClick={onWrapped}     label="🎬 Wrapped" />}
+          {onAllModes    && <Pill onClick={onAllModes}    label="☰ All modes" />}
         </motion.div>
       </div>
     </div>
+  )
+}
+
+function Pill({ onClick, label }) {
+  return (
+    <button
+      onClick={() => { sfx.click(); onClick && onClick() }}
+      className="px-3 py-1.5 rounded-full text-[11px] transition-colors"
+      style={{
+        background: surface.raised,
+        color: gold.warm,
+        border: `1px solid ${gold.edge}`,
+        fontFamily: type_.mono,
+        letterSpacing: '0.06em',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = gold.faint }}
+      onMouseLeave={e => { e.currentTarget.style.background = surface.raised }}
+    >
+      {label}
+    </button>
   )
 }

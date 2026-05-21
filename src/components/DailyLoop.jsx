@@ -1231,31 +1231,42 @@ function DailyLoopInner() {
       <ManageOutCinematic />
       <PartnerRetirementCinematic />
 
-      {/* Always-visible "Make a trade" CTA. Opens TradeBuilderWizard
-          regardless of phase so the player never has to hunt for the
-          trade entry — the centre column phase progression isn't blocking. */}
-      <button
-        onClick={() => dispatch({ type: 'TOGGLE_TRADE_BUILDER' })}
-        className="fixed z-30 flex items-center gap-2 px-5 py-3 rounded-full font-semibold transition-all"
-        style={{
-          bottom: 84,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          background: 'linear-gradient(135deg, #C8A84B 0%, #E8C56B 100%)',
-          color: '#0A0E1A',
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-          fontSize: 13,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          boxShadow: '0 12px 28px -8px rgba(200,168,75,0.55), 0 2px 0 rgba(0,0,0,0.2)',
-          border: '1px solid rgba(255,255,255,0.15)',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.transform = 'translateX(-50%) translateY(-2px)')}
-        onMouseLeave={e => (e.currentTarget.style.transform = 'translateX(-50%) translateY(0)')}
-      >
-        <span style={{ fontSize: 18 }}>＋</span>
-        <span>Make a trade</span>
-      </button>
+      {/* "Make a trade" CTA. Career v2 Batch F — adapts to phase:
+          • In `trading` phase: visible + emphasised
+          • In `situation`/`event` phases: dimmer (suggests "after this decision")
+          • In other phases: still visible (player can always queue intent)
+          The button is sized smaller and side-anchored so it doesn't dominate
+          the bottom-centre during cinematic content. */}
+      {!state.showTradeBuilder && (
+        <button
+          onClick={() => dispatch({ type: 'TOGGLE_TRADE_BUILDER' })}
+          className="fixed z-30 flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold transition-all"
+          style={{
+            bottom: phase === 'trading' ? 84 : 76,
+            right: phase === 'trading' ? '50%' : 24,
+            transform: phase === 'trading' ? 'translateX(50%)' : 'translateX(0)',
+            background: phase === 'trading'
+              ? 'linear-gradient(135deg, #C8A84B 0%, #E8C56B 100%)'
+              : 'linear-gradient(135deg, rgba(200,168,75,0.85) 0%, rgba(232,197,107,0.85) 100%)',
+            color: '#0A0E1A',
+            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontSize: phase === 'trading' ? 13 : 11,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            boxShadow: phase === 'trading'
+              ? '0 12px 28px -8px rgba(200,168,75,0.55), 0 2px 0 rgba(0,0,0,0.2)'
+              : '0 8px 20px -8px rgba(200,168,75,0.35)',
+            border: '1px solid rgba(255,255,255,0.15)',
+            opacity: (phase === 'situation' || phase === 'event') ? 0.7 : 1,
+          }}
+          title={phase === 'situation' || phase === 'event'
+            ? 'Decide the situation first, then trade'
+            : 'Open a position'}
+        >
+          <span style={{ fontSize: phase === 'trading' ? 18 : 14 }}>＋</span>
+          <span>{phase === 'trading' ? 'Make a trade' : 'Trade'}</span>
+        </button>
+      )}
 
       <TimeControlBar
         onNext={stepOnce}

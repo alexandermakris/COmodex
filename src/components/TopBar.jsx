@@ -3,6 +3,7 @@ import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
 import { evaluateRank, progressToNext, nextRank, tenureStatus } from '../engine/ranks.js'
 import { FIRMS } from '../data/firms.js'
+import { isMarketOpen, marketHoursForCity } from '../data/citiesV2.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
 import { getEra } from '../data/eras.js'
@@ -41,6 +42,31 @@ const NAV_ITEMS = [
 
 // Primary keys always shown inline (if unlocked); rest go in the overflow dropdown
 const PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'objectives', 'md']
+
+function MarketOpenBadge({ cityId }) {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+  if (!cityId) return null
+  const open = isMarketOpen(cityId)
+  const hours = marketHoursForCity(cityId)
+  return (
+    <span
+      className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider flex items-center gap-1"
+      style={{
+        color: open ? '#48BB78' : '#8899AA',
+        background: open ? 'rgba(72,187,120,0.10)' : 'rgba(160,174,192,0.10)',
+        border: `1px solid ${open ? 'rgba(72,187,120,0.30)' : 'rgba(160,174,192,0.20)'}`,
+      }}
+      title={`${hours.open}–${hours.close} ${hours.tz}`}
+    >
+      <span className="w-1 h-1 rounded-full" style={{ background: open ? '#48BB78' : '#5A6878' }} />
+      {open ? 'Open' : 'Closed'}
+    </span>
+  )
+}
 
 export default function TopBar({ onNav, current, onExit }) {
   const { state } = useStore()
@@ -111,7 +137,21 @@ export default function TopBar({ onNav, current, onExit }) {
         <div className="chip border-gold text-gold">{rank.label}</div>
         <div className="w-24 stat-bar"><div className="h-full bg-gold" style={{ width: `${prog * 100}%` }} /></div>
         {next && <div className="text-micro text-text-secondary">→ {next.label}</div>}
-        {FIRMS[state.firmId] && <div className="text-micro text-text-secondary hidden lg:block">· {FIRMS[state.firmId].shortName}</div>}
+        {FIRMS[state.firmId] && (
+          <div className="text-micro text-text-secondary hidden lg:flex items-center gap-1.5">
+            <span>· {FIRMS[state.firmId].shortName}</span>
+            {FIRMS[state.firmId].specialtyLabel && (
+              <span
+                className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider"
+                style={{ color: '#C8A84B', background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.30)' }}
+                title="Your desk's specialty"
+              >
+                {FIRMS[state.firmId].specialtyLabel}
+              </span>
+            )}
+            <MarketOpenBadge cityId={state.cityId} />
+          </div>
+        )}
       </div>
 
       <div className="flex-1" />
@@ -131,6 +171,15 @@ export default function TopBar({ onNav, current, onExit }) {
         <div className={`mono text-micro ${pnlColour(equity - state.initialCash)}`}>
           {fmtPct(eRet)} · open {fmtUSD(pnl, { sign: true, decimals: 0 })}
         </div>
+        {(state.personalWealth || 0) > 0 && (
+          <div
+            className="mt-1 text-[10px] tabular-nums"
+            style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace' }}
+            title="Accumulated bonus + life wealth (separate from book equity)"
+          >
+            💰 {fmtUSD(state.personalWealth, { decimals: 0 })}
+          </div>
+        )}
       </div>
 
       <div className="flex gap-1 items-center">

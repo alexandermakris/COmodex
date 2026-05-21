@@ -8,6 +8,11 @@ import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
+import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
+import { computeAnnualBonus } from '../engine/bonusPool.js'
+import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
+import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
+import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -195,6 +200,7 @@ export function newCareer(opts = {}) {
     characterRelationships: {},          // charId → number (-10…10)
     characterMemory: {},                 // charId → [{day, text}]
     cohort: initialiseCohort(seed),      // intern/graduate leaderboard peers
+    careerCohort: null,                  // v2 firm-rank cohort (initialised lazily after newCareer returns)
     // Personal wellbeing metrics (0-100 gauges)
     careerSatisfaction: startSatisfaction,
     workFocus: 60,
@@ -375,6 +381,13 @@ function _applyStartingBonuses(state, startingBonusIds) {
   return s
 }
 
+// Initialise the v2 career cohort if the state doesn't have one yet. Called
+// lazily by the daily reducer so existing saves migrate on next play.
+function _ensureCareerCohort(state) {
+  if (state.careerCohort && state.careerCohort.members) return state
+  return { ...state, careerCohort: freshCareerCohort(state) }
+}
+
 export function newCareerWithSeed({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId }) {
   const base = newCareer({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus, archetypeId, modifierIds, cityId, startingBonusIds, eraId })
   const withBonuses = _applyStartingBonuses(base, startingBonusIds)
@@ -390,6 +403,61 @@ function reducer(state, action) {
       return action.state
 
     case 'START_DAY': {
+      // Career v2 — lazily init + step the cohort every day so the sidebar
+      // shows fresh per-day equity. Step uses a small market-correlated
+      // component so a market move pulls the whole cohort with it.
+      const ensured = _ensureCareerCohort(state)
+      const cohortWithMe = syncCareerCohortPlayer(ensured.careerCohort, ensured.equity || ensured.cash || 50000)
+      const dailyMarketRet = (() => {
+        try {
+          const prices = state.prices, prev = state.pricesAtDayStart || prices
+          const ids = Object.keys(prices).slice(0, 5)
+          let sum = 0
+          for (const id of ids) sum += ((prices[id] - prev[id]) / (prev[id] || 1)) || 0
+          return sum / Math.max(1, ids.length)
+        } catch { return 0 }
+      })()
+      let steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet)
+      // Career v2 Phase 3 — fire the cohort review cinematic every 60 days.
+      let pendingCohortReview = state.pendingCohortReview || null
+      let cohortQuartersInBand = state.cohortQuartersInBand || 0
+      let cohortQuartersAtBottom = state.cohortQuartersAtBottom || 0
+      let cohortSlotOpen = state.cohortSlotOpen || false
+      const lastQuarter = steppedCohort.lastReviewQuarter || 0
+      const dueQuarterIndex = Math.floor(state.dayIndex / 60)
+      if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
+        pendingCohortReview = { quarterIndex: dueQuarterIndex, firedDay: state.dayIndex }
+        steppedCohort = { ...steppedCohort, lastReviewQuarter: dueQuarterIndex }
+        // Career v2 Phase 4 — quarterly counters + slot roll.
+        try {
+          const ranked = rankedCareerCohort(steppedCohort)
+          const me = ranked.find(r => r.isPlayer)
+          if (me) {
+            const cfg = COHORT_PROMOTION[state.rank || 'intern']
+            const inBand = cfg && me.position <= cfg.topN
+            const bottomThreshold = Math.ceil(ranked.length * 0.8)
+            const isBottom = me.position >= bottomThreshold
+            cohortQuartersInBand = inBand ? cohortQuartersInBand + 1 : 0
+            cohortQuartersAtBottom = isBottom ? cohortQuartersAtBottom + 1 : 0
+            // Slot opening roll — only for slotted ranks (junior+).
+            if (cfg && cfg.slotOpenPerYear != null) {
+              const probPerQuarter = cfg.slotOpenPerYear / 4
+              if (Math.random() < probPerQuarter) cohortSlotOpen = true
+            } else {
+              cohortSlotOpen = true  // unlimited slots at low ranks
+            }
+          }
+        } catch {}
+      }
+      state = {
+        ...ensured,
+        careerCohort: steppedCohort,
+        pendingCohortReview,
+        cohortQuartersInBand,
+        cohortQuartersAtBottom,
+        cohortSlotOpen,
+      }
+      // continue with original logic
       const cal = calendarFor(state.dayIndex)
       const upcoming = upcomingScheduled(state.dayIndex)
       const enrichedCalendar = { ...cal, upcoming }
@@ -2279,8 +2347,20 @@ function reducer(state, action) {
       }
     }
 
-    case 'QUEUE_GALA':
-      return { ...state, pendingGala: true }
+    case 'QUEUE_GALA': {
+      // Career v2 Phase 5 — compute the bonus when the gala is queued
+      // so the cinematic can read it. Accumulates into personalWealth.
+      const payout = computeAnnualBonus(state)
+      const bonusHistory = [...(state.bonusHistory || []), payout]
+      const personalWealth = (state.personalWealth || 0) + (payout.bonusPaid || 0)
+      return {
+        ...state,
+        pendingGala: true,
+        pendingBonus: payout,
+        bonusHistory,
+        personalWealth,
+      }
+    }
 
     case 'QUEUE_WHERE_WERE_YOU':
       // Career bible Feature 8 — staged scripted moment id. DailyLoop reads
@@ -2869,6 +2949,28 @@ function reducer(state, action) {
       return { ...state, researchNotes: [...(state.researchNotes || []), entry].slice(-20) }
     }
 
+    case 'DISMISS_COHORT_REVIEW': {
+      // Generate transfer offers when the cohort review dismisses, so the
+      // player sees fresh offers periodically without ticking every day.
+      let pendingTransferOffers = state.pendingTransferOffers || []
+      try {
+        if (canReceiveTransferOffers(state)) {
+          pendingTransferOffers = generateTransferOffers(state)
+        }
+      } catch {}
+      return { ...state, pendingCohortReview: null, pendingTransferOffers }
+    }
+    case 'ACCEPT_TRANSFER': {
+      const offer = (state.pendingTransferOffers || []).find(o => o.id === action.offerId)
+      if (!offer) return state
+      return applyTransfer(state, offer)
+    }
+    case 'DECLINE_TRANSFER': {
+      return {
+        ...state,
+        pendingTransferOffers: (state.pendingTransferOffers || []).filter(o => o.id !== action.offerId),
+      }
+    }
     case 'DISMISS_QUARTERLY_REVIEW': {
       const { bookSizeChange } = action
       const newBookSize = bookSizeChange < 0

@@ -98,6 +98,11 @@ import AnalystHiringPanel from './AnalystHiringPanel.jsx'
 import ProtegeHub from './ProtegeHub.jsx'
 // Career bible Feature 11 — Visual Trading Floor.
 import TradingFloor from './TradingFloor.jsx'
+import CohortSidebar from './CohortSidebar.jsx'
+import CohortQuarterlyReview from './CohortQuarterlyReview.jsx'
+import CohortPromotionStatus from './CohortPromotionStatus.jsx'
+import TransferOffers from './TransferOffers.jsx'
+import PartnerArcsPanel from './PartnerArcsPanel.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1155,6 +1160,10 @@ function DailyLoopInner() {
           <ClientPortfolioPanel />
           <AnalystHiringPanel />
           {state.juniorTrader && <ProtegeHub />}
+          <CohortPromotionStatus />
+          <TransferOffers />
+          <PartnerArcsPanel />
+          <CohortSidebar />
           <TradingFloor />
           <ResearchArm />
           <SeasonLeaderboard />
@@ -1209,6 +1218,35 @@ function DailyLoopInner() {
       {showStressTest && <StressTest onClose={() => setShowStressTest(false)} />}
       {/* Block 12: Trade builder wizard */}
       {state.showTradeBuilder && <TradeBuilderWizard onClose={() => dispatch({ type: 'TOGGLE_TRADE_BUILDER' })} />}
+
+      {/* Career v2 Phase 3 — cohort quarterly review cinematic */}
+      <CohortQuarterlyReview />
+
+      {/* Always-visible "Make a trade" CTA. Opens TradeBuilderWizard
+          regardless of phase so the player never has to hunt for the
+          trade entry — the centre column phase progression isn't blocking. */}
+      <button
+        onClick={() => dispatch({ type: 'TOGGLE_TRADE_BUILDER' })}
+        className="fixed z-30 flex items-center gap-2 px-5 py-3 rounded-full font-semibold transition-all"
+        style={{
+          bottom: 84,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          background: 'linear-gradient(135deg, #C8A84B 0%, #E8C56B 100%)',
+          color: '#0A0E1A',
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontSize: 13,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          boxShadow: '0 12px 28px -8px rgba(200,168,75,0.55), 0 2px 0 rgba(0,0,0,0.2)',
+          border: '1px solid rgba(255,255,255,0.15)',
+        }}
+        onMouseEnter={e => (e.currentTarget.style.transform = 'translateX(-50%) translateY(-2px)')}
+        onMouseLeave={e => (e.currentTarget.style.transform = 'translateX(-50%) translateY(0)')}
+      >
+        <span style={{ fontSize: 18 }}>＋</span>
+        <span>Make a trade</span>
+      </button>
 
       <TimeControlBar
         onNext={stepOnce}

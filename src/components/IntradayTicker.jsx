@@ -1,11 +1,15 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useMemo, useState, useRef } from 'react'
 import { useStore } from '../state/store.jsx'
 import { COMMODITY_LIST, COMMODITIES } from '../engine/commodities.js'
 import { fmtUSD } from '../utils/format.js'
 import { mulberry32 } from '../engine/prng.js'
+import { commodityPoolForFirm } from '../data/firms.js'
 
 export default function IntradayTicker() {
   const { state } = useStore()
+  // Career v2 — only tick commodities in the player's firm pool.
+  const pool = useMemo(() => commodityPoolForFirm(state.firmId), [state.firmId])
+  const listed = useMemo(() => COMMODITY_LIST.filter(c => pool.includes(c.id)), [pool])
 
   const [tickPrices, setTickPrices] = useState(() => ({ ...state.prices }))
 
@@ -19,7 +23,7 @@ export default function IntradayTicker() {
     const id = setInterval(() => {
       setTickPrices(prev => {
         const next = { ...prev }
-        for (const c of COMMODITY_LIST) {
+        for (const c of listed) {
           const current = next[c.id]
           if (current == null) continue
           const jitter = (Math.random() - 0.5) * 2 * 0.003 // ±0.3% max
@@ -57,7 +61,7 @@ export default function IntradayTicker() {
 
       {/* Commodity grid */}
       <div className="grid grid-cols-2 gap-1.5 mb-4">
-        {COMMODITY_LIST.map(c => {
+        {listed.map(c => {
           const tick = tickPrices[c.id]
           const dayStart = state.prices?.[c.id]
           if (tick == null) return null

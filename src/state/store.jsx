@@ -12,8 +12,11 @@ import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncP
 import { computeAnnualBonus } from '../engine/bonusPool.js'
 import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
+import { chatterForPlayerTrade, chatterForNpcSelf, gossipForWeek, lunchInvitation, nightOutInvitation } from '../engine/cohortChatter.js'
 import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
 import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs.js'
+import { nextArcToFire } from '../engine/careerArcs.js'
+import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -513,6 +516,56 @@ function reducer(state, action) {
           // Fail-soft — never crash daily tick
         }
       }
+      // Career 50 #5, #8 — weekly events: gossip + lunch + (rarely) night-out.
+      let pendingGossip = state.pendingGossip || null
+      let pendingLunch = state.pendingLunch || null
+      let pendingNightOut = state.pendingNightOut || null
+      const weekIndex = Math.floor(state.dayIndex / 5)
+      const lastWeek = state.lastCohortWeekIndex || 0
+      if (weekIndex > lastWeek) {
+        try {
+          if (!pendingGossip && Math.random() < 0.5) {
+            pendingGossip = gossipForWeek(steppedCohort, weekIndex)
+          }
+          if (!pendingLunch && Math.random() < 0.4) {
+            pendingLunch = lunchInvitation(steppedCohort, weekIndex)
+          }
+          if (!pendingNightOut && weekIndex % 4 === 0 && Math.random() < 0.6) {
+            pendingNightOut = nightOutInvitation(steppedCohort, weekIndex)
+          }
+        } catch {}
+      }
+      // Career 50 Tier 6 — roll a narrative arc daily (cheap; arcs are rare).
+      let pendingCareerArc = state.pendingCareerArc || null
+      if (!pendingCareerArc) {
+        try {
+          pendingCareerArc = nextArcToFire(state) || null
+        } catch {}
+      }
+      // Career 50 Tier 3 — cohort polish: rivalry arc + NPC life events.
+      let activeRivalryArc = state.activeRivalryArc || null
+      let cohortNpcLifeEvent = state.cohortNpcLifeEvent || null
+      let lastNpcLifeEvent = state.lastNpcLifeEvent || {}
+      if (!activeRivalryArc && pendingCohortReview) {
+        try {
+          if (shouldFireRivalryArc({ ...state, careerCohort: steppedCohort })) {
+            activeRivalryArc = buildRivalryArc({ ...state, careerCohort: steppedCohort })
+          }
+        } catch {}
+      }
+      // Expire stale rivalry arcs
+      if (activeRivalryArc && (state.dayIndex - activeRivalryArc.startedDay) > activeRivalryArc.durationDays) {
+        activeRivalryArc = null
+      }
+      if (!cohortNpcLifeEvent) {
+        try {
+          const event = rollNpcLifeEvent({ ...state, careerCohort: steppedCohort, lastNpcLifeEvent }, state.dayIndex || 0)
+          if (event) {
+            cohortNpcLifeEvent = event
+            lastNpcLifeEvent = { ...lastNpcLifeEvent, [event.npcId]: state.dayIndex || 0 }
+          }
+        } catch {}
+      }
       state = {
         ...ensured,
         careerCohort: steppedCohort,
@@ -520,9 +573,17 @@ function reducer(state, action) {
         pendingPromotion,
         pendingManageOut,
         pendingPartnerRetirement,
+        pendingGossip,
+        pendingLunch,
+        pendingNightOut,
+        pendingCareerArc,
+        activeRivalryArc,
+        cohortNpcLifeEvent,
+        lastNpcLifeEvent,
         cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
+        lastCohortWeekIndex: weekIndex,
       }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
@@ -814,6 +875,15 @@ function reducer(state, action) {
         reasoning: pos.reasoning,
         holdingDays: state.dayIndex - pos.openedDay
       }
+      // Career 50 #1 — cohort chatter on trade close. 35% chance a cohort
+      // member reacts (otherwise the toast spam gets old).
+      let cohortChatter = state.cohortChatter || null
+      if (state.careerCohort && Math.random() < 0.35) {
+        try {
+          const msg = chatterForPlayerTrade(state.careerCohort, { pnl, direction: pos.direction, commodityId: pos.commodityId })
+          if (msg) cohortChatter = msg
+        } catch {}
+      }
       return {
         ...state,
         cash: newCash,
@@ -829,6 +899,7 @@ function reducer(state, action) {
         lastTradeDay: state.dayIndex,
         thesisAccuracy,
         tradesClosedToday: (state.tradesClosedToday || 0) + 1,
+        cohortChatter,
         commodityStreaks: (() => {
           const streaks = { ...(state.commodityStreaks || {}) }
           const cid = pos.commodityId
@@ -837,6 +908,136 @@ function reducer(state, action) {
           streaks[cid] = { recent, wins: recent.filter(Boolean).length, total: recent.length }
           return streaks
         })(),
+      }
+    }
+    case 'CLEAR_COHORT_CHATTER':
+      return { ...state, cohortChatter: null }
+    case 'COHORT_LUNCH_ACCEPT': {
+      // payload: { inviterId, lunchId }
+      // Lifts wellbeing + records a cohort-relationship entry.
+      const rels = { ...(state.cohortRelationships || {}) }
+      rels[action.inviterId] = (rels[action.inviterId] || 0) + 1
+      return { ...state, cohortRelationships: rels, pendingLunch: null, wellbeing: Math.min(100, (state.wellbeing || 60) + 3) }
+    }
+    case 'COHORT_LUNCH_DECLINE':
+      return { ...state, pendingLunch: null }
+    case 'CLEAR_GOSSIP':
+      return { ...state, pendingGossip: null }
+    case 'CLEAR_NPC_LIFE_EVENT':
+      return { ...state, cohortNpcLifeEvent: null }
+    case 'CLAIM_MENTOR_TIP':
+      return { ...state, mentorTipClaimed: state.dayIndex, cash: state.cash + 250 }
+    case 'COHORT_PREDICTION_PLACE':
+      return { ...state, cohortPrediction: { targetId: action.targetId, choice: action.choice, atDay: state.dayIndex } }
+    case 'COFFEE_RUN': {
+      const next = { ...state, coffeeRunToday: state.dayIndex }
+      const stats = { ...(state.stats || {}) }
+      if (action.kind === 'kno') stats.knowledge = (stats.knowledge || 0) + 1
+      if (action.kind === 'risk') stats.risk = (stats.risk || 0) + 1
+      next.stats = stats
+      return next
+    }
+    case 'START_RESEARCH':
+      return { ...state, activeResearch: { ...action.topic, startedDay: state.dayIndex, dueDay: (state.dayIndex || 0) + 5 } }
+    case 'COMPLETE_RESEARCH': {
+      const stats = { ...(state.stats || {}), knowledge: (state.stats?.knowledge || 0) + 2 }
+      return {
+        ...state,
+        activeResearch: null,
+        stats,
+        firmResearchArchive: [
+          ...(state.firmResearchArchive || []),
+          { ...state.activeResearch, completedDay: state.dayIndex },
+        ],
+      }
+    }
+    case 'FIRST_CLIENT_CALL': {
+      const lpName = 'Maple Capital'
+      const lpId = 'maple_capital'
+      return {
+        ...state,
+        firstClientCallDone: true,
+        firstClientCallLp: lpName,
+        lpArcs: {
+          ...(state.lpArcs || {}),
+          [lpId]: { stage: 'introduced', sentiment: 60 + (action.delta || 0), last_contact_day: state.dayIndex },
+        },
+      }
+    }
+    case 'SELECT_MENTEE':
+      return { ...state, menteeIds: [...(state.menteeIds || []), action.menteeId] }
+    case 'BOARDROOM_VOTE':
+      return {
+        ...state,
+        lastBoardroomMonth: action.month,
+        boardroomVotes: [...(state.boardroomVotes || []), { decision: action.decision, month: action.month, atDay: state.dayIndex }],
+      }
+    case 'SIGN_YEAR_END_LETTER':
+      return {
+        ...state,
+        lastYearEndLetter: { tone: action.tone, highlight: action.highlight, year: action.year, signedDay: state.dayIndex },
+      }
+    case 'RESOLVE_CAREER_ARC': {
+      const arcId = action.arcId
+      const choice = action.choice
+      const impact = action.impact || {}
+      const newCareerArcs = {
+        ...(state.careerArcs || {}),
+        [arcId]: {
+          fired: true,
+          resolvedDay: state.dayIndex,
+          choice,
+          ...(arcId === 'recession' ? { lastFiredDay: state.dayIndex, fired: false } : {}),  // recession can re-fire
+        },
+      }
+      // Apply impacts
+      let nextSalary = state.salary || 0
+      if (impact.salary) nextSalary = Math.round(nextSalary * (1 + impact.salary))
+      return {
+        ...state,
+        pendingCareerArc: null,
+        careerArcs: newCareerArcs,
+        reputation: (state.reputation || 0) + (impact.reputation || 0),
+        salary: nextSalary,
+        careerTimeline: [
+          ...(state.careerTimeline || []),
+          { day: state.dayIndex, kind: 'arc', text: `${arcId} arc resolved: ${choice}` },
+        ],
+      }
+    }
+    case 'BOOK_TRAVEL': {
+      const p = action.payload
+      const stats = { ...(state.stats || {}), knowledge: (state.stats?.knowledge || 0) + (p.reward?.knowledge || 0) }
+      return {
+        ...state,
+        stats,
+        energy: Math.max(0, (state.energy || 80) - (p.energyCost || 15)),
+        travelHistory: [...(state.travelHistory || []), { ...p, atDay: state.dayIndex }],
+      }
+    }
+    case 'BUY_APARTMENT': {
+      const apt = action.apartment
+      if ((state.personalWealth || 0) < apt.cost) return state
+      return {
+        ...state,
+        apartment: apt,
+        personalWealth: (state.personalWealth || 0) - apt.cost,
+        wellbeing: Math.min(100, (state.wellbeing || 60) + (apt.moodBoost || 0)),
+        careerTimeline: [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'apartment', text: `Bought ${apt.label}.` }],
+      }
+    }
+    case 'GRADE_WEEK': {
+      const stats = { ...(state.stats || {}) }
+      // Thesis grades nudge decision; chase = neutral; mistake = small risk bump for honesty
+      ;(action.grades || []).forEach(g => {
+        if (g.grade === 'thesis')  stats.decision = (stats.decision || 0) + 0.5
+        if (g.grade === 'mistake') stats.risk = (stats.risk || 0) + 0.3
+      })
+      return {
+        ...state,
+        stats,
+        lastGradedWeek: action.week,
+        weeklyGrades: [...(state.weeklyGrades || []), { week: action.week, grades: action.grades, gradedDay: state.dayIndex }],
       }
     }
 

@@ -552,6 +552,28 @@ export function generateBrief(state) {
     kept.forEach(l => lines.push(l))
   }
 
+  // Career v2 Batch B — cohort delta line. Once every 3 days, mentions
+  // where the player sits in their firm's cohort.
+  try {
+    const cohort = state.careerCohort
+    if (cohort && state.dayIndex % 3 === 0) {
+      const me = cohort.members?.find(m => m.isPlayer)
+      const others = (cohort.members || []).filter(m => !m.isPlayer).sort((a, b) => b.equity - a.equity)
+      if (me && others.length > 0) {
+        const ahead = others.filter(o => o.equity > me.equity).length
+        const position = ahead + 1
+        const total = (cohort.members || []).length
+        if (position === 1) {
+          lines.push(`You're top of the rail this week. ${(others[0]?.name || 'The next name')} is closest behind.`)
+        } else if (position === total) {
+          lines.push(`Bottom of the rail. ${(others[others.length - 2]?.name || 'The trader above you')} is the one to catch.`)
+        } else {
+          lines.push(`You sit #${position} of ${total} in the cohort this week. ${(others[Math.max(0, ahead - 1)]?.name || 'The trader above')} is the next seat to take.`)
+        }
+      }
+    }
+  } catch {}
+
   return { text: lines.join(' '), citedConsequence, tomorrowEvent: upcomingWarning }
 }
 

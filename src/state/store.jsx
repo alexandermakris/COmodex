@@ -13,6 +13,7 @@ import { computeAnnualBonus } from '../engine/bonusPool.js'
 import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
 import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
+import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -423,6 +424,9 @@ function reducer(state, action) {
       let cohortQuartersInBand = state.cohortQuartersInBand || 0
       let cohortQuartersAtBottom = state.cohortQuartersAtBottom || 0
       let cohortSlotOpen = state.cohortSlotOpen || false
+      let pendingPromotion = state.pendingPromotion || null
+      let pendingManageOut = state.pendingManageOut || null
+      let pendingPartnerRetirement = state.pendingPartnerRetirement || null
       const lastQuarter = steppedCohort.lastReviewQuarter || 0
       const dueQuarterIndex = Math.floor(state.dayIndex / 60)
       if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
@@ -440,19 +444,82 @@ function reducer(state, action) {
             cohortQuartersInBand = inBand ? cohortQuartersInBand + 1 : 0
             cohortQuartersAtBottom = isBottom ? cohortQuartersAtBottom + 1 : 0
             // Slot opening roll — only for slotted ranks (junior+).
+            // Partner retirement events at the player's firm also open slots.
             if (cfg && cfg.slotOpenPerYear != null) {
               const probPerQuarter = cfg.slotOpenPerYear / 4
               if (Math.random() < probPerQuarter) cohortSlotOpen = true
+              // Partner-rank specific: roll for retirement at the player's firm
+              if (state.rank === 'vp' && state.firmId) {
+                try {
+                  const { rollPartnerEvent } = require('../engine/partnerArcs.js')
+                  // require won't work in ESM — handled via top-of-file import below
+                } catch {}
+              }
             } else {
               cohortSlotOpen = true  // unlimited slots at low ranks
             }
           }
         } catch {}
+
+        // Career v2 Batch A — actually fire promotion / manage-out when gates align.
+        try {
+          // 1) Cohort-promotion firing
+          if (!pendingPromotion) {
+            const promoCheck = checkCohortPromotion({
+              ...state,
+              careerCohort: steppedCohort,
+              cohortQuartersInBand,
+              cohortSlotOpen,
+            })
+            if (promoCheck.eligible) {
+              const next = nextRankAfter(state.rank || 'intern')
+              if (next) {
+                pendingPromotion = {
+                  rank: next.id,
+                  rankLabel: next.label,
+                  cohortPosition: promoCheck.position,
+                  reason: 'cohort_gate',
+                }
+                // Consume the slot
+                cohortSlotOpen = false
+                cohortQuartersInBand = 0
+              }
+            }
+          }
+          // 2) Manage-out firing
+          if (!pendingManageOut) {
+            const manageCheck = checkManageOut({
+              ...state,
+              careerCohort: steppedCohort,
+              cohortQuartersAtBottom,
+            })
+            if (manageCheck.atRisk && manageCheck.severity !== 'safe') {
+              pendingManageOut = {
+                severity: manageCheck.severity,
+                quartersAtBottom: manageCheck.quartersAtBottom,
+              }
+            }
+          }
+          // 3) Partner-retirement rolls at VP+ at the player's firm
+          if (!pendingPartnerRetirement && (state.rank === 'vp' || state.rank === 'partner')) {
+            const event = rollPartnerEvent(state.firmId)
+            if (event?.event === 'retirement') {
+              pendingPartnerRetirement = event
+              // Opening a partner seat directly opens the slot for VPs
+              if (state.rank === 'vp') cohortSlotOpen = true
+            }
+          }
+        } catch (e) {
+          // Fail-soft — never crash daily tick
+        }
       }
       state = {
         ...ensured,
         careerCohort: steppedCohort,
         pendingCohortReview,
+        pendingPromotion,
+        pendingManageOut,
+        pendingPartnerRetirement,
         cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
@@ -2969,6 +3036,71 @@ function reducer(state, action) {
       return {
         ...state,
         pendingTransferOffers: (state.pendingTransferOffers || []).filter(o => o.id !== action.offerId),
+      }
+    }
+    case 'DISMISS_MANAGE_OUT': {
+      // If severity was 'fired', actually demote / strip the player to a smaller-firm
+      // entry-level role. v1 implementation: drop one rank, transfer to a Tier-3 firm.
+      const sev = state.pendingManageOut?.severity
+      if (sev === 'fired') {
+        const order = ['intern','graduate','analyst','junior','trader','senior','vp','partner']
+        const idx = order.indexOf(state.rank || 'intern')
+        const lowerRank = order[Math.max(0, idx - 1)]
+        return {
+          ...state,
+          rank: lowerRank,
+          pendingManageOut: null,
+          cohortQuartersAtBottom: 0,
+          cohortQuartersInBand: 0,
+          careerCohort: null,         // re-init at new rank
+          lastPromotionDay: state.dayIndex || 0,
+          careerTimeline: [
+            ...(state.careerTimeline || []),
+            { day: state.dayIndex, kind: 'manage_out', text: `Managed out. Started over at ${lowerRank}.` },
+          ],
+        }
+      }
+      return { ...state, pendingManageOut: null }
+    }
+    case 'DISMISS_PARTNER_RETIREMENT': {
+      return { ...state, pendingPartnerRetirement: null }
+    }
+    case 'ADVANCE_LP_ARC': {
+      // payload: { lpId, nextStage, sentimentDelta }
+      const { lpId, nextStage, sentimentDelta } = action
+      return advanceLpArc(state, lpId, nextStage, sentimentDelta || 0)
+    }
+    case 'ACCEPT_FOUNDER_OFFER': {
+      // Bridge to Tycoon mode. v1 implementation: stash a `pendingTycoonHandoff`
+      // on state that App.jsx can listen for and transition the player into
+      // Tycoon. The seed payload carries founder identity + LPs + AUM.
+      return {
+        ...state,
+        pendingTycoonHandoff: {
+          fromCareerSlot: state.slot,
+          founderName: state.name,
+          firmName: `${(state.name || 'Founder').split(' ').pop() || 'New'} Capital`,
+          startingAum: (state.personalWealth || 0) + 9_000_000,
+          fromCity: state.cityId,
+        },
+        careerTimeline: [
+          ...(state.careerTimeline || []),
+          { day: state.dayIndex, kind: 'founder', text: 'Founded your own firm. Career mode paused.' },
+        ],
+      }
+    }
+    case 'DECLINE_FOUNDER_OFFER': {
+      return { ...state, founderOfferDeclinedAt: state.dayIndex }
+    }
+    case 'START_CROSS_TRAINING': {
+      const existing = state.crossTrained || []
+      if (existing.some(c => c.commodityId === action.commodityId)) return state
+      return {
+        ...state,
+        crossTrained: [
+          ...existing,
+          { commodityId: action.commodityId, startedDay: state.dayIndex || 0 },
+        ],
       }
     }
     case 'DISMISS_QUARTERLY_REVIEW': {

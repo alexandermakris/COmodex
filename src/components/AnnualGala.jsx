@@ -73,6 +73,26 @@ function computeAwards(state) {
     }
   }
 
+  // Career v2 Batch B — cohort-aware year-end awards.
+  let cohortPosition = null
+  let cohortName = null
+  let steadyHand = false
+  let woodenSpoon = false
+  try {
+    const cohort = state.careerCohort
+    if (cohort?.members?.length) {
+      const me = cohort.members.find(m => m.isPlayer)
+      const others = cohort.members.filter(m => !m.isPlayer).sort((a, b) => b.equity - a.equity)
+      const ahead = others.filter(o => o.equity > me.equity).length
+      cohortPosition = ahead + 1
+      cohortName = others[Math.max(0, ahead - 1)]?.name || others[0]?.name
+      // Steady Hand — top half of cohort + drawdown stayed quiet (max DD < 5%).
+      const maxDD = state.maxDrawdownPct || 0
+      steadyHand = cohortPosition <= Math.ceil(cohort.members.length / 2) && Math.abs(maxDD) < 5
+      woodenSpoon = (state.cohortQuartersAtBottom || 0) >= 3
+    }
+  } catch {}
+
   return {
     yearPnL,
     tradeCount,
@@ -80,6 +100,11 @@ function computeAwards(state) {
     worstTrade,
     comebackSwing: comebackSwing > 0 ? comebackSwing : null,
     comebackWeek,
+    cohortPosition,
+    cohortName,
+    steadyHand,
+    woodenSpoon,
+    bonusPaid: state.pendingBonus?.bonusPaid || null,
   }
 }
 
@@ -143,6 +168,57 @@ function buildSlides(awards, playerName) {
       sub: 'Down week followed by an up week. The room knows what that takes.',
       glyph: '↻',
       accent: '#63B3ED',
+    })
+  }
+
+  // Career v2 Batch B — cohort-aware awards.
+  if (awards.cohortPosition === 1) {
+    slides.push({
+      key: 'cohort_winner',
+      eyebrow: 'Top of the Cohort',
+      headline: `${playerName.split(' ')[0]} led the rail all year.`,
+      sub: awards.cohortName ? `${awards.cohortName} chased close. ${playerName.split(' ')[0]} stayed ahead.` : 'No one closed the gap.',
+      glyph: '👑',
+      accent: '#E8C56B',
+    })
+  } else if (awards.cohortPosition && awards.cohortPosition <= 2) {
+    slides.push({
+      key: 'cohort_silver',
+      eyebrow: 'Cohort silver medal',
+      headline: `${playerName.split(' ')[0]} — second of the rail.`,
+      sub: awards.cohortName ? `Just behind ${awards.cohortName} this year. The race is on.` : '',
+      glyph: '🥈',
+      accent: '#A0AEC0',
+    })
+  }
+  if (awards.steadyHand) {
+    slides.push({
+      key: 'steady_hand',
+      eyebrow: 'The Steady Hand',
+      headline: 'Drawdown stayed under 5% all year.',
+      sub: 'Quiet, ruthless discipline. The kind of year that gets you to Partner one day.',
+      glyph: '🛡️',
+      accent: '#48BB78',
+    })
+  }
+  if (awards.woodenSpoon) {
+    slides.push({
+      key: 'wooden_spoon',
+      eyebrow: 'Wooden Spoon',
+      headline: 'A year at the bottom of the cohort.',
+      sub: 'The desk is patient. The clock is not. Reset the framework over Christmas.',
+      glyph: '🥄',
+      accent: '#FC8181',
+    })
+  }
+  if (awards.bonusPaid != null) {
+    slides.push({
+      key: 'bonus',
+      eyebrow: 'Bonus reveal',
+      headline: `${dollars(awards.bonusPaid)} into personal wealth.`,
+      sub: awards.cohortPosition ? `Cohort position #${awards.cohortPosition} — the bonus split reflects it.` : 'Year-end pool, settled.',
+      glyph: '💰',
+      accent: '#E8C56B',
     })
   }
 

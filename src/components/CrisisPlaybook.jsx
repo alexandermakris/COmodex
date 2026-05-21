@@ -122,8 +122,26 @@ export default function CrisisPlaybook() {
   const drawFromPeak = peakEq > 0 ? (peakEq - equity) / peakEq : 0
   const earlyCrisis = !realCrisis && drawFromPeak >= 0.15
 
+  // Career v2 Batch B — fire ALSO when the player has slipped to the bottom
+  // of the cohort. This catches "bleeding without a big drawdown" — the
+  // failure mode the bot sim showed under v1.
+  const cohort = state.careerCohort
+  let cohortSlip = false
+  if (!realCrisis && !earlyCrisis && cohort?.members?.length) {
+    const me = cohort.members.find(m => m.isPlayer)
+    if (me) {
+      const others = cohort.members.filter(m => !m.isPlayer)
+      const ahead = others.filter(o => o.equity > me.equity).length
+      const position = ahead + 1
+      const bottomThreshold = Math.ceil(cohort.members.length * 0.8)
+      cohortSlip = position >= bottomThreshold && (state.cohortQuartersAtBottom || 0) >= 2
+    }
+  }
+
   // Show neither if no qualifying drawdown, or if dismissed this drawdown episode
-  const crisis = realCrisis || (earlyCrisis ? { peakEquity: peakEq, triggerEquity: equity, recoveryDeadline: null, isEarlyStage: true } : null)
+  const crisis = realCrisis
+    || (earlyCrisis ? { peakEquity: peakEq, triggerEquity: equity, recoveryDeadline: null, isEarlyStage: true } : null)
+    || (cohortSlip ? { peakEquity: peakEq, triggerEquity: equity, recoveryDeadline: null, isEarlyStage: true, isCohortSlip: true } : null)
   if (!crisis) return null
   if (dismissedDay != null && state.dayIndex === dismissedDay) return null
 

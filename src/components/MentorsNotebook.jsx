@@ -248,6 +248,40 @@ function generateObservations(trades, dayIndex) {
   return observations
 }
 
+// Career v2 Batch B — cohort-aware observations. Adds notes about the
+// player's position vs the named cohort. Returns an array (possibly empty).
+function generateCohortObservations(state) {
+  const out = []
+  const cohort = state.careerCohort
+  if (!cohort?.members?.length) return out
+  const me = cohort.members.find(m => m.isPlayer)
+  const others = cohort.members.filter(m => !m.isPlayer).sort((a, b) => b.equity - a.equity)
+  if (!me || others.length === 0) return out
+  const ahead = others.filter(o => o.equity > me.equity)
+  const position = ahead.length + 1
+  const total = cohort.members.length
+
+  if (position === 1) {
+    out.push(`You're top of the cohort. ${ahead[0]?.name || 'The next in line'} is closest, but you're ahead. Don't relax — that's when the slip starts.`)
+  } else if (position === total) {
+    out.push(`Bottom of the rail this cycle. ${others[others.length - 2]?.name || 'The trader above you'} is the one to catch first. Small consistent improvements beat one heroic week.`)
+  } else if (position <= 2) {
+    out.push(`Solid place in the cohort — second from the top. ${ahead[0]?.name || 'The leader'} is the seat above. Keep doing what you're doing.`)
+  } else if (position >= total - 1) {
+    out.push(`Second from bottom. Not where you want to be. ${others[position - 2]?.name || 'The trader above'} is the immediate target — close that gap and the whole cohort re-orders.`)
+  }
+
+  // Rivalry callout if a named cohort member is consistently close.
+  if (ahead.length > 0) {
+    const closest = ahead[ahead.length - 1]
+    const gap = ((closest.equity / me.equity) - 1) * 100
+    if (Math.abs(gap) < 3) {
+      out.push(`${closest.name} is within ${gap.toFixed(1)}% of your equity. That's the head-to-head that matters. Watch their style — match it where it works, undercut it where it doesn't.`)
+    }
+  }
+  return out
+}
+
 export default function MentorsNotebook() {
   const { state } = useStore()
 
@@ -258,11 +292,11 @@ export default function MentorsNotebook() {
   const MIN_TRADES = 10
   const hasEnough = trades.length >= MIN_TRADES
 
-  // Bible Feature 5: show up to 8 observations so the expanded library
-  // actually surfaces (was hard-capped at 4).
+  // Bible Feature 5 + Career v2 Batch B: show up to 8 observations,
+  // including cohort-aware notes when the cohort has been initialised.
   const observations = hasEnough
-    ? generateObservations(trades, state.dayIndex ?? 0).slice(0, 8)
-    : []
+    ? [...generateCohortObservations(state), ...generateObservations(trades, state.dayIndex ?? 0)].slice(0, 8)
+    : generateCohortObservations(state).slice(0, 8)
 
   return (
     <div className="bg-bg-card border border-border rounded-lg p-4 space-y-4">

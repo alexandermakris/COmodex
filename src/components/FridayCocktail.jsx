@@ -224,6 +224,16 @@ export default function FridayCocktail({ onClose }) {
               "{digest.deskTake}"
             </div>
           </div>
+          {digest.cohortDelta && (
+            <div className="mt-3 px-3 py-2 rounded-lg" style={{ background: 'rgba(200,168,75,0.08)', border: '1px solid rgba(200,168,75,0.30)' }}>
+              <div style={{ color: '#E8C56B', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 6 }}>
+                Cohort · this week
+              </div>
+              <div style={{ color: '#CBD5E0', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 13, lineHeight: 1.45 }}>
+                {digest.cohortDelta.line}
+              </div>
+            </div>
+          )}
         </motion.div>
 
         {/* CTAs */}

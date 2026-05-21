@@ -91,12 +91,35 @@ export function composeWeeklyDigest(state) {
     return 'A steady five days. Nothing dramatic, nothing missed.'
   })()
 
+  // Career v2 Batch B — cohort delta line for the Friday Cocktail.
+  let cohortDelta = null
+  try {
+    const cohort = state.careerCohort
+    if (cohort?.members?.length) {
+      const me = cohort.members.find(m => m.isPlayer)
+      const ranked = [...cohort.members].sort((a, b) => b.equity - a.equity)
+      const position = ranked.findIndex(m => m.id === 'me') + 1
+      const total = cohort.members.length
+      cohortDelta = {
+        position, total,
+        ahead: ranked.slice(0, position - 1).map(m => m.name),
+        chasing: ranked.slice(position).map(m => m.name),
+        line: position === 1
+          ? `Top of the rail. ${ranked[1]?.name || 'The next name'} ${ranked[1] ? `is ${((1 - (ranked[1].equity / me.equity)) * 100).toFixed(1)}% behind.` : 'is closest.'}`
+          : position === total
+            ? `Bottom of the cohort. ${ranked[position - 2]?.name || 'The trader above'} is the next seat to take.`
+            : `#${position} of ${total}. ${ranked[position - 2]?.name || 'The trader above'} ahead by ${(((ranked[position - 2].equity / me.equity) - 1) * 100).toFixed(1)}%.`,
+      }
+    }
+  } catch {}
+
   // Compose
   return {
     weekStart,
     weekEnd: today,
     headline: pickHeadline(today + (state.seed || 0)),
     theme,
+    cohortDelta,
     weekPnL,
     weekPnLLabel: dollars(weekPnL),
     tradeCount,

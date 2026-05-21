@@ -12,6 +12,7 @@ import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncP
 import { computeAnnualBonus } from '../engine/bonusPool.js'
 import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
+import { chatterForPlayerTrade, chatterForNpcSelf, gossipForWeek, lunchInvitation, nightOutInvitation } from '../engine/cohortChatter.js'
 import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
 import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs.js'
 import { CITIES } from '../data/cities.js'
@@ -513,6 +514,25 @@ function reducer(state, action) {
           // Fail-soft — never crash daily tick
         }
       }
+      // Career 50 #5, #8 — weekly events: gossip + lunch + (rarely) night-out.
+      let pendingGossip = state.pendingGossip || null
+      let pendingLunch = state.pendingLunch || null
+      let pendingNightOut = state.pendingNightOut || null
+      const weekIndex = Math.floor(state.dayIndex / 5)
+      const lastWeek = state.lastCohortWeekIndex || 0
+      if (weekIndex > lastWeek) {
+        try {
+          if (!pendingGossip && Math.random() < 0.5) {
+            pendingGossip = gossipForWeek(steppedCohort, weekIndex)
+          }
+          if (!pendingLunch && Math.random() < 0.4) {
+            pendingLunch = lunchInvitation(steppedCohort, weekIndex)
+          }
+          if (!pendingNightOut && weekIndex % 4 === 0 && Math.random() < 0.6) {
+            pendingNightOut = nightOutInvitation(steppedCohort, weekIndex)
+          }
+        } catch {}
+      }
       state = {
         ...ensured,
         careerCohort: steppedCohort,
@@ -520,9 +540,13 @@ function reducer(state, action) {
         pendingPromotion,
         pendingManageOut,
         pendingPartnerRetirement,
+        pendingGossip,
+        pendingLunch,
+        pendingNightOut,
         cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
+        lastCohortWeekIndex: weekIndex,
       }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
@@ -814,6 +838,15 @@ function reducer(state, action) {
         reasoning: pos.reasoning,
         holdingDays: state.dayIndex - pos.openedDay
       }
+      // Career 50 #1 — cohort chatter on trade close. 35% chance a cohort
+      // member reacts (otherwise the toast spam gets old).
+      let cohortChatter = state.cohortChatter || null
+      if (state.careerCohort && Math.random() < 0.35) {
+        try {
+          const msg = chatterForPlayerTrade(state.careerCohort, { pnl, direction: pos.direction, commodityId: pos.commodityId })
+          if (msg) cohortChatter = msg
+        } catch {}
+      }
       return {
         ...state,
         cash: newCash,
@@ -829,6 +862,7 @@ function reducer(state, action) {
         lastTradeDay: state.dayIndex,
         thesisAccuracy,
         tradesClosedToday: (state.tradesClosedToday || 0) + 1,
+        cohortChatter,
         commodityStreaks: (() => {
           const streaks = { ...(state.commodityStreaks || {}) }
           const cid = pos.commodityId
@@ -839,6 +873,23 @@ function reducer(state, action) {
         })(),
       }
     }
+    case 'CLEAR_COHORT_CHATTER':
+      return { ...state, cohortChatter: null }
+    case 'COHORT_LUNCH_ACCEPT': {
+      // payload: { inviterId, lunchId }
+      // Lifts wellbeing + records a cohort-relationship entry.
+      const rels = { ...(state.cohortRelationships || {}) }
+      rels[action.inviterId] = (rels[action.inviterId] || 0) + 1
+      return { ...state, cohortRelationships: rels, pendingLunch: null, wellbeing: Math.min(100, (state.wellbeing || 60) + 3) }
+    }
+    case 'COHORT_LUNCH_DECLINE':
+      return { ...state, pendingLunch: null }
+    case 'CLEAR_GOSSIP':
+      return { ...state, pendingGossip: null }
+    case 'CLAIM_MENTOR_TIP':
+      return { ...state, mentorTipClaimed: state.dayIndex, cash: state.cash + 250 }
+    case 'COHORT_PREDICTION_PLACE':
+      return { ...state, cohortPrediction: { targetId: action.targetId, choice: action.choice, atDay: state.dayIndex } }
 
     case 'CLEAR_TRADE_FLASH':
       return { ...state, tradeFlash: null }

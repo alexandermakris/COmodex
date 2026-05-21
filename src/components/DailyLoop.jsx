@@ -107,6 +107,9 @@ import ManageOutCinematic from './ManageOutCinematic.jsx'
 import PartnerRetirementCinematic from './PartnerRetirementCinematic.jsx'
 import FounderOffer from './FounderOffer.jsx'
 import CrossTrainingPanel from './CrossTrainingPanel.jsx'
+import CohortChatToast from './CohortChatToast.jsx'
+import CohortSocialPanel from './CohortSocialPanel.jsx'
+import MorningRoutine from './MorningRoutine.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1165,6 +1168,8 @@ function DailyLoopInner() {
           <AnalystHiringPanel />
           {state.juniorTrader && <ProtegeHub />}
           <CohortPromotionStatus />
+          <MorningRoutine />
+          <CohortSocialPanel />
           <FounderOffer />
           <TransferOffers />
           <CrossTrainingPanel />
@@ -1230,6 +1235,7 @@ function DailyLoopInner() {
       {/* Career v2 Batch C — manage-out + partner-retirement cinematics */}
       <ManageOutCinematic />
       <PartnerRetirementCinematic />
+      <CohortChatToast />
 
       {/* "Make a trade" CTA. Career v2 Batch F — adapts to phase:
           • In `trading` phase: visible + emphasised

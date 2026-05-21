@@ -103,6 +103,8 @@ import CohortQuarterlyReview from './CohortQuarterlyReview.jsx'
 import CohortPromotionStatus from './CohortPromotionStatus.jsx'
 import TransferOffers from './TransferOffers.jsx'
 import PartnerArcsPanel from './PartnerArcsPanel.jsx'
+import ManageOutCinematic from './ManageOutCinematic.jsx'
+import PartnerRetirementCinematic from './PartnerRetirementCinematic.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1221,6 +1223,9 @@ function DailyLoopInner() {
 
       {/* Career v2 Phase 3 — cohort quarterly review cinematic */}
       <CohortQuarterlyReview />
+      {/* Career v2 Batch C — manage-out + partner-retirement cinematics */}
+      <ManageOutCinematic />
+      <PartnerRetirementCinematic />
 
       {/* Always-visible "Make a trade" CTA. Opens TradeBuilderWizard
           regardless of phase so the player never has to hunt for the

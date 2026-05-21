@@ -12,6 +12,7 @@ import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncP
 import { computeAnnualBonus } from '../engine/bonusPool.js'
 import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
+import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -2949,7 +2950,26 @@ function reducer(state, action) {
     }
 
     case 'DISMISS_COHORT_REVIEW': {
-      return { ...state, pendingCohortReview: null }
+      // Generate transfer offers when the cohort review dismisses, so the
+      // player sees fresh offers periodically without ticking every day.
+      let pendingTransferOffers = state.pendingTransferOffers || []
+      try {
+        if (canReceiveTransferOffers(state)) {
+          pendingTransferOffers = generateTransferOffers(state)
+        }
+      } catch {}
+      return { ...state, pendingCohortReview: null, pendingTransferOffers }
+    }
+    case 'ACCEPT_TRANSFER': {
+      const offer = (state.pendingTransferOffers || []).find(o => o.id === action.offerId)
+      if (!offer) return state
+      return applyTransfer(state, offer)
+    }
+    case 'DECLINE_TRANSFER': {
+      return {
+        ...state,
+        pendingTransferOffers: (state.pendingTransferOffers || []).filter(o => o.id !== action.offerId),
+      }
     }
     case 'DISMISS_QUARTERLY_REVIEW': {
       const { bookSizeChange } = action

@@ -113,6 +113,7 @@ import MorningRoutine from './MorningRoutine.jsx'
 import RankContentPanel from './RankContentPanel.jsx'
 import TradingExtras from './TradingExtras.jsx'
 import TradeJournalWeeklyGrade from './TradeJournalWeeklyGrade.jsx'
+import CareerArcCinematic from './CareerArcCinematic.jsx'
 // Career bible Feature 15 — Research Arm.
 import ResearchArm from './ResearchArm.jsx'
 import ClientPortfolioPanel from './ClientPortfolioPanel.jsx'
@@ -1241,6 +1242,7 @@ function DailyLoopInner() {
       {/* Career v2 Batch C — manage-out + partner-retirement cinematics */}
       <ManageOutCinematic />
       <PartnerRetirementCinematic />
+      <CareerArcCinematic />
       <CohortChatToast />
 
       {/* "Make a trade" CTA. Career v2 Batch F — adapts to phase:

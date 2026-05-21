@@ -15,6 +15,7 @@ import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
 import { chatterForPlayerTrade, chatterForNpcSelf, gossipForWeek, lunchInvitation, nightOutInvitation } from '../engine/cohortChatter.js'
 import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
 import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs.js'
+import { nextArcToFire } from '../engine/careerArcs.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
@@ -533,6 +534,13 @@ function reducer(state, action) {
           }
         } catch {}
       }
+      // Career 50 Tier 6 — roll a narrative arc daily (cheap; arcs are rare).
+      let pendingCareerArc = state.pendingCareerArc || null
+      if (!pendingCareerArc) {
+        try {
+          pendingCareerArc = nextArcToFire(state) || null
+        } catch {}
+      }
       state = {
         ...ensured,
         careerCohort: steppedCohort,
@@ -543,6 +551,7 @@ function reducer(state, action) {
         pendingGossip,
         pendingLunch,
         pendingNightOut,
+        pendingCareerArc,
         cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
@@ -938,6 +947,34 @@ function reducer(state, action) {
         ...state,
         lastYearEndLetter: { tone: action.tone, highlight: action.highlight, year: action.year, signedDay: state.dayIndex },
       }
+    case 'RESOLVE_CAREER_ARC': {
+      const arcId = action.arcId
+      const choice = action.choice
+      const impact = action.impact || {}
+      const newCareerArcs = {
+        ...(state.careerArcs || {}),
+        [arcId]: {
+          fired: true,
+          resolvedDay: state.dayIndex,
+          choice,
+          ...(arcId === 'recession' ? { lastFiredDay: state.dayIndex, fired: false } : {}),  // recession can re-fire
+        },
+      }
+      // Apply impacts
+      let nextSalary = state.salary || 0
+      if (impact.salary) nextSalary = Math.round(nextSalary * (1 + impact.salary))
+      return {
+        ...state,
+        pendingCareerArc: null,
+        careerArcs: newCareerArcs,
+        reputation: (state.reputation || 0) + (impact.reputation || 0),
+        salary: nextSalary,
+        careerTimeline: [
+          ...(state.careerTimeline || []),
+          { day: state.dayIndex, kind: 'arc', text: `${arcId} arc resolved: ${choice}` },
+        ],
+      }
+    }
     case 'GRADE_WEEK': {
       const stats = { ...(state.stats || {}) }
       // Thesis grades nudge decision; chase = neutral; mistake = small risk bump for honesty

@@ -3,9 +3,9 @@ import { useStore } from '../state/store.jsx'
 const COMMODITIES = ['CRUDE', 'NATGAS', 'GOLD', 'COPPER', 'WHEAT']
 
 const COMMODITY_META = {
-  CRUDE:  { label: 'Crude Oil', color: '#FC8181' },
+  CRUDE:  { label: 'Crude Oil', color: '#BE3A2B' },
   NATGAS: { label: 'Nat Gas',   color: '#63B3ED' },
-  GOLD:   { label: 'Gold',      color: '#C8A84B' },
+  GOLD:   { label: 'Gold',      color: '#A07D18' },
   COPPER: { label: 'Copper',    color: '#F6AD55' },
   WHEAT:  { label: 'Wheat',     color: '#9AE6B4' },
 }
@@ -82,7 +82,7 @@ function MiniSparkline({ prices, color }) {
 
 function StructureBadge({ structure, carry }) {
   const isContango = structure === 'contango'
-  const color = isContango ? '#F6E05E' : '#68D391'
+  const color = isContango ? '#F6E05E' : '#2E9D5A'
   const carryPct  = (carry * 100).toFixed(1)
   const carrySign = carry >= 0 ? '+' : ''
 

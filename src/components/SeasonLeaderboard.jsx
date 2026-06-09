@@ -36,7 +36,7 @@ function rankLabel(n) {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function ProgressBar({ value, colour = '#C8A84B' }) {
+function ProgressBar({ value, colour = '#A07D18' }) {
   return (
     <div className="w-full h-1 rounded-full bg-bg-secondary overflow-hidden">
       <div
@@ -73,7 +73,7 @@ function LeaderboardRow({ position, name, returnPct, isPlayer, isFirst }) {
       <div className="flex-1 min-w-0">
         <span
           className={`text-data truncate ${isPlayer ? 'font-semibold' : ''}`}
-          style={isPlayer ? { color: '#C8A84B' } : {}}
+          style={isPlayer ? { color: '#A07D18' } : {}}
         >
           {isPlayer ? 'You' : name}
         </span>
@@ -148,7 +148,7 @@ export default function SeasonLeaderboard() {
 
       {/* ── Season progress bar ── */}
       <div className="space-y-1">
-        <ProgressBar value={seasonProgress} colour="#C8A84B" />
+        <ProgressBar value={seasonProgress} colour="#A07D18" />
         <div className="text-[10px] text-text-secondary mono">
           {daysLeft} day{daysLeft !== 1 ? 's' : ''} remaining
         </div>

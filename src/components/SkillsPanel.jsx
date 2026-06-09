@@ -3,7 +3,7 @@ import { useStore } from '../state/store.jsx'
 
 const LEVEL_CONFIG = {
   strong:     { label: 'STRONG',     cls: 'bg-profit/15 text-profit border border-profit/30' },
-  developing: { label: 'DEVELOPING', cls: 'bg-[#C8A84B]/15 text-[#C8A84B] border border-[#C8A84B]/30' },
+  developing: { label: 'DEVELOPING', cls: 'bg-[#A07D18]/15 text-[#A07D18] border border-[#A07D18]/30' },
   basic:      { label: 'BASIC',      cls: 'bg-bg-secondary text-text-secondary border border-border' },
 }
 
@@ -201,7 +201,7 @@ export default function SkillsPanel() {
           {state.name && <span className="text-data text-text-primary font-medium">{state.name}</span>}
           {state.university && <span className="text-data text-text-secondary">{state.university}</span>}
           <span className="text-micro text-text-secondary mono">{state.daysPlayed || 0} days played</span>
-          <span className="mono text-micro text-[#C8A84B] uppercase">{state.rank}</span>
+          <span className="mono text-micro text-[#A07D18] uppercase">{state.rank}</span>
         </div>
         <p className="mt-2 text-micro text-text-secondary leading-relaxed max-w-2xl">
           Based on your trading decisions and career progression. Use this in interviews to articulate what you've learned.
@@ -220,13 +220,13 @@ export default function SkillsPanel() {
 
       {/* Interview Talking Points */}
       {talkingPoints.length > 0 && (
-        <div className="card p-5 border-l-4 border-[#C8A84B]">
+        <div className="card p-5 border-l-4 border-[#A07D18]">
           <div className="text-micro text-text-secondary uppercase tracking-widest mb-3">Interview Talking Points</div>
           <div className="text-data font-semibold text-text-primary mb-3">What to say in an interview</div>
           <ul className="space-y-3">
             {talkingPoints.map((point, i) => (
               <li key={i} className="flex gap-3 text-micro text-text-secondary leading-relaxed">
-                <span className="text-[#C8A84B] shrink-0 font-bold">—</span>
+                <span className="text-[#A07D18] shrink-0 font-bold">—</span>
                 <span>{point}</span>
               </li>
             ))}

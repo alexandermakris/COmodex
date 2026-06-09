@@ -115,10 +115,10 @@ export default function BenchmarkChart() {
             type="monotone"
             dataKey="portfolio"
             name="portfolio"
-            stroke="#C8A84B"
+            stroke="#A07D18"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 3, fill: '#C8A84B' }}
+            activeDot={{ r: 3, fill: '#A07D18' }}
           />
 
           <Line

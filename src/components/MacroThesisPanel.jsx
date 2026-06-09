@@ -44,7 +44,7 @@ const THESIS_TEMPLATES = [
 // Colour for a commodity symbol — falls back to a neutral if the commodity isn't
 // in the engine's COMMODITIES map (e.g. SILVER, CORN, COFFEE, OIL not yet added).
 function commodityColour(id) {
-  return COMMODITIES[id]?.colour ?? '#A0AEC0'
+  return COMMODITIES[id]?.colour ?? '#586A5B'
 }
 
 function commoditySymbol(id) {
@@ -215,7 +215,7 @@ function ActiveThesis({ thesis, state, dispatch }) {
               className="h-full rounded-full transition-all"
               style={{
                 width: `${progress}%`,
-                background: daysLeft <= 5 ? '#FC8181' : '#C8A84B',
+                background: daysLeft <= 5 ? '#BE3A2B' : '#A07D18',
               }}
             />
           </div>

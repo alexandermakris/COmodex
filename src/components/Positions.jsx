@@ -35,8 +35,8 @@ function StandardPosition({ p, state, dispatch }) {
   const spark = state.history.priceHistory[p.commodityId]?.slice(-14) || []
   // Position aging visual
   const holdDays = (state.dayIndex ?? 0) - (p.openedDay ?? state.dayIndex ?? 0)
-  const ageBorder = holdDays >= 14 ? '#68D391'   // seasoned — green (conviction hold)
-    : holdDays >= 7  ? '#C8A84B'                 // developing — gold
+  const ageBorder = holdDays >= 14 ? '#2E9D5A'   // seasoned — green (conviction hold)
+    : holdDays >= 7  ? '#A07D18'                 // developing — gold
     : holdDays >= 3  ? '#4299E1'                 // established — blue
     : undefined                                   // fresh — default
   const ageLabel = holdDays >= 14 ? `${holdDays}d — conviction`
@@ -46,7 +46,7 @@ function StandardPosition({ p, state, dispatch }) {
     : null
   return (
     <div className="bg-bg-secondary rounded-lg p-3 border"
-      style={{ borderColor: ageBorder ?? 'var(--border, #2D3748)', boxShadow: holdDays >= 14 ? '0 0 8px rgba(104,211,145,0.25)' : undefined }}>
+      style={{ borderColor: ageBorder ?? 'var(--border, #D9CDAC)', boxShadow: holdDays >= 14 ? '0 0 8px rgba(104,211,145,0.25)' : undefined }}>
       <div className="flex justify-between items-start">
         <div>
           <div className="text-data font-semibold flex items-center gap-2">
@@ -56,7 +56,7 @@ function StandardPosition({ p, state, dispatch }) {
           </div>
           <div className="text-micro text-text-secondary mono flex items-center gap-2">
             <span>Entry {p.entryPrice.toFixed(2)} → {cur.toFixed(2)} ({fmtPct(move)})</span>
-            {ageLabel && <span style={{ color: ageBorder ?? '#A0AEC0' }} className="text-micro">{ageLabel}</span>}
+            {ageLabel && <span style={{ color: ageBorder ?? '#586A5B' }} className="text-micro">{ageLabel}</span>}
           </div>
         </div>
         <div className="text-right">
@@ -72,7 +72,7 @@ function StandardPosition({ p, state, dispatch }) {
         </div>
       )}
       <div className="flex justify-end gap-1 mt-2 flex-wrap">
-        <button className="text-micro px-2 py-0.5 rounded border border-[#C8A84B44] text-[#C8A84B] hover:border-[#C8A84B]"
+        <button className="text-micro px-2 py-0.5 rounded border border-[#A07D1844] text-[#A07D18] hover:border-[#A07D18]"
           title="Scale in: add 25% more to this position at current price"
           onClick={() => dispatch({ type: 'SCALE_POSITION', id: p.id, fraction: 0.25 })}>
           +25%

@@ -545,7 +545,7 @@ export default function LeagueGameView({ leagueId, onExit }) {
             border: '1px solid rgba(252,129,129,0.4)',
           }}
         >
-          <div style={{ color: '#FC8181', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>
+          <div style={{ color: '#BE3A2B', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>
             Could not open league
           </div>
           <div style={{ color: ink.body, fontSize: 14, lineHeight: 1.5, marginBottom: 16 }}>

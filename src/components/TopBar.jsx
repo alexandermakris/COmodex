@@ -56,13 +56,13 @@ function MarketOpenBadge({ cityId }) {
     <span
       className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider flex items-center gap-1"
       style={{
-        color: open ? '#48BB78' : '#8899AA',
+        color: open ? '#1F7A43' : '#7B8B7C',
         background: open ? 'rgba(72,187,120,0.10)' : 'rgba(160,174,192,0.10)',
         border: `1px solid ${open ? 'rgba(72,187,120,0.30)' : 'rgba(160,174,192,0.20)'}`,
       }}
       title={`${hours.open}–${hours.close} ${hours.tz}`}
     >
-      <span className="w-1 h-1 rounded-full" style={{ background: open ? '#48BB78' : '#5A6878' }} />
+      <span className="w-1 h-1 rounded-full" style={{ background: open ? '#1F7A43' : '#A2AE9F' }} />
       {open ? 'Open' : 'Closed'}
     </span>
   )
@@ -107,7 +107,7 @@ export default function TopBar({ onNav, current, onExit }) {
       {onExit && (
         <button
           onClick={onExit}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-micro text-text-secondary hover:text-[#C8A84B] hover:bg-bg-primary transition-colors group"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-micro text-text-secondary hover:text-[#A07D18] hover:bg-bg-primary transition-colors group"
           title="Back to main menu (auto-saved)"
         >
           <span className="group-hover:-translate-x-0.5 transition-transform inline-block">←</span>
@@ -143,7 +143,7 @@ export default function TopBar({ onNav, current, onExit }) {
             {FIRMS[state.firmId].specialtyLabel && (
               <span
                 className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider"
-                style={{ color: '#C8A84B', background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.30)' }}
+                style={{ color: '#A07D18', background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.30)' }}
                 title="Your desk's specialty"
               >
                 {FIRMS[state.firmId].specialtyLabel}
@@ -174,7 +174,7 @@ export default function TopBar({ onNav, current, onExit }) {
         {(state.personalWealth || 0) > 0 && (
           <div
             className="mt-1 text-[10px] tabular-nums"
-            style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace' }}
+            style={{ color: '#B8922F', fontFamily: 'JetBrains Mono, monospace' }}
             title="Accumulated bonus + life wealth (separate from book equity)"
           >
             💰 {fmtUSD(state.personalWealth, { decimals: 0 })}

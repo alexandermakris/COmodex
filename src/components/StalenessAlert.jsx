@@ -53,7 +53,7 @@ export default function StalenessAlert() {
               return (
                 <div key={pos.id ?? i} className="text-micro text-text-secondary">
                   {label(pos.commodityId)}{' '}
-                  <span className={pos.direction === 'long' ? 'text-[#68D391]' : 'text-[#FC8181]'}>
+                  <span className={pos.direction === 'long' ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}>
                     {pos.direction}
                   </span>
                   {' '}— {age} days open

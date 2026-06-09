@@ -25,7 +25,7 @@ const ROLE_LABEL = {
 function relBar(val) {
   // val from -10 to 10, render as a small coloured indicator
   const norm = (val + 10) / 20 // 0..1
-  const colour = val > 3 ? '#48BB78' : val < -3 ? '#FC8181' : '#A0AEC0'
+  const colour = val > 3 ? '#1F7A43' : val < -3 ? '#BE3A2B' : '#586A5B'
   return { width: `${Math.max(8, norm * 100)}%`, background: colour }
 }
 

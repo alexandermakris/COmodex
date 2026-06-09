@@ -17,9 +17,9 @@ function parseBriefToHeadlines(text) {
 const COMMODITY_LIST = [
   { id: 'CRUDE',  name: 'Crude Oil',   symbol: 'WTI', colour: '#E8A838' },
   { id: 'NATGAS', name: 'Natural Gas', symbol: 'GAS', colour: '#63B3ED' },
-  { id: 'GOLD',   name: 'Gold',        symbol: 'XAU', colour: '#C8A84B' },
-  { id: 'COPPER', name: 'Copper',      symbol: 'CU',  colour: '#FC8181' },
-  { id: 'WHEAT',  name: 'Wheat',       symbol: 'WHT', colour: '#68D391' },
+  { id: 'GOLD',   name: 'Gold',        symbol: 'XAU', colour: '#A07D18' },
+  { id: 'COPPER', name: 'Copper',      symbol: 'CU',  colour: '#BE3A2B' },
+  { id: 'WHEAT',  name: 'Wheat',       symbol: 'WHT', colour: '#2E9D5A' },
 ]
 
 export default function TheCall() {
@@ -50,19 +50,19 @@ export default function TheCall() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D1117] flex flex-col">
+    <div className="min-h-screen bg-[#FCF8EE] flex flex-col">
       {/* Masthead */}
-      <div className="border-b-2 border-[#F7FAFC]/20 px-6 pt-8 pb-4 text-center">
-        <div className="text-[10px] tracking-[0.3em] text-[#A0AEC0] uppercase mb-2 font-sans">
+      <div className="border-b-2 border-[#17271B]/20 px-6 pt-8 pb-4 text-center">
+        <div className="text-[10px] tracking-[0.3em] text-[#586A5B] uppercase mb-2 font-sans">
           {rank.label} · {cityName}
         </div>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#F7FAFC] tracking-tight leading-none">
+        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#17271B] tracking-tight leading-none">
           THE COMMODITY DESK
         </h1>
         <div className="mt-3 flex items-center justify-center gap-4">
-          <div className="h-px flex-1 bg-[#F7FAFC]/20 max-w-[80px]" />
-          <span className="text-[10px] text-[#A0AEC0] tracking-widest uppercase font-sans">{dateStr}</span>
-          <div className="h-px flex-1 bg-[#F7FAFC]/20 max-w-[80px]" />
+          <div className="h-px flex-1 bg-[#17271B]/20 max-w-[80px]" />
+          <span className="text-[10px] text-[#586A5B] tracking-widest uppercase font-sans">{dateStr}</span>
+          <div className="h-px flex-1 bg-[#17271B]/20 max-w-[80px]" />
         </div>
       </div>
 
@@ -81,9 +81,9 @@ export default function TheCall() {
                     <div className="font-serif text-base font-semibold" style={{ color: signal.colour }}>
                       {signal.strength === 'strong' ? 'Strong' : 'Moderate'} {signal.direction === 'long' ? 'bullish' : 'bearish'} signal — {signal.commodity}
                     </div>
-                    <div className="text-[11px] text-[#A0AEC0] mt-0.5 leading-relaxed">{signal.reason}</div>
+                    <div className="text-[11px] text-[#586A5B] mt-0.5 leading-relaxed">{signal.reason}</div>
                     {signal.context && (
-                      <div className="text-[10px] text-[#A0AEC0]/60 mt-1 font-mono">{signal.context}</div>
+                      <div className="text-[10px] text-[#586A5B]/60 mt-1 font-mono">{signal.context}</div>
                     )}
                   </div>
                 </div>
@@ -91,18 +91,18 @@ export default function TheCall() {
 
               <div className="space-y-4">
                 {headlines.map((headline, i) => (
-                  <div key={i} className="border-b border-[#F7FAFC]/10 pb-4 last:border-0">
-                    <div className="text-[10px] text-[#A0AEC0]/60 uppercase tracking-widest mb-1 font-sans">
+                  <div key={i} className="border-b border-[#17271B]/10 pb-4 last:border-0">
+                    <div className="text-[10px] text-[#586A5B]/60 uppercase tracking-widest mb-1 font-sans">
                       {i === 0 ? 'Lead' : i === 1 ? 'Analysis' : 'Watch'}
                     </div>
-                    <p className="font-serif text-[15px] text-[#F7FAFC] leading-snug">{headline}</p>
+                    <p className="font-serif text-[15px] text-[#17271B] leading-snug">{headline}</p>
                   </div>
                 ))}
               </div>
 
               {/* Price snapshot */}
-              <div className="rounded-lg bg-[#111827] border border-[#2D3748] p-3">
-                <div className="text-[10px] text-[#A0AEC0] uppercase tracking-wider mb-2 font-mono">Monday open</div>
+              <div className="rounded-lg bg-[#EBE0C6] border border-[#D9CDAC] p-3">
+                <div className="text-[10px] text-[#586A5B] uppercase tracking-wider mb-2 font-mono">Monday open</div>
                 <div className="grid grid-cols-5 gap-2">
                   {COMMODITY_LIST.map(c => {
                     const price = state.prices?.[c.id]
@@ -112,8 +112,8 @@ export default function TheCall() {
                     return (
                       <div key={c.id} className="text-center">
                         <div className="text-[9px] font-mono" style={{ color: c.colour }}>{c.symbol}</div>
-                        <div className="text-[11px] font-mono text-[#F7FAFC]">{price >= 100 ? price?.toFixed(1) : price?.toFixed(2)}</div>
-                        <div className={`text-[9px] font-mono ${chg >= 0 ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
+                        <div className="text-[11px] font-mono text-[#17271B]">{price >= 100 ? price?.toFixed(1) : price?.toFixed(2)}</div>
+                        <div className={`text-[9px] font-mono ${chg >= 0 ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
                           {chg >= 0 ? '+' : ''}{(chg * 100).toFixed(1)}%
                         </div>
                       </div>
@@ -125,13 +125,13 @@ export default function TheCall() {
               <div className="flex gap-2">
                 <button
                   onClick={() => handleCommit(null, null)}
-                  className="flex-1 py-3 rounded-lg font-serif text-sm text-[#A0AEC0] border border-[#2D3748] hover:border-[#F7FAFC]/30 transition-all"
+                  className="flex-1 py-3 rounded-lg font-serif text-sm text-[#586A5B] border border-[#D9CDAC] hover:border-[#17271B]/30 transition-all"
                 >
                   Skip to desk
                 </button>
                 <button
                   onClick={() => setStep('position')}
-                  className="flex-[2] py-3 rounded-lg font-serif text-base font-semibold text-[#0D1117] bg-[#F7FAFC] hover:bg-[#E2E8F0] transition-all"
+                  className="flex-[2] py-3 rounded-lg font-serif text-base font-semibold text-[#FCF8EE] bg-[#17271B] hover:bg-[#2E3C30] transition-all"
                 >
                   Make your call →
                 </button>
@@ -143,11 +143,11 @@ export default function TheCall() {
           {step === 'position' && (
             <motion.div key="position" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="space-y-5">
               <div>
-                <button onClick={() => setStep('read')} className="text-[11px] text-[#A0AEC0] hover:text-[#F7FAFC] mb-4 flex items-center gap-1">
+                <button onClick={() => setStep('read')} className="text-[11px] text-[#586A5B] hover:text-[#17271B] mb-4 flex items-center gap-1">
                   ← Back to brief
                 </button>
-                <h2 className="font-serif text-2xl font-bold text-[#F7FAFC]">What's your call?</h2>
-                <p className="text-[12px] text-[#A0AEC0] mt-1">Pick a commodity and a direction. Graded on Friday.</p>
+                <h2 className="font-serif text-2xl font-bold text-[#17271B]">What's your call?</h2>
+                <p className="text-[12px] text-[#586A5B] mt-1">Pick a commodity and a direction. Graded on Friday.</p>
               </div>
 
               {/* Commodity selector */}
@@ -160,15 +160,15 @@ export default function TheCall() {
                       key={c.id}
                       onClick={() => setSelectedCommodity(isSelected ? null : c.id)}
                       className={`w-full rounded-lg border p-3 text-left transition-all ${
-                        isSelected ? 'border-[#F7FAFC]/60 bg-[#F7FAFC]/8' : 'border-[#2D3748] hover:border-[#F7FAFC]/30'
+                        isSelected ? 'border-[#17271B]/60 bg-[#17271B]/8' : 'border-[#D9CDAC] hover:border-[#17271B]/30'
                       }`}
                     >
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
                           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: c.colour }} />
-                          <span className="font-serif text-[14px] text-[#F7FAFC]">{c.name}</span>
+                          <span className="font-serif text-[14px] text-[#17271B]">{c.name}</span>
                         </div>
-                        <span className="font-mono text-[12px] text-[#A0AEC0]">{price >= 100 ? price?.toFixed(2) : price?.toFixed(3)}</span>
+                        <span className="font-mono text-[12px] text-[#586A5B]">{price >= 100 ? price?.toFixed(2) : price?.toFixed(3)}</span>
                       </div>
                     </button>
                   )
@@ -178,7 +178,7 @@ export default function TheCall() {
               {/* Direction — selecting commits immediately */}
               {selectedCommodity && (
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2">
-                  <div className="text-[11px] text-[#A0AEC0] uppercase tracking-wider">Direction — tap to commit</div>
+                  <div className="text-[11px] text-[#586A5B] uppercase tracking-wider">Direction — tap to commit</div>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       { id: 'long',  label: 'Long',  sub: 'Bullish — price rises', emoji: '▲' },
@@ -189,13 +189,13 @@ export default function TheCall() {
                         onClick={() => handleCommit(selectedCommodity, d.id)}
                         className={`rounded-lg border p-3 text-left transition-all ${
                           d.id === 'long'
-                            ? 'border-[#48BB78]/60 bg-[#48BB78]/10 hover:bg-[#48BB78]/20'
-                            : 'border-[#FC8181]/60 bg-[#FC8181]/10 hover:bg-[#FC8181]/20'
+                            ? 'border-[#1F7A43]/60 bg-[#1F7A43]/10 hover:bg-[#1F7A43]/20'
+                            : 'border-[#BE3A2B]/60 bg-[#BE3A2B]/10 hover:bg-[#BE3A2B]/20'
                         }`}
                       >
-                        <div className={`text-lg mb-0.5 ${d.id === 'long' ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>{d.emoji}</div>
-                        <div className="font-serif text-[14px] text-[#F7FAFC]">{d.label}</div>
-                        <div className="text-[10px] text-[#A0AEC0]">{d.sub}</div>
+                        <div className={`text-lg mb-0.5 ${d.id === 'long' ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>{d.emoji}</div>
+                        <div className="font-serif text-[14px] text-[#17271B]">{d.label}</div>
+                        <div className="text-[10px] text-[#586A5B]">{d.sub}</div>
                       </button>
                     ))}
                   </div>

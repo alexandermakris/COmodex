@@ -317,7 +317,7 @@ export default function TradeModal({ commodityId, direction, onClose }) {
           const stopLossPct = stopLoss != null ? stopLoss * 100 : null
           const maxLoss = stopLoss != null ? notional * stopLoss : null
           const riskPct = maxLoss != null ? (maxLoss / equity * 100) : null
-          const riskColor = riskPct == null ? '#A0AEC0' : riskPct < 5 ? '#48BB78' : riskPct < 10 ? '#F6AD55' : '#FC8181'
+          const riskColor = riskPct == null ? '#586A5B' : riskPct < 5 ? '#1F7A43' : riskPct < 10 ? '#F6AD55' : '#BE3A2B'
           return (
             <div className="mt-3 p-3 rounded border border-white/10 bg-bg-secondary space-y-1.5">
               <div className="text-micro uppercase tracking-wider text-text-secondary">Position Risk</div>
@@ -340,12 +340,12 @@ export default function TradeModal({ commodityId, direction, onClose }) {
                         </span>
                       </div>
                       {riskPct > 10 && (
-                        <div className="text-micro" style={{ color: '#FC8181' }}>
+                        <div className="text-micro" style={{ color: '#BE3A2B' }}>
                           ⚠ This position risks more than 10% of your book on a single trade. Professional traders typically risk 1–2%.
                         </div>
                       )}
                       {riskPct > 0 && riskPct <= 5 && (
-                        <div className="text-micro" style={{ color: '#48BB78' }}>
+                        <div className="text-micro" style={{ color: '#1F7A43' }}>
                           ✓ Good sizing — risk within professional guidelines.
                         </div>
                       )}

@@ -49,14 +49,14 @@ export default function RivalWatch() {
         transition={{ duration: 0.4, ease: 'easeOut' }}
         className="card"
         style={{
-          background: 'linear-gradient(135deg, #0D1117 0%, #111827 100%)',
+          background: 'linear-gradient(135deg, #FCF8EE 0%, #EBE0C6 100%)',
           border: '1px solid #1F2937',
           borderRadius: 8,
           padding: '16px 20px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <span style={{ color: '#C8A84B', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
+          <span style={{ color: '#A07D18', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
             RIVAL WATCH
           </span>
           <span style={{ color: '#374151', fontFamily: 'monospace', fontSize: 10 }}>—</span>
@@ -105,13 +105,13 @@ export default function RivalWatch() {
   const wins = closed.filter(t => t.pnl > 0).length
   const winRate = closed.length > 0 ? Math.round((wins / closed.length) * 100) : null
 
-  const GOLD = '#C8A84B'
-  const GREEN = '#68D391'
+  const GOLD = '#A07D18'
+  const GREEN = '#2E9D5A'
   const AMBER = '#F6AD55'
   const DIM = '#4B5563'
-  const TEXT = '#E2E8F0'
+  const TEXT = '#2E3C30'
   const MUTED = '#9CA3AF'
-  const CARD_BG = 'linear-gradient(135deg, #0D1117 0%, #111827 100%)'
+  const CARD_BG = 'linear-gradient(135deg, #FCF8EE 0%, #EBE0C6 100%)'
   const BORDER = '#1F2937'
 
   return (
@@ -160,7 +160,7 @@ export default function RivalWatch() {
         <div>
           <div style={{ color: MUTED, fontSize: 9, letterSpacing: 2, marginBottom: 4 }}>YOU</div>
           <div style={{
-            color: playerAhead ? GREEN : '#FC8181',
+            color: playerAhead ? GREEN : '#BE3A2B',
             fontSize: 20,
             fontWeight: 700,
             letterSpacing: -0.5,
@@ -182,7 +182,7 @@ export default function RivalWatch() {
         <div style={{ textAlign: 'right' }}>
           <div style={{ color: MUTED, fontSize: 9, letterSpacing: 2, marginBottom: 4 }}>MARCUS WEBB</div>
           <div style={{
-            color: playerAhead ? '#FC8181' : GOLD,
+            color: playerAhead ? '#BE3A2B' : GOLD,
             fontSize: 20,
             fontWeight: 700,
             letterSpacing: -0.5,
@@ -234,8 +234,8 @@ export default function RivalWatch() {
               style={{
                 height: '100%',
                 background: playerAhead
-                  ? 'linear-gradient(90deg, #276749, #68D391)'
-                  : 'linear-gradient(90deg, #744210, #C8A84B)',
+                  ? 'linear-gradient(90deg, #276749, #2E9D5A)'
+                  : 'linear-gradient(90deg, #744210, #A07D18)',
                 borderRadius: 3,
               }}
             />
@@ -333,20 +333,20 @@ export function RivalWatchBadge() {
   const webbPnl = marcus.pnl || 0
   const gap = playerPnl - webbPnl
 
-  const GREEN = '#68D391'
+  const GREEN = '#2E9D5A'
   const AMBER = '#F6AD55'
-  const GOLD = '#C8A84B'
+  const GOLD = '#A07D18'
   const MUTED = '#9CA3AF'
 
   return (
     <span style={{ fontFamily: 'monospace', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
       <span style={{ color: GOLD, fontWeight: 700, letterSpacing: 1 }}>Webb:</span>
-      <span style={{ color: webbPnl >= 0 ? GREEN : '#FC8181' }}>
+      <span style={{ color: webbPnl >= 0 ? GREEN : '#BE3A2B' }}>
         {webbPnl >= 0 ? '+' : ''}£{Math.round(webbPnl).toLocaleString()}
       </span>
       <span style={{ color: '#374151' }}>|</span>
       <span style={{ color: MUTED }}>You:</span>
-      <span style={{ color: playerPnl >= 0 ? GREEN : '#FC8181' }}>
+      <span style={{ color: playerPnl >= 0 ? GREEN : '#BE3A2B' }}>
         {playerPnl >= 0 ? '+' : ''}£{Math.round(playerPnl).toLocaleString()}
       </span>
       {gap !== 0 && (

@@ -9,7 +9,7 @@ import { evaluateRank, playerPrestige } from '../engine/ranks.js'
 import { fmtUSD } from '../utils/format.js'
 
 const COMMODITY_COLOURS = {
-  CRUDE:  '#FC8181', NATGAS: '#63B3ED', GOLD: '#C8A84B',
+  CRUDE:  '#BE3A2B', NATGAS: '#63B3ED', GOLD: '#A07D18',
   COPPER: '#F6AD55', WHEAT:  '#9AE6B4'
 }
 
@@ -142,7 +142,7 @@ function ApplyBody() {
               <div className="flex flex-wrap gap-1">
                 {(firm.focus || []).map(c => (
                   <span key={c} className="text-micro mono px-1.5 py-0.5 rounded"
-                    style={{ background: `${COMMODITY_COLOURS[c] || '#A0AEC0'}22`, color: COMMODITY_COLOURS[c] || '#A0AEC0' }}>
+                    style={{ background: `${COMMODITY_COLOURS[c] || '#586A5B'}22`, color: COMMODITY_COLOURS[c] || '#586A5B' }}>
                     {c}
                   </span>
                 ))}

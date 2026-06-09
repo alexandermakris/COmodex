@@ -12,7 +12,7 @@ function bgGradient(direction) {
   if (direction === 'down') {
     return 'radial-gradient(ellipse at center, #2d0a0a 0%, #0f0a0a 100%)'
   }
-  return 'radial-gradient(ellipse at center, #111827 0%, #0a0a0f 100%)'
+  return 'radial-gradient(ellipse at center, #EBE0C6 0%, #0a0a0f 100%)'
 }
 
 function arrowClass(direction) {

@@ -190,7 +190,7 @@ function StageConfigure({ state, onNext }) {
           step={1}
           value={teamSize}
           onChange={e => setTeamSize(Number(e.target.value))}
-          className="w-full accent-[#C8A84B]"
+          className="w-full accent-[#A07D18]"
         />
         <div className="flex justify-between text-micro text-text-secondary">
           <span>Just you</span>

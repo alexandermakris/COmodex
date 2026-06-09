@@ -141,7 +141,7 @@ export default function JoinLeague({ onCancel, onJoin }) {
             </button>
           </div>
           {error && (
-            <div className="mt-3 text-[13px]" style={{ color: '#FC8181' }}>
+            <div className="mt-3 text-[13px]" style={{ color: '#BE3A2B' }}>
               {error}
             </div>
           )}

@@ -35,25 +35,25 @@ export default function TraderTierBadge({ size = 'md', showProgress = true }) {
         >
           {current.label}
         </span>
-        <span className="text-[9px] text-[#8899AA] tracking-wider uppercase">
+        <span className="text-[9px] text-[#7B8B7C] tracking-wider uppercase">
           {points} pts
         </span>
       </div>
       {showProgress && next && (
         <div className="flex items-center gap-2">
-          <div className="w-24 h-1 rounded-full bg-[#1C2333] overflow-hidden">
+          <div className="w-24 h-1 rounded-full bg-[#FCF8EE] overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-700"
               style={{ width: `${(pct * 100).toFixed(1)}%`, background: next.accent }}
             />
           </div>
-          <span className="text-[9px] text-[#8899AA] mono">
+          <span className="text-[9px] text-[#7B8B7C] mono">
             {pointsToNext} → {next.label}
           </span>
         </div>
       )}
       {showProgress && !next && (
-        <div className="text-[9px] text-[#8899AA] italic">peak tier reached</div>
+        <div className="text-[9px] text-[#7B8B7C] italic">peak tier reached</div>
       )}
     </div>
   )

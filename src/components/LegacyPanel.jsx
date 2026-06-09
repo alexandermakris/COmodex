@@ -47,7 +47,7 @@ export default function LegacyPanel() {
             className="h-full rounded-full transition-all"
             style={{
               width: `${rating}%`,
-              background: rating >= 75 ? '#48BB78' : rating >= 50 ? '#C8A84B' : '#FC8181',
+              background: rating >= 75 ? '#1F7A43' : rating >= 50 ? '#A07D18' : '#BE3A2B',
               opacity: 0.75
             }}
           />

@@ -67,7 +67,7 @@ export default function CohortConsensus({ event }) {
         </div>
       )}
       <div className="text-micro text-text-secondary">
-        You are: <span className="font-semibold" style={{ color: playerBias === 'long' ? '#48BB78' : playerBias === 'short' ? '#FC8181' : '#A0AEC0' }}>{playerBias}</span>
+        You are: <span className="font-semibold" style={{ color: playerBias === 'long' ? '#1F7A43' : playerBias === 'short' ? '#BE3A2B' : '#586A5B' }}>{playerBias}</span>
       </div>
     </div>
   )

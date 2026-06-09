@@ -42,18 +42,18 @@ export default function OfficeMap({ state, onClose }) {
         initial={{ scale: 0.95, y: 12, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-2xl bg-[#0D1220] border border-[#C8A84B]/30 rounded-3xl overflow-hidden"
+        className="w-full max-w-2xl bg-[#FCF8EE] border border-[#A07D18]/30 rounded-3xl overflow-hidden"
       >
         <div className="px-6 py-4 border-b border-[#1a1f2e] flex items-start justify-between">
           <div>
-            <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase">
+            <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase">
               Network
             </div>
             <h2 className="text-2xl mt-1" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
               {(state.offices || []).length} {(state.offices || []).length === 1 ? 'desk' : 'desks'} open
             </h2>
           </div>
-          <button onClick={onClose} className="text-[#A0AEC0] hover:text-[#F7FAFC] text-lg">✕</button>
+          <button onClick={onClose} className="text-[#586A5B] hover:text-[#17271B] text-lg">✕</button>
         </div>
 
         <div className="px-6 pt-3 border-b border-[#1a1f2e]">
@@ -76,7 +76,7 @@ function TabButton({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      className={`text-[11px] uppercase tracking-widest pb-2 transition-colors ${active ? 'text-[#C8A84B] border-b border-[#C8A84B]' : 'text-[#A0AEC0] hover:text-[#F7FAFC] border-b border-transparent'}`}
+      className={`text-[11px] uppercase tracking-widest pb-2 transition-colors ${active ? 'text-[#A07D18] border-b border-[#A07D18]' : 'text-[#586A5B] hover:text-[#17271B] border-b border-transparent'}`}
     >
       {children}
     </button>
@@ -177,7 +177,7 @@ function ListView({ cities, aum }) {
         return (
           <div
             key={c.key}
-            className="rounded-xl border border-[#1a1f2e] bg-[#0A0E1A] px-4 py-3"
+            className="rounded-xl border border-[#1a1f2e] bg-[#F5EEDC] px-4 py-3"
             style={{ borderLeft: `3px solid ${colour}` }}
           >
             <div className="flex items-start justify-between gap-3">
@@ -189,23 +189,23 @@ function ListView({ cities, aum }) {
                   </span>
                   <span className="text-[9px] uppercase tracking-widest" style={{ color: colour }}>{tag}</span>
                 </div>
-                <div className="text-[11px] text-[#A0AEC0] mt-0.5">
+                <div className="text-[11px] text-[#586A5B] mt-0.5">
                   {c.region || ''} · spec <span style={{ color: '#C8A84B' }}>{c.specialization}</span>
                 </div>
                 {c.headline && c.status !== 'open' && (
-                  <div className="text-[11px] text-[#8899AA] mt-1 italic">{c.headline}</div>
+                  <div className="text-[11px] text-[#7B8B7C] mt-1 italic">{c.headline}</div>
                 )}
               </div>
               <div className="text-right text-[11px] flex-shrink-0">
                 {c.status === 'open' ? (
                   <>
-                    <div className="text-[#A0AEC0]">{c.headcount} on desk</div>
+                    <div className="text-[#586A5B]">{c.headcount} on desk</div>
                     <div className="font-mono text-[#48BB78] mt-0.5">+£{c.revPerSec.toFixed(2)}/s</div>
                   </>
                 ) : c.status === 'pending' ? (
-                  <div className="text-[#C8A84B] font-mono">letter is waiting</div>
+                  <div className="text-[#A07D18] font-mono">letter is waiting</div>
                 ) : (
-                  <div className="text-[#A0AEC0] font-mono">
+                  <div className="text-[#586A5B] font-mono">
                     {fmtCash(aumLeft, { decimals: 0 })} to go
                   </div>
                 )}

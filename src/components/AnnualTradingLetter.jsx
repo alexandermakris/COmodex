@@ -69,11 +69,11 @@ export default function AnnualTradingLetter() {
       </div>
 
       {/* Performance summary */}
-      <div className="card p-5 border-l-4" style={{ borderColor: totalPnl >= 0 ? '#48BB78' : '#FC8181' }}>
+      <div className="card p-5 border-l-4" style={{ borderColor: totalPnl >= 0 ? '#1F7A43' : '#BE3A2B' }}>
         <div className="text-micro uppercase tracking-wider text-text-secondary mb-3">Year {year} Performance Summary</div>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <div className="text-h font-bold" style={{ color: totalPnl >= 0 ? '#48BB78' : '#FC8181' }}>
+            <div className="text-h font-bold" style={{ color: totalPnl >= 0 ? '#1F7A43' : '#BE3A2B' }}>
               {totalPnl >= 0 ? '+' : ''}${Math.abs(totalPnl).toFixed(0)}
             </div>
             <div className="text-micro text-text-secondary">Total P&L</div>
@@ -98,8 +98,8 @@ export default function AnnualTradingLetter() {
               <div className="text-data">{c.id}</div>
               <div className="flex items-center gap-4 text-data text-text-secondary">
                 <span>{c.wins}W / {c.losses}L</span>
-                <span className="mono" style={{ color: c.winRate >= 50 ? '#48BB78' : '#FC8181' }}>{c.winRate.toFixed(0)}%</span>
-                <span style={{ color: c.totalPnl >= 0 ? '#48BB78' : '#FC8181' }}>{c.totalPnl >= 0 ? '+' : ''}${c.totalPnl.toFixed(0)}</span>
+                <span className="mono" style={{ color: c.winRate >= 50 ? '#1F7A43' : '#BE3A2B' }}>{c.winRate.toFixed(0)}%</span>
+                <span style={{ color: c.totalPnl >= 0 ? '#1F7A43' : '#BE3A2B' }}>{c.totalPnl >= 0 ? '+' : ''}${c.totalPnl.toFixed(0)}</span>
               </div>
             </div>
           ))}
@@ -109,15 +109,15 @@ export default function AnnualTradingLetter() {
       {/* Best / worst */}
       {best && worst && best.id !== worst.id && (
         <div className="grid grid-cols-2 gap-3">
-          <div className="card p-4 border-l-2" style={{ borderColor: '#48BB78' }}>
+          <div className="card p-4 border-l-2" style={{ borderColor: '#1F7A43' }}>
             <div className="text-micro text-text-secondary uppercase tracking-wider">Strongest market</div>
             <div className="text-data font-semibold mt-1">{best.id}</div>
-            <div className="text-data" style={{ color: '#48BB78' }}>{best.winRate.toFixed(0)}% win rate</div>
+            <div className="text-data" style={{ color: '#1F7A43' }}>{best.winRate.toFixed(0)}% win rate</div>
           </div>
-          <div className="card p-4 border-l-2" style={{ borderColor: '#FC8181' }}>
+          <div className="card p-4 border-l-2" style={{ borderColor: '#BE3A2B' }}>
             <div className="text-micro text-text-secondary uppercase tracking-wider">Needs work</div>
             <div className="text-data font-semibold mt-1">{worst.id}</div>
-            <div className="text-data" style={{ color: '#FC8181' }}>{worst.winRate.toFixed(0)}% win rate</div>
+            <div className="text-data" style={{ color: '#BE3A2B' }}>{worst.winRate.toFixed(0)}% win rate</div>
           </div>
         </div>
       )}

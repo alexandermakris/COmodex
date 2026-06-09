@@ -11,17 +11,17 @@ const COMMODITY_NAMES = {
 }
 
 const COMMODITY_COLORS = {
-  CRUDE:  '#FC8181',
+  CRUDE:  '#BE3A2B',
   NATGAS: '#63B3ED',
-  GOLD:   '#C8A84B',
+  GOLD:   '#A07D18',
   COPPER: '#F6AD55',
   WHEAT:  '#9AE6B4',
 }
 
 const PHASE_COLORS = {
-  'Early Bull': '#68D391',
+  'Early Bull': '#2E9D5A',
   'Late Bull':  '#F6E05E',
-  'Early Bear': '#FC8181',
+  'Early Bear': '#BE3A2B',
   'Late Bear':  '#ED8936',
 }
 
@@ -60,7 +60,7 @@ function computePhase(entries) {
 }
 
 function PhaseBadge({ phase }) {
-  const color = PHASE_COLORS[phase] || '#A0AEC0'
+  const color = PHASE_COLORS[phase] || '#586A5B'
   const icon  = PHASE_ICONS[phase]  || ''
   return (
     <span

@@ -28,12 +28,12 @@ export default function LPPanel({ state, onClose }) {
         initial={{ scale: 0.95, y: 12, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-2xl bg-[#0D1220] border border-[#C8A84B]/30 rounded-3xl overflow-hidden"
+        className="w-full max-w-2xl bg-[#FCF8EE] border border-[#A07D18]/30 rounded-3xl overflow-hidden"
         style={{ boxShadow: '0 40px 100px rgba(0,0,0,0.6)' }}
       >
         <div className="px-6 py-5 border-b border-[#1a1f2e] flex items-start justify-between">
           <div>
-            <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase">
+            <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase">
               Cap table
             </div>
             <h2
@@ -42,14 +42,14 @@ export default function LPPanel({ state, onClose }) {
             >
               {state.firmName}
             </h2>
-            <div className="text-[10px] text-[#8899AA] mt-2 tracking-widest uppercase">
+            <div className="text-[10px] text-[#7B8B7C] mt-2 tracking-widest uppercase">
               Tier · <span style={{ color: '#C8A84B' }}>{tier.label}</span> ·
               drawdown thresholds tighten as you grow
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-[#A0AEC0] hover:text-[#F7FAFC] text-lg leading-none"
+            className="text-[#586A5B] hover:text-[#17271B] text-lg leading-none"
           >
             ✕
           </button>
@@ -63,7 +63,7 @@ export default function LPPanel({ state, onClose }) {
 
         <div className="px-4 py-3 max-h-[60vh] overflow-y-auto">
           {lps.length === 0 && (
-            <div className="text-center py-10 text-[#8899AA] text-sm">
+            <div className="text-center py-10 text-[#7B8B7C] text-sm">
               No LPs yet. Build prestige to attract allocations.
             </div>
           )}
@@ -79,34 +79,34 @@ export default function LPPanel({ state, onClose }) {
               return (
                 <div
                   key={id}
-                  className="rounded-xl border border-[#1a1f2e] bg-[#0A0E1A] px-4 py-3"
+                  className="rounded-xl border border-[#1a1f2e] bg-[#F5EEDC] px-4 py-3"
                   style={{ borderLeft: `3px solid ${def.accent}` }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-2 flex-wrap">
                         <span
-                          className="text-base text-[#F7FAFC]"
+                          className="text-base text-[#17271B]"
                           style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                         >
                           {def.name}
                         </span>
-                        <span className="text-[10px] text-[#8899AA] uppercase tracking-widest">
+                        <span className="text-[10px] text-[#7B8B7C] uppercase tracking-widest">
                           {(share * 100).toFixed(1)}%
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#A0AEC0] mt-0.5 italic">
+                      <div className="text-[11px] text-[#586A5B] mt-0.5 italic">
                         {def.personality}
                       </div>
-                      <div className="text-[10px] text-[#8899AA] mt-1">
+                      <div className="text-[10px] text-[#7B8B7C] mt-1">
                         {def.mandate}
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <div className="font-mono text-sm text-[#C8A84B]">
+                      <div className="font-mono text-sm text-[#A07D18]">
                         {fmtCash(allocation, { decimals: 0 })}
                       </div>
-                      <div className="text-[9px] text-[#8899AA] uppercase tracking-widest mt-1">
+                      <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest mt-1">
                         Threshold {(eff * 100).toFixed(1)}%
                       </div>
                     </div>
@@ -135,8 +135,8 @@ export default function LPPanel({ state, onClose }) {
 
 function Summary({ label, value, colour }) {
   return (
-    <div className="bg-[#0A0E1A] border border-[#1a1f2e] rounded-lg px-3 py-2">
-      <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">{label}</div>
+    <div className="bg-[#F5EEDC] border border-[#1a1f2e] rounded-lg px-3 py-2">
+      <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest">{label}</div>
       <div className="font-mono text-base mt-0.5" style={{ color: colour || '#F7FAFC' }}>{value}</div>
     </div>
   )

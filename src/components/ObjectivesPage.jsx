@@ -168,8 +168,8 @@ function ObjectivesBody() {
           </div>
         </div>
       ) : (
-        <div className="card p-4 border-l-4" style={{ borderLeftColor: '#48BB78' }}>
-          <div className="text-text-secondary text-micro uppercase tracking-wider" style={{ color: '#48BB78' }}>
+        <div className="card p-4 border-l-4" style={{ borderLeftColor: '#1F7A43' }}>
+          <div className="text-text-secondary text-micro uppercase tracking-wider" style={{ color: '#1F7A43' }}>
             Retention
           </div>
           <div className="text-data text-text-primary mt-1">On track — within expected tenure window.</div>

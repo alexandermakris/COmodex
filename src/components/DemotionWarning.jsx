@@ -23,8 +23,8 @@ export default function DemotionWarning() {
 
   const colours = {
     moderate: '#F6AD55',
-    high: '#FC8181',
-    critical: '#FC8181',
+    high: '#BE3A2B',
+    critical: '#BE3A2B',
   }
 
   return (

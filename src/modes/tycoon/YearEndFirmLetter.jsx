@@ -116,7 +116,7 @@ export default function YearEndFirmLetter({ pending, state, onDismiss }) {
             </button>
             <button
               onClick={onDismiss}
-              className="text-[11px] uppercase tracking-widest px-4 py-1.5 rounded-md bg-[#C8A84B] text-[#0A0E1A] font-semibold hover:bg-[#d4b860]"
+              className="text-[11px] uppercase tracking-widest px-4 py-1.5 rounded-md bg-[#A07D18] text-[#17271B] font-semibold hover:bg-[#d4b860]"
             >
               File it →
             </button>

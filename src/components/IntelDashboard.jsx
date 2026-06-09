@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useStore } from '../state/store.jsx'
 
 const COMMODITY_INTEL = {
-  CRUDE:  { label: 'Crude Oil',    colour: '#FC8181', vars: ['opec','eia','refinery','geo'],            icon: '🛢️' },
+  CRUDE:  { label: 'Crude Oil',    colour: '#BE3A2B', vars: ['opec','eia','refinery','geo'],            icon: '🛢️' },
   NATGAS: { label: 'Natural Gas',  colour: '#63B3ED', vars: ['storage','hdd','lng','indDemand'],        icon: '🔥' },
-  GOLD:   { label: 'Gold',         colour: '#C8A84B', vars: ['realRate','cbBuying','inflation','usd'],  icon: '🥇' },
+  GOLD:   { label: 'Gold',         colour: '#A07D18', vars: ['realRate','cbBuying','inflation','usd'],  icon: '🥇' },
   COPPER: { label: 'Copper',       colour: '#F6AD55', vars: ['pmi','infra','mineDisrupt','ev'],         icon: '🔧' },
   WHEAT:  { label: 'Wheat',        colour: '#9AE6B4', vars: ['blackSea','harvest','foodAlert'],         icon: '🌾' },
 }
@@ -33,9 +33,9 @@ const VAR_META = {
   freight:    { label: 'Freight Index',    unit: '',      min: 80,  max: 160, mean: 100,  bullHigh: false },
 }
 
-const BULL_COLOR    = '#68D391'
-const BEAR_COLOR    = '#FC8181'
-const NEUTRAL_COLOR = '#A0AEC0'
+const BULL_COLOR    = '#2E9D5A'
+const BEAR_COLOR    = '#BE3A2B'
+const NEUTRAL_COLOR = '#586A5B'
 
 function getSignal(key, value) {
   const meta = VAR_META[key]
@@ -63,9 +63,9 @@ function getBarColor(key, value) {
 
 function SignalBadge({ signal }) {
   const styles = {
-    bullish: { bg: '#68D39122', color: '#68D391', label: 'Bullish' },
-    bearish: { bg: '#FC818122', color: '#FC8181', label: 'Bearish' },
-    neutral: { bg: '#A0AEC022', color: '#A0AEC0', label: 'Neutral' },
+    bullish: { bg: '#2E9D5A22', color: '#2E9D5A', label: 'Bullish' },
+    bearish: { bg: '#BE3A2B22', color: '#BE3A2B', label: 'Bearish' },
+    neutral: { bg: '#586A5B22', color: '#586A5B', label: 'Neutral' },
   }
   const s = styles[signal] || styles.neutral
   return (
@@ -117,20 +117,20 @@ function CommoditySentimentChip({ commodityKey, variables }) {
   const total = vars.length
   if (bull > bear) {
     return (
-      <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#68D39122', color: '#68D391' }}>
+      <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#2E9D5A22', color: '#2E9D5A' }}>
         {bull}/{total} Bull
       </span>
     )
   }
   if (bear > bull) {
     return (
-      <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#FC818122', color: '#FC8181' }}>
+      <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#BE3A2B22', color: '#BE3A2B' }}>
         {bear}/{total} Bear
       </span>
     )
   }
   return (
-    <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#A0AEC022', color: '#A0AEC0' }}>
+    <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#586A5B22', color: '#586A5B' }}>
       Mixed
     </span>
   )

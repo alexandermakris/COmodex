@@ -69,8 +69,8 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
         {/* Shareable card */}
         <div
           style={{
-            background: 'linear-gradient(160deg, #0D1117 0%, #111827 100%)',
-            border: '1px solid #C8A84B',
+            background: 'linear-gradient(160deg, #FCF8EE 0%, #EBE0C6 100%)',
+            border: '1px solid #A07D18',
             borderRadius: 12,
             overflow: 'hidden',
             boxShadow: '0 0 40px rgba(200,168,75,0.15), 0 20px 60px rgba(0,0,0,0.6)',
@@ -88,7 +88,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             }}
           >
             <span style={{ fontSize: 20 }}>🏆</span>
-            <span style={{ color: '#C8A84B', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em' }}>
+            <span style={{ color: '#A07D18', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em' }}>
               COmodex Trading
             </span>
           </div>
@@ -96,7 +96,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
           {/* Main content */}
           <div style={{ padding: '20px 16px 16px' }}>
             {/* Trade headline */}
-            <div style={{ color: '#68D391', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>
+            <div style={{ color: '#2E9D5A', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>
               Great call on
             </div>
             <div style={{ color: '#F6E27A', fontSize: 22, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: 16 }}>
@@ -107,12 +107,12 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: '#718096', fontSize: 12 }}>Direction</span>
-                <span style={{ color: '#E2E8F0', fontSize: 12, fontWeight: 600, fontFamily: 'monospace' }}>{directionLabel}</span>
+                <span style={{ color: '#2E3C30', fontSize: 12, fontWeight: 600, fontFamily: 'monospace' }}>{directionLabel}</span>
               </div>
               {trade.entryPrice && trade.exitPrice && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#718096', fontSize: 12 }}>Entry → Exit</span>
-                  <span style={{ color: '#E2E8F0', fontSize: 12, fontFamily: 'monospace' }}>
+                  <span style={{ color: '#2E3C30', fontSize: 12, fontFamily: 'monospace' }}>
                     £{trade.entryPrice.toFixed(2)} → £{trade.exitPrice.toFixed(2)}
                   </span>
                 </div>
@@ -120,14 +120,14 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
               {returnPct !== 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: '#718096', fontSize: 12 }}>Return</span>
-                  <span style={{ color: '#68D391', fontSize: 12, fontWeight: 700, fontFamily: 'monospace' }}>
+                  <span style={{ color: '#2E9D5A', fontSize: 12, fontWeight: 700, fontFamily: 'monospace' }}>
                     {formatPct(returnPct)} in {daysLabel}
                   </span>
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid rgba(200,168,75,0.2)' }}>
-                <span style={{ color: '#A0AEC0', fontSize: 13, fontWeight: 600 }}>P&L</span>
-                <span style={{ color: '#68D391', fontSize: 16, fontWeight: 800, fontFamily: 'monospace' }}>
+                <span style={{ color: '#586A5B', fontSize: 13, fontWeight: 600 }}>P&L</span>
+                <span style={{ color: '#2E9D5A', fontSize: 16, fontWeight: 800, fontFamily: 'monospace' }}>
                   {formatCurrency(pnl)}
                 </span>
               </div>
@@ -141,7 +141,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
                 padding: '12px 0',
                 marginBottom: 16,
               }}>
-                <p style={{ color: '#A0AEC0', fontSize: 12, fontStyle: 'italic', lineHeight: 1.5 }}>
+                <p style={{ color: '#586A5B', fontSize: 12, fontStyle: 'italic', lineHeight: 1.5 }}>
                   "{thesis}"
                 </p>
               </div>
@@ -153,7 +153,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
                 <div style={{ color: '#718096', fontSize: 11 }}>
                   {rankLabel}{trade.exitDay ? ` · Week ${Math.ceil(trade.exitDay / 5)}` : ''}
                 </div>
-                <div style={{ color: '#C8A84B', fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', marginTop: 2 }}>
+                <div style={{ color: '#A07D18', fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', marginTop: 2 }}>
                   comodex.app
                 </div>
               </div>

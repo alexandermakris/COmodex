@@ -124,7 +124,7 @@ export default function WeeklyQuiz({ onDone }) {
           </div>
           {revealed && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 p-3 bg-bg-secondary rounded text-data text-text-secondary">
-              <span className="font-semibold" style={{ color: q.options[selected]?.correct ? '#48BB78' : '#FC8181' }}>
+              <span className="font-semibold" style={{ color: q.options[selected]?.correct ? '#1F7A43' : '#BE3A2B' }}>
                 {q.options[selected]?.correct ? '✓ Correct' : '✗ Incorrect'}
               </span>
               {q.options[selected]?.correct && ' +2 Knowledge'} — {q.explanation}

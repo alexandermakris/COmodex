@@ -85,12 +85,12 @@ function TradeCard({ trade, label, positive }) {
       </div>
     )
   }
-  const pnlColour = positive ? 'text-[#68D391]' : 'text-[#FC8181]'
-  const borderColour = positive ? 'border-[#68D391]/40' : 'border-[#FC8181]/40'
+  const pnlColour = positive ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'
+  const borderColour = positive ? 'border-[#2E9D5A]/40' : 'border-[#BE3A2B]/40'
   return (
     <div className={`flex-1 rounded-lg border ${borderColour} bg-bg-secondary p-3`}>
       <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">{label}</div>
-      <div className="text-data font-semibold text-[#E2E8F0]">
+      <div className="text-data font-semibold text-[#2E3C30]">
         {trade.commodity} <span className="text-text-secondary font-normal">{trade.direction}</span>
       </div>
       <div className={`mono text-data font-semibold ${pnlColour} mt-1`}>
@@ -110,13 +110,13 @@ function OpenPositionRow({ pos }) {
   const pnl = pos.unrealisedPnl ?? null
   return (
     <div className="flex items-center justify-between text-data py-1 border-b border-border/40 last:border-0">
-      <span className="text-[#E2E8F0] font-medium">{pos.commodity}</span>
+      <span className="text-[#2E3C30] font-medium">{pos.commodity}</span>
       <span className="text-text-secondary">{pos.direction}</span>
       {notional > 0 && (
         <span className="mono text-text-secondary">£{Math.round(notional).toLocaleString()}</span>
       )}
       {pnl !== null && (
-        <span className={`mono font-semibold ${pnl >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}`}>
+        <span className={`mono font-semibold ${pnl >= 0 ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}`}>
           {pnl >= 0 ? '+' : ''}£{Math.round(pnl).toLocaleString()}
         </span>
       )}
@@ -162,7 +162,7 @@ export default function MondayRecap({ onDismiss }) {
   const openPositions = state.openPositions ?? []
 
   const pnlPositive = totalPnl >= 0
-  const pnlColour   = pnlPositive ? 'text-[#68D391]' : 'text-[#FC8181]'
+  const pnlColour   = pnlPositive ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center px-4 py-6 overflow-y-auto">
@@ -171,14 +171,14 @@ export default function MondayRecap({ onDismiss }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 16 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="w-full max-w-lg bg-[#0D1117] rounded-xl border border-[#C8A84B]/40 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-[#FCF8EE] rounded-xl border border-[#A07D18]/40 shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="bg-[#C8A84B]/10 border-b border-[#C8A84B]/30 px-6 py-4">
-          <div className="text-micro uppercase tracking-[0.18em] text-[#C8A84B] font-semibold">
+        <div className="bg-[#A07D18]/10 border-b border-[#A07D18]/30 px-6 py-4">
+          <div className="text-micro uppercase tracking-[0.18em] text-[#A07D18] font-semibold">
             Week {week} Morning Brief
           </div>
-          <div className="text-h font-semibold text-[#E2E8F0] mt-0.5">
+          <div className="text-h font-semibold text-[#2E3C30] mt-0.5">
             Monday, Week {week}
           </div>
           <div className="text-micro text-text-secondary mt-0.5">
@@ -192,16 +192,16 @@ export default function MondayRecap({ onDismiss }) {
           {closedLastWeek.length > 0 && (
             <div className="rounded-lg bg-bg-secondary border border-border p-3">
               <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">Last week</div>
-              <div className="text-data font-semibold text-[#E2E8F0]">
+              <div className="text-data font-semibold text-[#2E3C30]">
                 Week {week - 1} closed{' '}
                 <span className={pnlColour}>
                   {pnlPositive ? '+' : ''}£{Math.round(Math.abs(totalPnl)).toLocaleString()}{' '}
                   ({pnlPositive ? '+' : ''}{pnlPct.toFixed(1)}%)
                 </span>
                 {' '}|{' '}
-                <span className="text-[#68D391]">{wins}W</span>
+                <span className="text-[#2E9D5A]">{wins}W</span>
                 {' '}
-                <span className="text-[#FC8181]">{losses}L</span>
+                <span className="text-[#BE3A2B]">{losses}L</span>
               </div>
             </div>
           )}
@@ -227,9 +227,9 @@ export default function MondayRecap({ onDismiss }) {
             <div className="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary p-3">
               <div className="flex-1">
                 <div className="text-micro text-text-secondary uppercase tracking-wider">Biggest weekly move</div>
-                <div className="text-data font-semibold text-[#E2E8F0] mt-0.5">{mover.symbol}</div>
+                <div className="text-data font-semibold text-[#2E3C30] mt-0.5">{mover.symbol}</div>
               </div>
-              <div className={`mono text-data font-semibold ${mover.pct >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}`}>
+              <div className={`mono text-data font-semibold ${mover.pct >= 0 ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}`}>
                 {mover.pct >= 0 ? '▲ +' : '▼ '}{Math.abs(mover.pct).toFixed(1)}%
               </div>
             </div>
@@ -251,12 +251,12 @@ export default function MondayRecap({ onDismiss }) {
 
           {/* This week's outlook */}
           {state.eventQueue?.length > 0 && (
-            <div className="rounded-lg border border-[#C8A84B]/20 bg-[#C8A84B]/5 p-3">
-              <div className="text-micro text-[#C8A84B] uppercase tracking-wider mb-1">This week — watch for</div>
+            <div className="rounded-lg border border-[#A07D18]/20 bg-[#A07D18]/5 p-3">
+              <div className="text-micro text-[#A07D18] uppercase tracking-wider mb-1">This week — watch for</div>
               <ul className="space-y-1">
                 {state.eventQueue.slice(0, 3).map((ev, i) => (
-                  <li key={i} className="text-data text-[#E2E8F0] flex items-start gap-2">
-                    <span className="text-[#C8A84B] mt-px">›</span>
+                  <li key={i} className="text-data text-[#2E3C30] flex items-start gap-2">
+                    <span className="text-[#A07D18] mt-px">›</span>
                     <span>{ev.headline || ev.type}</span>
                   </li>
                 ))}
@@ -270,7 +270,7 @@ export default function MondayRecap({ onDismiss }) {
         <div className="px-6 pb-6">
           <button
             onClick={onDismiss}
-            className="w-full py-3 rounded-lg bg-[#C8A84B] text-[#0D1117] font-semibold text-data tracking-wide hover:bg-[#D4B85A] transition-colors"
+            className="w-full py-3 rounded-lg bg-[#A07D18] text-[#FCF8EE] font-semibold text-data tracking-wide hover:bg-[#D4B85A] transition-colors"
           >
             Start the week →
           </button>

@@ -246,7 +246,7 @@ export default function LeagueEndScreen({ league, members, meId, onExit }) {
             <div className="space-y-2">
               {top3.map((m, i) => {
                 const isMe = m.user_id === meId
-                const podiumAccent = i === 0 ? accent : i === 1 ? '#A0AEC0' : '#7B341E'
+                const podiumAccent = i === 0 ? accent : i === 1 ? '#586A5B' : '#7B341E'
                 return (
                   <div
                     key={m.user_id}

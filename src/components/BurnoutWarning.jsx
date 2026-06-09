@@ -53,8 +53,8 @@ export default function BurnoutWarning() {
         transition={{ duration: 0.3 }}
         className="border-l-4 rounded-lg overflow-hidden mb-3"
         style={{
-          borderLeftColor: '#FC8181',
-          background: 'linear-gradient(180deg, #1A1410 0%, #14110a 100%)',
+          borderLeftColor: '#BE3A2B',
+          background: 'linear-gradient(180deg, #F3E9CE 0%, #F3E9CE 100%)',
           boxShadow: '0 2px 14px rgba(252,129,129,0.10)',
         }}
       >
@@ -62,11 +62,11 @@ export default function BurnoutWarning() {
           <div className="flex items-center gap-2 mb-3">
             <span
               className="inline-block w-2 h-2 rounded-full animate-pulse"
-              style={{ background: '#FC8181' }}
+              style={{ background: '#BE3A2B' }}
             />
             <span
               style={{
-                color: '#FEB2B2',
+                color: '#D9624F',
                 fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: '0.32em',
@@ -79,7 +79,7 @@ export default function BurnoutWarning() {
 
           <div
             style={{
-              color: '#F7FAFC',
+              color: '#17271B',
               fontFamily: "'Playfair Display', Georgia, serif",
               fontSize: 18,
               lineHeight: 1.4,
@@ -94,7 +94,7 @@ export default function BurnoutWarning() {
 
           <div
             style={{
-              color: '#CBD5E0',
+              color: '#2E3C30',
               fontSize: 13,
               lineHeight: 1.5,
               marginBottom: 14,
@@ -113,10 +113,10 @@ export default function BurnoutWarning() {
                 border: '1px solid rgba(72,187,120,0.30)',
               }}
             >
-              <div style={{ color: '#48BB78', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
+              <div style={{ color: '#1F7A43', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
                 Take a sabbatical
               </div>
-              <div style={{ color: '#CBD5E0', fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ color: '#2E3C30', fontSize: 12, lineHeight: 1.4 }}>
                 4 days off, on your terms. Energy + wellbeing restore.
               </div>
             </button>
@@ -128,10 +128,10 @@ export default function BurnoutWarning() {
                 border: '1px solid rgba(200,168,75,0.30)',
               }}
             >
-              <div style={{ color: '#C8A84B', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
+              <div style={{ color: '#A07D18', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
                 Gear down this week
               </div>
-              <div style={{ color: '#CBD5E0', fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ color: '#2E3C30', fontSize: 12, lineHeight: 1.4 }}>
                 Trade smaller. Slower energy bleed. No forced rest.
               </div>
             </button>
@@ -143,10 +143,10 @@ export default function BurnoutWarning() {
                 border: '1px solid rgba(252,129,129,0.30)',
               }}
             >
-              <div style={{ color: '#FC8181', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
+              <div style={{ color: '#BE3A2B', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
                 Push through
               </div>
-              <div style={{ color: '#CBD5E0', fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ color: '#2E3C30', fontSize: 12, lineHeight: 1.4 }}>
                 Carry on. HR may step in at 5 days. You know yourself.
               </div>
             </button>

@@ -10,8 +10,8 @@ const PERSONALITY_LABELS = {
   trend_follower: { label: 'Trend',       colour: '#4299E1' },
   contrarian:     { label: 'Contrarian',  colour: '#9F7AEA' },
   event_driven:   { label: 'Event',       colour: '#F6AD55' },
-  macro_focused:  { label: 'Macro',       colour: '#48BB78' },
-  fundamental:    { label: 'Fundamental', colour: '#FC8181' },
+  macro_focused:  { label: 'Macro',       colour: '#1F7A43' },
+  fundamental:    { label: 'Fundamental', colour: '#BE3A2B' },
 }
 
 export default function Leaderboard({ compact = false }) {

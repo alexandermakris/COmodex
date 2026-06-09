@@ -98,8 +98,8 @@ export default function MondayMeetingScreen() {
                     title={isPlayer ? 'You' : `Desk member #${pos}`}
                     className="w-4 h-4 rounded-full border transition-all"
                     style={{
-                      backgroundColor: isPlayer ? '#C8A84B' : isAbove ? '#48BB7855' : '#2A3444',
-                      borderColor:     isPlayer ? '#C8A84B' : '#2A3444',
+                      backgroundColor: isPlayer ? '#A07D18' : isAbove ? '#1F7A4355' : '#D9CDAC',
+                      borderColor:     isPlayer ? '#A07D18' : '#D9CDAC',
                     }}
                   />
                 )
@@ -128,7 +128,7 @@ export default function MondayMeetingScreen() {
                 className="h-full rounded-full transition-all"
                 style={{
                   width: `${playerBarPct}%`,
-                  backgroundColor: playerPnl >= 0 ? '#48BB78' : '#FC8181',
+                  backgroundColor: playerPnl >= 0 ? '#1F7A43' : '#BE3A2B',
                 }}
               />
             </div>
@@ -145,7 +145,7 @@ export default function MondayMeetingScreen() {
                 className="h-full rounded-full transition-all"
                 style={{
                   width: `${deskBarPct}%`,
-                  backgroundColor: deskAvgPnl >= 0 ? '#48BB7855' : '#FC818155',
+                  backgroundColor: deskAvgPnl >= 0 ? '#1F7A4355' : '#BE3A2B55',
                 }}
               />
             </div>
@@ -159,9 +159,9 @@ export default function MondayMeetingScreen() {
             <span
               className="chip text-micro font-semibold"
               style={{
-                color: mdSentiment === 'positive' ? '#68D391' : mdSentiment === 'negative' ? '#FC8181' : '#F6E05E',
-                backgroundColor: mdSentiment === 'positive' ? '#68D39122' : mdSentiment === 'negative' ? '#FC818122' : '#F6E05E22',
-                border: `1px solid ${mdSentiment === 'positive' ? '#68D39155' : mdSentiment === 'negative' ? '#FC818155' : '#F6E05E55'}`,
+                color: mdSentiment === 'positive' ? '#2E9D5A' : mdSentiment === 'negative' ? '#BE3A2B' : '#F6E05E',
+                backgroundColor: mdSentiment === 'positive' ? '#2E9D5A22' : mdSentiment === 'negative' ? '#BE3A2B22' : '#F6E05E22',
+                border: `1px solid ${mdSentiment === 'positive' ? '#2E9D5A55' : mdSentiment === 'negative' ? '#BE3A2B55' : '#F6E05E55'}`,
               }}
             >
               {sentimentLabel}

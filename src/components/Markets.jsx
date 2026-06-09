@@ -153,14 +153,14 @@ export default function Markets({ compact = false }) {
               <button
                 onClick={() => setTrade({ id: c.id, dir: 'long' })}
                 className="py-3 text-center font-semibold text-data transition-colors hover:bg-profit hover:text-bg-primary border-r border-border"
-                style={{ color: '#68D391' }}
+                style={{ color: '#2E9D5A' }}
               >
                 ▲ BUY LONG
               </button>
               <button
                 onClick={() => setTrade({ id: c.id, dir: 'short' })}
                 className="py-3 text-center font-semibold text-data transition-colors hover:bg-loss hover:text-bg-primary"
-                style={{ color: '#FC8181' }}
+                style={{ color: '#BE3A2B' }}
               >
                 ▼ SELL SHORT
               </button>

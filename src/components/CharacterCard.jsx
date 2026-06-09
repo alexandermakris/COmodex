@@ -9,11 +9,11 @@ import { deriveMood, pickThought } from '../engine/consequences.js'
 import { evaluateRank } from '../engine/ranks.js'
 
 const MOOD_TINT = {
-  focused:    '#C8A84B',
-  confident:  '#48BB78',
-  anxious:    '#FC8181',
+  focused:    '#A07D18',
+  confident:  '#1F7A43',
+  anxious:    '#BE3A2B',
   exhausted:  '#6B7280',
-  tired:      '#A0AEC0',
+  tired:      '#586A5B',
   determined: '#F6AD55'
 }
 
@@ -59,7 +59,7 @@ export default function CharacterCard() {
     return () => clearInterval(id)
   }, [mood])
 
-  const tint = MOOD_TINT[mood] || '#C8A84B'
+  const tint = MOOD_TINT[mood] || '#A07D18'
 
   return (
     <div className="card p-4">
@@ -129,8 +129,8 @@ function Portrait({ mood, tint }) {
       <path d={brow[0]} stroke="#2b1d12" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       <path d={brow[1]} stroke="#2b1d12" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       {/* eyes */}
-      <ellipse cx="26" cy={eyes.ly} rx="2.2" ry={eyes.lh} fill="#0A0E1A" />
-      <ellipse cx="38" cy={eyes.ry} rx="2.2" ry={eyes.rh} fill="#0A0E1A" />
+      <ellipse cx="26" cy={eyes.ly} rx="2.2" ry={eyes.lh} fill="#16110A" />
+      <ellipse cx="38" cy={eyes.ry} rx="2.2" ry={eyes.rh} fill="#16110A" />
       {/* mouth */}
       <path d={mouth} stroke="#6b3a2a" strokeWidth="1.5" fill="none" strokeLinecap="round" />
     </svg>

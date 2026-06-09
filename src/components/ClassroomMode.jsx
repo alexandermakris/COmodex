@@ -38,7 +38,7 @@ function CareerSummaryCard({ data, isYou }) {
       <div className="grid grid-cols-3 gap-2 text-center text-micro">
         <div><div className="font-semibold">{data.d}</div><div className="text-text-secondary">Days</div></div>
         <div><div className="font-semibold">{data.t}</div><div className="text-text-secondary">Trades</div></div>
-        <div><div className="font-semibold" style={{ color: winRate >= 50 ? '#48BB78' : '#FC8181' }}>{winRate}%</div><div className="text-text-secondary">Win rate</div></div>
+        <div><div className="font-semibold" style={{ color: winRate >= 50 ? '#1F7A43' : '#BE3A2B' }}>{winRate}%</div><div className="text-text-secondary">Win rate</div></div>
       </div>
     </div>
   )
@@ -103,7 +103,7 @@ export default function ClassroomMode() {
           />
           <button onClick={addPeer} className="btn text-data flex-none">Add</button>
         </div>
-        {error && <div className="text-micro" style={{ color: '#FC8181' }}>{error}</div>}
+        {error && <div className="text-micro" style={{ color: '#BE3A2B' }}>{error}</div>}
       </div>
 
       {/* Leaderboard */}

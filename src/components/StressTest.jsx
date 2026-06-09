@@ -105,7 +105,7 @@ export default function StressTest({ onClose }) {
                   <th className="text-left pb-2 pr-3 font-medium">Position</th>
                   <th className="text-right pb-2 pr-3 font-medium">Notional</th>
                   {SCENARIOS.map((s) => (
-                    <th key={s.label} className="text-right pb-2 pr-2 font-medium" style={{ color: '#FC8181' }}>
+                    <th key={s.label} className="text-right pb-2 pr-2 font-medium" style={{ color: '#BE3A2B' }}>
                       {s.label}
                     </th>
                   ))}
@@ -122,11 +122,11 @@ export default function StressTest({ onClose }) {
                     </td>
                     {scenarios.map(({ impact, stopTriggered }, si) => (
                       <td key={si} className="py-2 pr-2 text-right">
-                        <span className="mono" style={{ color: '#FC8181' }}>
+                        <span className="mono" style={{ color: '#BE3A2B' }}>
                           {fmtUSD(impact)}
                         </span>
                         {stopTriggered && (
-                          <div className="text-micro font-bold mt-0.5" style={{ color: '#FC8181' }}>
+                          <div className="text-micro font-bold mt-0.5" style={{ color: '#BE3A2B' }}>
                             STOP TRIGGERED
                           </div>
                         )}
@@ -142,7 +142,7 @@ export default function StressTest({ onClose }) {
                   </td>
                   {totals.map((total, si) => (
                     <td key={si} className="pt-2 pr-2 text-right">
-                      <span className="mono font-bold" style={{ color: '#FC8181' }}>
+                      <span className="mono font-bold" style={{ color: '#BE3A2B' }}>
                         {fmtUSD(total)}
                       </span>
                     </td>

@@ -46,7 +46,7 @@ export default function BreakingNews({ event, onDismiss }) {
             animate={{ opacity: [0.4, 0.9, 0.4] }}
             transition={{ duration: 1.2, repeat: Infinity }}
             className="absolute inset-8 rounded-2xl border-2 pointer-events-none"
-            style={{ borderColor: isExtreme ? '#FC8181' : '#C8A84B' }}
+            style={{ borderColor: isExtreme ? '#BE3A2B' : '#A07D18' }}
           />
 
           <div className="text-center px-8 max-w-2xl">
@@ -56,7 +56,7 @@ export default function BreakingNews({ event, onDismiss }) {
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.1 }}
               className="text-micro mono uppercase tracking-[0.5em] mb-4"
-              style={{ color: isExtreme ? '#FC8181' : '#C8A84B' }}>
+              style={{ color: isExtreme ? '#BE3A2B' : '#A07D18' }}>
               {isExtreme ? '⚠ Breaking — Emergency Bulletin' : '◉ Market Alert'}
             </motion.div>
 

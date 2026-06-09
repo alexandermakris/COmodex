@@ -75,7 +75,7 @@ export default function CommodTimes({ onClose }) {
   return (
     <div className="fixed inset-0 z-40 bg-[#141410] flex flex-col" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
       {/* Masthead */}
-      <div className="bg-[#1a1a16] border-b-4 border-double border-gold px-8 pt-4 pb-2">
+      <div className="bg-[#F3E9CE] border-b-4 border-double border-gold px-8 pt-4 pb-2">
         <div className="flex items-baseline justify-between">
           <div>
             <div className="text-gold text-[40px] font-bold tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>
@@ -117,7 +117,7 @@ export default function CommodTimes({ onClose }) {
 
       {/* Tag row */}
       {allTags.length > 0 && (
-        <div className="bg-[#1a1a16] border-b border-border px-8 py-1 flex items-center gap-2 overflow-x-auto">
+        <div className="bg-[#F3E9CE] border-b border-border px-8 py-1 flex items-center gap-2 overflow-x-auto">
           <span className="text-micro text-text-secondary mono uppercase">tags</span>
           <button onClick={() => setTag(null)} className={`chip text-micro ${!tag ? 'border-gold text-gold' : ''}`}>all</button>
           {allTags.slice(0, 20).map(t => (
@@ -130,7 +130,7 @@ export default function CommodTimes({ onClose }) {
       )}
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-8 py-6 bg-[#1a1a16]">
+      <div className="flex-1 overflow-y-auto px-8 py-6 bg-[#F3E9CE]">
         {filtered.length === 0 ? (
           <div className="text-center text-text-secondary text-data py-20">No articles match your filter yet.</div>
         ) : (
@@ -144,7 +144,7 @@ export default function CommodTimes({ onClose }) {
                   {lead.headline}
                 </h1>
                 <div className="text-micro text-text-secondary mono mt-2">{lead.byline} · {lead.dateLabel}</div>
-                <div className="mt-4 columns-1 md:columns-2 gap-6 text-body text-text-primary leading-relaxed whitespace-pre-line" style={{ columnRule: '1px solid #2A3444' }}>
+                <div className="mt-4 columns-1 md:columns-2 gap-6 text-body text-text-primary leading-relaxed whitespace-pre-line" style={{ columnRule: '1px solid #D9CDAC' }}>
                   {lead.body}
                 </div>
                 <ArticleActions article={lead} state={state} dispatch={dispatch} onOpen={() => open(lead)} />
@@ -209,7 +209,7 @@ function ArticleOverlay({ article, state, dispatch, onClose }) {
         <h1 className="text-cinema font-bold text-text-primary leading-tight mt-2">{article.headline}</h1>
         <div className="text-micro text-text-secondary mono mt-2">{article.byline} · {article.dateLabel}</div>
         <div className="mt-5 text-body text-text-primary leading-relaxed whitespace-pre-line columns-1 md:columns-2 gap-8"
-          style={{ columnRule: '1px solid #2A3444' }}>
+          style={{ columnRule: '1px solid #D9CDAC' }}>
           {article.body}
         </div>
         {article.tags && article.tags.length > 0 && (

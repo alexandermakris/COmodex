@@ -132,7 +132,7 @@ export default function EventLog({ state }) {
 
   return (
     <div className="fixed bottom-3 right-3 z-30 pointer-events-none w-[280px] sm:w-[300px] hidden sm:block">
-      <div className="text-[9px] tracking-[0.4em] text-[#C8A84B]/50 uppercase mb-1.5 px-2">
+      <div className="text-[9px] tracking-[0.4em] text-[#A07D18]/50 uppercase mb-1.5 px-2">
         Live feed
       </div>
       <div className="space-y-1">
@@ -145,7 +145,7 @@ export default function EventLog({ state }) {
               animate={{ opacity: 1 - i * 0.13, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 30 }}
               transition={{ duration: 0.35 }}
-              className="bg-[#0D1220]/85 backdrop-blur-sm border border-[#1a1f2e] rounded-lg px-2.5 py-1.5 flex items-center gap-2"
+              className="bg-[#FCF8EE]/85 backdrop-blur-sm border border-[#1a1f2e] rounded-lg px-2.5 py-1.5 flex items-center gap-2"
             >
               <span className="text-base flex-shrink-0">{e.emoji}</span>
               <div className="flex-1 min-w-0">

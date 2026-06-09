@@ -4,20 +4,26 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Light cream/green/gold theme.
         bg: {
-          primary: '#0A0E1A',
-          secondary: '#111827',
-          card: '#1C2333',
-          ocean: '#0D1117'
+          primary: '#F5EEDC',   // cream page background
+          secondary: '#EBE0C6', // parchment — secondary surfaces / hover
+          card: '#FCF8EE',      // warm near-white card
+          ocean: '#E3E9DB'      // soft sage backdrop (world/city map gutters)
         },
-        border: { DEFAULT: '#2D3748' },
-        gold: '#C8A84B',
+        border: { DEFAULT: '#D9CDAC' },
+        gold: '#A07D18',        // deep antique gold — accents, key numbers
+        green: {
+          DEFAULT: '#1F5C3A',   // brand green — headings, structure, primary
+          deep: '#143F28',
+          bright: '#2E7D4F'
+        },
         text: {
-          primary: '#F7FAFC',
-          secondary: '#A0AEC0'
+          primary: '#17271B',   // near-black deep green
+          secondary: '#586A5B'  // muted green-grey
         },
-        profit: '#48BB78',
-        loss: '#FC8181',
+        profit: '#1F7A43',
+        loss: '#BE3A2B',
         city: {
           london: '#2B4C7E',
           geneva: '#4A5568',
@@ -41,9 +47,9 @@ export default {
         cinema: '48px'
       },
       boxShadow: {
-        card: '0 4px 24px rgba(0,0,0,0.4)',
-        profit: '0 0 10px rgba(72,187,120,0.35)',
-        loss: '0 0 10px rgba(252,129,129,0.35)'
+        card: '0 6px 22px -8px rgba(90,74,30,0.22)',
+        profit: '0 0 10px rgba(31,122,67,0.30)',
+        loss: '0 0 10px rgba(190,58,43,0.30)'
       },
       keyframes: {
         dealIn: {

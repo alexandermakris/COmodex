@@ -38,7 +38,7 @@ export default function ClientRequestCard() {
       <motion.div
         initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
         className="card p-4 border-l-4 space-y-3"
-        style={{ borderLeftColor: c?.colour || '#C8A84B' }}>
+        style={{ borderLeftColor: c?.colour || '#A07D18' }}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-micro mono uppercase tracking-wider" style={{ color: c?.colour }}>

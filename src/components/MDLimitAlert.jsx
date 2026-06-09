@@ -25,23 +25,23 @@ export default function MDLimitAlert() {
       <div
         className="rounded-xl border p-4 space-y-1"
         style={{
-          backgroundColor: '#FC818122',
-          borderColor: '#FC818188',
+          backgroundColor: '#BE3A2B22',
+          borderColor: '#BE3A2B88',
         }}
       >
         <div className="flex items-center gap-2">
           <span
             className="text-micro font-bold px-2 py-0.5 rounded"
-            style={{ backgroundColor: '#FC818144', color: '#FC8181' }}
+            style={{ backgroundColor: '#BE3A2B44', color: '#BE3A2B' }}
           >
             TRADING SUSPENDED
           </span>
         </div>
-        <div className="text-data font-semibold" style={{ color: '#FC8181' }}>
+        <div className="text-data font-semibold" style={{ color: '#BE3A2B' }}>
           Trading suspended by MD
         </div>
         <div className="text-micro text-text-secondary">
-          Returns in <span className="mono font-semibold" style={{ color: '#FC8181' }}>{daysLeft} day{daysLeft !== 1 ? 's' : ''}</span>.
+          Returns in <span className="mono font-semibold" style={{ color: '#BE3A2B' }}>{daysLeft} day{daysLeft !== 1 ? 's' : ''}</span>.
           {' '}Use this time to review your risk management.
         </div>
       </div>

@@ -22,19 +22,19 @@ export default function RivalryArcCard() {
     >
       <div className="px-3 py-2.5" style={{ borderBottom: '1px solid rgba(252,129,129,0.30)' }}>
         <div className="flex items-baseline justify-between">
-          <span style={{ color: '#FC8181', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+          <span style={{ color: '#BE3A2B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
             ⚔️ Rivalry of the quarter
           </span>
-          <span className="text-[9px]" style={{ color: '#FEB2B2', fontFamily: 'JetBrains Mono, monospace' }}>
+          <span className="text-[9px]" style={{ color: '#D9624F', fontFamily: 'JetBrains Mono, monospace' }}>
             {daysLeft}d left
           </span>
         </div>
       </div>
       <div className="px-3 py-3">
-        <div className="text-[12px] italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', lineHeight: 1.5 }}>
+        <div className="text-[12px] italic" style={{ color: '#2E3C30', fontFamily: 'Playfair Display, serif', lineHeight: 1.5 }}>
           {arc.text}
         </div>
-        <div className="mt-2 text-[10px]" style={{ color: '#FEB2B2', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+        <div className="mt-2 text-[10px]" style={{ color: '#D9624F', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           You vs {arc.rivalName} — settled at the next quarterly review.
         </div>
       </div>

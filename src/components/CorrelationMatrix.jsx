@@ -31,8 +31,8 @@ function getCorr(a, b) {
 function cellColor(val) {
   if (val >= 0.6) return '#276749'
   if (val >= 0.3) return '#2F855A'
-  if (val >= 0.1) return '#2D3748'
-  if (val >= -0.1) return '#2D3748'
+  if (val >= 0.1) return '#D9CDAC'
+  if (val >= -0.1) return '#D9CDAC'
   if (val >= -0.4) return '#742A2A'
   if (val >= -0.6) return '#9B2C2C'
   return '#C53030'
@@ -40,7 +40,7 @@ function cellColor(val) {
 
 function textColor(val) {
   if (Math.abs(val) >= 0.5) return '#fff'
-  return '#A0AEC0'
+  return '#586A5B'
 }
 
 export default function CorrelationMatrix() {
@@ -81,9 +81,9 @@ export default function CorrelationMatrix() {
                       <div
                         className="rounded text-micro font-mono py-1.5 px-1 transition-all"
                         style={{
-                          backgroundColor: row === col ? '#2D3748' : cellColor(corr.val),
+                          backgroundColor: row === col ? '#D9CDAC' : cellColor(corr.val),
                           color: row === col ? '#718096' : textColor(corr.val),
-                          outline: isSelected ? '2px solid #C8A84B' : 'none'
+                          outline: isSelected ? '2px solid #A07D18' : 'none'
                         }}
                       >
                         {row === col ? '—' : corr.val.toFixed(1)}
@@ -99,8 +99,8 @@ export default function CorrelationMatrix() {
 
       {/* Tooltip / explainer */}
       {tooltip && (
-        <div className="card p-4 border-l-4" style={{ borderColor: tooltip.val >= 0 ? '#48BB78' : '#FC8181' }}>
-          <div className="font-semibold text-data">{tooltip.row} ↔ {tooltip.col}: <span style={{ color: tooltip.val >= 0.3 ? '#48BB78' : tooltip.val <= -0.3 ? '#FC8181' : '#A0AEC0' }}>{tooltip.label}</span></div>
+        <div className="card p-4 border-l-4" style={{ borderColor: tooltip.val >= 0 ? '#1F7A43' : '#BE3A2B' }}>
+          <div className="font-semibold text-data">{tooltip.row} ↔ {tooltip.col}: <span style={{ color: tooltip.val >= 0.3 ? '#1F7A43' : tooltip.val <= -0.3 ? '#BE3A2B' : '#586A5B' }}>{tooltip.label}</span></div>
           <div className="text-data text-text-secondary mt-1">{tooltip.note}</div>
         </div>
       )}

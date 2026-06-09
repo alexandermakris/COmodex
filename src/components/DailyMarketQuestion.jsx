@@ -131,12 +131,12 @@ export default function DailyMarketQuestion({ onDone }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="card p-5 border border-[#C8A84B]/20"
+      className="card p-5 border border-[#A07D18]/20"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-1">
         <div>
-          <div className="text-micro uppercase tracking-widest text-[#C8A84B] font-semibold">
+          <div className="text-micro uppercase tracking-widest text-[#A07D18] font-semibold">
             Morning check-in
           </div>
           <div className="text-data text-text-secondary mt-0.5">

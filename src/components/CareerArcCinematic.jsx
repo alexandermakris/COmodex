@@ -31,7 +31,7 @@ export default function CareerArcCinematic() {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="rounded-3xl w-full max-w-2xl overflow-hidden"
           style={{
-            background: `linear-gradient(165deg, ${payload.accent}22 0%, #0D1220 60%, #050810 100%)`,
+            background: `linear-gradient(165deg, ${payload.accent}22 0%, #FCF8EE 60%, #F5EEDC 100%)`,
             border: `1px solid ${payload.accent}88`,
             boxShadow: '0 24px 60px -16px rgba(0,0,0,0.6)',
           }}
@@ -40,10 +40,10 @@ export default function CareerArcCinematic() {
             <div className="mb-2" style={{ color: payload.accent, fontSize: 10, letterSpacing: '0.32em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
               {payload.eyebrow}
             </div>
-            <h2 style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 'clamp(1.7rem, 4vw, 2.2rem)', fontWeight: 500, lineHeight: 1.1, marginBottom: 16 }}>
+            <h2 style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 'clamp(1.7rem, 4vw, 2.2rem)', fontWeight: 500, lineHeight: 1.1, marginBottom: 16 }}>
               {payload.title}
             </h2>
-            <p style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', fontSize: 15, lineHeight: 1.55, marginBottom: 22, whiteSpace: 'pre-line' }}>
+            <p style={{ color: '#2E3C30', fontFamily: 'Playfair Display, serif', fontSize: 15, lineHeight: 1.55, marginBottom: 22, whiteSpace: 'pre-line' }}>
               {payload.body}
             </p>
             <div className="flex flex-col gap-2">
@@ -56,7 +56,7 @@ export default function CareerArcCinematic() {
                   onMouseEnter={e => (e.currentTarget.style.borderColor = payload.accent)}
                   onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(45,55,72,0.6)')}
                 >
-                  <div style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 15, fontWeight: 500 }}>
+                  <div style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 15, fontWeight: 500 }}>
                     {opt.label}
                   </div>
                 </button>

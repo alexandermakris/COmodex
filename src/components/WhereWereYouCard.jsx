@@ -35,7 +35,7 @@ export default function WhereWereYouCard() {
       className="fixed inset-0 z-[88] flex flex-col items-center justify-center px-6"
       style={{
         background:
-          `radial-gradient(ellipse at center, ${moment.accent}24 0%, #0A0E1A 55%, #050810 100%)`,
+          `radial-gradient(ellipse at center, ${moment.accent}24 0%, #F5EEDC 55%, #F5EEDC 100%)`,
       }}
     >
       <motion.div
@@ -76,7 +76,7 @@ export default function WhereWereYouCard() {
         transition={{ delay: 0.75, duration: 0.7 }}
         style={{
           fontFamily: "'Playfair Display', Georgia, serif",
-          color: '#F7FAFC',
+          color: '#17271B',
           fontSize: 'clamp(36px, 6vw, 64px)',
           lineHeight: 1.05,
           letterSpacing: '-0.02em',
@@ -94,7 +94,7 @@ export default function WhereWereYouCard() {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.1, duration: 0.7 }}
         style={{
-          color: '#CBD5E0',
+          color: '#2E3C30',
           fontFamily: "'Playfair Display', Georgia, serif",
           fontSize: 'clamp(16px, 1.8vw, 20px)',
           lineHeight: 1.55,
@@ -116,7 +116,7 @@ export default function WhereWereYouCard() {
           padding: '16px 36px',
           borderRadius: 9999,
           background: `linear-gradient(180deg, ${moment.accent}, ${moment.accent}DD)`,
-          color: '#0A0E1A',
+          color: '#F5EEDC',
           fontFamily: "'Playfair Display', Georgia, serif",
           fontSize: 16,
           fontWeight: 600,

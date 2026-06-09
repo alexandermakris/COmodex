@@ -36,10 +36,10 @@ export default function CityWorldPanel() {
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl overflow-hidden"
-      style={{ background: '#0D1220', border: '1px solid #2D3748' }}
+      style={{ background: '#FCF8EE', border: '1px solid #D9CDAC' }}
     >
-      <div className="px-3 py-2.5 flex items-center justify-between" style={{ borderBottom: '1px solid #1C2333' }}>
-        <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="px-3 py-2.5 flex items-center justify-between" style={{ borderBottom: '1px solid #FCF8EE' }}>
+        <span style={{ color: '#B8922F', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
           🌍 City + World
         </span>
         <div className="flex gap-1">
@@ -50,7 +50,7 @@ export default function CityWorldPanel() {
               className="text-[9px] px-1.5 py-0.5 rounded uppercase"
               style={{
                 background: tab === t ? 'rgba(200,168,75,0.18)' : 'transparent',
-                color: tab === t ? '#E8C56B' : '#8899AA',
+                color: tab === t ? '#B8922F' : '#7B8B7C',
                 border: tab === t ? '1px solid rgba(200,168,75,0.45)' : '1px solid transparent',
                 fontFamily: 'JetBrains Mono, monospace',
                 letterSpacing: '0.08em',
@@ -66,18 +66,18 @@ export default function CityWorldPanel() {
         {tab === 'events' && (
           event ? (
             <div className="px-2.5 py-2 rounded" style={{ background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.35)' }}>
-              <div className="text-[10px]" style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+              <div className="text-[10px]" style={{ color: '#B8922F', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
                 {event.upcoming ? `In ${event.daysUntil}d` : `${event.daysRemaining}d remaining`}
               </div>
-              <div style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 14, marginTop: 4 }}>
+              <div style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 14, marginTop: 4 }}>
                 {event.label}
               </div>
-              <div className="text-[10px] mt-1" style={{ color: '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>
+              <div className="text-[10px] mt-1" style={{ color: '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>
                 {event.boost.sector} desks +{Math.round((event.boost.multiplier - 1) * 100)}%
               </div>
             </div>
           ) : (
-            <div className="text-[11px] italic" style={{ color: '#A0AEC0' }}>
+            <div className="text-[11px] italic" style={{ color: '#586A5B' }}>
               No active city events. The annual calendar fires once per year per city.
             </div>
           )
@@ -92,10 +92,10 @@ export default function CityWorldPanel() {
                     key={dest}
                     onClick={() => bookTravel(dest)}
                     className="text-left px-2.5 py-1.5 rounded text-[11px]"
-                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}
+                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #D9CDAC' }}
                   >
-                    <div style={{ color: '#F7FAFC' }}>3-day trip to {dest.replace('_', ' ')}</div>
-                    <div className="text-[9px] mt-0.5" style={{ color: '#A0AEC0', fontFamily: 'JetBrains Mono, monospace' }}>
+                    <div style={{ color: '#17271B' }}>3-day trip to {dest.replace('_', ' ')}</div>
+                    <div className="text-[9px] mt-0.5" style={{ color: '#586A5B', fontFamily: 'JetBrains Mono, monospace' }}>
                       −15 energy · +2 knowledge · +5 LP rel
                     </div>
                   </button>
@@ -103,7 +103,7 @@ export default function CityWorldPanel() {
               </div>
             ) : null
           ) : (
-            <div className="text-[11px] italic" style={{ color: '#A0AEC0' }}>
+            <div className="text-[11px] italic" style={{ color: '#586A5B' }}>
               Travel unlocks at Senior Trader.
             </div>
           )
@@ -112,10 +112,10 @@ export default function CityWorldPanel() {
         {tab === 'apt' && (
           ownedApartment ? (
             <div>
-              <div className="text-[11px] mb-1" style={{ color: '#CBD5E0' }}>
-                You own: <strong style={{ color: '#F7FAFC' }}>{ownedApartment.label}</strong>
+              <div className="text-[11px] mb-1" style={{ color: '#2E3C30' }}>
+                You own: <strong style={{ color: '#17271B' }}>{ownedApartment.label}</strong>
               </div>
-              <div className="text-[10px]" style={{ color: '#A0AEC0', fontFamily: 'JetBrains Mono, monospace' }}>
+              <div className="text-[10px]" style={{ color: '#586A5B', fontFamily: 'JetBrains Mono, monospace' }}>
                 {fmtUSD(ownedApartment.cost, { decimals: 0 })} · +{ownedApartment.moodBoost} mood
               </div>
             </div>
@@ -129,10 +129,10 @@ export default function CityWorldPanel() {
                     onClick={() => buyApartment(apt)}
                     disabled={!canAfford}
                     className="text-left px-2.5 py-1.5 rounded text-[11px] disabled:opacity-40"
-                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}
+                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #D9CDAC' }}
                   >
-                    <div style={{ color: '#F7FAFC' }}>{apt.label}</div>
-                    <div className="text-[9px] mt-0.5" style={{ color: canAfford ? '#48BB78' : '#FC8181', fontFamily: 'JetBrains Mono, monospace' }}>
+                    <div style={{ color: '#17271B' }}>{apt.label}</div>
+                    <div className="text-[9px] mt-0.5" style={{ color: canAfford ? '#1F7A43' : '#BE3A2B', fontFamily: 'JetBrains Mono, monospace' }}>
                       {fmtUSD(apt.cost, { decimals: 0 })} · +{apt.moodBoost} mood
                     </div>
                   </button>

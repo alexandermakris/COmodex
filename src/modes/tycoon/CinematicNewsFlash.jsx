@@ -84,7 +84,7 @@ export default function CinematicNewsFlash({ flash, onDismiss }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45 }}
-            className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-2"
+            className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-2"
           >
             {flash.commodity === '*' ? 'Cross-asset' : flash.commodity}
           </motion.div>
@@ -94,7 +94,7 @@ export default function CinematicNewsFlash({ flash, onDismiss }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.5 }}
-            className="text-[#F7FAFC] mb-4"
+            className="text-[#17271B] mb-4"
             style={{
               fontFamily: "'Playfair Display', Georgia, serif",
               fontSize: 'clamp(1.25rem, 4vw, 2rem)',

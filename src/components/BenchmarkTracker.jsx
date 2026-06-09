@@ -50,14 +50,14 @@ export default function BenchmarkTracker() {
       <div className="grid grid-cols-2 gap-4">
         <div className="card p-4 text-center">
           <div className="text-micro uppercase tracking-wider text-text-secondary mb-2">Your Return</div>
-          <div className="text-h font-bold" style={{ color: playerReturn >= 0 ? '#48BB78' : '#FC8181' }}>
+          <div className="text-h font-bold" style={{ color: playerReturn >= 0 ? '#1F7A43' : '#BE3A2B' }}>
             {playerReturn >= 0 ? '+' : ''}{playerReturn.toFixed(1)}%
           </div>
           <div className="text-micro text-text-secondary mt-1">{fmtUSD(currentEquity - startEquity)} P&L</div>
         </div>
         <div className="card p-4 text-center">
           <div className="text-micro uppercase tracking-wider text-text-secondary mb-2">Buy & Hold Crude</div>
-          <div className="text-h font-bold" style={{ color: benchmarkReturn >= 0 ? '#48BB78' : '#FC8181' }}>
+          <div className="text-h font-bold" style={{ color: benchmarkReturn >= 0 ? '#1F7A43' : '#BE3A2B' }}>
             {benchmarkReturn >= 0 ? '+' : ''}{benchmarkReturn.toFixed(1)}%
           </div>
           <div className="text-micro text-text-secondary mt-1">Passive benchmark</div>
@@ -65,9 +65,9 @@ export default function BenchmarkTracker() {
       </div>
 
       {/* Alpha */}
-      <div className="card p-4 border-l-4" style={{ borderColor: beating ? '#48BB78' : '#FC8181' }}>
+      <div className="card p-4 border-l-4" style={{ borderColor: beating ? '#1F7A43' : '#BE3A2B' }}>
         <div className="text-micro uppercase tracking-wider text-text-secondary mb-1">Your Alpha</div>
-        <div className="text-h font-bold" style={{ color: beating ? '#48BB78' : '#FC8181' }}>
+        <div className="text-h font-bold" style={{ color: beating ? '#1F7A43' : '#BE3A2B' }}>
           {alpha >= 0 ? '+' : ''}{alpha.toFixed(1)}%
         </div>
         <div className="text-data text-text-secondary mt-1">

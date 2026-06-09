@@ -17,7 +17,7 @@ export default function PWAInstallPrompt() {
     : "Click the install icon (\u2295) in your browser's address bar"
 
   return (
-    <div className="card p-3 border border-[#C8A84B]/30 bg-[#1A1F2E] flex items-start gap-3">
+    <div className="card p-3 border border-[#A07D18]/30 bg-[#EBE0C6] flex items-start gap-3">
       <span className="text-xl flex-none">📱</span>
       <div className="flex-1 min-w-0">
         <div className="text-data font-medium">Install COmodex on your device</div>

@@ -64,7 +64,7 @@ export default function CohortQuarterlyReview() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="rounded-3xl w-full max-w-2xl overflow-hidden"
           style={{
-            background: 'linear-gradient(165deg, #14110A 0%, #0D1220 60%, #050810 100%)',
+            background: 'linear-gradient(165deg, #F3E9CE 0%, #FCF8EE 60%, #F5EEDC 100%)',
             border: '1px solid rgba(200,168,75,0.45)',
             boxShadow: '0 24px 60px -16px rgba(0,0,0,0.6)',
           }}
@@ -73,7 +73,7 @@ export default function CohortQuarterlyReview() {
             <div
               className="mb-2"
               style={{
-                color: '#E8C56B',
+                color: '#B8922F',
                 fontSize: 10,
                 letterSpacing: '0.32em',
                 textTransform: 'uppercase',
@@ -85,7 +85,7 @@ export default function CohortQuarterlyReview() {
             <h1
               className="mb-5"
               style={{
-                color: '#F7FAFC',
+                color: '#17271B',
                 fontFamily: 'Playfair Display, serif',
                 fontSize: 'clamp(2rem, 5vw, 2.8rem)',
                 fontWeight: 500,
@@ -112,7 +112,7 @@ export default function CohortQuarterlyReview() {
                   <div
                     className="w-7 tabular-nums text-right"
                     style={{
-                      color: r.position === 1 ? '#E8C56B' : (r.isPlayer ? '#E8C56B' : '#8899AA'),
+                      color: r.position === 1 ? '#B8922F' : (r.isPlayer ? '#B8922F' : '#7B8B7C'),
                       fontFamily: 'JetBrains Mono, monospace',
                       fontSize: 14,
                       fontWeight: r.position === 1 || r.isPlayer ? 700 : 400,
@@ -124,7 +124,7 @@ export default function CohortQuarterlyReview() {
                     <div
                       className="truncate"
                       style={{
-                        color: '#F7FAFC',
+                        color: '#17271B',
                         fontFamily: 'Playfair Display, serif',
                         fontSize: 14,
                         fontWeight: r.isPlayer ? 600 : 400,
@@ -134,7 +134,7 @@ export default function CohortQuarterlyReview() {
                       {r.isPlayer && (
                         <span
                           className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full align-middle"
-                          style={{ color: '#E8C56B', background: 'rgba(200,168,75,0.15)', border: '1px solid rgba(200,168,75,0.35)' }}
+                          style={{ color: '#B8922F', background: 'rgba(200,168,75,0.15)', border: '1px solid rgba(200,168,75,0.35)' }}
                         >
                           YOU
                         </span>
@@ -145,7 +145,7 @@ export default function CohortQuarterlyReview() {
                     <div
                       className="tabular-nums"
                       style={{
-                        color: r.return >= 0 ? '#48BB78' : '#FC8181',
+                        color: r.return >= 0 ? '#1F7A43' : '#BE3A2B',
                         fontFamily: 'JetBrains Mono, monospace',
                         fontSize: 13,
                         fontWeight: 600,
@@ -166,14 +166,14 @@ export default function CohortQuarterlyReview() {
               style={{
                 background: 'rgba(0,0,0,0.25)',
                 border: '1px solid rgba(45,55,72,0.5)',
-                color: '#CBD5E0',
+                color: '#2E3C30',
                 fontFamily: 'Playfair Display, serif',
                 fontSize: 15,
                 lineHeight: 1.5,
               }}
             >
               "{mdLine}"
-              <div className="mt-1 text-[11px] not-italic" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <div className="mt-1 text-[11px] not-italic" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 — Your MD
               </div>
             </motion.div>
@@ -182,8 +182,8 @@ export default function CohortQuarterlyReview() {
               onClick={() => dispatch({ type: 'DISMISS_COHORT_REVIEW' })}
               className="w-full px-4 py-3 rounded-full font-medium transition-colors"
               style={{
-                background: '#C8A84B',
-                color: '#0A0E1A',
+                background: '#A07D18',
+                color: '#F5EEDC',
                 fontFamily: 'JetBrains Mono, monospace',
                 fontSize: 13,
                 letterSpacing: '0.06em',

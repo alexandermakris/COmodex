@@ -190,7 +190,7 @@ export default function FirmMissionsPanel() {
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${progress.pct * 100}%`,
-                        background: progress.pct >= 1 ? '#48BB78' : '#C8A84B',
+                        background: progress.pct >= 1 ? '#1F7A43' : '#A07D18',
                         opacity: 0.8,
                       }}
                     />

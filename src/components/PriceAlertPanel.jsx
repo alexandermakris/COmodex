@@ -12,9 +12,9 @@ const COMMODITY_LABELS = {
 }
 
 const COMMODITY_COLORS = {
-  CRUDE:  '#FC8181',
+  CRUDE:  '#BE3A2B',
   NATGAS: '#63B3ED',
-  GOLD:   '#C8A84B',
+  GOLD:   '#A07D18',
   COPPER: '#F6AD55',
   WHEAT:  '#9AE6B4',
 }
@@ -114,7 +114,7 @@ export default function PriceAlertPanel() {
               {/* Status */}
               <span className="flex-1" />
               {alert.triggered ? (
-                <span className="text-xs font-semibold" style={{ color: '#68D391' }}>
+                <span className="text-xs font-semibold" style={{ color: '#2E9D5A' }}>
                   ✓ Hit
                 </span>
               ) : (
@@ -156,7 +156,7 @@ export default function PriceAlertPanel() {
                   style={
                     selCommodity === id
                       ? { backgroundColor: COMMODITY_COLORS[id] + '33', color: COMMODITY_COLORS[id], border: `1px solid ${COMMODITY_COLORS[id]}` }
-                      : { backgroundColor: 'transparent', color: '#A0AEC0', border: '1px solid #2D3748' }
+                      : { backgroundColor: 'transparent', color: '#586A5B', border: '1px solid #D9CDAC' }
                   }
                 >
                   {COMMODITY_LABELS[id]}

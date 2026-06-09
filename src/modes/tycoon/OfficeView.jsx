@@ -267,7 +267,7 @@ export default function OfficeView({ state, setState, onExit }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC] relative overflow-hidden">
+    <div className="min-h-screen bg-[#F5EEDC] text-[#17271B] relative overflow-hidden">
       {/* Top status bar — session indicator + date + open markets */}
       <TopStatusBar />
       {/* Commodity ticker — always-on scrolling price tape across the top */}
@@ -278,7 +278,7 @@ export default function OfficeView({ state, setState, onExit }) {
         <div className="flex items-center justify-between mb-6">
           <button
             onClick={onExit}
-            className="text-[#A0AEC0] hover:text-[#C8A84B] text-sm flex items-center gap-1 group"
+            className="text-[#586A5B] hover:text-[#A07D18] text-sm flex items-center gap-1 group"
           >
             <span className="group-hover:-translate-x-0.5 transition-transform inline-block">←</span>
             <span>Main menu</span>
@@ -312,26 +312,26 @@ export default function OfficeView({ state, setState, onExit }) {
             )}
             <button
               onClick={() => setShowLPs(true)}
-              className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
+              className="text-[11px] px-2.5 py-1 rounded-md border border-[#D9CDAC] hover:border-[#A07D18]/60 text-[#586A5B] hover:text-[#A07D18] transition-colors"
               title="View the cap table"
             >
               📜 LPs · {(state.lps || []).length}
             </button>
             <button
               onClick={() => setShowNetwork(true)}
-              className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
+              className="text-[11px] px-2.5 py-1 rounded-md border border-[#D9CDAC] hover:border-[#A07D18]/60 text-[#586A5B] hover:text-[#A07D18] transition-colors"
               title="Geographic footprint"
             >
               🗺 Network · {(state.offices || []).length}
             </button>
             <button
               onClick={() => setShowLeaderboard(true)}
-              className="text-[11px] px-2.5 py-1 rounded-md border border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B] transition-colors"
+              className="text-[11px] px-2.5 py-1 rounded-md border border-[#D9CDAC] hover:border-[#A07D18]/60 text-[#586A5B] hover:text-[#A07D18] transition-colors"
               title="The street, ranked"
             >
               🏆 Leaderboard
             </button>
-            <div className="text-[10px] text-[#8899AA] tracking-widest uppercase">
+            <div className="text-[10px] text-[#7B8B7C] tracking-widest uppercase">
               Day {Math.max(1, Math.floor((Date.now() - state.foundedAt) / 86_400_000) + 1)}
             </div>
           </div>
@@ -339,7 +339,7 @@ export default function OfficeView({ state, setState, onExit }) {
 
         {/* Firm banner — monogram crest + name */}
         <div className="text-center mb-4 flex flex-col items-center">
-          <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-2">
+          <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-2">
             Tycoon
           </div>
           <div className="mb-2">
@@ -350,7 +350,7 @@ export default function OfficeView({ state, setState, onExit }) {
             />
           </div>
           <h1
-            className="font-serif text-[#F7FAFC]"
+            className="font-serif text-[#17271B]"
             style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(1.75rem, 5vw, 2.5rem)' }}
           >
             {state.firmName}
@@ -393,7 +393,7 @@ export default function OfficeView({ state, setState, onExit }) {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-b from-[#14110a] via-[#0D1220] to-[#0A0E1A] border border-[#C8A84B]/30 rounded-3xl p-6 text-center relative"
+            className="bg-gradient-to-b from-[#F3E9CE] via-[#FCF8EE] to-[#F5EEDC] border border-[#A07D18]/30 rounded-3xl p-6 text-center relative"
             style={{
               boxShadow: '0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(200,168,75,0.15)',
               // Rate-driven pulse: faster heartbeat when net is high
@@ -408,7 +408,7 @@ export default function OfficeView({ state, setState, onExit }) {
                 50%      { box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(200,168,75,0.25), 0 0 24px 2px rgba(200,168,75,0.18); }
               }
             `}</style>
-            <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-2">
+            <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-2">
               Assets Under Management
             </div>
             <PulsingNumber value={liveAum} />
@@ -456,12 +456,12 @@ export default function OfficeView({ state, setState, onExit }) {
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-base">{catalog?.emoji}</span>
-                  <span className="text-[10px] tracking-[0.3em] text-[#8899AA] uppercase">
+                  <span className="text-[10px] tracking-[0.3em] text-[#7B8B7C] uppercase">
                     {office.label}
                   </span>
                   {office.specialization && (
                     <span
-                      className="text-[9px] uppercase tracking-widest text-[#C8A84B]/70 ml-1"
+                      className="text-[9px] uppercase tracking-widest text-[#A07D18]/70 ml-1"
                       title={`+${Math.round(SPECIALIZATION_BONUS * 100)}% revenue for matching traders`}
                     >
                       {office.specialization} ×{(1 + SPECIALIZATION_BONUS).toFixed(2)}
@@ -472,7 +472,7 @@ export default function OfficeView({ state, setState, onExit }) {
                     const prestige = Math.round(officeTraders.reduce((s, t) => s + (t.skill || 0), 0))
                     return (
                       <span
-                        className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[#C8A84B]/40 text-[#C8A84B]"
+                        className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[#A07D18]/40 text-[#A07D18]"
                         style={{ boxShadow: 'inset 0 0 4px rgba(200,168,75,0.2)' }}
                         title="Office prestige (sum of trader skill)"
                       >
@@ -483,7 +483,7 @@ export default function OfficeView({ state, setState, onExit }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <OfficeClock timezone={catalog?.timezone} />
-                  <div className="text-[10px] text-[#A0AEC0] font-mono">
+                  <div className="text-[10px] text-[#586A5B] font-mono">
                     {officeTraders.length}/{office.slots} slots
                   </div>
                 </div>
@@ -527,12 +527,12 @@ export default function OfficeView({ state, setState, onExit }) {
         {/* Founder card */}
         {founder && (
           <section>
-            <div className="text-[10px] tracking-[0.3em] text-[#8899AA] uppercase mb-2">Founder</div>
-            <div className="flex items-center gap-3 bg-[#0D1220] border border-[#2D3748] rounded-2xl p-4">
+            <div className="text-[10px] tracking-[0.3em] text-[#7B8B7C] uppercase mb-2">Founder</div>
+            <div className="flex items-center gap-3 bg-[#FCF8EE] border border-[#D9CDAC] rounded-2xl p-4">
               {founder.appearance ? (
                 <CharacterAvatar appearance={founder.appearance} style={founder.style} size={64} />
               ) : (
-                <div className="w-16 h-16 rounded-full bg-[#1A1F2E] border border-[#C8A84B]/30 flex items-center justify-center text-base font-serif text-[#C8A84B]"
+                <div className="w-16 h-16 rounded-full bg-[#1A1F2E] border border-[#A07D18]/30 flex items-center justify-center text-base font-serif text-[#A07D18]"
                   style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
                   {(founder.name || '·').slice(0, 2).toUpperCase()}
                 </div>
@@ -541,13 +541,13 @@ export default function OfficeView({ state, setState, onExit }) {
                 <div className="font-serif text-lg" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
                   {founder.name}
                 </div>
-                <div className="text-[11px] text-[#8899AA]">
+                <div className="text-[11px] text-[#7B8B7C]">
                   {founder.traderType || 'Founder'} · OVR {founder.overallRating || '—'}
                 </div>
               </div>
               <div className="ml-auto text-right">
-                <div className="text-[9px] text-[#8899AA] tracking-widest uppercase">Cash</div>
-                <div className="font-mono text-sm text-[#C8A84B]">{fmtCash(liveCash, { decimals: 0 })}</div>
+                <div className="text-[9px] text-[#7B8B7C] tracking-widest uppercase">Cash</div>
+                <div className="font-mono text-sm text-[#A07D18]">{fmtCash(liveCash, { decimals: 0 })}</div>
               </div>
             </div>
           </section>
@@ -814,7 +814,7 @@ function FireConfirm({ trader, onConfirm, onCancel }) {
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-sm bg-[#0D1220] border border-[#FC8181]/30 rounded-2xl p-5"
+        className="w-full max-w-sm bg-[#FCF8EE] border border-[#FC8181]/30 rounded-2xl p-5"
       >
         <div className="text-[10px] tracking-[0.4em] text-[#FC8181]/80 uppercase mb-2">
           Let them go?
@@ -822,7 +822,7 @@ function FireConfirm({ trader, onConfirm, onCancel }) {
         <div className="font-serif text-xl mb-3" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
           {trader.name}
         </div>
-        <div className="text-[12px] text-[#A0AEC0] mb-4 leading-relaxed">
+        <div className="text-[12px] text-[#586A5B] mb-4 leading-relaxed">
           {trader.tierLabel} · Skill {trader.skill.toFixed(1)} · {trader.specializationLabel}
           <br />
           Severance: <span className="font-mono text-[#FC8181]">{fmtCash(sev, { decimals: 0 })}</span>
@@ -830,13 +830,13 @@ function FireConfirm({ trader, onConfirm, onCancel }) {
         <div className="flex gap-2">
           <button
             onClick={onCancel}
-            className="flex-1 py-2 rounded-lg border border-[#2D3748] text-sm text-[#A0AEC0] hover:border-[#4a5568]"
+            className="flex-1 py-2 rounded-lg border border-[#D9CDAC] text-sm text-[#586A5B] hover:border-[#4a5568]"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="flex-1 py-2 rounded-lg bg-[#FC8181] text-[#0A0E1A] font-semibold text-sm hover:bg-[#fc9999]"
+            className="flex-1 py-2 rounded-lg bg-[#FC8181] text-[#17271B] font-semibold text-sm hover:bg-[#fc9999]"
           >
             Let go
           </button>
@@ -865,7 +865,7 @@ function PulsingNumber({ value }) {
       initial={{ scale: 1, filter: 'brightness(1.15)' }}
       animate={{ scale: 1, filter: 'brightness(1)' }}
       transition={{ duration: 0.35 }}
-      className="text-5xl sm:text-6xl text-[#C8A84B] font-mono tracking-tight tabular-nums"
+      className="text-5xl sm:text-6xl text-[#A07D18] font-mono tracking-tight tabular-nums"
       style={{
         fontVariantNumeric: 'tabular-nums',
         fontFeatureSettings: '"tnum"',
@@ -880,9 +880,9 @@ function PulsingNumber({ value }) {
 function Stat({ label, value, colour, highlight }) {
   return (
     <div
-      className={`bg-[#0D1220] border ${highlight ? 'border-[#C8A84B]/40' : 'border-[#2D3748]'} rounded-xl px-3 py-2`}
+      className={`bg-[#FCF8EE] border ${highlight ? 'border-[#A07D18]/40' : 'border-[#D9CDAC]'} rounded-xl px-3 py-2`}
     >
-      <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">{label}</div>
+      <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest">{label}</div>
       <div className="font-mono text-sm mt-0.5" style={{ color: colour || '#F7FAFC' }}>{value}</div>
     </div>
   )
@@ -916,7 +916,7 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
   }, [perSec, pingOffset])
 
   return (
-    <div className="bg-[#0D1220] border border-[#2D3748] rounded-2xl p-3 flex items-center gap-3 relative overflow-hidden">
+    <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-2xl p-3 flex items-center gap-3 relative overflow-hidden">
       {/* Activity ping — flashes briefly then fades */}
       <AnimatePresence>
         {ping && (
@@ -930,7 +930,7 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
             className="absolute right-3 top-3 text-[10px] font-mono text-[#48BB78] pointer-events-none"
             style={{ textShadow: '0 0 8px rgba(72,187,120,0.4)' }}
           >
-            +£{Math.round(ping.magnitude)} · <span className="text-[#A0AEC0]">{ping.action}</span>
+            +£{Math.round(ping.magnitude)} · <span className="text-[#586A5B]">{ping.action}</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -940,7 +940,7 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2">
-          <span className="text-sm text-[#F7FAFC] truncate">{trader.name}</span>
+          <span className="text-sm text-[#17271B] truncate">{trader.name}</span>
           <span
             className="text-[9px] uppercase tracking-widest flex-shrink-0"
             style={{ color: trader.tierColor }}
@@ -948,7 +948,7 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
             {trader.tierLabel}
           </span>
         </div>
-        <div className="text-[10px] text-[#8899AA] mt-0.5 truncate">
+        <div className="text-[10px] text-[#7B8B7C] mt-0.5 truncate">
           {trader.specializationEmoji} {trader.specializationLabel} · Skill {trader.skill.toFixed(1)}
         </div>
         {/* Faux per-trader sparkline — pure visual, gives the card heartbeat */}
@@ -964,11 +964,11 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
       <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
         <div className="font-mono text-sm text-[#48BB78]">+£{perSec.toFixed(2)}/s</div>
         {specMatch && (
-          <div className="text-[9px] text-[#C8A84B] uppercase tracking-widest">
+          <div className="text-[9px] text-[#A07D18] uppercase tracking-widest">
             spec +{Math.round(SPECIALIZATION_BONUS * 100)}%
           </div>
         )}
-        <div className="font-mono text-[10px] text-[#8899AA]">
+        <div className="font-mono text-[10px] text-[#7B8B7C]">
           {fmtCash(trader.salary, { decimals: 0 })}/yr
         </div>
         {/* Train button — small chip showing the cost */}
@@ -978,7 +978,7 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
             disabled={!canTrain}
             className={`text-[10px] mt-1 px-2 py-0.5 rounded border transition ${
               canTrain
-                ? 'border-[#C8A84B]/40 text-[#C8A84B] hover:bg-[#C8A84B]/10'
+                ? 'border-[#A07D18]/40 text-[#A07D18] hover:bg-[#A07D18]/10'
                 : 'border-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
             }`}
             title={`Train +0.5 skill · ${fmtCash(trainCost, { decimals: 0 })}`}
@@ -987,7 +987,7 @@ function TraderCard({ trader, state, pingOffset = 0, onFire, onTrain }) {
           </button>
         )}
         {(trader.skill || 0) >= 11 && (
-          <div className="text-[9px] text-[#C8A84B] uppercase tracking-widest mt-1">
+          <div className="text-[9px] text-[#A07D18] uppercase tracking-widest mt-1">
             ★ Maxed
           </div>
         )}
@@ -1065,7 +1065,7 @@ function NewsCard({ active, def, onReact }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.3 }}
-      className="bg-[#0D1220] border rounded-xl overflow-hidden relative"
+      className="bg-[#FCF8EE] border rounded-xl overflow-hidden relative"
       style={{ borderColor: `${colour}50` }}
     >
       {/* Top row: headline + tone */}
@@ -1079,11 +1079,11 @@ function NewsCard({ active, def, onReact }) {
             >
               {tone}
             </span>
-            <span className="text-[10px] text-[#8899AA] uppercase tracking-widest">
+            <span className="text-[10px] text-[#7B8B7C] uppercase tracking-widest">
               {def.commodity === '*' ? 'all desks' : def.commodity}
             </span>
           </div>
-          <div className="text-[12px] text-[#F7FAFC] leading-snug mt-0.5">
+          <div className="text-[12px] text-[#17271B] leading-snug mt-0.5">
             {def.headline}
           </div>
         </div>
@@ -1093,12 +1093,12 @@ function NewsCard({ active, def, onReact }) {
               <div className="font-mono text-sm" style={{ color: resolvedColour }}>
                 ×{resolvedMul.toFixed(2)}
               </div>
-              <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">
+              <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest">
                 {reactionLabel}
               </div>
             </>
           ) : (
-            <div className="text-[9px] text-[#8899AA] font-mono">
+            <div className="text-[9px] text-[#7B8B7C] font-mono">
               {Math.ceil(remainingMs / 1000)}s
             </div>
           )}
@@ -1121,10 +1121,10 @@ function NewsCard({ active, def, onReact }) {
       {reactionOpen && (
         <div className="px-3 pb-2.5 pt-1 border-t border-[#1a1f2e]">
           <div className="flex items-center justify-between mb-1.5">
-            <div className="text-[9px] tracking-widest text-[#C8A84B] uppercase">
+            <div className="text-[9px] tracking-widest text-[#A07D18] uppercase">
               How do you trade it?
             </div>
-            <div className="font-mono text-[10px] text-[#A0AEC0]">
+            <div className="font-mono text-[10px] text-[#586A5B]">
               {(reactionLeftMs / 1000).toFixed(1)}s
             </div>
           </div>
@@ -1156,7 +1156,7 @@ function ReactionButton({ label, emoji, colour, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="px-2 py-2 rounded-lg border bg-[#0A0E1A] active:scale-[0.97] transition flex flex-col items-center gap-0.5"
+      className="px-2 py-2 rounded-lg border bg-[#F5EEDC] active:scale-[0.97] transition flex flex-col items-center gap-0.5"
       style={{ borderColor: `${colour}40`, color: colour }}
     >
       <span className="text-base leading-none">{emoji}</span>
@@ -1203,14 +1203,14 @@ function SelectedTraderPanel({ trader, state, onTrain, onFire, onClose }) {
       transition={{ duration: 0.25 }}
       className="overflow-hidden mt-2"
     >
-      <div className="bg-[#0D1220] border border-[#C8A84B]/40 rounded-2xl p-4 flex items-start gap-4 relative">
+      <div className="bg-[#FCF8EE] border border-[#A07D18]/40 rounded-2xl p-4 flex items-start gap-4 relative">
         <div className="flex-shrink-0">
           <CharacterAvatar appearance={trader.appearance} style={trader.style} size={64} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 flex-wrap">
             <span
-              className="text-base text-[#F7FAFC]"
+              className="text-base text-[#17271B]"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               {trader.name}
@@ -1222,12 +1222,12 @@ function SelectedTraderPanel({ trader, state, onTrain, onFire, onClose }) {
               {trader.tierLabel}
             </span>
             {specMatch && (
-              <span className="text-[9px] uppercase tracking-widest text-[#C8A84B]">
+              <span className="text-[9px] uppercase tracking-widest text-[#A07D18]">
                 spec +{Math.round(SPECIALIZATION_BONUS * 100)}%
               </span>
             )}
           </div>
-          <div className="text-[11px] text-[#A0AEC0] mt-0.5">
+          <div className="text-[11px] text-[#586A5B] mt-0.5">
             {trader.specializationEmoji} {trader.specializationLabel} · Skill {trader.skill.toFixed(1)} · {office?.label || 'Desk'}
           </div>
           <div className="grid grid-cols-3 gap-2 mt-3 text-[10px]">
@@ -1239,7 +1239,7 @@ function SelectedTraderPanel({ trader, state, onTrain, onFire, onClose }) {
         <div className="flex-shrink-0 flex flex-col items-end gap-2">
           <button
             onClick={onClose}
-            className="text-[#A0AEC0] hover:text-[#F7FAFC] text-xs"
+            className="text-[#586A5B] hover:text-[#17271B] text-xs"
             title="Close panel"
           >
             ✕
@@ -1251,7 +1251,7 @@ function SelectedTraderPanel({ trader, state, onTrain, onFire, onClose }) {
                 disabled={!canTrain}
                 className={`text-[11px] px-3 py-1.5 rounded-md transition ${
                   canTrain
-                    ? 'bg-[#C8A84B] text-[#0A0E1A] font-semibold hover:bg-[#d4b860] active:scale-95'
+                    ? 'bg-[#A07D18] text-[#17271B] font-semibold hover:bg-[#d4b860] active:scale-95'
                     : 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
                 }`}
               >
@@ -1274,8 +1274,8 @@ function SelectedTraderPanel({ trader, state, onTrain, onFire, onClose }) {
 // Reused tile used in the trader panel
 function Mini({ label, value, colour }) {
   return (
-    <div className="bg-[#0A0E1A] border border-[#1a1f2e] rounded-md px-2 py-1.5">
-      <div className="text-[9px] text-[#8899AA] uppercase tracking-widest leading-none">{label}</div>
+    <div className="bg-[#F5EEDC] border border-[#1a1f2e] rounded-md px-2 py-1.5">
+      <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest leading-none">{label}</div>
       <div className="font-mono mt-1" style={{ color: colour || '#F7FAFC' }}>{value}</div>
     </div>
   )
@@ -1303,9 +1303,9 @@ function TopStatusBar() {
   return (
     <div className="bg-[#04060B] border-b border-[#101522] px-3 py-1 flex items-center justify-between text-[9px] tracking-widest uppercase">
       <div className="flex items-center gap-3">
-        <span className="text-[#C8A84B]/70">COmodex Tycoon</span>
+        <span className="text-[#A07D18]/70">COmodex Tycoon</span>
         <span className="text-[#4a5568]">·</span>
-        <span className="text-[#A0AEC0] font-mono">{dateStr} UTC</span>
+        <span className="text-[#586A5B] font-mono">{dateStr} UTC</span>
       </div>
       <div className="flex items-center gap-3">
         {sessions.map(s => (
@@ -1353,10 +1353,10 @@ function StreakBadge({ streak, best }) {
         }}
       >
         <span className="text-base">🔥</span>
-        <span className="font-semibold text-[#C8A84B] tracking-widest uppercase">Streak</span>
-        <span className="font-mono text-[#F7FAFC]">×{streak}</span>
+        <span className="font-semibold text-[#A07D18] tracking-widest uppercase">Streak</span>
+        <span className="font-mono text-[#17271B]">×{streak}</span>
         {best > streak && (
-          <span className="text-[#A0AEC0] font-mono text-[9px]">best ×{best}</span>
+          <span className="text-[#586A5B] font-mono text-[9px]">best ×{best}</span>
         )}
       </div>
     </motion.div>
@@ -1379,7 +1379,7 @@ function OfficeClock({ timezone = 'GMT' }) {
   const hh = String(local.getUTCHours()).padStart(2, '0')
   const mm = String(local.getUTCMinutes()).padStart(2, '0')
   return (
-    <div className="flex items-center gap-1.5 text-[9px] text-[#A0AEC0] font-mono px-1.5 py-0.5 rounded border border-[#1a1f2e]">
+    <div className="flex items-center gap-1.5 text-[9px] text-[#586A5B] font-mono px-1.5 py-0.5 rounded border border-[#1a1f2e]">
       <span
         className="w-1.5 h-1.5 rounded-full bg-[#48BB78]"
         style={{ animation: 'comodex-pulse-dot 1.6s ease-in-out infinite' }}
@@ -1401,7 +1401,7 @@ function EmptySlot({ onHire }) {
   return (
     <button
       onClick={onHire}
-      className="w-full bg-[#0A0E1A] border border-dashed border-[#2D3748] hover:border-[#C8A84B]/60 hover:bg-[#C8A84B]/5 rounded-2xl p-4 flex items-center justify-center gap-2 text-[12px] text-[#8899AA] hover:text-[#C8A84B] transition-colors"
+      className="w-full bg-[#F5EEDC] border border-dashed border-[#D9CDAC] hover:border-[#A07D18]/60 hover:bg-[#A07D18]/5 rounded-2xl p-4 flex items-center justify-center gap-2 text-[12px] text-[#7B8B7C] hover:text-[#A07D18] transition-colors"
     >
       <span className="text-base leading-none">+</span>
       <span>Hire a trader</span>
@@ -1439,7 +1439,7 @@ function MilestoneCelebration({ milestone, onDone }) {
           initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
           animate={{ x: p.x, y: p.y, opacity: 0, scale: 1 }}
           transition={{ duration: 1.6, delay: p.delay, ease: 'easeOut' }}
-          className="absolute w-1.5 h-1.5 rounded-full bg-[#C8A84B]"
+          className="absolute w-1.5 h-1.5 rounded-full bg-[#A07D18]"
           style={{ boxShadow: '0 0 12px rgba(200,168,75,0.8)' }}
         />
       ))}
@@ -1451,11 +1451,11 @@ function MilestoneCelebration({ milestone, onDone }) {
         transition={{ type: 'spring', stiffness: 240, damping: 18 }}
         className="text-center"
       >
-        <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/80 uppercase mb-2">
+        <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/80 uppercase mb-2">
           Milestone
         </div>
         <div
-          className="text-5xl sm:text-6xl text-[#C8A84B] font-mono mb-2"
+          className="text-5xl sm:text-6xl text-[#A07D18] font-mono mb-2"
           style={{
             fontFamily: "'Playfair Display', Georgia, serif",
             textShadow: '0 0 32px rgba(200,168,75,0.5)',
@@ -1464,7 +1464,7 @@ function MilestoneCelebration({ milestone, onDone }) {
           {fmtCash(milestone.value, { decimals: 0 })}
         </div>
         <div
-          className="text-base text-[#F7FAFC] italic"
+          className="text-base text-[#17271B] italic"
           style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
         >
           {milestone.label}

@@ -30,7 +30,7 @@ const PATHS = [
     body:
       'The MD offers a seat back, with a junior\'s book. $25k stake. Same desk, same colleagues, the room knows what happened. Walk back in. Re-earn it.',
     cta: 'Start the rebuild →',
-    accent: '#48BB78',
+    accent: '#1F7A43',
   },
   {
     id: 'industry',
@@ -39,7 +39,7 @@ const PATHS = [
     body:
       'A smaller firm in another corner of the industry has reached out. $10k stake. Lower book size, fewer eyes. A quieter way back. The bankruptcy follows you in the books — but not on the door.',
     cta: 'Take the smaller seat →',
-    accent: '#A0AEC0',
+    accent: '#586A5B',
   },
   {
     id: 'takeover',
@@ -48,7 +48,7 @@ const PATHS = [
     body:
       'A family-office contact will stake you $50k for a 30-day proof. Hit your old high-water mark inside the window or they pull. High-stakes, single chance.',
     cta: 'Make the call →',
-    accent: '#FC8181',
+    accent: '#BE3A2B',
   },
 ]
 
@@ -76,7 +76,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
       className="fixed inset-0 z-[100] overflow-y-auto"
       style={{
         background:
-          'radial-gradient(ellipse at top, rgba(252,129,129,0.20) 0%, #0A0E1A 50%, #050810 100%)',
+          'radial-gradient(ellipse at top, rgba(252,129,129,0.20) 0%, #F5EEDC 50%, #F5EEDC 100%)',
       }}
     >
       <div className="max-w-2xl mx-auto px-6 py-12">
@@ -90,7 +90,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
             style={{
               fontSize: 56,
               lineHeight: 1,
-              color: '#FC8181',
+              color: '#BE3A2B',
               textShadow: '0 0 60px rgba(252,129,129,0.45)',
               marginBottom: 24,
             }}
@@ -99,7 +99,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
           </div>
           <div
             style={{
-              color: '#FC8181',
+              color: '#BE3A2B',
               fontSize: 11,
               fontWeight: 700,
               letterSpacing: '0.36em',
@@ -111,7 +111,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
           </div>
           <h1
             style={{
-              color: '#F7FAFC',
+              color: '#17271B',
               fontFamily: "'Playfair Display', Georgia, serif",
               fontSize: 'clamp(32px, 5vw, 48px)',
               lineHeight: 1.1,
@@ -124,7 +124,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
           </h1>
           <div
             style={{
-              color: '#CBD5E0',
+              color: '#2E3C30',
               fontFamily: "'Playfair Display', Georgia, serif",
               fontStyle: 'italic',
               fontSize: 17,
@@ -179,7 +179,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
                 </div>
                 <div
                   style={{
-                    color: '#F7FAFC',
+                    color: '#17271B',
                     fontFamily: "'Playfair Display', Georgia, serif",
                     fontSize: 22,
                     fontWeight: 500,
@@ -188,7 +188,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
                 >
                   {p.title}
                 </div>
-                <p style={{ color: '#CBD5E0', fontSize: 14, lineHeight: 1.55 }}>{p.body}</p>
+                <p style={{ color: '#2E3C30', fontSize: 14, lineHeight: 1.55 }}>{p.body}</p>
                 <div
                   style={{
                     color: p.accent,
@@ -212,7 +212,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
             }}
             disabled={!!chose}
             className="text-[12px] underline"
-            style={{ color: '#8899AA', opacity: chose ? 0.3 : 0.8 }}
+            style={{ color: '#7B8B7C', opacity: chose ? 0.3 : 0.8 }}
           >
             Or — close the book and start a new career
           </button>

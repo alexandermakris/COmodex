@@ -5,9 +5,9 @@ import React, { useState } from 'react'
 import { HISTORICAL_SCENARIOS } from '../data/historicalScenarios.js'
 
 const DIFFICULTY_STYLE = {
-  Medium: { badge: 'border-green-600 text-profit', dot: '#48BB78' },
+  Medium: { badge: 'border-green-600 text-profit', dot: '#1F7A43' },
   Hard: { badge: 'border-yellow-500 text-yellow-400', dot: '#ECC94B' },
-  Extreme: { badge: 'border-red-500 text-loss', dot: '#FC8181' }
+  Extreme: { badge: 'border-red-500 text-loss', dot: '#BE3A2B' }
 }
 
 export default function HistoricalScenarioScreen() {
@@ -20,7 +20,7 @@ export default function HistoricalScenarioScreen() {
           Trade through real events. Learn from what actually happened.
         </p>
         <div className="mt-3 card px-4 py-3 border-l-2 text-micro text-text-secondary leading-relaxed"
-          style={{ borderLeftColor: '#C8A84B' }}>
+          style={{ borderLeftColor: '#A07D18' }}>
           Each scenario uses real dates, real headlines, and real price moves. Your decisions are compared
           to what actually happened.
         </div>
@@ -97,7 +97,7 @@ function ScenarioCard({ scenario }) {
         </button>
         {showOutcome && (
           <div className="mt-2 text-micro text-text-secondary leading-relaxed italic border-l-2 pl-3"
-            style={{ borderLeftColor: '#C8A84B' }}>
+            style={{ borderLeftColor: '#A07D18' }}>
             {scenario.outcome}
           </div>
         )}

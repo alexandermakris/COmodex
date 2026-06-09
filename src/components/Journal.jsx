@@ -88,7 +88,7 @@ function JournalInsights({ state }) {
     <div className="space-y-2">
       {insights.map((ins, i) => (
         <div key={i} className="flex gap-2 items-start text-data text-text-secondary">
-          <span className="text-[#C8A84B] flex-none mt-0.5">·</span>
+          <span className="text-[#A07D18] flex-none mt-0.5">·</span>
           <span>{ins}</span>
         </div>
       ))}

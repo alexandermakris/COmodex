@@ -461,7 +461,7 @@ export default function CityMap() {
       {/* Map + sidebar */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-0 min-h-0 overflow-hidden">
         {/* Map viewport */}
-        <div className="relative overflow-hidden bg-[#0A0E1A]">
+        <div className="relative overflow-hidden bg-[#F5EEDC]">
           <svg ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             className="w-full h-full select-none touch-none"

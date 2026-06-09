@@ -12,13 +12,13 @@ import { saveProfile } from '../state/playerProfile.js'
 
 export default function PlayerProfileSetup({ onComplete, onBack }) {
   return (
-    <div className="min-h-screen bg-[#0A0E1A]">
+    <div className="min-h-screen bg-[#F5EEDC]">
       {/* Subtle "first launch" banner above the builder */}
       <div className="px-4 pt-6 pb-1 text-center">
-        <div className="text-[10px] tracking-[0.4em] text-[#C8A84B]/70 uppercase">
+        <div className="text-[10px] tracking-[0.4em] text-[#A07D18]/70 uppercase">
           Welcome to COmodex
         </div>
-        <div className="text-[11px] text-[#8899AA] mt-1">
+        <div className="text-[11px] text-[#7B8B7C] mt-1">
           Build your trader. The same character carries across every mode.
         </div>
       </div>

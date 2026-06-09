@@ -1130,7 +1130,7 @@ function DailyLoopInner() {
             <div className="text-micro uppercase tracking-widest text-[#F6E05E] font-semibold mb-1">⚠ Confidential</div>
             <p className="text-micro text-text-secondary mb-2">A contact offered you non-public information on <span className="text-text-primary font-semibold">{state.insiderOfferPending.commodity}</span>. This carries compliance risk.</p>
             <div className="flex gap-2">
-              <button className="btn text-micro border-[#FC8181] text-[#FC8181]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
+              <button className="btn text-micro border-[#BE3A2B] text-[#BE3A2B]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
               <button className="btn-primary text-micro" onClick={() => dispatch({ type: 'DECLINE_INSIDER' })}>Decline (+decision)</button>
             </div>
           </div>
@@ -1217,7 +1217,7 @@ function DailyLoopInner() {
             <div className="text-micro uppercase tracking-widest text-[#F6E05E] font-semibold mb-1">⚠ Confidential</div>
             <p className="text-micro text-text-secondary mb-2">A contact offered you non-public information on <span className="text-text-primary font-semibold">{state.insiderOfferPending.commodity}</span>. This carries compliance risk.</p>
             <div className="flex gap-2">
-              <button className="btn text-micro border-[#FC8181] text-[#FC8181]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
+              <button className="btn text-micro border-[#BE3A2B] text-[#BE3A2B]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
               <button className="btn-primary text-micro" onClick={() => dispatch({ type: 'DECLINE_INSIDER' })}>Decline (+decision)</button>
             </div>
           </div>
@@ -1257,7 +1257,7 @@ function DailyLoopInner() {
         className="fixed left-4 bottom-4 z-30 px-3 py-2 rounded-full text-[10px]"
         style={{
           background: 'rgba(13,18,32,0.85)',
-          color: '#E8C56B',
+          color: '#B8922F',
           border: '1px solid rgba(200,168,75,0.45)',
           fontFamily: 'JetBrains Mono, monospace',
           letterSpacing: '0.08em',
@@ -1284,9 +1284,9 @@ function DailyLoopInner() {
             right: phase === 'trading' ? '50%' : 24,
             transform: phase === 'trading' ? 'translateX(50%)' : 'translateX(0)',
             background: phase === 'trading'
-              ? 'linear-gradient(135deg, #C8A84B 0%, #E8C56B 100%)'
+              ? 'linear-gradient(135deg, #A07D18 0%, #B8922F 100%)'
               : 'linear-gradient(135deg, rgba(200,168,75,0.85) 0%, rgba(232,197,107,0.85) 100%)',
-            color: '#0A0E1A',
+            color: '#F5EEDC',
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: phase === 'trading' ? 13 : 11,
             letterSpacing: '0.08em',
@@ -1327,12 +1327,12 @@ function isMonday(state) {
 
 // ─── Fix 1: Phase instruction banner ─────────────────────────────────────────
 const PHASE_META = {
-  weekly:    { icon: '📅', label: 'Monday Morning',   colour: '#C8A84B', instruction: 'Read your weekly report to see how last week went, then start the day.' },
+  weekly:    { icon: '📅', label: 'Monday Morning',   colour: '#A07D18', instruction: 'Read your weekly report to see how last week went, then start the day.' },
   brief:     { icon: '📋', label: 'Morning Brief',    colour: '#4299E1', instruction: 'Read the market overview. When you\'re ready, tap "Open the day →".' },
   situation: { icon: '⚡', label: 'Desk Decision',    colour: '#F6AD55', instruction: 'Something needs your call. Read the scenario and pick a response to continue.' },
-  event:     { icon: '📰', label: 'Market Event',     colour: '#FC8181', instruction: 'A market event is unfolding. Review it and react — this affects your positions.' },
-  trading:   { icon: '📈', label: 'Trading Window',   colour: '#68D391', instruction: 'The market is open. Open or close positions below. Done? Tap "Close the trading window →".' },
-  eod:       { icon: '🔔', label: 'End of Day',       colour: '#C8A84B', instruction: 'Review today\'s result, then close the day to advance to tomorrow.' },
+  event:     { icon: '📰', label: 'Market Event',     colour: '#BE3A2B', instruction: 'A market event is unfolding. Review it and react — this affects your positions.' },
+  trading:   { icon: '📈', label: 'Trading Window',   colour: '#2E9D5A', instruction: 'The market is open. Open or close positions below. Done? Tap "Close the trading window →".' },
+  eod:       { icon: '🔔', label: 'End of Day',       colour: '#A07D18', instruction: 'Review today\'s result, then close the day to advance to tomorrow.' },
 }
 
 function PhaseInstructionBanner({ phase, hasPositions, state }) {
@@ -1491,9 +1491,9 @@ function MobileBriefPrices({ prices, history }) {
   const COMMODITIES_LIST = [
     { id: 'CRUDE',  symbol: 'WTI',  colour: '#E8A838' },
     { id: 'NATGAS', symbol: 'GAS',  colour: '#63B3ED' },
-    { id: 'GOLD',   symbol: 'GOLD', colour: '#C8A84B' },
-    { id: 'COPPER', symbol: 'CU',   colour: '#FC8181' },
-    { id: 'WHEAT',  symbol: 'WHT',  colour: '#68D391' },
+    { id: 'GOLD',   symbol: 'GOLD', colour: '#A07D18' },
+    { id: 'COPPER', symbol: 'CU',   colour: '#BE3A2B' },
+    { id: 'WHEAT',  symbol: 'WHT',  colour: '#2E9D5A' },
   ]
   return (
     <div className="lg:hidden flex gap-3 overflow-x-auto scrollbar-hide py-1 px-1">
@@ -1692,14 +1692,14 @@ function categoriseCard(card) {
   const hasMacro    = t.includes('fed') || t.includes('opec') || t.includes('press') || t.includes('headline')
   const hasRisk     = t.includes('hedge') || t.includes('position') || t.includes('book')
   const hasSocial   = t.includes('coffee') || t.includes('gossip') || t.includes('friend') || t.includes('drink')
-  if (hasCompliance) return { label: 'Compliance Risk',  colour: '#FC8181' }
-  if (hasMentor)     return { label: 'Mentor Moment',    colour: '#C8A84B' }
+  if (hasCompliance) return { label: 'Compliance Risk',  colour: '#BE3A2B' }
+  if (hasMentor)     return { label: 'Mentor Moment',    colour: '#A07D18' }
   if (hasClient)     return { label: 'Client Desk',      colour: '#63B3ED' }
   if (hasMacro)      return { label: 'Macro Signal',     colour: '#B794F4' }
   if (hasRisk)       return { label: 'Risk Call',        colour: '#F6AD55' }
   if (hasSocial)     return { label: 'Floor Life',       colour: '#9AE6B4' }
-  if (id.startsWith('u_')) return { label: 'Desk Moment', colour: '#A0AEC0' }
-  return { label: 'Situation', colour: '#A0AEC0' }
+  if (id.startsWith('u_')) return { label: 'Desk Moment', colour: '#586A5B' }
+  return { label: 'Situation', colour: '#586A5B' }
 }
 
 function effectTone(e) {
@@ -1855,7 +1855,7 @@ function ActiveClientRequest() {
     (state.closedTrades || []).some(p => p.commodityId === req.commodity && p.direction === req.direction && p.exitDay >= req.issuedDay && p.pnl > 0)
   const expired = daysLeft <= 0
   return (
-    <div className="card p-3 border-l-4" style={{ borderLeftColor: c?.colour || '#C8A84B' }}>
+    <div className="card p-3 border-l-4" style={{ borderLeftColor: c?.colour || '#A07D18' }}>
       <div className="text-micro mono uppercase tracking-wider text-text-secondary">Client Mandate</div>
       <div className="text-data font-semibold mt-0.5">{req.clientName}</div>
       <div className="text-micro text-text-secondary mt-1">

@@ -23,7 +23,7 @@ export default function PortfolioMandatePanel() {
   const atRisk = drawdown >= mandate.maxDrawdownPct * 0.7
 
   // Border colour signals urgency
-  const borderColor = atRisk ? '#FC8181' : onTrack ? '#48BB78' : '#C8A84B'
+  const borderColor = atRisk ? '#BE3A2B' : onTrack ? '#1F7A43' : '#A07D18'
 
   // Return progress bar: clamp 0–100% toward target
   const returnProgress = Math.min(
@@ -39,7 +39,7 @@ export default function PortfolioMandatePanel() {
 
   // Drawdown bar colour shifts amber → red as it fills
   const drawdownBarColor =
-    drawdownProgress >= 70 ? '#FC8181' : '#F6AD55'
+    drawdownProgress >= 70 ? '#BE3A2B' : '#F6AD55'
 
   return (
     <div
@@ -85,7 +85,7 @@ export default function PortfolioMandatePanel() {
             className="h-full rounded-full transition-all"
             style={{
               width: `${returnProgress}%`,
-              backgroundColor: returnProgress >= 100 ? '#48BB78' : '#C8A84B',
+              backgroundColor: returnProgress >= 100 ? '#1F7A43' : '#A07D18',
             }}
           />
         </div>

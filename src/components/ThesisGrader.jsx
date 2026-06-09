@@ -47,10 +47,10 @@ export default function ThesisGrader({ prevPrices }) {
           <div key={i} className="flex items-center justify-between text-data">
             <span className="text-text-secondary">{g.commodityId} <span className="text-micro uppercase">{g.direction}</span></span>
             <div className="flex items-center gap-3">
-              <span className="mono text-micro" style={{ color: g.pct >= 0 ? '#48BB78' : '#FC8181' }}>
+              <span className="mono text-micro" style={{ color: g.pct >= 0 ? '#1F7A43' : '#BE3A2B' }}>
                 {g.pct >= 0 ? '+' : ''}{g.pct.toFixed(2)}%
               </span>
-              <span style={{ color: g.correct ? '#C8A84B' : '#FC8181' }}>{g.stars}</span>
+              <span style={{ color: g.correct ? '#A07D18' : '#BE3A2B' }}>{g.stars}</span>
             </div>
           </div>
         ))}

@@ -39,7 +39,7 @@ export default function WeeklyPeerComparison() {
           <div className="text-data font-semibold">You</div>
           <div className="text-micro text-text-secondary">Ranked #{playerRank} of {total}</div>
         </div>
-        <div className="text-h font-bold" style={{ color: playerWeekPnl >= 0 ? '#48BB78' : '#FC8181' }}>
+        <div className="text-h font-bold" style={{ color: playerWeekPnl >= 0 ? '#1F7A43' : '#BE3A2B' }}>
           {playerWeekPnl >= 0 ? '+' : ''}{fmtUSD(playerWeekPnl)}
         </div>
       </div>
@@ -58,14 +58,14 @@ export default function WeeklyPeerComparison() {
             <div key={i} className="space-y-1">
               <div className="flex justify-between text-micro text-text-secondary">
                 <span>{row.label} {row.name ? `(${row.name})` : ''}</span>
-                <span style={{ color: positive ? '#48BB78' : '#FC8181' }}>{positive ? '+' : ''}{fmtUSD(row.pnl)}</span>
+                <span style={{ color: positive ? '#1F7A43' : '#BE3A2B' }}>{positive ? '+' : ''}{fmtUSD(row.pnl)}</span>
               </div>
               <div className="h-1.5 bg-bg-secondary rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{
                     width: `${pct}%`,
-                    backgroundColor: row.highlight ? '#C8A84B' : (positive ? '#48BB78' : '#FC8181')
+                    backgroundColor: row.highlight ? '#A07D18' : (positive ? '#1F7A43' : '#BE3A2B')
                   }}
                 />
               </div>

@@ -5,14 +5,14 @@ import { useStore } from '../state/store.jsx'
 const REGIME_INFO = {
   bull: {
     label: 'Bull Market',
-    colour: '#48BB78',
+    colour: '#1F7A43',
     description: 'Prices are trending upward across most commodities. Risk appetite is high.',
     positioning: 'Longs perform better than shorts. Consider holding winners longer than usual. Reduce hedge positions.',
     watch: 'Watch for overextension — sharp corrections happen even in bull markets. Keep stop-losses in place.'
   },
   bear: {
     label: 'Bear Market',
-    colour: '#FC8181',
+    colour: '#BE3A2B',
     description: 'Prices are in a sustained downtrend. Demand concerns or supply gluts dominate.',
     positioning: 'Short bias makes sense, but bear market rallies are sharp and painful. Size down.',
     watch: 'Safe-haven assets (gold) often outperform. Energy may still rally on supply shocks even in a broad bear.'

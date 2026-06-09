@@ -38,13 +38,13 @@ export default function CrossTrainingPanel() {
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl overflow-hidden"
-      style={{ background: '#0D1220', border: '1px solid #2D3748' }}
+      style={{ background: '#FCF8EE', border: '1px solid #D9CDAC' }}
     >
-      <div className="px-3 py-2.5 flex items-baseline justify-between" style={{ borderBottom: '1px solid #1C2333' }}>
-        <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="px-3 py-2.5 flex items-baseline justify-between" style={{ borderBottom: '1px solid #FCF8EE' }}>
+        <span style={{ color: '#B8922F', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
           📚 Cross-training
         </span>
-        <span className="text-[9px]" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace' }}>
+        <span className="text-[9px]" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace' }}>
           {crossTrained.length}/{maxCross} extra
         </span>
       </div>
@@ -57,8 +57,8 @@ export default function CrossTrainingPanel() {
               return (
                 <div key={ct.commodityId} className="px-2 py-1.5 rounded-md" style={{ background: 'rgba(0,0,0,0.25)' }}>
                   <div className="flex items-baseline justify-between">
-                    <span style={{ color: c?.colour || '#F7FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>{c?.symbol || ct.commodityId}</span>
-                    <span className="text-[10px]" style={{ color: daysLeft > 0 ? '#F6AD55' : '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>
+                    <span style={{ color: c?.colour || '#17271B', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>{c?.symbol || ct.commodityId}</span>
+                    <span className="text-[10px]" style={{ color: daysLeft > 0 ? '#F6AD55' : '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>
                       {daysLeft > 0 ? `learning · ${daysLeft}d` : 'fully trained'}
                     </span>
                   </div>
@@ -72,7 +72,7 @@ export default function CrossTrainingPanel() {
             <button
               onClick={() => setOpen(v => !v)}
               className="w-full px-3 py-2 rounded-lg text-[11px]"
-              style={{ background: 'rgba(255,255,255,0.04)', color: '#E8C56B', border: '1px solid rgba(200,168,75,0.30)', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.06em', textTransform: 'uppercase' }}
+              style={{ background: 'rgba(255,255,255,0.04)', color: '#B8922F', border: '1px solid rgba(200,168,75,0.30)', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.06em', textTransform: 'uppercase' }}
             >
               + Add cross-trained commodity
             </button>
@@ -90,13 +90,13 @@ export default function CrossTrainingPanel() {
                         key={c.id}
                         onClick={() => startTraining(c.id)}
                         className="px-2 py-1 rounded text-[10px]"
-                        style={{ background: 'rgba(0,0,0,0.25)', color: c.colour, border: '1px solid #2D3748', fontFamily: 'JetBrains Mono, monospace' }}
+                        style={{ background: 'rgba(0,0,0,0.25)', color: c.colour, border: '1px solid #D9CDAC', fontFamily: 'JetBrains Mono, monospace' }}
                       >
                         {c.symbol}
                       </button>
                     ))}
                   </div>
-                  <div className="mt-2 text-[10px] italic" style={{ color: '#5A6878' }}>
+                  <div className="mt-2 text-[10px] italic" style={{ color: '#A2AE9F' }}>
                     90-day learning curve. Trades during the window pay 2× fees. After that the commodity is fully open to you.
                   </div>
                 </motion.div>
@@ -105,7 +105,7 @@ export default function CrossTrainingPanel() {
           </>
         )}
         {crossTrained.length === 0 && !open && (
-          <div className="mt-2 text-[10px] italic" style={{ color: '#5A6878' }}>
+          <div className="mt-2 text-[10px] italic" style={{ color: '#A2AE9F' }}>
             Add a commodity outside your firm's pool. 90-day learning curve.
           </div>
         )}

@@ -308,7 +308,7 @@ function ErrorCard({ message, onRetry }) {
         border: '1px solid rgba(252,129,129,0.4)',
       }}
     >
-      <div style={{ color: '#FC8181', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+      <div style={{ color: '#BE3A2B', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
         Could not load
       </div>
       <div style={{ color: ink.body, fontSize: 14, lineHeight: 1.5 }}>

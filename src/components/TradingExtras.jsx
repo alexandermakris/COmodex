@@ -75,17 +75,17 @@ export default function TradingExtras() {
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl overflow-hidden"
-      style={{ background: '#0D1220', border: '1px solid #2D3748' }}
+      style={{ background: '#FCF8EE', border: '1px solid #D9CDAC' }}
     >
       <button
         onClick={() => setOpen(v => !v)}
         className="w-full px-3 py-2.5 flex items-baseline justify-between"
-        style={{ borderBottom: open ? '1px solid #1C2333' : 'none' }}
+        style={{ borderBottom: open ? '1px solid #FCF8EE' : 'none' }}
       >
-        <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+        <span style={{ color: '#B8922F', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
           📊 Advanced trades
         </span>
-        <span className="text-[9px]" style={{ color: '#8899AA' }}>{open ? '▾' : '▸'}</span>
+        <span className="text-[9px]" style={{ color: '#7B8B7C' }}>{open ? '▾' : '▸'}</span>
       </button>
       <AnimatePresence>
         {open && (
@@ -97,7 +97,7 @@ export default function TradingExtras() {
           >
             {availableSpreads.length > 0 && (
               <div className="mb-3">
-                <div className="text-[9px] mb-1.5" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
+                <div className="text-[9px] mb-1.5" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
                   Spread pairs
                 </div>
                 {availableSpreads.map(s => (
@@ -105,10 +105,10 @@ export default function TradingExtras() {
                     key={s.id}
                     onClick={() => placeSpread(s)}
                     className="w-full text-left px-2.5 py-1.5 mb-1 rounded text-[11px]"
-                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}
+                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #D9CDAC' }}
                   >
-                    <div style={{ color: '#F7FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>{s.label}</div>
-                    <div className="text-[10px] italic mt-0.5" style={{ color: '#A0AEC0', fontFamily: 'Playfair Display, serif' }}>{s.rationale}</div>
+                    <div style={{ color: '#17271B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>{s.label}</div>
+                    <div className="text-[10px] italic mt-0.5" style={{ color: '#586A5B', fontFamily: 'Playfair Display, serif' }}>{s.rationale}</div>
                   </button>
                 ))}
               </div>
@@ -116,7 +116,7 @@ export default function TradingExtras() {
 
             {availableCalendars.length > 0 && (
               <div className="mb-3">
-                <div className="text-[9px] mb-1.5" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
+                <div className="text-[9px] mb-1.5" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
                   Calendar spreads
                 </div>
                 {availableCalendars.map(c => (
@@ -124,10 +124,10 @@ export default function TradingExtras() {
                     key={c.id}
                     onClick={() => placeCalendar(c)}
                     className="w-full text-left px-2.5 py-1.5 mb-1 rounded text-[11px]"
-                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}
+                    style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #D9CDAC' }}
                   >
-                    <div style={{ color: '#F7FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>{c.label}</div>
-                    <div className="text-[10px] italic mt-0.5" style={{ color: '#A0AEC0', fontFamily: 'Playfair Display, serif' }}>{c.rationale}</div>
+                    <div style={{ color: '#17271B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>{c.label}</div>
+                    <div className="text-[10px] italic mt-0.5" style={{ color: '#586A5B', fontFamily: 'Playfair Display, serif' }}>{c.rationale}</div>
                   </button>
                 ))}
               </div>
@@ -135,21 +135,21 @@ export default function TradingExtras() {
 
             {cityBasis && (
               <div>
-                <div className="text-[9px] mb-1.5" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
+                <div className="text-[9px] mb-1.5" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.18em', textTransform: 'uppercase' }}>
                   City basis trade
                 </div>
                 <button
                   onClick={() => placeBasis(cityBasis)}
                   className="w-full text-left px-2.5 py-1.5 rounded text-[11px]"
-                  style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}
+                  style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #D9CDAC' }}
                 >
-                  <div style={{ color: '#F7FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>{cityBasis.label}</div>
-                  <div className="text-[10px] italic mt-0.5" style={{ color: '#A0AEC0', fontFamily: 'Playfair Display, serif' }}>{cityBasis.rationale}</div>
+                  <div style={{ color: '#17271B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}>{cityBasis.label}</div>
+                  <div className="text-[10px] italic mt-0.5" style={{ color: '#586A5B', fontFamily: 'Playfair Display, serif' }}>{cityBasis.rationale}</div>
                 </button>
               </div>
             )}
 
-            <div className="mt-2 text-[10px] italic" style={{ color: '#5A6878' }}>
+            <div className="mt-2 text-[10px] italic" style={{ color: '#A2AE9F' }}>
               Spread/basis/calendar entries are scaffolded — v1 uses existing OPEN_SPREAD / OPEN_POSITION reducers with extra metadata. Full per-type P&L and execution models land in the next pass.
             </div>
           </motion.div>

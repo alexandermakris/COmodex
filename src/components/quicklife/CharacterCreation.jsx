@@ -171,8 +171,8 @@ function traderTypeToPersonality(type) {
 
 const GRADE_TIERS = [
   { min: 95, label: 'S',  colour: '#F2C75A' },
-  { min: 90, label: 'A+', colour: '#C8A84B' },
-  { min: 85, label: 'A',  colour: '#C8A84B' },
+  { min: 90, label: 'A+', colour: '#A07D18' },
+  { min: 85, label: 'A',  colour: '#A07D18' },
   { min: 80, label: 'A-', colour: '#B8983F' },
   { min: 75, label: 'B+', colour: '#7CC07A' },
   { min: 70, label: 'B',  colour: '#7CC07A' },
@@ -189,7 +189,7 @@ function gradeFor(avg) {
 }
 
 function statBarColour(value) {
-  if (value >= 92) return '#C8A84B'
+  if (value >= 92) return '#A07D18'
   if (value >= 78) return '#5DA85B'
   if (value >= 62) return '#C7B45A'
   if (value >= 50) return '#C08C50'
@@ -321,12 +321,12 @@ export default function CharacterCreation({ onBegin, onBack }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC] flex flex-col">
+    <div className="min-h-screen bg-[#F5EEDC] text-[#17271B] flex flex-col">
       {/* Header */}
-      <div className="px-5 sm:px-8 pt-6 pb-3 border-b border-[#2D3748]/60">
+      <div className="px-5 sm:px-8 pt-6 pb-3 border-b border-[#D9CDAC]/60">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
-            <div className="text-[10px] tracking-[0.4em] text-[#C8A84B]">QUICK LIFE  ·  TRADER BUILD</div>
+            <div className="text-[10px] tracking-[0.4em] text-[#A07D18]">QUICK LIFE  ·  TRADER BUILD</div>
             <h1
               className="text-2xl sm:text-3xl mt-1"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
@@ -335,8 +335,8 @@ export default function CharacterCreation({ onBegin, onBack }) {
             </h1>
           </div>
           <div className="hidden sm:block text-right">
-            <div className="text-[10px] tracking-[0.3em] text-[#8899AA]">STAGE {stage + 1} OF {STAGES.length}</div>
-            <div className="text-sm text-[#A0AEC0] mt-0.5 uppercase tracking-[0.2em]">{STAGES[stage].label}</div>
+            <div className="text-[10px] tracking-[0.3em] text-[#7B8B7C]">STAGE {stage + 1} OF {STAGES.length}</div>
+            <div className="text-sm text-[#586A5B] mt-0.5 uppercase tracking-[0.2em]">{STAGES[stage].label}</div>
           </div>
         </div>
       </div>
@@ -387,7 +387,7 @@ export default function CharacterCreation({ onBegin, onBack }) {
       </div>
 
       {/* Bottom nav */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0A0E1A] via-[#0A0E1A] to-transparent pt-8 pb-4 px-4 sm:px-8">
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#F5EEDC] via-[#F5EEDC] to-transparent pt-8 pb-4 px-4 sm:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-center gap-2 mb-3">
             {STAGES.map((s, i) => (
@@ -396,7 +396,7 @@ export default function CharacterCreation({ onBegin, onBack }) {
                 onClick={() => i < stage && setStage(i)}
                 disabled={i > stage}
                 className={`h-1.5 rounded-full transition-all ${
-                  i === stage ? 'w-8 bg-[#C8A84B]' : i < stage ? 'w-3 bg-[#C8A84B]/50' : 'w-3 bg-[#2D3748]'
+                  i === stage ? 'w-8 bg-[#A07D18]' : i < stage ? 'w-3 bg-[#A07D18]/50' : 'w-3 bg-[#EBE0C6]'
                 }`}
                 aria-label={`Stage ${i + 1}`}
               />
@@ -405,7 +405,7 @@ export default function CharacterCreation({ onBegin, onBack }) {
           <div className="flex gap-3">
             <button
               onClick={back}
-              className="px-5 py-3 rounded-lg border border-[#2D3748] text-[#A0AEC0] hover:text-white hover:border-[#4a5568] transition"
+              className="px-5 py-3 rounded-lg border border-[#D9CDAC] text-[#586A5B] hover:text-[#17271B] hover:border-[#A07D18] transition"
             >
               {stage === 0 ? 'Exit' : 'Back'}
             </button>
@@ -414,8 +414,8 @@ export default function CharacterCreation({ onBegin, onBack }) {
               disabled={!canAdvance}
               className={`flex-1 py-3 rounded-lg font-semibold transition tracking-wide ${
                 canAdvance
-                  ? 'bg-[#C8A84B] text-[#0A0E1A] hover:bg-[#d4b860] shadow-lg shadow-[#C8A84B]/20'
-                  : 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
+                  ? 'bg-[#A07D18] text-[#17271B] hover:bg-[#d4b860] shadow-lg shadow-[#A07D18]/20'
+                  : 'bg-[#EBE0C6] text-[#4a5568] cursor-not-allowed'
               }`}
             >
               {stage === STAGES.length - 1
@@ -453,23 +453,23 @@ function AppearanceStage({ appearance, setAppearance, style }) {
   return (
     <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
       {/* Preview */}
-      <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+      <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
         <SmallCaps>Live Preview</SmallCaps>
-        <div className="mt-3 mx-auto w-full aspect-square max-w-[360px] rounded-lg overflow-hidden ring-1 ring-[#2D3748]">
+        <div className="mt-3 mx-auto w-full aspect-square max-w-[360px] rounded-lg overflow-hidden ring-1 ring-[#D9CDAC]">
           <CharacterAvatar appearance={appearance} style={style} size={400} className="w-full h-full" />
         </div>
-        <div className="mt-3 text-center text-xs text-[#8899AA] tracking-wide">
+        <div className="mt-3 text-center text-xs text-[#7B8B7C] tracking-wide">
           Boardroom portrait · COmodex original
         </div>
       </div>
 
       {/* Right tabs */}
-      <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+      <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
         <div className="sm:hidden mb-3">
           <select
             value={tab}
             onChange={(e) => setTab(e.target.value)}
-            className="w-full bg-[#0A0E1A] border border-[#2D3748] rounded-lg px-3 py-2 text-sm"
+            className="w-full bg-[#F5EEDC] border border-[#D9CDAC] rounded-lg px-3 py-2 text-sm"
           >
             {tabs.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
           </select>
@@ -481,8 +481,8 @@ function AppearanceStage({ appearance, setAppearance, style }) {
               onClick={() => setTab(t.key)}
               className={`px-3 py-1.5 rounded-md text-xs tracking-[0.18em] uppercase transition ${
                 tab === t.key
-                  ? 'bg-[#1a1610] text-[#C8A84B] border border-[#C8A84B]/60'
-                  : 'bg-[#0A0E1A] text-[#A0AEC0] border border-[#2D3748] hover:border-[#4a5568]'
+                  ? 'bg-[#F3E9CE] text-[#A07D18] border border-[#A07D18]/60'
+                  : 'bg-[#F5EEDC] text-[#586A5B] border border-[#D9CDAC] hover:border-[#4a5568]'
               }`}
             >
               {t.label}
@@ -629,7 +629,7 @@ function BodyStage({
   return (
     <div className="grid md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-6">
       {/* Live full-body preview */}
-      <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+      <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
         <SmallCaps>Full-Body Preview</SmallCaps>
         <div className="mt-3 mx-auto flex flex-col items-center">
           {/* Stack: head portrait sits on top of body silhouette */}
@@ -646,7 +646,7 @@ function BodyStage({
               />
             </div>
           </div>
-          <div className="mt-3 text-center text-xs text-[#8899AA] tracking-wide">
+          <div className="mt-3 text-center text-xs text-[#7B8B7C] tracking-wide">
             {heightCm} cm · {weightKg} kg
           </div>
         </div>
@@ -654,20 +654,20 @@ function BodyStage({
 
       {/* Right column: identity + sliders */}
       <div className="space-y-4">
-        <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+        <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
           <SmallCaps>Name</SmallCaps>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={32}
             placeholder="Alex Morgan"
-            className="mt-2 w-full bg-transparent border-b border-[#2D3748] focus:border-[#C8A84B] outline-none text-3xl py-2"
+            className="mt-2 w-full bg-transparent border-b border-[#D9CDAC] focus:border-[#A07D18] outline-none text-3xl py-2"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           />
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
-          <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+          <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
             <SmallCaps>Pronouns</SmallCaps>
             <div className="mt-3 flex flex-wrap gap-2">
               {PRONOUNS.map(p => (
@@ -675,7 +675,7 @@ function BodyStage({
               ))}
             </div>
           </div>
-          <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+          <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
             <SmallCaps>Starting Age</SmallCaps>
             <div className="mt-3 flex flex-wrap gap-2">
               {AGES.map(a => (
@@ -685,7 +685,7 @@ function BodyStage({
           </div>
         </div>
 
-        <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+        <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
           <BodySlider
             label="Height"
             unit="cm"
@@ -716,9 +716,9 @@ function BodySlider({ label, unit, min, max, value, onChange }) {
         <div className="text-sm font-semibold tracking-wide">{label}</div>
         <div
           className="text-xl tabular-nums"
-          style={{ fontFamily: "'JetBrains Mono', monospace", color: '#C8A84B' }}
+          style={{ fontFamily: "'JetBrains Mono', monospace", color: '#A07D18' }}
         >
-          {value} <span className="text-[10px] text-[#8899AA] tracking-[0.2em]">{unit.toUpperCase()}</span>
+          {value} <span className="text-[10px] text-[#7B8B7C] tracking-[0.2em]">{unit.toUpperCase()}</span>
         </div>
       </div>
       <input
@@ -727,10 +727,10 @@ function BodySlider({ label, unit, min, max, value, onChange }) {
         max={max}
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
-        className="w-full accent-[#C8A84B]"
+        className="w-full accent-[#A07D18]"
         aria-label={label}
       />
-      <div className="flex justify-between text-[10px] text-[#8899AA] mt-1 tracking-wider">
+      <div className="flex justify-between text-[10px] text-[#7B8B7C] mt-1 tracking-wider">
         <span>{min} {unit}</span>
         <span>{max} {unit}</span>
       </div>
@@ -745,15 +745,15 @@ function StyleStage({ appearance, style, setStyle }) {
   const set = (k, v) => setStyle(prev => ({ ...prev, [k]: v }))
   return (
     <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
-      <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+      <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
         <SmallCaps>Live Preview</SmallCaps>
-        <div className="mt-3 mx-auto w-full aspect-square max-w-[360px] rounded-lg overflow-hidden ring-1 ring-[#2D3748]">
+        <div className="mt-3 mx-auto w-full aspect-square max-w-[360px] rounded-lg overflow-hidden ring-1 ring-[#D9CDAC]">
           <CharacterAvatar appearance={appearance} style={style} size={400} className="w-full h-full" />
         </div>
-        <div className="mt-3 text-center text-xs text-[#8899AA] tracking-wide">Wardrobe & accessories</div>
+        <div className="mt-3 text-center text-xs text-[#7B8B7C] tracking-wide">Wardrobe & accessories</div>
       </div>
 
-      <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5 space-y-6">
+      <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5 space-y-6">
         <SwatchGrid
           label="Suit Colour"
           options={SUIT_COLOURS.map(c => ({ key: c.key, label: c.key, colour: c.value }))}
@@ -800,7 +800,7 @@ function AttributesStage({
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6">
       <div className="space-y-3">
-        <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-4">
+        <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-4">
           <SmallCaps>Quick Presets</SmallCaps>
           <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2">
             {PRESET_BUTTONS.map(p => (
@@ -809,8 +809,8 @@ function AttributesStage({
                 onClick={() => applyPreset(p.key)}
                 className={`px-2 py-2 rounded-md text-[11px] tracking-[0.12em] uppercase border transition ${
                   activePreset === p.key
-                    ? 'border-[#C8A84B] bg-[#1a1610] text-[#C8A84B]'
-                    : 'border-[#2D3748] bg-[#0A0E1A] text-[#A0AEC0] hover:border-[#4a5568]'
+                    ? 'border-[#A07D18] bg-[#F3E9CE] text-[#A07D18]'
+                    : 'border-[#D9CDAC] bg-[#F5EEDC] text-[#586A5B] hover:border-[#4a5568]'
                 }`}
               >
                 {p.label}
@@ -819,7 +819,7 @@ function AttributesStage({
           </div>
         </div>
 
-        <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-4 sm:p-5 space-y-4">
+        <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-4 sm:p-5 space-y-4">
           {ATTR_KEYS.map(k => (
             <AttrSlider
               key={k}
@@ -835,7 +835,7 @@ function AttributesStage({
       </div>
 
       <div className="space-y-3">
-        <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5 text-center">
+        <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5 text-center">
           <SmallCaps>Overall Rating</SmallCaps>
           <motion.div
             key={grade.label}
@@ -851,7 +851,7 @@ function AttributesStage({
               {grade.label}
             </div>
             <div
-              className="mt-2 text-sm tracking-[0.25em] text-[#A0AEC0]"
+              className="mt-2 text-sm tracking-[0.25em] text-[#586A5B]"
               style={{ fontFamily: "'JetBrains Mono', monospace" }}
             >
               {overall} OVR
@@ -859,20 +859,20 @@ function AttributesStage({
           </motion.div>
         </div>
 
-        <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
+        <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl p-5">
           <SmallCaps>Trader Type</SmallCaps>
           <div
             className="mt-2 text-2xl"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#F7FAFC' }}
+            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#17271B' }}
           >
             {traderType}
           </div>
-          <div className="mt-1 text-xs text-[#8899AA]">Detected from your stat profile.</div>
+          <div className="mt-1 text-xs text-[#7B8B7C]">Detected from your stat profile.</div>
         </div>
 
         <div
-          className={`bg-[#0D1220] border rounded-xl p-5 transition-colors ${
-            remaining === 0 ? 'border-[#C8A84B]/60' : remaining < 0 ? 'border-[#A04848]' : 'border-[#2D3748]'
+          className={`bg-[#FCF8EE] border rounded-xl p-5 transition-colors ${
+            remaining === 0 ? 'border-[#A07D18]/60' : remaining < 0 ? 'border-[#A04848]' : 'border-[#D9CDAC]'
           }`}
         >
           <SmallCaps>Points Pool</SmallCaps>
@@ -880,12 +880,12 @@ function AttributesStage({
             className="mt-2 text-3xl"
             style={{
               fontFamily: "'JetBrains Mono', monospace",
-              color: remaining === 0 ? '#C8A84B' : remaining < 0 ? '#E07070' : '#F7FAFC',
+              color: remaining === 0 ? '#A07D18' : remaining < 0 ? '#E07070' : '#17271B',
             }}
           >
             {remaining}
           </div>
-          <div className="mt-1 text-xs text-[#8899AA]">
+          <div className="mt-1 text-xs text-[#7B8B7C]">
             {remaining === 0 ? 'Allocated.' : remaining > 0 ? 'Points remaining.' : 'Over budget.'}
           </div>
         </div>
@@ -901,7 +901,7 @@ function AttrSlider({ attrKey, meta, value, onChange, onBump, remaining }) {
       <div className="flex items-baseline justify-between mb-1.5">
         <div>
           <div className="text-sm font-semibold tracking-wide">{meta.label}</div>
-          <div className="text-[11px] text-[#8899AA]">{meta.sub}</div>
+          <div className="text-[11px] text-[#7B8B7C]">{meta.sub}</div>
         </div>
         <div
           className="text-xl tabular-nums"
@@ -913,17 +913,17 @@ function AttrSlider({ attrKey, meta, value, onChange, onBump, remaining }) {
       <div className="flex items-center gap-2">
         <button
           onClick={() => onBump(-1)}
-          className="w-8 h-8 rounded-md border border-[#2D3748] bg-[#0A0E1A] text-[#A0AEC0] hover:border-[#C8A84B] hover:text-[#C8A84B] transition flex items-center justify-center"
+          className="w-8 h-8 rounded-md border border-[#D9CDAC] bg-[#F5EEDC] text-[#586A5B] hover:border-[#A07D18] hover:text-[#A07D18] transition flex items-center justify-center"
           aria-label={`Decrease ${meta.label}`}
         >
           −
         </button>
-        <div className="relative flex-1 h-3 rounded-full bg-[#0A0E1A] border border-[#2D3748] overflow-hidden">
+        <div className="relative flex-1 h-3 rounded-full bg-[#F5EEDC] border border-[#D9CDAC] overflow-hidden">
           <div
             className="absolute inset-y-0 left-0 transition-[width] duration-150"
             style={{
               width: `${((value - ATTR_MIN) / (ATTR_MAX - ATTR_MIN)) * 100}%`,
-              background: `linear-gradient(90deg, #A04848, #C08C50, #C7B45A, #5DA85B, #C8A84B)`,
+              background: `linear-gradient(90deg, #A04848, #C08C50, #C7B45A, #5DA85B, #A07D18)`,
               backgroundSize: `${100 / ((value - ATTR_MIN) / (ATTR_MAX - ATTR_MIN) || 0.0001)}% 100%`,
             }}
           />
@@ -940,7 +940,7 @@ function AttrSlider({ attrKey, meta, value, onChange, onBump, remaining }) {
         <button
           onClick={() => onBump(+1)}
           disabled={remaining <= 0 && value < ATTR_MAX}
-          className="w-8 h-8 rounded-md border border-[#2D3748] bg-[#0A0E1A] text-[#A0AEC0] hover:border-[#C8A84B] hover:text-[#C8A84B] transition flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-8 h-8 rounded-md border border-[#D9CDAC] bg-[#F5EEDC] text-[#586A5B] hover:border-[#A07D18] hover:text-[#A07D18] transition flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
           aria-label={`Increase ${meta.label}`}
         >
           +
@@ -955,7 +955,7 @@ function AttrSlider({ attrKey, meta, value, onChange, onBump, remaining }) {
 // ============================================================
 function SmallCaps({ children }) {
   return (
-    <div className="text-[10px] tracking-[0.3em] uppercase text-[#8899AA]">{children}</div>
+    <div className="text-[10px] tracking-[0.3em] uppercase text-[#7B8B7C]">{children}</div>
   )
 }
 
@@ -965,8 +965,8 @@ function Pill({ active, onClick, children }) {
       onClick={onClick}
       className={`px-4 py-2 rounded-full border text-sm transition ${
         active
-          ? 'border-[#C8A84B] bg-[#1a1610] text-[#C8A84B]'
-          : 'border-[#2D3748] bg-[#0A0E1A] text-[#A0AEC0] hover:border-[#4a5568]'
+          ? 'border-[#A07D18] bg-[#F3E9CE] text-[#A07D18]'
+          : 'border-[#D9CDAC] bg-[#F5EEDC] text-[#586A5B] hover:border-[#4a5568]'
       }`}
     >
       {children}
@@ -987,7 +987,7 @@ function SwatchGrid({ label, options, value, onChange, renderSwatch }) {
             className="flex-shrink-0 flex flex-col items-center gap-1.5 group"
           >
             {renderSwatch(o, value === o.key)}
-            <span className={`text-[10px] tracking-wide ${value === o.key ? 'text-[#C8A84B]' : 'text-[#8899AA] group-hover:text-[#A0AEC0]'}`}>
+            <span className={`text-[10px] tracking-wide ${value === o.key ? 'text-[#A07D18]' : 'text-[#7B8B7C] group-hover:text-[#586A5B]'}`}>
               {o.label}
             </span>
           </button>
@@ -1001,11 +1001,11 @@ function ColourSwatch({ colour, selected }) {
   return (
     <span
       className={`w-12 h-12 rounded-full border-2 transition flex items-center justify-center ${
-        selected ? 'border-[#C8A84B] scale-110' : 'border-[#2D3748]'
+        selected ? 'border-[#A07D18] scale-110' : 'border-[#D9CDAC]'
       }`}
-      style={{ background: colour || '#0A0E1A' }}
+      style={{ background: colour || '#F5EEDC' }}
     >
-      {!colour && <span className="text-[10px] text-[#8899AA]">—</span>}
+      {!colour && <span className="text-[10px] text-[#7B8B7C]">—</span>}
     </span>
   )
 }
@@ -1015,8 +1015,8 @@ function PillSwatch({ label, selected }) {
     <span
       className={`px-3 h-12 min-w-[64px] rounded-md border-2 flex items-center justify-center text-xs ${
         selected
-          ? 'border-[#C8A84B] bg-[#1a1610] text-[#C8A84B]'
-          : 'border-[#2D3748] bg-[#0A0E1A] text-[#A0AEC0]'
+          ? 'border-[#A07D18] bg-[#F3E9CE] text-[#A07D18]'
+          : 'border-[#D9CDAC] bg-[#F5EEDC] text-[#586A5B]'
       }`}
     >
       {label}
@@ -1025,11 +1025,11 @@ function PillSwatch({ label, selected }) {
 }
 
 function FaceShapeSwatch({ shape, selected }) {
-  const stroke = selected ? '#C8A84B' : '#5A6A74'
+  const stroke = selected ? '#A07D18' : '#5A6A74'
   return (
     <span
       className={`w-12 h-12 rounded-md border-2 flex items-center justify-center ${
-        selected ? 'border-[#C8A84B] bg-[#1a1610]' : 'border-[#2D3748] bg-[#0A0E1A]'
+        selected ? 'border-[#A07D18] bg-[#F3E9CE]' : 'border-[#D9CDAC] bg-[#F5EEDC]'
       }`}
     >
       <svg viewBox="0 0 40 40" width="34" height="34">
@@ -1044,11 +1044,11 @@ function FaceShapeSwatch({ shape, selected }) {
 }
 
 function MiniHairPreview({ kind, selected }) {
-  const stroke = selected ? '#C8A84B' : '#7a7a82'
+  const stroke = selected ? '#A07D18' : '#7a7a82'
   return (
     <span
       className={`w-12 h-12 rounded-md border-2 flex items-center justify-center ${
-        selected ? 'border-[#C8A84B] bg-[#1a1610]' : 'border-[#2D3748] bg-[#0A0E1A]'
+        selected ? 'border-[#A07D18] bg-[#F3E9CE]' : 'border-[#D9CDAC] bg-[#F5EEDC]'
       }`}
     >
       <svg viewBox="0 0 40 40" width="34" height="34">

@@ -20,11 +20,11 @@ export default function DailyMission() {
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       className="card p-3 border-l-4 flex items-start justify-between gap-3 mb-3"
-      style={{ borderColor: mission.completed ? '#48BB78' : '#C8A84B' }}
+      style={{ borderColor: mission.completed ? '#1F7A43' : '#A07D18' }}
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="text-micro uppercase tracking-wider" style={{ color: mission.completed ? '#48BB78' : '#C8A84B' }}>
+          <div className="text-micro uppercase tracking-wider" style={{ color: mission.completed ? '#1F7A43' : '#A07D18' }}>
             {mission.completed ? '✓ Mission complete' : "Today's Mission"}
           </div>
           <div className="text-micro text-text-secondary">+{mission.reward} Knowledge</div>

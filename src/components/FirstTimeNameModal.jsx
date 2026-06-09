@@ -87,7 +87,7 @@ export default function FirstTimeNameModal() {
             transition={{ type: 'spring', stiffness: 240, damping: 22 }}
             className="w-full max-w-md rounded-3xl p-8"
             style={{
-              background: 'linear-gradient(165deg, #14110A 0%, #0D1220 100%)',
+              background: 'linear-gradient(165deg, #F3E9CE 0%, #FCF8EE 100%)',
               border: '1px solid rgba(200,168,75,0.30)',
               boxShadow: '0 24px 60px -16px rgba(0,0,0,0.75), 0 0 0 1px rgba(200,168,75,0.10) inset',
             }}
@@ -110,7 +110,7 @@ export default function FirstTimeNameModal() {
             <h2
               className="mb-3"
               style={{
-                color: '#C8A84B',
+                color: '#A07D18',
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontSize: 28,
                 lineHeight: 1.15,
@@ -121,7 +121,7 @@ export default function FirstTimeNameModal() {
               We need a name for the paperwork.
             </h2>
             <p
-              style={{ color: '#CBD5E0', fontSize: 15, lineHeight: 1.55, marginBottom: 24 }}
+              style={{ color: '#2E3C30', fontSize: 15, lineHeight: 1.55, marginBottom: 24 }}
             >
               Welcome to the desk. The MD wants to know what to call you.
             </p>
@@ -137,19 +137,19 @@ export default function FirstTimeNameModal() {
               disabled={confirming}
               className="w-full px-5 py-4 rounded-xl text-center"
               style={{
-                background: '#0A0E1A',
-                border: '1px solid #2D3748',
-                color: '#F7FAFC',
+                background: '#F5EEDC',
+                border: '1px solid #D9CDAC',
+                color: '#17271B',
                 fontSize: 22,
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontWeight: 500,
                 outline: 'none',
               }}
               onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(200,168,75,0.60)')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#2D3748')}
+              onBlur={(e) => (e.currentTarget.style.borderColor = '#D9CDAC')}
             />
 
-            <div className="text-[11px] mt-2 text-center" style={{ color: '#8899AA' }}>
+            <div className="text-[11px] mt-2 text-center" style={{ color: '#7B8B7C' }}>
               You can change this later from the profile screen.
             </div>
 
@@ -164,9 +164,9 @@ export default function FirstTimeNameModal() {
                 padding: '16px 24px',
                 background:
                   name.trim().length >= 2 && !confirming
-                    ? 'linear-gradient(to bottom, #E8C56B, #C8A84B)'
-                    : '#1C2333',
-                color: name.trim().length >= 2 && !confirming ? '#0A0E1A' : '#5A6878',
+                    ? 'linear-gradient(to bottom, #B8922F, #A07D18)'
+                    : '#FCF8EE',
+                color: name.trim().length >= 2 && !confirming ? '#F5EEDC' : '#A2AE9F',
                 fontSize: 16,
                 letterSpacing: '0.01em',
                 boxShadow:

@@ -28,11 +28,11 @@ function StepDots({ step }) {
               className="w-2.5 h-2.5 rounded-full transition-all"
               style={{
                 backgroundColor: done
-                  ? '#C8A84B'
+                  ? '#A07D18'
                   : active
                   ? 'transparent'
-                  : '#2D3748',
-                boxShadow: active ? '0 0 0 2px #C8A84B' : 'none',
+                  : '#D9CDAC',
+                boxShadow: active ? '0 0 0 2px #A07D18' : 'none',
                 opacity: done || active ? 1 : 0.5,
               }}
             />
@@ -62,8 +62,8 @@ function StepCommodity({ sel, setSel }) {
               onClick={() => setSel(s => ({ ...s, commodity: c.id }))}
               className="flex flex-col items-center gap-1.5 p-3 rounded-xl border transition-all"
               style={{
-                borderColor: selected ? c.colour : '#2D3748',
-                backgroundColor: selected ? c.colour + '18' : '#111827',
+                borderColor: selected ? c.colour : '#D9CDAC',
+                backgroundColor: selected ? c.colour + '18' : '#EBE0C6',
                 boxShadow: selected ? `0 0 12px ${c.colour}44` : 'none',
               }}
             >
@@ -99,16 +99,16 @@ function StepSize({ sel, setSel }) {
         <div className="flex gap-3">
           {['long', 'short'].map(dir => {
             const active = sel.direction === dir
-            const colour = dir === 'long' ? '#48BB78' : '#FC8181'
+            const colour = dir === 'long' ? '#1F7A43' : '#BE3A2B'
             return (
               <button
                 key={dir}
                 onClick={() => setSel(s => ({ ...s, direction: dir }))}
                 className="flex-1 py-2.5 rounded-lg border font-semibold text-data uppercase tracking-wider transition-all"
                 style={{
-                  borderColor: active ? colour : '#2D3748',
-                  color: active ? colour : '#A0AEC0',
-                  backgroundColor: active ? colour + '15' : '#111827',
+                  borderColor: active ? colour : '#D9CDAC',
+                  color: active ? colour : '#586A5B',
+                  backgroundColor: active ? colour + '15' : '#EBE0C6',
                 }}
               >
                 {dir}
@@ -130,9 +130,9 @@ function StepSize({ sel, setSel }) {
                 onClick={() => setSel(s => ({ ...s, sizePct: pct }))}
                 className="flex-1 py-2 rounded-lg border text-data font-semibold mono transition-all"
                 style={{
-                  borderColor: active ? '#C8A84B' : '#2D3748',
-                  color: active ? '#C8A84B' : '#A0AEC0',
-                  backgroundColor: active ? '#C8A84B18' : '#111827',
+                  borderColor: active ? '#A07D18' : '#D9CDAC',
+                  color: active ? '#A07D18' : '#586A5B',
+                  backgroundColor: active ? '#A07D1818' : '#EBE0C6',
                 }}
               >
                 {pct}%
@@ -154,9 +154,9 @@ function StepSize({ sel, setSel }) {
                 onClick={() => setSel(s => ({ ...s, leverage: lev }))}
                 className="flex-1 py-2 rounded-lg border text-data font-semibold mono transition-all"
                 style={{
-                  borderColor: active ? '#C8A84B' : '#2D3748',
-                  color: active ? '#C8A84B' : '#A0AEC0',
-                  backgroundColor: active ? '#C8A84B18' : '#111827',
+                  borderColor: active ? '#A07D18' : '#D9CDAC',
+                  color: active ? '#A07D18' : '#586A5B',
+                  backgroundColor: active ? '#A07D1818' : '#EBE0C6',
                 }}
               >
                 {lev}x
@@ -246,7 +246,7 @@ function StepConfirm({ sel, state }) {
   const c = COMMODITIES[sel.commodity]
   const equity = state.cash
   const notional = (equity * (sel.sizePct / 100)) * sel.leverage
-  const dirColour = sel.direction === 'long' ? '#48BB78' : '#FC8181'
+  const dirColour = sel.direction === 'long' ? '#1F7A43' : '#BE3A2B'
 
   // Kelly warning: size > 20% and risk score < 50
   const showKellyWarning = sel.sizePct > 20 && (state.stats?.risk ?? 100) < 50
@@ -259,8 +259,8 @@ function StepConfirm({ sel, state }) {
     { label: 'Est. Notional', value: fmtUSD(notional, { decimals: 0 }) },
   ]
 
-  if (sel.stopLoss)   rows.push({ label: 'Stop-Loss',   value: `-${parseFloat(sel.stopLoss).toFixed(1)}%`,   colour: '#FC8181' })
-  if (sel.takeProfit) rows.push({ label: 'Take-Profit', value: `+${parseFloat(sel.takeProfit).toFixed(1)}%`, colour: '#48BB78' })
+  if (sel.stopLoss)   rows.push({ label: 'Stop-Loss',   value: `-${parseFloat(sel.stopLoss).toFixed(1)}%`,   colour: '#BE3A2B' })
+  if (sel.takeProfit) rows.push({ label: 'Take-Profit', value: `+${parseFloat(sel.takeProfit).toFixed(1)}%`, colour: '#1F7A43' })
 
   return (
     <div className="space-y-4">
@@ -280,7 +280,7 @@ function StepConfirm({ sel, state }) {
             <span className="text-data text-text-secondary">{row.label}</span>
             <span
               className="mono text-data font-semibold"
-              style={{ color: row.colour ?? '#F7FAFC' }}
+              style={{ color: row.colour ?? '#17271B' }}
             >
               {row.value}
             </span>

@@ -99,7 +99,7 @@ export default function WorldMap() {
                 <g key={p.id} className="cursor-pointer" onClick={() => setSelected({ kind: 'port', data: p })}>
                   <circle cx={x} cy={y} r={4 + p.size * 4} fill={colour} fillOpacity="0.85"
                     style={{ filter: `drop-shadow(0 0 6px ${colour})` }} />
-                  <text x={x + 8} y={y - 6} fill="#A0AEC0" fontSize="9" fontFamily="JetBrains Mono">{p.name}</text>
+                  <text x={x + 8} y={y - 6} fill="#586A5B" fontSize="9" fontFamily="JetBrains Mono">{p.name}</text>
                 </g>
               )
             })}
@@ -108,7 +108,7 @@ export default function WorldMap() {
               const [x, y] = project(pos.lat, pos.lon)
               const colour = COMMODITIES[v.cargo?.commodity]?.colour || '#A0AEC0'
               const status = vesselStatus(v, state.dayIndex)
-              const stroke = status === 'diverted' ? '#FC8181' : status === 'delayed' ? '#F59E0B' : '#0A0E1A'
+              const stroke = status === 'diverted' ? '#BE3A2B' : status === 'delayed' ? '#F59E0B' : '#17271B'
               return (
                 <g key={v.id} className="cursor-pointer" onClick={() => setSelected({ kind: 'vessel', data: v })}>
                   <rect x={x - 3} y={y - 2} width="6" height="3" fill={colour} stroke={stroke} strokeWidth="0.5" />
@@ -361,7 +361,7 @@ function WorldOutline() {
   }, [])
   if (!countries) return null
   return (
-    <g fill="#1C2333" stroke="#2D3748" strokeWidth="0.4">
+    <g fill="#FCF8EE" stroke="#D9CDAC" strokeWidth="0.4">
       {countries.features.map((f, i) => (
         <path key={f.id || i} d={d3Path(f)} />
       ))}

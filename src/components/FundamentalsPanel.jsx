@@ -55,7 +55,7 @@ function BalanceChip({ balance }) {
       className="chip text-micro font-bold px-2 py-0.5 rounded-full"
       style={{
         backgroundColor: 'rgba(160,174,192,0.15)',
-        color: '#A0AEC0',
+        color: '#586A5B',
         border: '1px solid rgba(160,174,192,0.30)',
       }}
     >
@@ -120,7 +120,7 @@ export default function FundamentalsPanel() {
                     }
                   : {
                       backgroundColor: 'transparent',
-                      color: '#A0AEC0',
+                      color: '#586A5B',
                       border: '1px solid rgba(160,174,192,0.20)',
                     }
               }
@@ -154,7 +154,7 @@ export default function FundamentalsPanel() {
           colour={
             inventoryLevel > 65 ? '#F6AD55'   // high inventory = bearish amber
             : inventoryLevel < 35 ? '#4ade80' // low inventory = bullish green
-            : '#A0AEC0'
+            : '#586A5B'
           }
         />
         <FundBar
@@ -163,7 +163,7 @@ export default function FundamentalsPanel() {
           colour={
             productionIndex > 75 ? '#f87171'  // high production = bearish red
             : productionIndex < 40 ? '#4ade80'
-            : '#A0AEC0'
+            : '#586A5B'
           }
         />
         <FundBar
@@ -172,7 +172,7 @@ export default function FundamentalsPanel() {
           colour={
             demandScore > 70 ? '#4ade80'      // high demand = bullish green
             : demandScore < 40 ? '#f87171'
-            : '#A0AEC0'
+            : '#586A5B'
           }
         />
       </div>
@@ -184,7 +184,7 @@ export default function FundamentalsPanel() {
           <p className="text-micro mono font-semibold mt-0.5" style={{
             color: supplyDemandBalance > 10 ? '#4ade80'
               : supplyDemandBalance < -10 ? '#f87171'
-              : '#A0AEC0'
+              : '#586A5B'
           }}>
             {supplyDemandBalance >= 0 ? '+' : ''}{supplyDemandBalance.toFixed(1)}
           </p>

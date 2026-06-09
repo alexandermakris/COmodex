@@ -19,7 +19,7 @@ const REGIMES = [
   {
     id: 'risk_on',
     label: 'Risk-On',
-    colour: '#48BB78',
+    colour: '#1F7A43',
     test: v => v.risk > 105 && v.usd < 103 && v.pmi > 51,
     hint: 'COPPER & CRUDE benefit from growth optimism. Momentum favoured.',
     icon: '📈'
@@ -27,7 +27,7 @@ const REGIMES = [
   {
     id: 'risk_off',
     label: 'Risk-Off',
-    colour: '#FC8181',
+    colour: '#BE3A2B',
     test: v => v.risk < 95 || v.geo > 6,
     hint: 'GOLD and safe havens outperform. Reduce cyclical exposure.',
     icon: '🛡'
@@ -57,7 +57,7 @@ function classifyRegime(variables) {
   for (const r of REGIMES) {
     if (r.test(v)) return r
   }
-  return { id: 'neutral', label: 'Neutral', colour: '#A0AEC0', hint: 'No dominant theme. Focus on individual commodity catalysts.', icon: '〰️' }
+  return { id: 'neutral', label: 'Neutral', colour: '#586A5B', hint: 'No dominant theme. Focus on individual commodity catalysts.', icon: '〰️' }
 }
 
 // Compute a simple strength score for key variable groups (0-100)
@@ -66,10 +66,10 @@ function regimeStrength(variables) {
   const v = variables
   return [
     { label: 'USD',         value: Math.round(Math.min(100, Math.max(0, (v.usd - 95) / 15 * 100))),         colour: '#63B3ED', reverse: true },
-    { label: 'Risk',        value: Math.round(Math.min(100, Math.max(0, (v.risk - 85) / 30 * 100))),        colour: '#48BB78' },
-    { label: 'Geopolitical',value: Math.round(Math.min(100, Math.max(0, (v.geo  -  0) /  10 * 100))),        colour: '#FC8181' },
+    { label: 'Risk',        value: Math.round(Math.min(100, Math.max(0, (v.risk - 85) / 30 * 100))),        colour: '#1F7A43' },
+    { label: 'Geopolitical',value: Math.round(Math.min(100, Math.max(0, (v.geo  -  0) /  10 * 100))),        colour: '#BE3A2B' },
     { label: 'Inflation',   value: Math.round(Math.min(100, Math.max(0, (v.inflation - 0) / 6 * 100))),     colour: '#F59E0B' },
-    { label: 'OPEC',        value: Math.round(Math.min(100, Math.max(0, (v.opec - 70) / 30 * 100))),        colour: '#C8A84B' }
+    { label: 'OPEC',        value: Math.round(Math.min(100, Math.max(0, (v.opec - 70) / 30 * 100))),        colour: '#A07D18' }
   ]
 }
 

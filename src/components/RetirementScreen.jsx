@@ -45,12 +45,12 @@ function calcLegacyScore(state) {
 }
 
 function legacyLabel(score) {
-  if (score >= 90) return { label: 'Legend', colour: '#C8A84B', desc: 'A career that will be talked about for decades.' }
-  if (score >= 75) return { label: 'Elite', colour: '#C8A84B', desc: 'A genuinely outstanding run. Few reach this level.' }
+  if (score >= 90) return { label: 'Legend', colour: '#A07D18', desc: 'A career that will be talked about for decades.' }
+  if (score >= 75) return { label: 'Elite', colour: '#A07D18', desc: 'A genuinely outstanding run. Few reach this level.' }
   if (score >= 60) return { label: 'Respected', colour: '#63B3ED', desc: 'A solid career. The desk will remember you well.' }
-  if (score >= 45) return { label: 'Competent', colour: '#A0AEC0', desc: 'You did the job. Not every career ends in glory.' }
+  if (score >= 45) return { label: 'Competent', colour: '#586A5B', desc: 'You did the job. Not every career ends in glory.' }
   if (score >= 30) return { label: 'Mixed', colour: '#F6AD55', desc: 'Highs and lows in equal measure.' }
-  return { label: 'Difficult', colour: '#FC8181', desc: 'The market was unkind, or the choices were.' }
+  return { label: 'Difficult', colour: '#BE3A2B', desc: 'The market was unkind, or the choices were.' }
 }
 
 function generateRetirementLetter(state) {
@@ -382,7 +382,7 @@ export default function RetirementScreen() {
                       className="block mx-auto px-8 py-2.5 rounded-full text-data font-semibold"
                       style={{
                         background: 'rgba(200,168,75,0.12)',
-                        color: '#E8C56B',
+                        color: '#B8922F',
                         border: '1px solid rgba(200,168,75,0.40)',
                       }}
                     >

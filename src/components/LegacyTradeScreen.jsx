@@ -61,7 +61,7 @@ function OfferPhase({ offer, dispatch }) {
           <span className="chip mono text-data">{commodity.name ?? offer.commodity}</span>
           <span
             className="chip mono text-data font-semibold"
-            style={{ color: offer.direction === 'long' ? '#48BB78' : '#FC8181' }}
+            style={{ color: offer.direction === 'long' ? '#1F7A43' : '#BE3A2B' }}
           >
             {offer.direction === 'long' ? '▲ LONG' : '▼ SHORT'}
           </span>
@@ -174,10 +174,10 @@ function ResultPhase({ result, dispatch }) {
               transition={{ delay: 0.4, duration: 0.9, ease: 'easeOut' }}
               style={{
                 background: result.legacyScore >= 70
-                  ? 'linear-gradient(90deg, #C8A84B, #F0D080)'
+                  ? 'linear-gradient(90deg, #A07D18, #F0D080)'
                   : result.legacyScore >= 40
-                  ? 'linear-gradient(90deg, #ED8936, #C8A84B)'
-                  : 'linear-gradient(90deg, #FC8181, #ED8936)',
+                  ? 'linear-gradient(90deg, #ED8936, #A07D18)'
+                  : 'linear-gradient(90deg, #BE3A2B, #ED8936)',
               }}
             />
           </div>

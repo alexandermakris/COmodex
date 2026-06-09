@@ -43,7 +43,7 @@ export default function ReturnScreen({ state, setState, onContinue }) {
   const blocking = !!incident || !!lpLetter
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] text-[#F7FAFC] flex items-start sm:items-center justify-center px-4 py-10 overflow-y-auto">
+    <div className="min-h-screen bg-[#F5EEDC] text-[#17271B] flex items-start sm:items-center justify-center px-4 py-10 overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -51,7 +51,7 @@ export default function ReturnScreen({ state, setState, onContinue }) {
         className="w-full max-w-lg"
       >
         <div className="text-center mb-6">
-          <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-2">
+          <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-2">
             {state.firmName}
           </div>
           <h2
@@ -61,7 +61,7 @@ export default function ReturnScreen({ state, setState, onContinue }) {
             While you were away
           </h2>
           {recap?.awayMs != null && (
-            <div className="text-[11px] text-[#8899AA] mt-2 font-mono">
+            <div className="text-[11px] text-[#7B8B7C] mt-2 font-mono">
               {formatAway(recap.awayMs)}
             </div>
           )}
@@ -79,9 +79,9 @@ export default function ReturnScreen({ state, setState, onContinue }) {
           )}
         </AnimatePresence>
 
-        <div className="mt-6 flex items-center justify-between bg-[#0D1220] border border-[#1a1f2e] rounded-xl px-4 py-3">
+        <div className="mt-6 flex items-center justify-between bg-[#FCF8EE] border border-[#1a1f2e] rounded-xl px-4 py-3">
           <div>
-            <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">Net while away</div>
+            <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest">Net while away</div>
             <div
               className={`font-mono text-lg ${(recap?.delta ?? 0) >= 0 ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}
             >
@@ -89,8 +89,8 @@ export default function ReturnScreen({ state, setState, onContinue }) {
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">Prestige</div>
-            <div className="font-mono text-lg text-[#C8A84B]">
+            <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest">Prestige</div>
+            <div className="font-mono text-lg text-[#A07D18]">
               {formatPrestige(state.prestige || 0)}
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function ReturnScreen({ state, setState, onContinue }) {
             className={`px-8 py-3 rounded-lg font-semibold transition-colors ${
               blocking
                 ? 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
-                : 'bg-[#C8A84B] text-[#0A0E1A] hover:bg-[#d4b860]'
+                : 'bg-[#A07D18] text-[#17271B] hover:bg-[#d4b860]'
             }`}
             title={blocking ? 'There is a letter waiting on your response' : ''}
           >
@@ -165,7 +165,7 @@ function RecapCard({ recap }) {
 
   return (
     <div
-      className="bg-gradient-to-b from-[#14110a] via-[#0D1220] to-[#0A0E1A] border border-[#C8A84B]/30 rounded-3xl p-5 sm:p-6"
+      className="bg-gradient-to-b from-[#F3E9CE] via-[#FCF8EE] to-[#F5EEDC] border border-[#A07D18]/30 rounded-3xl p-5 sm:p-6"
       style={{ boxShadow: '0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(200,168,75,0.15)' }}
     >
       <div className="space-y-3">
@@ -208,7 +208,7 @@ export function IncidentCard({ incident, onChoose }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ delay: 0.45, duration: 0.4 }}
-      className="mt-5 bg-[#0D1220] border border-[#FC8181]/40 rounded-2xl overflow-hidden"
+      className="mt-5 bg-[#FCF8EE] border border-[#FC8181]/40 rounded-2xl overflow-hidden"
       style={{ boxShadow: '0 20px 60px rgba(252,129,129,0.10)' }}
     >
       <div className="px-4 pt-3 pb-2 border-b border-[#FC8181]/15">
@@ -223,7 +223,7 @@ export function IncidentCard({ incident, onChoose }) {
         </div>
       </div>
       <div className="px-4 py-3">
-        <p className="text-[12px] text-[#A0AEC0] leading-relaxed">
+        <p className="text-[12px] text-[#586A5B] leading-relaxed">
           {incident.body}
         </p>
         <div className="mt-4 space-y-2">
@@ -231,9 +231,9 @@ export function IncidentCard({ incident, onChoose }) {
             <button
               key={c.key}
               onClick={() => onChoose(c.key)}
-              className="w-full text-left px-3 py-2 rounded-lg border border-[#2D3748] hover:border-[#C8A84B]/60 hover:bg-[#C8A84B]/5 transition-colors"
+              className="w-full text-left px-3 py-2 rounded-lg border border-[#D9CDAC] hover:border-[#A07D18]/60 hover:bg-[#A07D18]/5 transition-colors"
             >
-              <span className="text-[13px] text-[#F7FAFC]">{c.label}</span>
+              <span className="text-[13px] text-[#17271B]">{c.label}</span>
             </button>
           ))}
         </div>

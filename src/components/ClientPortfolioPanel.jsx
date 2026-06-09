@@ -8,8 +8,8 @@ import { fmtPct } from '../utils/format.js'
 
 const TYPE_STYLES = {
   conservative: { label: 'Conservative', colour: '#60A5FA' },
-  balanced:     { label: 'Balanced',     colour: '#C8A84B' },
-  aggressive:   { label: 'Aggressive',   colour: '#FC8181' },
+  balanced:     { label: 'Balanced',     colour: '#A07D18' },
+  aggressive:   { label: 'Aggressive',   colour: '#BE3A2B' },
 }
 
 function MiniBar({ fill, colour, label }) {
@@ -34,7 +34,7 @@ function DaysChip({ deadlineDay, startDay, currentDay }) {
   const pctElapsed = total > 0 ? elapsed / total : 1
 
   const colour =
-    pctElapsed >= 0.85 ? '#FC8181' :
+    pctElapsed >= 0.85 ? '#BE3A2B' :
     pctElapsed >= 0.6  ? '#F6AD55' :
     '#9CA3AF'
 
@@ -57,7 +57,7 @@ function PortfolioRow({ p, currentDay, dispatch }) {
     : 0
 
   const drawdownColour =
-    drawdownFill >= 0.7 ? '#FC8181' : '#F6AD55'
+    drawdownFill >= 0.7 ? '#BE3A2B' : '#F6AD55'
 
   return (
     <div className="bg-bg-secondary border border-border rounded-lg p-3 space-y-2">
@@ -89,7 +89,7 @@ function PortfolioRow({ p, currentDay, dispatch }) {
       <div className="flex gap-3">
         <MiniBar
           fill={returnFill}
-          colour="#48BB78"
+          colour="#1F7A43"
           label={`Return ${fmtPct(p.currentReturnPct)} / ${fmtPct(p.targetReturnPct)}`}
         />
         <MiniBar
@@ -160,10 +160,10 @@ export default function ClientPortfolioPanel() {
       {pending && (
         <div
           className="rounded-lg border p-3 space-y-2"
-          style={{ borderColor: '#C8A84B', backgroundColor: 'rgba(200,168,75,0.06)' }}
+          style={{ borderColor: '#A07D18', backgroundColor: 'rgba(200,168,75,0.06)' }}
         >
           <div className="flex items-center gap-2">
-            <span className="text-micro mono uppercase tracking-wider" style={{ color: '#C8A84B' }}>
+            <span className="text-micro mono uppercase tracking-wider" style={{ color: '#A07D18' }}>
               New Mandate Available
             </span>
           </div>

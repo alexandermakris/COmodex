@@ -149,7 +149,7 @@ export default function TransferMarket() {
             <div className="text-center py-6 space-y-3">
               {choice === 'accept' ? (
                 <>
-                  <div className="text-5xl text-[#68D391]">✓</div>
+                  <div className="text-5xl text-[#2E9D5A]">✓</div>
                   <div className="text-h font-semibold text-text-primary">Deal done.</div>
                   <div className="text-data text-text-secondary">
                     You're joining {offerFirm?.name ?? offer.firmId}. Pack your desk — you start arrangements.
@@ -193,17 +193,17 @@ export default function TransferMarket() {
                   </div>
 
                   {/* Offer */}
-                  <div className="bg-bg-secondary border border-[#C8A84B44] rounded-lg p-3 space-y-1">
-                    <div className="text-micro text-[#C8A84B] uppercase">Offer</div>
+                  <div className="bg-bg-secondary border border-[#A07D1844] rounded-lg p-3 space-y-1">
+                    <div className="text-micro text-[#A07D18] uppercase">Offer</div>
                     <div className="text-data font-semibold text-text-primary">
                       {offerFirm?.name ?? offer.firmId}
                     </div>
                     <div className="text-micro mono">
-                      <span className={salaryDiff >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}>
+                      <span className={salaryDiff >= 0 ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}>
                         {fmtUSD(newSalary, { decimals: 0 })}/yr
                       </span>
                       {' '}
-                      <span className={salaryDiff >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}>
+                      <span className={salaryDiff >= 0 ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}>
                         ({salaryDiff >= 0 ? '+' : ''}{salaryPct}%)
                       </span>
                     </div>

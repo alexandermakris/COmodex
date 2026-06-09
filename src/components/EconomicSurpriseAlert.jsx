@@ -26,7 +26,7 @@ export default function EconomicSurpriseAlert() {
           <div className="flex items-center justify-between mb-1">
             <div
               className="text-micro uppercase tracking-widest font-semibold"
-              style={{ color: surprise.beat ? '#48BB78' : '#FC8181' }}
+              style={{ color: surprise.beat ? '#1F7A43' : '#BE3A2B' }}
             >
               📊 {surprise.title}
             </div>

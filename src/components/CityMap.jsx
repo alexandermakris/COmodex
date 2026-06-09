@@ -34,6 +34,11 @@ const CITY_TILE = {
   SINGAPORE: { lat:  1.287, lon: 103.853, zoom: 14 },
   DUBAI:     { lat: 25.076, lon: 55.155,  zoom: 14 },
   HOUSTON:   { lat: 29.755, lon: -95.418, zoom: 12 },
+  CHICAGO:   { lat: 41.882, lon: -87.629, zoom: 12 },
+  NEW_YORK:  { lat: 40.707, lon: -74.011, zoom: 13 },
+  SHANGHAI:  { lat: 31.240, lon: 121.490, zoom: 13 },
+  SAO_PAULO: { lat: -23.561, lon: -46.656, zoom: 13 },
+  LAGOS:     { lat:  6.430, lon:  3.415,  zoom: 13 },
 }
 
 // ─── Mercator projection ──────────────────────────────────────────────────────
@@ -70,6 +75,11 @@ const CITY_META = {
   SINGAPORE: { tint: '#744210', label: '🇸🇬 Singapore' },
   DUBAI:     { tint: '#7B341E', label: '🇦🇪 Dubai'     },
   HOUSTON:   { tint: '#652B19', label: '🇺🇸 Houston'   },
+  CHICAGO:   { tint: '#7B5E3A', label: '🇺🇸 Chicago'   },
+  NEW_YORK:  { tint: '#2A3F5C', label: '🇺🇸 New York'  },
+  SHANGHAI:  { tint: '#8C2D2D', label: '🇨🇳 Shanghai'  },
+  SAO_PAULO: { tint: '#5C7A2E', label: '🇧🇷 São Paulo' },
+  LAGOS:     { tint: '#558B3E', label: '🇳🇬 Lagos'     },
 }
 
 // ─── Dynamic tile layer ───────────────────────────────────────────────────────

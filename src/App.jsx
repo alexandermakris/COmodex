@@ -88,9 +88,9 @@ const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 // Avoids flashing the auth screen for users who already have a session.
 function AuthLoadingShell() {
   return (
-    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-[#F5EEDC] flex flex-col items-center justify-center">
       <div
-        className="text-[36px] font-semibold text-[#C8A84B] tracking-tight"
+        className="text-[36px] font-semibold text-[#A07D18] tracking-tight"
         style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
       >
         COmodex
@@ -355,7 +355,7 @@ function AuthedApp() {
       <MainMenu
         profile={profile}
         onEditProfile={() => setView('profile-setup')}
-        onTycoon={() => setView('tycoon')}
+        // Tycoon hidden from the menu for now — restore by passing onTycoon={() => setView('tycoon')}
         onCareerHub={() => setView('career-hub')}
         onOnlineCompetitive={() => setView('online-competitive')}
         onDaily={() => setView('daily')}

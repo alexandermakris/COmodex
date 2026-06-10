@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
+import { CORE_NAV, NAV_GROUPS } from '../data/careerNav.js'
+import { useCareerDepth } from '../utils/careerDepth.js'
 
 const PRIMARY_TABS = [
   { key: 'day',     icon: '📋', label: 'Desk'    },
@@ -11,64 +13,40 @@ const PRIMARY_TABS = [
   { key: 'more',    icon: '⋯',  label: 'More'    },
 ]
 
-const MORE_ITEMS = [
-  { key: 'glossary',   icon: '📖', label: 'Glossary'      },
-  { key: 'guide',      icon: '🏢', label: 'Career Guide'  },
-  { key: 'skills',     icon: '⭐', label: 'My Skills'     },
-  { key: 'psychology', icon: '🧠', label: 'Psychology'    },
-  { key: 'focus',      icon: '🎯', label: 'Weekly Focus'  },
-  { key: 'md',         icon: '👔', label: 'MD'            },
-  { key: 'historical', icon: '📰', label: 'Scenarios'     },
-  { key: 'objectives', icon: '✓',  label: 'Objectives'   },
-  { key: 'map',        icon: '🌍', label: 'World Map'     },
-  { key: 'city',       icon: '🏙', label: 'City'         },
-  { key: 'times',      icon: '📰', label: 'CommodTimes'  },
-  { key: 'archive',    icon: '📂', label: 'Trades'        },
-  { key: 'journal',    icon: '📓', label: 'Journal'       },
-  { key: 'reports',    icon: '📊', label: 'Reports'       },
-  { key: 'career-card',icon: '🎴', label: 'Career Card'  },
-  { key: 'apply',       icon: '📝', label: 'Apply'         },
-  { key: 'mastery',       icon: '⭐', label: 'Mastery'       },
-  { key: 'correlations',  icon: '🔗', label: 'Correlations'  },
-  { key: 'heatmap',       icon: '🟥', label: 'Heat Map'      },
-  { key: 'annual-letter', icon: '📜', label: 'Annual Letter' },
-  { key: 'achievements',  icon: '🏆', label: 'Achievements'  },
-  { key: 'classroom',     icon: '🏫', label: 'Classroom'     },
-  { key: 'timeline',     icon: '📅', label: 'Timeline'      },
-  { key: 'benchmark',    icon: '📊', label: 'Benchmark'     },
-  { key: 'mentor',       icon: '✉️', label: 'Mentor'        },
-]
-
-const MORE_SECTIONS = [
-  {
-    label: 'Learn',
-    items: ['glossary', 'guide', 'correlations', 'focus', 'mentor', 'historical']
-  },
-  {
-    label: 'Career',
-    items: ['skills', 'mastery', 'objectives', 'apply', 'md', 'achievements', 'career-card', 'annual-letter', 'classroom']
-  },
-  {
-    label: 'Analysis',
-    items: ['archive', 'journal', 'timeline', 'benchmark', 'heatmap', 'reports']
-  },
-  {
-    label: 'World',
-    items: ['map', 'city', 'times']
-  },
-]
-
 // Keys already shown as primary tabs — excluded from the More sheet
 const PRIMARY_TAB_KEYS = new Set(PRIMARY_TABS.filter(t => t.key !== 'more').map(t => t.key))
+
+function NavGrid({ items, current, onPick }) {
+  return (
+    <div className="grid grid-cols-4 gap-1">
+      {items.map(item => (
+        <button
+          key={item.key}
+          onClick={() => onPick(item.key)}
+          className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-colors ${
+            current === item.key ? 'bg-[#C8A84B]/20 text-[#C8A84B]' : 'text-[#A0AEC0] hover:text-white hover:bg-[#1A1F2E]'
+          }`}
+        >
+          <span className="text-xl">{item.icon}</span>
+          <span className="text-[10px] leading-tight text-center">{item.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function BottomNav({ current, onNav, onExit }) {
   const [showMore, setShowMore] = useState(false)
   const { state } = useStore()
+  const [depth, toggleDepth] = useCareerDepth()
   const unlocked = getUnlockedFeatures(state)
-  const isNewPlayer = (state.daysPlayed || 0) < 3
 
-  // Filter MORE_ITEMS: must be unlocked AND not already a primary tab
-  const visibleMoreItems = MORE_ITEMS.filter(item => unlocked.has(item.key) && !PRIMARY_TAB_KEYS.has(item.key))
+  // Core items not already in the tab bar (e.g. Objectives) — always available.
+  const essentials = CORE_NAV.filter(i => !PRIMARY_TAB_KEYS.has(i.key) && unlocked.has(i.key))
+  // The deeper toolset, grouped, shown only in Deep mode.
+  const groups = NAV_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(i => unlocked.has(i.key)) }))
+    .filter(g => g.items.length > 0)
 
   const handleTab = (key) => {
     if (key === 'more') {
@@ -106,11 +84,20 @@ export default function BottomNav({ current, onNav, onExit }) {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="lg:hidden fixed bottom-16 left-0 right-0 z-[95] bg-[#0D1117] border-t border-[#2D3748] rounded-t-2xl p-4 pb-safe"
+              className="lg:hidden fixed bottom-16 left-0 right-0 z-[95] bg-[#0D1117] border-t border-[#2D3748] rounded-t-2xl p-4 pb-safe max-h-[70vh] overflow-y-auto"
             >
               <div className="w-10 h-1 bg-[#2D3748] rounded-full mx-auto mb-4" />
               <div className="flex items-center justify-between mb-3">
-                <div className="text-micro text-[#A0AEC0] uppercase tracking-wider">More</div>
+                <div className="flex items-center gap-2">
+                  <div className="text-micro text-[#A0AEC0] uppercase tracking-wider">More</div>
+                  <button
+                    onClick={toggleDepth}
+                    className="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider border border-[#2D3748] text-[#A0AEC0] hover:text-[#C8A84B] hover:border-[#C8A84B] transition-colors"
+                    title={depth === 'deep' ? 'Show just the essentials' : 'Show every tool'}
+                  >
+                    {depth === 'deep' ? '◧ Simple' : '◰ Deep'}
+                  </button>
+                </div>
                 {onExit && (
                   <button
                     onClick={() => { setShowMore(false); onExit() }}
@@ -120,36 +107,29 @@ export default function BottomNav({ current, onNav, onExit }) {
                   </button>
                 )}
               </div>
+
               <div className="flex flex-col gap-4">
-                {MORE_SECTIONS.map(section => {
-                  const items = section.items
-                    .map(key => visibleMoreItems.find(i => i.key === key))
-                    .filter(Boolean)
-                  if (items.length === 0) return null
-                  return (
-                    <div key={section.label}>
-                      <div className="text-[10px] uppercase tracking-wider text-[#A0AEC0] px-2 py-1">{section.label}</div>
-                      <div className="grid grid-cols-4 gap-1">
-                        {items.map(item => (
-                          <button
-                            key={item.key}
-                            onClick={() => handleMore(item.key)}
-                            className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-colors ${
-                              current === item.key ? 'bg-[#C8A84B]/20 text-[#C8A84B]' : 'text-[#A0AEC0] hover:text-white hover:bg-[#1A1F2E]'
-                            }`}
-                          >
-                            <span className="text-xl">{item.icon}</span>
-                            <span className="text-[10px] leading-tight text-center">{item.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })}
-                {isNewPlayer && (
-                  <div className="text-[10px] text-[#718096] text-center pt-2 pb-1">
-                    More features unlock as you progress
+                {essentials.length > 0 && (
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-[#A0AEC0] px-2 py-1">Essentials</div>
+                    <NavGrid items={essentials} current={current} onPick={handleMore} />
                   </div>
+                )}
+
+                {depth === 'deep' ? (
+                  groups.map(group => (
+                    <div key={group.label}>
+                      <div className="text-[10px] uppercase tracking-wider text-[#A0AEC0] px-2 py-1">{group.label}</div>
+                      <NavGrid items={group.items} current={current} onPick={handleMore} />
+                    </div>
+                  ))
+                ) : (
+                  <button
+                    onClick={toggleDepth}
+                    className="w-full mt-1 py-3 rounded-xl border border-dashed border-[#2D3748] text-[#A0AEC0] hover:text-[#C8A84B] hover:border-[#C8A84B] transition-colors text-data"
+                  >
+                    Switch to Deep for the full toolset →
+                  </button>
                 )}
               </div>
             </motion.div>

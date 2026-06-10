@@ -7,41 +7,8 @@ import { isMarketOpen, marketHoursForCity } from '../data/citiesV2.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
 import { getEra } from '../data/eras.js'
-
-const NAV_ITEMS = [
-  { key: 'day',          label: 'Day'          },
-  { key: 'markets',      label: 'Markets'      },
-  { key: 'intel',        label: 'Intel'        },
-  { key: 'stats',        label: 'Stats'        },
-  { key: 'objectives',   label: 'Objectives'   },
-  { key: 'md',           label: 'MD'           },
-  { key: 'journal',      label: 'Journal'      },
-  { key: 'reports',      label: 'Reports'      },
-  { key: 'focus',        label: 'Focus'        },
-  { key: 'psychology',   label: 'Psychology'   },
-  { key: 'skills',       label: 'My Skills'    },
-  { key: 'correlations', label: 'Correlations' },
-  { key: 'heatmap',      label: 'Heat Map'     },
-  { key: 'archive',      label: 'Trades'       },
-  { key: 'times',        label: 'CommodTimes'  },
-  { key: 'map',          label: 'World Map'    },
-  { key: 'city',         label: 'City'         },
-  { key: 'glossary',     label: 'Glossary'     },
-  { key: 'guide',        label: 'Career Guide' },
-  { key: 'historical',   label: 'Scenarios'    },
-  { key: 'mastery',      label: 'Mastery'      },
-  { key: 'timeline',     label: 'Timeline'     },
-  { key: 'benchmark',    label: 'Benchmark'    },
-  { key: 'career-card',  label: 'Career Card'  },
-  { key: 'annual-letter',label: 'Annual Letter'},
-  { key: 'achievements', label: 'Achievements' },
-  { key: 'classroom',    label: 'Classroom'    },
-  { key: 'mentor',       label: 'Mentor'       },
-  { key: 'apply',        label: 'Apply'        },
-]
-
-// Primary keys always shown inline (if unlocked); rest go in the overflow dropdown
-const PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'objectives', 'md']
+import { CORE_NAV, NAV_GROUPS } from '../data/careerNav.js'
+import { useCareerDepth } from '../utils/careerDepth.js'
 
 function MarketOpenBadge({ cityId }) {
   const [, setTick] = useState(0)
@@ -79,10 +46,12 @@ export default function TopBar({ onNav, current, onExit }) {
   const equity = totalEquity(state)
   const eRet = (equity - state.initialCash) / state.initialCash
 
+  const [depth, toggleDepth] = useCareerDepth()
   const unlocked = getUnlockedFeatures(state)
-  const visibleNav = NAV_ITEMS.filter(item => unlocked.has(item.key))
-  const primaryItems = visibleNav.filter(item => PRIMARY_KEYS.includes(item.key))
-  const secondaryItems = visibleNav.filter(item => !PRIMARY_KEYS.includes(item.key))
+  const coreItems = CORE_NAV.filter(item => unlocked.has(item.key))
+  const groups = NAV_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(item => unlocked.has(item.key)) }))
+    .filter(g => g.items.length > 0)
 
   const [moreOpen, setMoreOpen] = useState(false)
   const moreRef = useRef(null)
@@ -183,34 +152,52 @@ export default function TopBar({ onNav, current, onExit }) {
       </div>
 
       <div className="flex gap-1 items-center">
-        {primaryItems.map(({ key, label }) => (
+        {coreItems.map(({ key, label }) => (
           <button key={key} onClick={() => onNav(key)}
             className={`px-3 py-1 rounded-md text-data ${current === key ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary'}`}>
             {label}
           </button>
         ))}
 
-        {secondaryItems.length > 0 && (
+        {/* Deep mode: full toolset, organised into labelled groups. */}
+        {depth === 'deep' && groups.length > 0 && (
           <div className="relative" ref={moreRef}>
             <button
               onClick={() => setMoreOpen(o => !o)}
-              className={`px-3 py-1 rounded-md text-data ${moreOpen ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary'}`}
-              title="More navigation"
+              className={`px-3 py-1 rounded-md text-data flex items-center gap-1 ${moreOpen ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary'}`}
+              title="All tools"
             >
-              &middot;&middot;&middot;
+              Tools <span className="text-[9px]">▾</span>
             </button>
             {moreOpen && (
-              <div className="absolute right-0 top-full mt-1 z-[200] bg-bg-secondary border border-border rounded-lg shadow-xl p-2 flex flex-col gap-0.5 min-w-[160px]">
-                {secondaryItems.map(({ key, label }) => (
-                  <button key={key} onClick={() => { onNav(key); setMoreOpen(false) }}
-                    className={`px-3 py-1.5 rounded-md text-data text-left ${current === key ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary hover:bg-bg-primary'}`}>
-                    {label}
-                  </button>
+              <div className="absolute right-0 top-full mt-1 z-[200] bg-bg-secondary border border-border rounded-lg shadow-xl p-2 grid grid-cols-2 gap-x-3 gap-y-1 min-w-[320px]">
+                {groups.map(group => (
+                  <div key={group.label} className="flex flex-col gap-0.5">
+                    <div className="text-[10px] uppercase tracking-wider text-text-secondary/70 px-3 pt-1.5 pb-0.5">{group.label}</div>
+                    {group.items.map(({ key, label }) => (
+                      <button key={key} onClick={() => { onNav(key); setMoreOpen(false) }}
+                        className={`px-3 py-1.5 rounded-md text-data text-left ${current === key ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary hover:bg-bg-primary'}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 ))}
               </div>
             )}
           </div>
         )}
+
+        {/* Simple ⇄ Deep depth toggle — complexity is opt-in. */}
+        <button
+          onClick={() => { toggleDepth(); setMoreOpen(false) }}
+          className="ml-1 px-2.5 py-1 rounded-md text-micro border border-border text-text-secondary hover:text-gold hover:border-gold transition-colors flex items-center gap-1"
+          title={depth === 'deep'
+            ? 'Switch to Simple — just the essentials'
+            : 'Switch to Deep — every tool, organised'}
+        >
+          <span>{depth === 'deep' ? '◧' : '◰'}</span>
+          {depth === 'deep' ? 'Simple' : 'Deep'}
+        </button>
       </div>
     </div>
   )

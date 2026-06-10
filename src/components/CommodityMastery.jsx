@@ -13,8 +13,8 @@ const LEVELS = [
   { min: 0,  max: 24,  label: 'Novice',     colour: '#718096' },
   { min: 25, max: 49,  label: 'Developing', colour: '#4299E1' },
   { min: 50, max: 74,  label: 'Familiar',   colour: '#F6AD55' },
-  { min: 75, max: 99,  label: 'Experienced',colour: '#1F7A43' },
-  { min: 100,max: 100, label: 'Specialist', colour: '#A07D18' },
+  { min: 75, max: 99,  label: 'Experienced',colour: '#48BB78' },
+  { min: 100,max: 100, label: 'Specialist', colour: '#C8A84B' },
 ]
 
 const UNLOCKS = [
@@ -73,7 +73,7 @@ export default function CommodityMastery() {
               <div className="flex justify-between text-micro text-text-secondary">
                 {UNLOCKS.map(u => (
                   <div key={u.at} className="flex flex-col items-center gap-1">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: val >= u.at ? '#A07D18' : '#4A5568' }} />
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: val >= u.at ? '#C8A84B' : '#4A5568' }} />
                     <span className="opacity-60">{u.at}</span>
                   </div>
                 ))}
@@ -84,7 +84,7 @@ export default function CommodityMastery() {
                 </div>
               )}
               {val >= 100 && (
-                <div className="text-micro" style={{ color: '#A07D18' }}>★ Specialist — bonus active on all {c.label} trades</div>
+                <div className="text-micro" style={{ color: '#C8A84B' }}>★ Specialist — bonus active on all {c.label} trades</div>
               )}
             </div>
           )

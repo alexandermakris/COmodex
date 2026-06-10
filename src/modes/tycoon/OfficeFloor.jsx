@@ -376,7 +376,7 @@ function Desk({ trader, state, office, isSelected, isAffectedByNews, phoneRingin
             className="absolute left-1/2 -translate-x-1/2 -top-7 z-30 pointer-events-none whitespace-nowrap"
           >
             <div
-              className="text-[10px] px-2 py-1 rounded-md bg-[#FCF8EE] border border-[#D9CDAC] text-[#E2E8F0] shadow-lg"
+              className="text-[10px] px-2 py-1 rounded-md bg-[#0D1220] border border-[#2D3748] text-[#E2E8F0] shadow-lg"
               style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic' }}
             >
               "{speak.line}"
@@ -1215,7 +1215,7 @@ function EmptyDesk({ onClick }) {
         }}
       />
       <div className="mx-auto mt-0.5 rounded-sm" style={{ width: 24, height: 4, background: '#13192a' }} />
-      <div className="mt-1 text-center text-[10px] text-[#4a5568] group-hover:text-[#A07D18] transition-colors">
+      <div className="mt-1 text-center text-[10px] text-[#4a5568] group-hover:text-[#C8A84B] transition-colors">
         Hire
       </div>
     </button>

@@ -12,7 +12,7 @@ const SENIOR_RANKS = ['senior', 'vp', 'partner']
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 function commodityColour(id) {
-  return COMMODITIES[id]?.colour ?? '#586A5B'
+  return COMMODITIES[id]?.colour ?? '#A0AEC0'
 }
 
 function livePositionPnl(pos, prices) {
@@ -105,7 +105,7 @@ function NewTradeForm({ blackBook, prices, dispatch }) {
           </button>
           <button
             className={`btn text-micro flex-1 ${dir === 'short' ? 'border-loss text-loss' : ''}`}
-            style={dir === 'short' ? { borderColor: '#BE3A2B', color: '#BE3A2B' } : {}}
+            style={dir === 'short' ? { borderColor: '#FC8181', color: '#FC8181' } : {}}
             onClick={() => setDir('short')}
           >
             ↓ Short

@@ -106,15 +106,15 @@ export default function BottomNav({ current, onNav, onExit }) {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="lg:hidden fixed bottom-16 left-0 right-0 z-[95] bg-[#FCF8EE] border-t border-[#D9CDAC] rounded-t-2xl p-4 pb-safe"
+              className="lg:hidden fixed bottom-16 left-0 right-0 z-[95] bg-[#0D1117] border-t border-[#2D3748] rounded-t-2xl p-4 pb-safe"
             >
-              <div className="w-10 h-1 bg-[#EBE0C6] rounded-full mx-auto mb-4" />
+              <div className="w-10 h-1 bg-[#2D3748] rounded-full mx-auto mb-4" />
               <div className="flex items-center justify-between mb-3">
-                <div className="text-micro text-[#586A5B] uppercase tracking-wider">More</div>
+                <div className="text-micro text-[#A0AEC0] uppercase tracking-wider">More</div>
                 {onExit && (
                   <button
                     onClick={() => { setShowMore(false); onExit() }}
-                    className="text-micro text-[#A07D18] hover:text-[#876814] transition-colors flex items-center gap-1"
+                    className="text-micro text-[#C8A84B] hover:text-[#E8C56B] transition-colors flex items-center gap-1"
                   >
                     <span>←</span> Main menu
                   </button>
@@ -128,14 +128,14 @@ export default function BottomNav({ current, onNav, onExit }) {
                   if (items.length === 0) return null
                   return (
                     <div key={section.label}>
-                      <div className="text-[10px] uppercase tracking-wider text-[#586A5B] px-2 py-1">{section.label}</div>
+                      <div className="text-[10px] uppercase tracking-wider text-[#A0AEC0] px-2 py-1">{section.label}</div>
                       <div className="grid grid-cols-4 gap-1">
                         {items.map(item => (
                           <button
                             key={item.key}
                             onClick={() => handleMore(item.key)}
                             className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-colors ${
-                              current === item.key ? 'bg-[#A07D18]/20 text-[#A07D18]' : 'text-[#586A5B] hover:text-[#17271B] hover:bg-[#EBE0C6]'
+                              current === item.key ? 'bg-[#C8A84B]/20 text-[#C8A84B]' : 'text-[#A0AEC0] hover:text-white hover:bg-[#1A1F2E]'
                             }`}
                           >
                             <span className="text-xl">{item.icon}</span>
@@ -159,7 +159,7 @@ export default function BottomNav({ current, onNav, onExit }) {
 
       {/* Bottom tab bar — only visible on mobile/tablet */}
       <div
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-[#FCF8EE] border-t border-[#D9CDAC]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] bg-[#0D1117] border-t border-[#2D3748]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="flex items-stretch h-16">
@@ -170,14 +170,14 @@ export default function BottomNav({ current, onNav, onExit }) {
                 key={tab.key}
                 onClick={() => handleTab(tab.key)}
                 className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                  isActive ? 'text-[#A07D18]' : 'text-[#718096] hover:text-[#586A5B]'
+                  isActive ? 'text-[#C8A84B]' : 'text-[#718096] hover:text-[#A0AEC0]'
                 }`}
               >
                 {isActive && tab.key !== 'more' && (
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#A07D18] rounded-full" />
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-[#C8A84B] rounded-full" />
                 )}
                 <span className="text-xl leading-none">{tab.icon}</span>
-                <span className={`text-[10px] font-medium ${isActive ? 'text-[#A07D18]' : 'text-[#718096]'}`}>
+                <span className={`text-[10px] font-medium ${isActive ? 'text-[#C8A84B]' : 'text-[#718096]'}`}>
                   {tab.label}
                 </span>
               </button>

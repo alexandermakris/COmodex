@@ -81,12 +81,12 @@ export default function LuckVsSkillPanel() {
             <StatChip
               label="Your P&L"
               value={fmtUSD(result.actualPnL)}
-              color={result.actualPnL >= 0 ? '#2E9D5A' : '#BE3A2B'}
+              color={result.actualPnL >= 0 ? '#68D391' : '#FC8181'}
             />
             <StatChip
               label="Random Baseline"
               value={fmtUSD(result.randomMean)}
-              color="#586A5B"
+              color="#A0AEC0"
             />
           </div>
 
@@ -97,13 +97,13 @@ export default function LuckVsSkillPanel() {
             </span>
             <span
               className="text-3xl font-bold tracking-tight"
-              style={{ color: result.skillPremium >= 0 ? '#2E9D5A' : '#BE3A2B' }}
+              style={{ color: result.skillPremium >= 0 ? '#68D391' : '#FC8181' }}
             >
               {fmtUSD(result.skillPremium)}
             </span>
             <span
               className="text-xs font-semibold"
-              style={{ color: result.skillPremium >= 0 ? '#2E9D5A' : '#BE3A2B' }}
+              style={{ color: result.skillPremium >= 0 ? '#68D391' : '#FC8181' }}
             >
               {result.skillPremium >= 0 ? '+' : ''}{result.skillPct.toFixed(1)}% of initial capital
             </span>

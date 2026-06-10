@@ -23,7 +23,7 @@ function Counter({ target, duration = 1800, prefix = '$' }) {
 
   const pos = target >= 0
   return (
-    <span className={pos ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}>
+    <span className={pos ? 'text-[#48BB78]' : 'text-[#FC8181]'}>
       {pos ? '+' : '-'}{prefix}{Math.abs(value).toLocaleString()}
     </span>
   )
@@ -97,11 +97,11 @@ export default function WeeklyReckoning() {
   }
 
   const COMMODITY_COLOURS = {
-    CRUDE: '#E8A838', NATGAS: '#63B3ED', GOLD: '#A07D18', COPPER: '#BE3A2B', WHEAT: '#2E9D5A'
+    CRUDE: '#E8A838', NATGAS: '#63B3ED', GOLD: '#C8A84B', COPPER: '#FC8181', WHEAT: '#68D391'
   }
 
   return (
-    <div className="min-h-screen bg-[#F5EEDC] flex flex-col items-center justify-center px-6 py-8"
+    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center px-6 py-8"
       onClick={beat < TOTAL_BEATS ? nextBeat : undefined}
       style={{ cursor: beat < TOTAL_BEATS ? 'pointer' : 'default' }}
     >
@@ -115,19 +115,19 @@ export default function WeeklyReckoning() {
               transition={{ duration: 0.6 }}
               className="text-center space-y-2"
             >
-              <div className="text-[10px] tracking-[0.4em] text-[#586A5B] uppercase font-sans">
+              <div className="text-[10px] tracking-[0.4em] text-[#A0AEC0] uppercase font-sans">
                 Week {Math.floor((state.dayIndex - 365) / 7) + 1} · {cityName}
               </div>
-              <h1 className="font-serif text-5xl font-bold text-[#17271B] tracking-tight">
+              <h1 className="font-serif text-5xl font-bold text-[#F7FAFC] tracking-tight">
                 Friday Close
               </h1>
-              <div className="text-[12px] text-[#586A5B] font-mono">
+              <div className="text-[12px] text-[#A0AEC0] font-mono">
                 {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
               </div>
               {beat === 0 && (
                 <motion.div
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-                  className="text-[10px] text-[#586A5B]/50 mt-4 animate-pulse"
+                  className="text-[10px] text-[#A0AEC0]/50 mt-4 animate-pulse"
                 >
                   Tap to reveal
                 </motion.div>
@@ -142,15 +142,15 @@ export default function WeeklyReckoning() {
             <motion.div
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="rounded-xl border border-[#D9CDAC] bg-[#EBE0C6] p-4 space-y-3"
+              className="rounded-xl border border-[#2D3748] bg-[#111827] p-4 space-y-3"
             >
-              <div className="text-[10px] text-[#586A5B] uppercase tracking-widest font-mono">The week in markets</div>
+              <div className="text-[10px] text-[#A0AEC0] uppercase tracking-widest font-mono">The week in markets</div>
               <div className="space-y-2">
                 {weekMoves.slice(0, 5).map(({ id, chg }) => (
                   <div key={id} className="flex items-center justify-between">
-                    <span className="text-[12px] font-mono" style={{ color: COMMODITY_COLOURS[id] || '#586A5B' }}>{id}</span>
-                    <div className="flex-1 mx-3 h-px bg-[#EBE0C6]" />
-                    <span className={`text-[13px] font-mono font-semibold ${chg >= 0 ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
+                    <span className="text-[12px] font-mono" style={{ color: COMMODITY_COLOURS[id] || '#A0AEC0' }}>{id}</span>
+                    <div className="flex-1 mx-3 h-px bg-[#2D3748]" />
+                    <span className={`text-[13px] font-mono font-semibold ${chg >= 0 ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
                       {chg >= 0 ? '+' : ''}{(chg * 100).toFixed(1)}%
                     </span>
                   </div>
@@ -168,11 +168,11 @@ export default function WeeklyReckoning() {
               transition={{ duration: 0.5 }}
               className="text-center space-y-2"
             >
-              <div className="text-[10px] text-[#586A5B] uppercase tracking-widest font-mono">Week P&L</div>
+              <div className="text-[10px] text-[#A0AEC0] uppercase tracking-widest font-mono">Week P&L</div>
               <div className="font-serif text-6xl font-bold leading-none">
                 <Counter target={weekPnL} />
               </div>
-              <div className={`text-[14px] font-mono ${weekPct >= 0 ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
+              <div className={`text-[14px] font-mono ${weekPct >= 0 ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
                 {weekPct >= 0 ? '+' : ''}{(weekPct * 100).toFixed(2)}% on the book
               </div>
             </motion.div>
@@ -187,17 +187,17 @@ export default function WeeklyReckoning() {
               transition={{ duration: 0.5 }}
               className={`rounded-xl border-2 p-5 space-y-2 ${
                 thesisSupported
-                  ? 'border-[#1F7A43]/50 bg-[#1F7A43]/8'
-                  : 'border-[#BE3A2B]/50 bg-[#BE3A2B]/8'
+                  ? 'border-[#48BB78]/50 bg-[#48BB78]/8'
+                  : 'border-[#FC8181]/50 bg-[#FC8181]/8'
               }`}
             >
-              <div className={`font-serif text-xl font-bold ${thesisSupported ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
+              <div className={`font-serif text-xl font-bold ${thesisSupported ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
                 {thesisSupported ? '✓ Thesis Confirmed' : '✗ Thesis Challenged'}
               </div>
-              <p className="text-[12px] text-[#586A5B] italic leading-relaxed line-clamp-2">
+              <p className="text-[12px] text-[#A0AEC0] italic leading-relaxed line-clamp-2">
                 "{thesis}"
               </p>
-              <div className="text-[11px] text-[#586A5B]/70">
+              <div className="text-[11px] text-[#A0AEC0]/70">
                 {thesisSupported
                   ? 'The market moved with your analysis. Your framework holds.'
                   : 'The market disagreed. Review what the variables were saying.'
@@ -208,10 +208,10 @@ export default function WeeklyReckoning() {
           {beat >= 3 && !hasThesis && (
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="rounded-xl border border-dashed border-[#D9CDAC] p-4 text-center"
+              className="rounded-xl border border-dashed border-[#2D3748] p-4 text-center"
             >
-              <div className="text-[12px] text-[#586A5B]">No thesis written this week.</div>
-              <div className="text-[10px] text-[#586A5B]/60 mt-1">Writing a thesis before the week doubles your learning rate.</div>
+              <div className="text-[12px] text-[#A0AEC0]">No thesis written this week.</div>
+              <div className="text-[10px] text-[#A0AEC0]/60 mt-1">Writing a thesis before the week doubles your learning rate.</div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -222,25 +222,25 @@ export default function WeeklyReckoning() {
             <motion.div
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="rounded-xl border border-[#D9CDAC] bg-[#EBE0C6] p-4"
+              className="rounded-xl border border-[#2D3748] bg-[#111827] p-4"
             >
-              <div className="text-[10px] text-[#586A5B] uppercase tracking-widest font-mono mb-3">Desk performance</div>
+              <div className="text-[10px] text-[#A0AEC0] uppercase tracking-widest font-mono mb-3">Desk performance</div>
               <div className="flex items-center justify-between gap-4">
                 <div className="text-center flex-1">
-                  <div className="text-[10px] text-[#586A5B] mb-1">You</div>
-                  <div className={`font-serif text-xl font-bold ${weekPnL >= 0 ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
+                  <div className="text-[10px] text-[#A0AEC0] mb-1">You</div>
+                  <div className={`font-serif text-xl font-bold ${weekPnL >= 0 ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
                     {weekPnL >= 0 ? '+' : ''}${Math.round(weekPnL).toLocaleString()}
                   </div>
                 </div>
-                <div className="text-[#586A5B] font-serif text-lg">vs</div>
+                <div className="text-[#A0AEC0] font-serif text-lg">vs</div>
                 <div className="text-center flex-1">
-                  <div className="text-[10px] text-[#586A5B] mb-1">Marcus Webb</div>
-                  <div className="font-serif text-xl font-bold text-[#586A5B]">
+                  <div className="text-[10px] text-[#A0AEC0] mb-1">Marcus Webb</div>
+                  <div className="font-serif text-xl font-bold text-[#A0AEC0]">
                     {marcusWebb ? `+$${Math.round(Math.abs((marcusWebb.cash || state.initialCash) - state.initialCash) * 0.02).toLocaleString()}` : '—'}
                   </div>
                 </div>
               </div>
-              <div className={`text-center text-[11px] mt-2 ${playerAhead ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
+              <div className={`text-center text-[11px] mt-2 ${playerAhead ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
                 {playerAhead ? 'You beat Webb this week.' : 'Webb wins this week.'}
               </div>
             </motion.div>
@@ -255,10 +255,10 @@ export default function WeeklyReckoning() {
               transition={{ duration: 0.6 }}
               className="text-center"
             >
-              <p className="font-serif text-[16px] text-[#17271B]/80 italic leading-relaxed">
+              <p className="font-serif text-[16px] text-[#F7FAFC]/80 italic leading-relaxed">
                 "{mentorQuote}"
               </p>
-              <div className="text-[10px] text-[#586A5B]/50 mt-2">— Your mentor</div>
+              <div className="text-[10px] text-[#A0AEC0]/50 mt-2">— Your mentor</div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -272,26 +272,26 @@ export default function WeeklyReckoning() {
               className="space-y-3"
             >
               {/* Rank progress bar */}
-              <div className="rounded-xl border border-[#D9CDAC] bg-[#EBE0C6] p-4">
-                <div className="flex justify-between text-[10px] text-[#586A5B] mb-2">
+              <div className="rounded-xl border border-[#2D3748] bg-[#111827] p-4">
+                <div className="flex justify-between text-[10px] text-[#A0AEC0] mb-2">
                   <span className="font-mono uppercase tracking-wider">{rank.label}</span>
                   {nx && <span className="font-mono">→ {nx.label}</span>}
                 </div>
-                <div className="h-1.5 rounded-full bg-[#F5EEDC] overflow-hidden">
+                <div className="h-1.5 rounded-full bg-[#0A0E1A] overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${prog * 100}%` }}
                     transition={{ duration: 1, ease: 'easeOut' }}
-                    className="h-full rounded-full bg-[#A07D18]"
+                    className="h-full rounded-full bg-[#C8A84B]"
                   />
                 </div>
-                <div className="text-[10px] text-[#586A5B]/60 mt-1.5 font-mono">{Math.round(prog * 100)}% to next rank</div>
+                <div className="text-[10px] text-[#A0AEC0]/60 mt-1.5 font-mono">{Math.round(prog * 100)}% to next rank</div>
               </div>
 
               {/* Next week teaser */}
-              <div className="rounded-xl border border-[#A07D18]/30 bg-[#A07D18]/5 p-4">
-                <div className="text-[10px] text-[#A07D18]/70 uppercase tracking-widest font-mono mb-1">Next week</div>
-                <p className="font-serif text-[14px] text-[#17271B]/80 leading-snug">{nextWeekTeaser}</p>
+              <div className="rounded-xl border border-[#C8A84B]/30 bg-[#C8A84B]/5 p-4">
+                <div className="text-[10px] text-[#C8A84B]/70 uppercase tracking-widest font-mono mb-1">Next week</div>
+                <p className="font-serif text-[14px] text-[#F7FAFC]/80 leading-snug">{nextWeekTeaser}</p>
               </div>
             </motion.div>
           )}
@@ -306,7 +306,7 @@ export default function WeeklyReckoning() {
             >
               <button
                 onClick={handleNext}
-                className="w-full py-4 rounded-xl font-serif text-lg font-bold text-[#17271B] bg-[#17271B] hover:bg-[#2E3C30] transition-all tracking-wide"
+                className="w-full py-4 rounded-xl font-serif text-lg font-bold text-[#0A0E1A] bg-[#F7FAFC] hover:bg-[#E2E8F0] transition-all tracking-wide"
               >
                 Face Next Week →
               </button>

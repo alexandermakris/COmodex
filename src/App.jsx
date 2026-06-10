@@ -88,9 +88,9 @@ const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 // Avoids flashing the auth screen for users who already have a session.
 function AuthLoadingShell() {
   return (
-    <div className="min-h-screen bg-[#F5EEDC] flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center">
       <div
-        className="text-[36px] font-semibold text-[#A07D18] tracking-tight"
+        className="text-[36px] font-semibold text-[#C8A84B] tracking-tight"
         style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
       >
         COmodex

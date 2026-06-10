@@ -57,7 +57,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
   const dayWord = daysMissed === 1 ? 'day' : 'days'
 
   return (
-    <div className="min-h-screen bg-[#FCF8EE] flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-[#0D1117] flex flex-col items-center justify-center p-6">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -78,7 +78,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.5 }}
-            className="text-2xl font-bold text-[#2E3C30]"
+            className="text-2xl font-bold text-[#E2E8F0]"
           >
             You were gone {daysMissed} {dayWord}.
           </motion.h1>
@@ -101,9 +101,9 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.6 + i * 0.1, duration: 0.4 }}
-                className="flex items-start gap-2 text-sm text-[#586A5B]"
+                className="flex items-start gap-2 text-sm text-[#A0AEC0]"
               >
-                <span className="text-[#A07D18] mt-0.5 shrink-0">•</span>
+                <span className="text-[#C8A84B] mt-0.5 shrink-0">•</span>
                 <span>{event}</span>
               </motion.li>
             ))}
@@ -127,10 +127,10 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
               const posPnl = pos.unrealisedPnl || pos.pnl || 0
               return (
                 <div key={i} className="flex justify-between items-center py-1.5 border-b border-[#1a2030] last:border-0">
-                  <span className="text-sm text-[#2E3C30]">
+                  <span className="text-sm text-[#E2E8F0]">
                     {posName} <span className="text-[#718096] text-xs">({dir})</span>
                   </span>
-                  <span className={`text-sm font-mono font-semibold ${posPnl >= 0 ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}`}>
+                  <span className={`text-sm font-mono font-semibold ${posPnl >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}`}>
                     {formatCurrency(posPnl)}
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
                 +{openPositions.length - 3} more positions
               </div>
             )}
-            <div className="text-xs text-[#586A5B] mt-3 italic">
+            <div className="text-xs text-[#A0AEC0] mt-3 italic">
               The market waits for no one — but your positions were held.
             </div>
           </motion.div>
@@ -155,7 +155,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
             transition={{ delay: 0.75, duration: 0.5 }}
             className="card p-4 mb-4"
           >
-            <div className="text-sm text-[#586A5B] italic">
+            <div className="text-sm text-[#A0AEC0] italic">
               No open positions — the market waits for no one, but you're flat and ready.
             </div>
           </motion.div>
@@ -173,8 +173,8 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
           </div>
           <ul className="space-y-2">
             {priorities.map((p, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-[#2E3C30]">
-                <span className="text-[#A07D18] font-bold shrink-0">{i + 1}.</span>
+              <li key={i} className="flex items-start gap-2 text-sm text-[#E2E8F0]">
+                <span className="text-[#C8A84B] font-bold shrink-0">{i + 1}.</span>
                 <span>{p}</span>
               </li>
             ))}

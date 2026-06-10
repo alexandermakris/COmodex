@@ -39,7 +39,7 @@ const VAR_MEANS = {
 
 const COMMODITY_COLORS = {
   // Energy
-  CRUDE:       '#BE3A2B',
+  CRUDE:       '#FC8181',
   BRENT:       '#FB923C',
   NATGAS:      '#63B3ED',
   TTF_GAS:     '#3B82F6',
@@ -49,10 +49,10 @@ const COMMODITY_COLORS = {
   URANIUM:     '#10B981',
   CARBON:      '#22C55E',
   // Metals
-  GOLD:        '#A07D18',
+  GOLD:        '#C8A84B',
   SILVER:      '#94A3B8',
   PLATINUM:    '#D1D5DB',
-  PALLADIUM:   '#2E3C30',
+  PALLADIUM:   '#E5E7EB',
   COPPER:      '#F6AD55',
   ALUMINIUM:   '#CBD5E1',
   NICKEL:      '#A78BFA',
@@ -137,7 +137,7 @@ export default function CatalystCalendar() {
                     const hasValue = currentVal !== undefined && currentVal !== null
                     const isAbove = hasValue && currentVal > mean
                     const arrow = hasValue ? (isAbove ? '▲' : '▼') : ''
-                    const arrowColor = isAbove ? '#9AE6B4' : '#BE3A2B'
+                    const arrowColor = isAbove ? '#9AE6B4' : '#FC8181'
                     const dotColor = COMMODITY_COLORS[entry.commodity] || '#718096'
 
                     return (

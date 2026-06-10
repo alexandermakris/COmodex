@@ -47,7 +47,7 @@ export default function RunSetup({ onBegin, onBack }) {
   const canBegin = !!archetypeId && !!cityId && unlocks.archetypes.includes(archetypeId) && unlocks.cities.includes(cityId)
 
   return (
-    <div className="min-h-screen w-full" style={{ background: '#F5EEDC', color: '#2E3C30' }}>
+    <div className="min-h-screen w-full" style={{ background: '#0A0E1A', color: '#E5E7EB' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -57,7 +57,7 @@ export default function RunSetup({ onBegin, onBack }) {
           >
             ← Back
           </button>
-          <div className="text-xs uppercase tracking-widest" style={{ color: '#A07D18' }}>
+          <div className="text-xs uppercase tracking-widest" style={{ color: '#C8A84B' }}>
             Career Roguelite
           </div>
         </div>
@@ -89,17 +89,17 @@ export default function RunSetup({ onBegin, onBack }) {
                   disabled={!unlocked}
                   className="text-left p-3 rounded-lg border transition-all"
                   style={{
-                    background: selected ? '#EBE0C6' : '#FCF8EE',
-                    borderColor: selected ? '#A07D18' : '#D9CDAC',
+                    background: selected ? '#161B22' : '#0D1220',
+                    borderColor: selected ? '#C8A84B' : '#2D3748',
                     opacity: unlocked ? 1 : 0.4,
                     cursor: unlocked ? 'pointer' : 'not-allowed'
                   }}
                 >
                   <div className="text-3xl mb-1">{a.emoji}</div>
-                  <div className="text-sm font-semibold" style={{ color: selected ? '#A07D18' : '#2E3C30' }}>{a.name}</div>
+                  <div className="text-sm font-semibold" style={{ color: selected ? '#C8A84B' : '#E5E7EB' }}>{a.name}</div>
                   <div className="text-[11px] opacity-60 mt-1 leading-snug">{a.tagline}</div>
                   {!unlocked && (
-                    <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#A07D18' }}>
+                    <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#C8A84B' }}>
                       🔒 {req} pts
                     </div>
                   )}
@@ -117,7 +117,7 @@ export default function RunSetup({ onBegin, onBack }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 className="mt-4 p-4 rounded-lg border"
-                style={{ background: '#EBE0C6', borderColor: '#D9CDAC' }}
+                style={{ background: '#111827', borderColor: '#2D3748' }}
               >
                 <div className="flex items-start gap-4">
                   <div className="text-5xl">{archetype.emoji}</div>
@@ -138,8 +138,8 @@ export default function RunSetup({ onBegin, onBack }) {
                       <Stat label="Cash Δ" value={`${archetype.startCash >= 0 ? '+' : ''}$${archetype.startCash.toLocaleString()}`} />
                     </div>
 
-                    <div className="mt-4 p-3 rounded border" style={{ borderColor: '#A07D1833', background: '#FCF8EE' }}>
-                      <div className="text-[11px] uppercase tracking-widest" style={{ color: '#A07D18' }}>
+                    <div className="mt-4 p-3 rounded border" style={{ borderColor: '#C8A84B33', background: '#0D1220' }}>
+                      <div className="text-[11px] uppercase tracking-widest" style={{ color: '#C8A84B' }}>
                         Special Ability — {archetype.specialAbility.name}
                       </div>
                       <div className="text-sm mt-1 opacity-90">{archetype.specialAbility.description}</div>
@@ -162,14 +162,14 @@ export default function RunSetup({ onBegin, onBack }) {
                   onClick={() => setEraId(e.id)}
                   className="text-left p-3 rounded-lg border transition-all"
                   style={{
-                    background: selected ? '#EBE0C6' : '#FCF8EE',
-                    borderColor: selected ? e.accent : '#D9CDAC',
+                    background: selected ? '#161B22' : '#0D1220',
+                    borderColor: selected ? e.accent : '#2D3748',
                     boxShadow: selected ? `0 0 16px ${e.accent}33` : 'none'
                   }}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-2xl">{e.icon}</span>
-                    <span className="text-sm font-semibold" style={{ color: selected ? e.accent : '#2E3C30' }}>
+                    <span className="text-sm font-semibold" style={{ color: selected ? e.accent : '#E5E7EB' }}>
                       {e.name}
                     </span>
                   </div>
@@ -186,13 +186,13 @@ export default function RunSetup({ onBegin, onBack }) {
               onClick={() => setEraId(null)}
               className="text-left p-3 rounded-lg border transition-all"
               style={{
-                background: eraId === null ? '#EBE0C6' : '#FCF8EE',
-                borderColor: eraId === null ? '#A07D18' : '#D9CDAC'
+                background: eraId === null ? '#161B22' : '#0D1220',
+                borderColor: eraId === null ? '#C8A84B' : '#2D3748'
               }}
             >
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-2xl">🎲</span>
-                <span className="text-sm font-semibold" style={{ color: eraId === null ? '#A07D18' : '#2E3C30' }}>
+                <span className="text-sm font-semibold" style={{ color: eraId === null ? '#C8A84B' : '#E5E7EB' }}>
                   Surprise me
                 </span>
               </div>
@@ -219,17 +219,17 @@ export default function RunSetup({ onBegin, onBack }) {
                       disabled={!unlocked}
                       className="text-left p-3 rounded-lg border transition-all"
                       style={{
-                        background: selected ? '#EBE0C6' : '#FCF8EE',
-                        borderColor: selected ? '#A07D18' : '#D9CDAC',
+                        background: selected ? '#161B22' : '#0D1220',
+                        borderColor: selected ? '#C8A84B' : '#2D3748',
                         opacity: unlocked ? 1 : 0.4,
                         cursor: unlocked ? 'pointer' : 'not-allowed'
                       }}
                     >
                       <div className="text-2xl">{c.flag}</div>
-                      <div className="text-sm font-semibold mt-1" style={{ color: selected ? '#A07D18' : '#2E3C30' }}>{c.name}</div>
+                      <div className="text-sm font-semibold mt-1" style={{ color: selected ? '#C8A84B' : '#E5E7EB' }}>{c.name}</div>
                       <div className="text-[11px] opacity-60 mt-1 leading-snug">{c.tagline}</div>
                       {!unlocked && (
-                        <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#A07D18' }}>🔒 {req} pts</div>
+                        <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#C8A84B' }}>🔒 {req} pts</div>
                       )}
                     </button>
                   )
@@ -253,8 +253,8 @@ export default function RunSetup({ onBegin, onBack }) {
                       disabled={!unlocked}
                       className="text-left p-3 rounded-lg border transition-all"
                       style={{
-                        background: active ? '#EBE0C6' : '#FCF8EE',
-                        borderColor: active ? '#A07D18' : '#D9CDAC',
+                        background: active ? '#1A1F2E' : '#0D1220',
+                        borderColor: active ? '#C8A84B' : '#2D3748',
                         opacity: unlocked ? 1 : 0.4,
                         cursor: unlocked ? 'pointer' : 'not-allowed'
                       }}
@@ -262,15 +262,15 @@ export default function RunSetup({ onBegin, onBack }) {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="text-xl">{m.emoji}</span>
-                          <span className="text-sm font-semibold" style={{ color: active ? '#A07D18' : '#2E3C30' }}>
+                          <span className="text-sm font-semibold" style={{ color: active ? '#C8A84B' : '#E5E7EB' }}>
                             {m.name}
                           </span>
                         </div>
-                        <span className="text-[11px]" style={{ color: '#A07D18' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
+                        <span className="text-[11px]" style={{ color: '#C8A84B' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
                       </div>
                       <div className="text-[12px] opacity-70 mt-1 leading-snug">{m.description}</div>
                       {!unlocked && (
-                        <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#A07D18' }}>🔒 {req} pts</div>
+                        <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#C8A84B' }}>🔒 {req} pts</div>
                       )}
                     </button>
                   )
@@ -283,16 +283,16 @@ export default function RunSetup({ onBegin, onBack }) {
           <div className="space-y-4">
             <div
               className="p-4 rounded-lg border sticky top-4"
-              style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+              style={{ background: '#0D1220', borderColor: '#2D3748' }}
             >
-              <div className="text-[11px] uppercase tracking-widest mb-2" style={{ color: '#A07D18' }}>
+              <div className="text-[11px] uppercase tracking-widest mb-2" style={{ color: '#C8A84B' }}>
                 Run Goals
               </div>
               <div className="text-xs opacity-60 mb-3">Hidden challenges you can chase this run.</div>
               <ul className="space-y-2">
                 {runGoals.map((g, i) => (
                   <li key={i} className="text-sm flex gap-2">
-                    <span style={{ color: '#A07D18' }}>◆</span>
+                    <span style={{ color: '#C8A84B' }}>◆</span>
                     <span>{g}</span>
                   </li>
                 ))}
@@ -301,10 +301,10 @@ export default function RunSetup({ onBegin, onBack }) {
 
             <div
               className="p-4 rounded-lg border"
-              style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+              style={{ background: '#0D1220', borderColor: '#2D3748' }}
             >
               <div className="text-[11px] uppercase tracking-widest mb-2 opacity-70">Score Multiplier</div>
-              <div className="text-3xl" style={{ color: '#A07D18', fontFamily: "'Playfair Display', Georgia, serif" }}>
+              <div className="text-3xl" style={{ color: '#C8A84B', fontFamily: "'Playfair Display', Georgia, serif" }}>
                 {scoreMul.toFixed(2)}x
               </div>
               <div className="text-[11px] opacity-60 mt-1">applied to career points earned at end of run</div>
@@ -319,10 +319,10 @@ export default function RunSetup({ onBegin, onBack }) {
             disabled={!canBegin}
             className="px-10 py-4 rounded-md text-lg font-semibold tracking-wide transition-all"
             style={{
-              background: canBegin ? '#A07D18' : '#D9CDAC',
-              color: canBegin ? '#F5EEDC' : '#6B7280',
+              background: canBegin ? '#C8A84B' : '#2D3748',
+              color: canBegin ? '#0A0E1A' : '#6B7280',
               fontFamily: "'Playfair Display', Georgia, serif",
-              boxShadow: canBegin ? '0 0 24px #A07D1833' : 'none',
+              boxShadow: canBegin ? '0 0 24px #C8A84B33' : 'none',
               cursor: canBegin ? 'pointer' : 'not-allowed'
             }}
           >
@@ -341,7 +341,7 @@ function Section({ title, subtitle, children }) {
   return (
     <div className="mt-8">
       <div className="mb-3">
-        <div className="text-xs uppercase tracking-widest" style={{ color: '#A07D18' }}>{title}</div>
+        <div className="text-xs uppercase tracking-widest" style={{ color: '#C8A84B' }}>{title}</div>
         {subtitle && <div className="text-xs opacity-60 mt-1">{subtitle}</div>}
       </div>
       {children}
@@ -353,7 +353,7 @@ function Stat({ label, value }) {
   return (
     <div
       className="p-2 rounded border text-center"
-      style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+      style={{ background: '#0D1220', borderColor: '#2D3748' }}
     >
       <div className="text-[10px] uppercase tracking-widest opacity-60">{label}</div>
       <div className="text-sm mt-0.5" style={{ color: '#F4ECD8' }}>{value}</div>
@@ -365,7 +365,7 @@ function MetaStrip({ meta, tierInfo }) {
   return (
     <div
       className="p-3 rounded-lg border grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6"
-      style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+      style={{ background: '#0D1220', borderColor: '#2D3748' }}
     >
       <Cell label="Total Runs" value={meta.totalRuns} />
       <Cell label="Best Rank" value={meta.bestRank ? meta.bestRank.toUpperCase() : '—'} />
@@ -385,7 +385,7 @@ function Cell({ label, value, accent }) {
   return (
     <div>
       <div className="text-[10px] uppercase tracking-widest opacity-60">{label}</div>
-      <div className="text-base sm:text-lg" style={{ color: accent ? '#A07D18' : '#2E3C30', fontFamily: "'Playfair Display', Georgia, serif" }}>
+      <div className="text-base sm:text-lg" style={{ color: accent ? '#C8A84B' : '#E5E7EB', fontFamily: "'Playfair Display', Georgia, serif" }}>
         {value}
       </div>
     </div>

@@ -432,10 +432,10 @@ function EquityCurve({ points }) {
   const zeroY = y(0)
   const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.pnl)}`).join(' ')
   const final = points[points.length - 1].pnl
-  const colour = final >= 0 ? '#1F7A43' : '#BE3A2B'
+  const colour = final >= 0 ? '#48BB78' : '#FC8181'
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-24">
-      <line x1={pad} x2={W - pad} y1={zeroY} y2={zeroY} stroke="#D9CDAC" strokeDasharray="3 3" />
+      <line x1={pad} x2={W - pad} y1={zeroY} y2={zeroY} stroke="#2A3444" strokeDasharray="3 3" />
       <path d={path} stroke={colour} strokeWidth={2} fill="none" />
       {points.map((p, i) => (
         <g key={i}>

@@ -44,7 +44,7 @@ function captionFor(trade, playerName) {
 // line between entry and exit prices.
 function ReplayChart({ trade, history }) {
   const c = COMMODITIES[trade.commodityId] || {}
-  const colour = c.colour || '#A07D18'
+  const colour = c.colour || '#C8A84B'
   const points = useMemo(() => {
     const open = trade.openedDay || 0
     const exit = trade.exitDay || 0
@@ -86,7 +86,7 @@ function ReplayChart({ trade, history }) {
         cx={0}
         cy={100 - ((trade.entryPrice - minP) / range) * 90}
         r="4"
-        fill="#1F7A43"
+        fill="#48BB78"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.3 }}
@@ -96,7 +96,7 @@ function ReplayChart({ trade, history }) {
         cx={360}
         cy={100 - ((trade.exitPrice - minP) / range) * 90}
         r="4"
-        fill={(trade.pnl || 0) >= 0 ? '#1F7A43' : '#BE3A2B'}
+        fill={(trade.pnl || 0) >= 0 ? '#48BB78' : '#FC8181'}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 3.2 }}
@@ -114,7 +114,7 @@ export default function TradeReplay({ trade, playerName, history, onDismiss }) {
   if (!trade) return null
   const caption = captionFor(trade, playerName)
   const c = COMMODITIES[trade.commodityId] || {}
-  const accent = c.colour || '#A07D18'
+  const accent = c.colour || '#C8A84B'
 
   return (
     <AnimatePresence>
@@ -128,14 +128,14 @@ export default function TradeReplay({ trade, playerName, history, onDismiss }) {
           initial={{ scale: 0.94, opacity: 0, y: 12 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 280, damping: 26 }}
-          className="w-full max-w-lg bg-gradient-to-b from-[#F3E9CE] via-[#FCF8EE] to-[#F5EEDC] border rounded-3xl p-7 shadow-2xl"
+          className="w-full max-w-lg bg-gradient-to-b from-[#14110a] via-[#0D1220] to-[#0A0E1A] border rounded-3xl p-7 shadow-2xl"
           style={{ borderColor: `${accent}44` }}
         >
           <div className="text-[10px] tracking-[0.4em] uppercase mb-1" style={{ color: `${accent}b3` }}>
             Trade of the session
           </div>
           <h2
-            className="text-2xl mb-4 text-[#17271B]"
+            className="text-2xl mb-4 text-white"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
             {c.name || trade.commodityId}
@@ -151,19 +151,19 @@ export default function TradeReplay({ trade, playerName, history, onDismiss }) {
                 transition={{ duration: 0.6 }}
                 className="mt-5 space-y-2"
               >
-                <p className="text-[14px] text-[#17271B] leading-relaxed">{caption[0]}</p>
-                <p className="text-[12px] text-[#586A5B] leading-relaxed italic">{caption[1]}</p>
+                <p className="text-[14px] text-white leading-relaxed">{caption[0]}</p>
+                <p className="text-[12px] text-[#A0AEC0] leading-relaxed italic">{caption[1]}</p>
               </motion.div>
             )}
           </AnimatePresence>
 
           <div className="flex items-center justify-between gap-3 mt-6">
-            <div className="text-[10px] text-[#7B8B7C] tracking-widest uppercase">
+            <div className="text-[10px] text-[#8899AA] tracking-widest uppercase">
               COmodex · {playerName}
             </div>
             <button
               onClick={onDismiss}
-              className="px-5 py-2 rounded-lg text-[#17271B] text-sm font-semibold transition-transform active:scale-95"
+              className="px-5 py-2 rounded-lg text-[#0A0E1A] text-sm font-semibold transition-transform active:scale-95"
               style={{ background: accent }}
             >
               Close

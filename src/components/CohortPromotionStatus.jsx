@@ -10,11 +10,11 @@ import { checkCohortPromotion, checkManageOut, nextRankAfter, COHORT_PROMOTION }
 
 function StatusBadge({ status }) {
   const map = {
-    ready:     { label: 'PROMOTABLE', colour: '#1F7A43', bg: 'rgba(72,187,120,0.12)' },
-    waiting:   { label: 'WAITING',    colour: '#B8922F', bg: 'rgba(232,197,107,0.12)' },
+    ready:     { label: 'PROMOTABLE', colour: '#48BB78', bg: 'rgba(72,187,120,0.12)' },
+    waiting:   { label: 'WAITING',    colour: '#E8C56B', bg: 'rgba(232,197,107,0.12)' },
     building:  { label: 'BUILDING',   colour: '#63B3ED', bg: 'rgba(99,179,237,0.12)' },
-    at_risk:   { label: 'AT RISK',    colour: '#BE3A2B', bg: 'rgba(252,129,129,0.12)' },
-    terminal:  { label: 'PARTNER',    colour: '#A07D18', bg: 'rgba(200,168,75,0.12)' },
+    at_risk:   { label: 'AT RISK',    colour: '#FC8181', bg: 'rgba(252,129,129,0.12)' },
+    terminal:  { label: 'PARTNER',    colour: '#C8A84B', bg: 'rgba(200,168,75,0.12)' },
   }
   const s = map[status] || map.building
   return (
@@ -29,10 +29,10 @@ function StatusBadge({ status }) {
 
 function PromotionGate({ label, current, required, unit, ok }) {
   return (
-    <div className="flex items-baseline justify-between text-[11px]" style={{ color: '#2E3C30' }}>
+    <div className="flex items-baseline justify-between text-[11px]" style={{ color: '#CBD5E0' }}>
       <span>{label}</span>
-      <span className="tabular-nums" style={{ color: ok ? '#1F7A43' : '#586A5B', fontFamily: 'JetBrains Mono, monospace' }}>
-        {current}{unit ? ` ${unit}` : ''} <span style={{ color: '#A2AE9F' }}>/ {required}{unit ? ` ${unit}` : ''}</span>
+      <span className="tabular-nums" style={{ color: ok ? '#48BB78' : '#A0AEC0', fontFamily: 'JetBrains Mono, monospace' }}>
+        {current}{unit ? ` ${unit}` : ''} <span style={{ color: '#5A6878' }}>/ {required}{unit ? ` ${unit}` : ''}</span>
       </span>
     </div>
   )
@@ -44,14 +44,14 @@ export default function CohortPromotionStatus() {
   const next = nextRankAfter(rankId)
   if (!next) {
     return (
-      <div className="rounded-2xl p-3" style={{ background: '#FCF8EE', border: '1px solid #D9CDAC' }}>
+      <div className="rounded-2xl p-3" style={{ background: '#0D1220', border: '1px solid #2D3748' }}>
         <div className="flex items-baseline justify-between mb-1">
-          <span style={{ color: '#B8922F', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+          <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
             Rank
           </span>
           <StatusBadge status="terminal" />
         </div>
-        <div style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 15 }}>
+        <div style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 15 }}>
           Partner — terminal.
         </div>
       </div>
@@ -72,17 +72,17 @@ export default function CohortPromotionStatus() {
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl p-3"
-      style={{ background: '#FCF8EE', border: status === 'at_risk' ? '1px solid rgba(252,129,129,0.5)' : '1px solid #D9CDAC' }}
+      style={{ background: '#0D1220', border: status === 'at_risk' ? '1px solid rgba(252,129,129,0.5)' : '1px solid #2D3748' }}
     >
       <div className="flex items-baseline justify-between mb-1.5">
-        <span style={{ color: '#B8922F', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+        <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
           → {next.label}
         </span>
         <StatusBadge status={status} />
       </div>
 
       {result.eligible ? (
-        <div style={{ color: '#1F7A43', fontSize: 12, fontFamily: 'Playfair Display, serif', fontStyle: 'italic' }}>
+        <div style={{ color: '#48BB78', fontSize: 12, fontFamily: 'Playfair Display, serif', fontStyle: 'italic' }}>
           You're in line. The Call should come at the next quarterly review.
         </div>
       ) : (
@@ -129,7 +129,7 @@ export default function CohortPromotionStatus() {
           style={{
             background: 'rgba(252,129,129,0.10)',
             border: '1px solid rgba(252,129,129,0.30)',
-            color: '#D9624F',
+            color: '#FEB2B2',
             fontFamily: 'Playfair Display, serif',
           }}
         >

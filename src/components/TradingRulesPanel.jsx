@@ -3,15 +3,15 @@ import { useStore } from '../state/store.jsx'
 
 const CATEGORY_META = {
   position: { label: 'Position Sizing', color: '#63B3ED' },
-  hold:     { label: 'Hold Time',       color: '#2E9D5A' },
-  risk:     { label: 'Risk Limits',     color: '#BE3A2B' },
-  other:    { label: 'Other',           color: '#586A5B' },
+  hold:     { label: 'Hold Time',       color: '#68D391' },
+  risk:     { label: 'Risk Limits',     color: '#FC8181' },
+  other:    { label: 'Other',           color: '#A0AEC0' },
 }
 
 const CATEGORY_KEYS = ['position', 'hold', 'risk', 'other']
 
-const COMPLIANCE_GREEN = '#2E9D5A'
-const COMPLIANCE_RED   = '#BE3A2B'
+const COMPLIANCE_GREEN = '#68D391'
+const COMPLIANCE_RED   = '#FC8181'
 const COMPLIANCE_GRAY  = '#4A5568'
 
 function ComplianceSquares({ ruleId, violations, dayIndex }) {
@@ -173,7 +173,7 @@ export default function TradingRulesPanel() {
                   style={{
                     borderColor: active ? meta.color : '#4A5568',
                     backgroundColor: active ? meta.color + '22' : 'transparent',
-                    color: active ? meta.color : '#586A5B',
+                    color: active ? meta.color : '#A0AEC0',
                   }}
                 >
                   {meta.label}

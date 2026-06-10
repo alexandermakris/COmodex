@@ -11,10 +11,10 @@ import { useStore } from '../state/store.jsx'
 
 const PERSONALITY_COLOUR = {
   steady: '#63B3ED',
-  cowboy: '#BE3A2B',
+  cowboy: '#FC8181',
   contrarian: '#9F7AEA',
-  trend: '#1F7A43',
-  erratic: '#586A5B',
+  trend: '#48BB78',
+  erratic: '#A0AEC0',
 }
 
 export default function CohortChatToast() {
@@ -29,7 +29,7 @@ export default function CohortChatToast() {
     return () => { if (timerRef.current) clearTimeout(timerRef.current) }
   }, [msg?.id])
 
-  const accent = msg ? (PERSONALITY_COLOUR[msg.speakerPersonality] || '#586A5B') : '#586A5B'
+  const accent = msg ? (PERSONALITY_COLOUR[msg.speakerPersonality] || '#A0AEC0') : '#A0AEC0'
 
   return (
     <div className="fixed left-4 bottom-24 z-40 pointer-events-none" style={{ maxWidth: 320 }}>
@@ -44,7 +44,7 @@ export default function CohortChatToast() {
             onClick={() => dispatch({ type: 'CLEAR_COHORT_CHATTER' })}
             className="pointer-events-auto px-4 py-3 rounded-2xl text-left"
             style={{
-              background: '#FCF8EE',
+              background: '#0D1220',
               border: `1px solid ${accent}55`,
               boxShadow: `0 12px 32px -16px rgba(0,0,0,0.6)`,
             }}
@@ -61,7 +61,7 @@ export default function CohortChatToast() {
             >
               {msg.speakerName}
             </div>
-            <div style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 14, lineHeight: 1.35, fontStyle: 'italic' }}>
+            <div style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 14, lineHeight: 1.35, fontStyle: 'italic' }}>
               "{msg.text}"
             </div>
           </motion.button>

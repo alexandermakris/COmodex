@@ -24,7 +24,7 @@ const NPCS = [
   {
     name: 'James Okonkwo',
     role: 'Macro Trader',
-    colour: '#A07D18',
+    colour: '#C8A84B',
     lines: [
       'The Fed is the only counterparty that never runs out of balance sheet.',
       'Geopolitics doesn\'t move markets until it does. Then it moves them all at once.',
@@ -39,7 +39,7 @@ const NPCS = [
   {
     name: 'Marcus Webb',
     role: 'Desk Senior',
-    colour: '#BE3A2B',
+    colour: '#FC8181',
     lines: [
       'I\'ve seen three juniors blow up on that exact setup. Make it four if you want.',
       'The market doesn\'t owe you a second chance at entry.',
@@ -54,7 +54,7 @@ const NPCS = [
   {
     name: 'Priya Nair',
     role: 'Quant',
-    colour: '#2E9D5A',
+    colour: '#68D391',
     lines: [
       'The signal-to-noise ratio in this market is approximately 0.3. You\'re welcome.',
       'Backtests are fiction. Forward tests are where the fiction meets reality.',

@@ -5,7 +5,7 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
 
-const ARC_BORDER_COLOUR = '#A07D18'
+const ARC_BORDER_COLOUR = '#C8A84B'
 
 function ChapterDots({ current, total }) {
   return (
@@ -120,9 +120,9 @@ export default function CityArcCard() {
                 className="btn w-full text-left text-micro leading-snug"
                 style={
                   isPositive
-                    ? { borderColor: '#1F7A4344', color: 'inherit' }
+                    ? { borderColor: '#48BB7844', color: 'inherit' }
                     : isNegative
-                    ? { borderColor: '#BE3A2B44', color: 'inherit' }
+                    ? { borderColor: '#FC818144', color: 'inherit' }
                     : {}
                 }
                 onClick={() => handleChoice(choice.id)}

@@ -24,8 +24,8 @@ export default function EventCard({ event, onReact }) {
       <div className="flex items-center gap-3">
         <div className="relative w-14 h-14">
           <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
-            <circle cx="18" cy="18" r="14" fill="none" stroke="#D9CDAC" strokeWidth="3" />
-            <circle cx="18" cy="18" r="14" fill="none" stroke={isExtreme ? '#BE3A2B' : '#A07D18'} strokeWidth="3"
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#2D3748" strokeWidth="3" />
+            <circle cx="18" cy="18" r="14" fill="none" stroke={isExtreme ? '#FC8181' : '#C8A84B'} strokeWidth="3"
               strokeDasharray={`${(arc / 360) * 88} 88`} strokeLinecap="round" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center mono text-data">{remaining}</div>
@@ -43,13 +43,13 @@ export default function EventCard({ event, onReact }) {
         <div className="mt-3">
           <button
             onClick={() => setWhyOpen(o => !o)}
-            className="text-data text-text-secondary hover:text-[#A07D18] transition-colors flex items-center gap-1"
+            className="text-data text-text-secondary hover:text-[#C8A84B] transition-colors flex items-center gap-1"
           >
             <span>📚 Why this matters</span>
             <span>{whyOpen ? '▴' : '▾'}</span>
           </button>
           {whyOpen && (
-            <div className="mt-2 bg-bg-secondary border-l-2 border-[#A07D18] p-3 italic text-data text-text-secondary">
+            <div className="mt-2 bg-bg-secondary border-l-2 border-[#C8A84B] p-3 italic text-data text-text-secondary">
               {event.why}
             </div>
           )}

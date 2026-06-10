@@ -192,20 +192,20 @@ export function MilestoneCinematic({ milestone, founder, onDone }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
       onClick={advance}
-      className="fixed inset-0 z-[60] bg-[#F5EEDC] flex items-center justify-center px-6 cursor-pointer"
+      className="fixed inset-0 z-[60] bg-[#0A0E1A] flex items-center justify-center px-6 cursor-pointer"
     >
       <motion.div initial={{ height: 0 }} animate={{ height: 64 }} transition={{ duration: 0.5 }} className="absolute top-0 left-0 right-0 bg-black" />
       <motion.div initial={{ height: 0 }} animate={{ height: 64 }} transition={{ duration: 0.5 }} className="absolute bottom-0 left-0 right-0 bg-black" />
 
       <div className="w-full max-w-xl text-center relative">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-4">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-4">
           {scene.setting}
         </motion.div>
         <motion.h1
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.6 }}
-          className="text-[#A07D18] mb-8"
+          className="text-[#C8A84B] mb-8"
           style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(2.5rem, 8vw, 4.5rem)', textShadow: '0 0 40px rgba(200,168,75,0.25)' }}
         >
           {scene.title}
@@ -215,7 +215,7 @@ export function MilestoneCinematic({ milestone, founder, onDone }) {
             {founder.appearance ? (
               <CharacterAvatar appearance={founder.appearance} style={founder.style} size={88} />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-[#1A1F2E] border border-[#A07D18]/30 flex items-center justify-center text-lg font-serif text-[#A07D18]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+              <div className="w-20 h-20 rounded-full bg-[#1A1F2E] border border-[#C8A84B]/30 flex items-center justify-center text-lg font-serif text-[#C8A84B]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
                 {(founder.name || '·').slice(0, 2).toUpperCase()}
               </div>
             )}
@@ -237,11 +237,11 @@ export function MilestoneCinematic({ milestone, founder, onDone }) {
         </div>
         {onCloser && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="mt-8">
-            <div className="text-[10px] tracking-[0.4em] text-[#A07D18]/60 uppercase mb-2">The desk</div>
-            <p className="text-[#A07D18]" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(1rem, 2.5vw, 1.3rem)', textShadow: '0 0 20px rgba(200,168,75,0.3)' }}>
+            <div className="text-[10px] tracking-[0.4em] text-[#C8A84B]/60 uppercase mb-2">The desk</div>
+            <p className="text-[#C8A84B]" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(1rem, 2.5vw, 1.3rem)', textShadow: '0 0 20px rgba(200,168,75,0.3)' }}>
               {scene.closer}
             </p>
-            <div className="text-[10px] text-[#7B8B7C] mt-6 animate-pulse">tap to continue</div>
+            <div className="text-[10px] text-[#8899AA] mt-6 animate-pulse">tap to continue</div>
           </motion.div>
         )}
       </div>
@@ -286,7 +286,7 @@ export default function FoundingCinematic({ founder, onDone }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[70] bg-[#F5EEDC] text-[#17271B] overflow-y-auto">
+    <div className="fixed inset-0 z-[70] bg-[#0A0E1A] text-[#F7FAFC] overflow-y-auto">
       <AnimatePresence mode="wait">
         {step === 0 && (
           <StrategyScreen key="step-strategy" onPick={pickStrategy} />
@@ -326,7 +326,7 @@ function StrategyScreen({ onPick }) {
       className="min-h-screen flex flex-col items-center px-4 py-10"
     >
       <div className="text-center mb-8 max-w-xl">
-        <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-3">
+        <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-3">
           Day zero
         </div>
         <h1
@@ -335,7 +335,7 @@ function StrategyScreen({ onPick }) {
         >
           What kind of firm?
         </h1>
-        <p className="text-[#586A5B] text-sm leading-relaxed">
+        <p className="text-[#A0AEC0] text-sm leading-relaxed">
           You'll never be all of these. Pick what you want to be known for.
         </p>
       </div>
@@ -347,7 +347,7 @@ function StrategyScreen({ onPick }) {
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.99 }}
             onClick={() => onPick(s)}
-            className="text-left bg-[#FCF8EE] border border-[#D9CDAC] hover:border-[#A07D18]/60 hover:bg-[#0F1424] rounded-2xl px-5 py-4 transition-colors relative overflow-hidden"
+            className="text-left bg-[#0D1220] border border-[#2D3748] hover:border-[#C8A84B]/60 hover:bg-[#0F1424] rounded-2xl px-5 py-4 transition-colors relative overflow-hidden"
           >
             <div
               aria-hidden
@@ -373,7 +373,7 @@ function StrategyScreen({ onPick }) {
             <div className="text-[12px] text-[#E2E8F0] leading-snug mb-1">
               {s.tagline}
             </div>
-            <div className="text-[11px] text-[#7B8B7C] italic">
+            <div className="text-[11px] text-[#8899AA] italic">
               {s.one_liner}
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 text-[10px]">
@@ -390,9 +390,9 @@ function StrategyScreen({ onPick }) {
 
 function Pill({ label, value }) {
   return (
-    <div className="bg-[#F5EEDC] border border-[#1a1f2e] rounded-md px-2 py-1">
-      <div className="text-[8px] text-[#7B8B7C] uppercase tracking-widest">{label}</div>
-      <div className="font-mono text-[11px] text-[#17271B] mt-0.5">{value}</div>
+    <div className="bg-[#0A0E1A] border border-[#1a1f2e] rounded-md px-2 py-1">
+      <div className="text-[8px] text-[#8899AA] uppercase tracking-widest">{label}</div>
+      <div className="font-mono text-[11px] text-[#F7FAFC] mt-0.5">{value}</div>
     </div>
   )
 }
@@ -417,13 +417,13 @@ function NameScreen({ strategy, firmName, setFirmName, onBack, onNext }) {
         >
           Name the firm.
         </h1>
-        <p className="text-[#586A5B] text-sm">
+        <p className="text-[#A0AEC0] text-sm">
           This will be on every letter, every line in the press, every name plate.
         </p>
       </div>
 
       <div className="w-full max-w-md">
-        <div className="bg-[#FCF8EE] border border-[#A07D18]/30 rounded-2xl px-5 py-6">
+        <div className="bg-[#0D1220] border border-[#C8A84B]/30 rounded-2xl px-5 py-6">
           <div className="flex flex-col items-center gap-3 mb-5">
             <FirmMonogram name={firmName} founderName={firmName} size={72} />
           </div>
@@ -433,13 +433,13 @@ function NameScreen({ strategy, firmName, setFirmName, onBack, onNext }) {
             onChange={e => setFirmName(e.target.value)}
             placeholder="e.g. Marlowe Capital"
             maxLength={40}
-            className="w-full bg-transparent text-center text-2xl text-[#17271B] focus:outline-none border-b border-[#D9CDAC] focus:border-[#A07D18] py-2 transition-colors"
+            className="w-full bg-transparent text-center text-2xl text-[#F7FAFC] focus:outline-none border-b border-[#2D3748] focus:border-[#C8A84B] py-2 transition-colors"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           />
           <div className="flex gap-2 mt-4">
             <button
               onClick={() => setFirmName(randomFirmName(strategy.key))}
-              className="flex-1 text-[11px] px-3 py-2 rounded-md border border-[#D9CDAC] text-[#586A5B] hover:border-[#A07D18]/60 hover:text-[#A07D18] transition-colors"
+              className="flex-1 text-[11px] px-3 py-2 rounded-md border border-[#2D3748] text-[#A0AEC0] hover:border-[#C8A84B]/60 hover:text-[#C8A84B] transition-colors"
             >
               ↻ Try another
             </button>
@@ -448,7 +448,7 @@ function NameScreen({ strategy, firmName, setFirmName, onBack, onNext }) {
         <div className="flex justify-between mt-6">
           <button
             onClick={onBack}
-            className="text-[11px] uppercase tracking-widest text-[#586A5B] hover:text-[#17271B]"
+            className="text-[11px] uppercase tracking-widest text-[#A0AEC0] hover:text-[#F7FAFC]"
           >
             ← Back
           </button>
@@ -458,7 +458,7 @@ function NameScreen({ strategy, firmName, setFirmName, onBack, onNext }) {
             className={`text-[11px] uppercase tracking-widest px-4 py-2 rounded-md font-semibold transition ${
               firmName.trim().length === 0
                 ? 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
-                : 'bg-[#A07D18] text-[#17271B] hover:bg-[#d4b860]'
+                : 'bg-[#C8A84B] text-[#0A0E1A] hover:bg-[#d4b860]'
             }`}
           >
             Continue →
@@ -500,7 +500,7 @@ function YearZeroScreen({ strategy, firmName, founder, onContinue }) {
       className="min-h-screen flex flex-col items-center px-4 py-10"
     >
       <div className="text-center mb-6 max-w-xl">
-        <div className="text-[10px] tracking-[0.5em] text-[#A07D18]/70 uppercase mb-3">
+        <div className="text-[10px] tracking-[0.5em] text-[#C8A84B]/70 uppercase mb-3">
           Year zero · founding letter
         </div>
         <h1
@@ -509,7 +509,7 @@ function YearZeroScreen({ strategy, firmName, founder, onContinue }) {
         >
           {firmName}
         </h1>
-        <p className="text-[#586A5B] text-xs italic mt-1">
+        <p className="text-[#A0AEC0] text-xs italic mt-1">
           {strategy.name} · {cityLine} · {today}
         </p>
       </div>
@@ -560,13 +560,13 @@ function YearZeroScreen({ strategy, firmName, founder, onContinue }) {
       <div className="mt-6 flex gap-3">
         <button
           onClick={handleExport}
-          className="text-[11px] uppercase tracking-widest px-4 py-2 rounded-md border border-[#A07D18]/60 text-[#A07D18] hover:bg-[#A07D18]/10 transition"
+          className="text-[11px] uppercase tracking-widest px-4 py-2 rounded-md border border-[#C8A84B]/60 text-[#C8A84B] hover:bg-[#C8A84B]/10 transition"
         >
           ↓ Export as image
         </button>
         <button
           onClick={onContinue}
-          className="text-[11px] uppercase tracking-widest px-5 py-2 rounded-md bg-[#A07D18] text-[#17271B] font-semibold hover:bg-[#d4b860] transition"
+          className="text-[11px] uppercase tracking-widest px-5 py-2 rounded-md bg-[#C8A84B] text-[#0A0E1A] font-semibold hover:bg-[#d4b860] transition"
         >
           Enter the floor →
         </button>

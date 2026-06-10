@@ -12,7 +12,7 @@ export default function Sparkline({ data = [], width = 80, height = 32, color })
   }).join(' ')
   const last = data[data.length - 1]
   const first = data[0]
-  const defaultColor = last >= first ? '#1F7A43' : '#BE3A2B'
+  const defaultColor = last >= first ? '#48BB78' : '#FC8181'
   const stroke = color || defaultColor
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ display: 'block' }}>

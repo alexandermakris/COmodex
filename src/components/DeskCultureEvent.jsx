@@ -50,7 +50,7 @@ export default function DeskCultureEvent() {
         exit={{ opacity: 0, x: 24 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
         className="card overflow-hidden"
-        style={{ borderLeft: '4px solid #A07D18' }}
+        style={{ borderLeft: '4px solid #C8A84B' }}
       >
         {/* Header row */}
         <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-2">
@@ -58,7 +58,7 @@ export default function DeskCultureEvent() {
             <span className="text-xl leading-none flex-shrink-0" aria-hidden="true">
               {icon}
             </span>
-            <span className="font-bold text-text-primary text-sm leading-snug">
+            <span className="font-bold text-white text-sm leading-snug">
               {event.title}
             </span>
           </div>
@@ -66,7 +66,7 @@ export default function DeskCultureEvent() {
           {event.timeLabel && (
             <span
               className="mono text-micro flex-shrink-0 rounded px-2 py-0.5 font-semibold"
-              style={{ background: '#A07D1822', color: '#A07D18' }}
+              style={{ background: '#C8A84B22', color: '#C8A84B' }}
             >
               {event.timeLabel}
             </span>
@@ -112,7 +112,7 @@ export default function DeskCultureEvent() {
                     <span
                       key={key}
                       className="mono text-xs font-semibold"
-                      style={{ color: '#A07D18' }}
+                      style={{ color: '#C8A84B' }}
                     >
                       {formatDelta(key, val)}
                     </span>
@@ -135,7 +135,7 @@ export default function DeskCultureEvent() {
           </button>
           <button
             onClick={handleDecline}
-            className="btn flex-1 text-sm text-text-secondary hover:text-gold transition-colors"
+            className="btn flex-1 text-sm text-text-secondary hover:text-white transition-colors"
             title={event.declineNote ?? 'Decline this event'}
           >
             Decline

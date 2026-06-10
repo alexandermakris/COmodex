@@ -50,9 +50,9 @@ export default function AumChart({ history, currentAum, width = 480, height = 80
       >
         <defs>
           <linearGradient id="aum-area-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stopColor="#A07D18" stopOpacity="0.45" />
-            <stop offset="60%"  stopColor="#A07D18" stopOpacity="0.10" />
-            <stop offset="100%" stopColor="#A07D18" stopOpacity="0" />
+            <stop offset="0%"   stopColor="#C8A84B" stopOpacity="0.45" />
+            <stop offset="60%"  stopColor="#C8A84B" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="#C8A84B" stopOpacity="0" />
           </linearGradient>
           <filter id="aum-glow">
             <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -67,7 +67,7 @@ export default function AumChart({ history, currentAum, width = 480, height = 80
         <path
           d={pathLine}
           fill="none"
-          stroke="#A07D18"
+          stroke="#C8A84B"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -79,7 +79,7 @@ export default function AumChart({ history, currentAum, width = 480, height = 80
           cx={lastX}
           cy={lastY}
           r="3"
-          fill="#A07D18"
+          fill="#C8A84B"
           filter="url(#aum-glow)"
         >
           <animate attributeName="r" values="2.5;5;2.5" dur="1.6s" repeatCount="indefinite" />
@@ -87,7 +87,7 @@ export default function AumChart({ history, currentAum, width = 480, height = 80
         </circle>
         {/* Trailing particles — small gold motes drifting up off the latest point */}
         {[0, 1, 2].map(i => (
-          <circle key={i} cx={lastX} cy={lastY} r="1.2" fill="#A07D18" opacity="0.7" filter="url(#aum-glow)">
+          <circle key={i} cx={lastX} cy={lastY} r="1.2" fill="#C8A84B" opacity="0.7" filter="url(#aum-glow)">
             <animate
               attributeName="cy"
               values={`${lastY};${Math.max(0, lastY - 30)}`}
@@ -119,7 +119,7 @@ export default function AumChart({ history, currentAum, width = 480, height = 80
 // Tiny inline sparkline — used per-trader for a glimpse of recent activity.
 // Doesn't need real data; takes a generated noise series so each card looks
 // alive without the engine having to track per-trader history.
-export function TraderSpark({ seed = 0, colour = '#1F7A43', width = 70, height = 22 }) {
+export function TraderSpark({ seed = 0, colour = '#48BB78', width = 70, height = 22 }) {
   const points = useMemo(() => {
     const N = 24
     const arr = []

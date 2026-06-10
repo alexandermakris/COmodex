@@ -13,7 +13,7 @@ export const SKIN_TONES = [
 ]
 
 export const HAIR_COLOURS = [
-  { key: 'black',     value: '#F3E9CE' },
+  { key: 'black',     value: '#1A1410' },
   { key: 'darkbrown', value: '#3B2418' },
   { key: 'brown',     value: '#6B4226' },
   { key: 'sandy',     value: '#A07750' },
@@ -62,11 +62,11 @@ export const TIE_OPTIONS = [
   { key: 'none',     value: null,        label: 'Open collar' },
   { key: 'crimson',  value: '#8E1F2C',   label: 'Crimson' },
   { key: 'navy',     value: '#1B2C4A',   label: 'Navy' },
-  { key: 'gold',     value: '#A07D18',   label: 'Gold' },
+  { key: 'gold',     value: '#C8A84B',   label: 'Gold' },
   { key: 'forest',   value: '#2F4A33',   label: 'Forest' },
   { key: 'silver',   value: '#A8AEB8',   label: 'Silver' },
   { key: 'plum',     value: '#5A2E4A',   label: 'Plum' },
-  { key: 'pocket',   value: '#A07D18',   label: 'Pocket square', isSquare: true },
+  { key: 'pocket',   value: '#C8A84B',   label: 'Pocket square', isSquare: true },
 ]
 
 export const WATCH_OPTIONS = ['none', 'simple', 'classic', 'statement']
@@ -124,7 +124,7 @@ export default function CharacterAvatar({
       <defs>
         <radialGradient id={`bg-${px}`} cx="50%" cy="40%" r="70%">
           <stop offset="0%" stopColor="#1A2236" />
-          <stop offset="100%" stopColor="#F5EEDC" />
+          <stop offset="100%" stopColor="#0A0E1A" />
         </radialGradient>
         <linearGradient id={`suit-${px}`} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor={shade(suit, 12)} />
@@ -654,9 +654,9 @@ function Watch({ kind }) {
   // statement
   return (
     <g>
-      <circle cx={cx} cy={cy} r="7" fill="#A07D18" stroke="#F3E9CE" strokeWidth="1" />
+      <circle cx={cx} cy={cy} r="7" fill="#C8A84B" stroke="#1a1410" strokeWidth="1" />
       <circle cx={cx} cy={cy} r="4.5" fill="#15171C" />
-      <circle cx={cx} cy={cy} r="1" fill="#A07D18" />
+      <circle cx={cx} cy={cy} r="1" fill="#C8A84B" />
     </g>
   )
 }

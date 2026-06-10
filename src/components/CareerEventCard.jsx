@@ -61,7 +61,7 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-        className="w-full max-w-md bg-[#FCF8EE] border border-[#D9CDAC] rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-[#0D1117] border border-[#2D3748] rounded-2xl shadow-2xl overflow-hidden"
       >
         {/* Category header strip */}
         <div
@@ -96,7 +96,7 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
 
         {/* Event text */}
         <div className="px-5 pt-5 pb-4">
-          <p className="font-serif text-[17px] leading-relaxed text-[#17271B]">
+          <p className="font-serif text-[17px] leading-relaxed text-[#F7FAFC]">
             {event.text}
           </p>
         </div>
@@ -116,8 +116,8 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
                   <button
                     key={idx}
                     onClick={() => handleChoice(idx)}
-                    className="w-full text-left px-4 py-3 rounded-xl border border-[#D9CDAC] text-[13px] text-[#2E3C30] leading-snug
-                               hover:border-[#4A5568] hover:bg-[#EBE0C6] active:scale-[0.98] transition-all duration-150"
+                    className="w-full text-left px-4 py-3 rounded-xl border border-[#2D3748] text-[13px] text-[#E2E8F0] leading-snug
+                               hover:border-[#4A5568] hover:bg-[#161B22] active:scale-[0.98] transition-all duration-150"
                   >
                     {choice.label}
                   </button>
@@ -138,7 +138,7 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
 
                 {/* Outcome note */}
                 {chosenOutcome?.note && (
-                  <p className="text-[14px] text-[#586A5B] leading-relaxed italic">
+                  <p className="text-[14px] text-[#A0AEC0] leading-relaxed italic">
                     {chosenOutcome.note}
                   </p>
                 )}
@@ -151,9 +151,9 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
                         key={k}
                         className="text-[11px] font-medium px-2 py-0.5 rounded-full border"
                         style={{
-                          color: chosenOutcome[k] > 0 ? '#2E9D5A' : '#BE3A2B',
-                          borderColor: chosenOutcome[k] > 0 ? '#2E9D5A33' : '#BE3A2B33',
-                          backgroundColor: chosenOutcome[k] > 0 ? '#2E9D5A10' : '#BE3A2B10',
+                          color: chosenOutcome[k] > 0 ? '#68D391' : '#FC8181',
+                          borderColor: chosenOutcome[k] > 0 ? '#68D39133' : '#FC818133',
+                          backgroundColor: chosenOutcome[k] > 0 ? '#68D39110' : '#FC818110',
                         }}
                       >
                         {chosenOutcome[k] > 0 ? '+' : ''}{chosenOutcome[k]} {statLabel(k)}
@@ -163,9 +163,9 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
                       <span
                         className="text-[11px] font-medium px-2 py-0.5 rounded-full border"
                         style={{
-                          color: chosenOutcome.cash > 0 ? '#2E9D5A' : '#BE3A2B',
-                          borderColor: chosenOutcome.cash > 0 ? '#2E9D5A33' : '#BE3A2B33',
-                          backgroundColor: chosenOutcome.cash > 0 ? '#2E9D5A10' : '#BE3A2B10',
+                          color: chosenOutcome.cash > 0 ? '#68D391' : '#FC8181',
+                          borderColor: chosenOutcome.cash > 0 ? '#68D39133' : '#FC818133',
+                          backgroundColor: chosenOutcome.cash > 0 ? '#68D39110' : '#FC818110',
                         }}
                       >
                         {chosenOutcome.cash > 0 ? '+' : ''}${Math.abs(chosenOutcome.cash)}
@@ -175,9 +175,9 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
                       <span
                         className="text-[11px] font-medium px-2 py-0.5 rounded-full border"
                         style={{
-                          color: chosenOutcome.energy > 0 ? '#63B3ED' : '#BE3A2B',
-                          borderColor: chosenOutcome.energy > 0 ? '#63B3ED33' : '#BE3A2B33',
-                          backgroundColor: chosenOutcome.energy > 0 ? '#63B3ED10' : '#BE3A2B10',
+                          color: chosenOutcome.energy > 0 ? '#63B3ED' : '#FC8181',
+                          borderColor: chosenOutcome.energy > 0 ? '#63B3ED33' : '#FC818133',
+                          backgroundColor: chosenOutcome.energy > 0 ? '#63B3ED10' : '#FC818110',
                         }}
                       >
                         {chosenOutcome.energy > 0 ? '+' : ''}{chosenOutcome.energy} Energy

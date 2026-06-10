@@ -84,7 +84,7 @@ export default function HotTake() {
           <div className="text-micro text-text-secondary">Locked in:</div>
           <div className="text-data font-semibold text-text-primary">
             {COMMODITY_LABELS[hotTake.commodity]}{' '}
-            <span className={hotTake.direction === 'Bull' ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}>
+            <span className={hotTake.direction === 'Bull' ? 'text-[#68D391]' : 'text-[#FC8181]'}>
               {hotTake.direction === 'Bull' ? '📈 Bull' : '📉 Bear'}
             </span>
           </div>
@@ -95,7 +95,7 @@ export default function HotTake() {
       {/* State: pending score from yesterday */}
       {isPendingScore && !isLockedToday && (
         <div className="bg-bg-secondary border border-border rounded px-2 py-1.5 flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full border-2 border-t-transparent border-[#2E9D5A] animate-spin" />
+          <div className="w-3 h-3 rounded-full border-2 border-t-transparent border-[#68D391] animate-spin" />
           <div className="text-micro text-text-secondary">Scoring yesterday's call…</div>
         </div>
       )}
@@ -128,8 +128,8 @@ export default function HotTake() {
               className={[
                 'text-micro px-2 py-0.5 rounded border transition-colors flex-1',
                 selectedDirection === 'Bull'
-                  ? 'bg-[#2E9D5A22] border-[#2E9D5A] text-[#2E9D5A]'
-                  : 'bg-bg-secondary border-border text-text-secondary hover:text-[#2E9D5A]',
+                  ? 'bg-[#68D39122] border-[#68D391] text-[#68D391]'
+                  : 'bg-bg-secondary border-border text-text-secondary hover:text-[#68D391]',
               ].join(' ')}
             >
               📈 Bull
@@ -139,8 +139,8 @@ export default function HotTake() {
               className={[
                 'text-micro px-2 py-0.5 rounded border transition-colors flex-1',
                 selectedDirection === 'Bear'
-                  ? 'bg-[#BE3A2B22] border-[#BE3A2B] text-[#BE3A2B]'
-                  : 'bg-bg-secondary border-border text-text-secondary hover:text-[#BE3A2B]',
+                  ? 'bg-[#FC818122] border-[#FC8181] text-[#FC8181]'
+                  : 'bg-bg-secondary border-border text-text-secondary hover:text-[#FC8181]',
               ].join(' ')}
             >
               📉 Bear
@@ -174,12 +174,12 @@ export default function HotTake() {
               <div key={i} className="flex items-center justify-between text-micro text-text-secondary">
                 <span>
                   {COMMODITY_LABELS[h.commodity] ?? h.commodity}{' '}
-                  <span className={h.direction === 'Bull' ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}>
+                  <span className={h.direction === 'Bull' ? 'text-[#68D391]' : 'text-[#FC8181]'}>
                     {h.direction === 'Bull' ? '↑' : '↓'}
                   </span>
                 </span>
                 <span className="flex items-center gap-1 mono">
-                  <span className={pct >= 0 ? 'text-[#2E9D5A]' : 'text-[#BE3A2B]'}>{pctStr}</span>
+                  <span className={pct >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}>{pctStr}</span>
                   <span>{h.correct ? '✓' : '✗'}</span>
                 </span>
               </div>

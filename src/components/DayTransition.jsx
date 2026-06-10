@@ -42,7 +42,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ delay: 0.2, duration: 0.2 }}
-                className="text-micro uppercase tracking-[0.4em] text-[#A07D18]"
+                className="text-micro uppercase tracking-[0.4em] text-[#C8A84B]"
               >
                 Market Close
               </motion.div>
@@ -53,7 +53,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
-                className="text-micro uppercase tracking-[0.4em] text-[#A07D18]"
+                className="text-micro uppercase tracking-[0.4em] text-[#C8A84B]"
               >
                 Market Open
               </motion.div>
@@ -88,12 +88,12 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                   transition={{ delay: 0.6 + i * 0.08, duration: 0.2 }}
                   className="flex flex-col items-center gap-0.5"
                 >
-                  <span className="text-micro uppercase tracking-widest text-[#586A5B]">{symbol}</span>
+                  <span className="text-micro uppercase tracking-widest text-[#A0AEC0]">{symbol}</span>
                   <span className="mono text-data text-white">
                     {cur !== undefined ? cur.toFixed(2) : '—'}
                   </span>
                   {hasDelta && (
-                    <span className={`text-micro font-semibold ${up ? 'text-[#1F7A43]' : 'text-[#BE3A2B]'}`}>
+                    <span className={`text-micro font-semibold ${up ? 'text-[#48BB78]' : 'text-[#FC8181]'}`}>
                       {up ? '▲' : '▼'}
                     </span>
                   )}

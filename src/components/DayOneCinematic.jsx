@@ -74,7 +74,7 @@ export default function DayOneCinematic() {
       className="fixed inset-0 z-[95] flex flex-col items-stretch select-none cursor-pointer"
       style={{
         background:
-          `radial-gradient(ellipse at center, ${slide.accent}18 0%, #F5EEDC 55%, #F5EEDC 100%)`,
+          `radial-gradient(ellipse at center, ${slide.accent}18 0%, #0A0E1A 55%, #050810 100%)`,
       }}
       onClick={next}
     >
@@ -108,7 +108,7 @@ export default function DayOneCinematic() {
             textTransform: 'uppercase',
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#A07D18')}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#C8A84B')}
           onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(160,174,192,0.7)')}
         >
           Skip intro →
@@ -166,7 +166,7 @@ export default function DayOneCinematic() {
               transition={{ delay: 0.5, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 fontFamily: "'Playfair Display', Georgia, serif",
-                color: '#17271B',
+                color: '#F7FAFC',
                 fontSize: 'clamp(28px, 5vw, 52px)',
                 lineHeight: 1.15,
                 fontWeight: 500,

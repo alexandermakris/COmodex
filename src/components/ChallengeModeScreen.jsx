@@ -35,7 +35,7 @@ export default function ChallengeModeScreen() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.4 }}
         >
-          <div className="text-[#BE3A2B] text-[3rem] font-black tracking-[0.3em] uppercase mb-2">
+          <div className="text-[#FC8181] text-[3rem] font-black tracking-[0.3em] uppercase mb-2">
             CAREER ENDED
           </div>
           <div className="text-text-secondary text-data mb-8">
@@ -58,7 +58,7 @@ export default function ChallengeModeScreen() {
             { label: 'Best Single Day', value: fmtUSD(bestPnl, { sign: true, decimals: 0 }) },
             { label: 'Final Cash', value: fmtUSD(state.cash || 0, { decimals: 0 }) },
           ].map(s => (
-            <div key={s.label} className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-lg p-3 text-left">
+            <div key={s.label} className="bg-[#0D1117] border border-[#2D3748] rounded-lg p-3 text-left">
               <div className="text-micro text-text-secondary uppercase tracking-wider">{s.label}</div>
               <div className="mono text-data text-text-primary mt-0.5">{s.value}</div>
             </div>
@@ -67,12 +67,12 @@ export default function ChallengeModeScreen() {
 
         {/* Epitaph */}
         <motion.div
-          className="border border-[#BE3A2B44] rounded-lg p-4 mb-8 text-left"
+          className="border border-[#FC818144] rounded-lg p-4 mb-8 text-left"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
         >
-          <div className="text-micro text-[#BE3A2B] uppercase tracking-widest mb-2">Epitaph</div>
+          <div className="text-micro text-[#FC8181] uppercase tracking-widest mb-2">Epitaph</div>
           <p className="italic text-text-secondary text-data leading-relaxed">"{EPITAPH}"</p>
         </motion.div>
 

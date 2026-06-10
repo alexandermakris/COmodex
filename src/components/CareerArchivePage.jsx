@@ -53,21 +53,21 @@ export default function CareerArchivePage({ onExit }) {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         className="rounded-3xl w-full max-w-4xl my-8 overflow-hidden"
-        style={{ background: '#FCF8EE', border: '1px solid rgba(200,168,75,0.45)' }}
+        style={{ background: '#0D1220', border: '1px solid rgba(200,168,75,0.45)' }}
       >
-        <div className="px-6 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid #FCF8EE' }}>
+        <div className="px-6 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid #1C2333' }}>
           <div>
-            <div style={{ color: '#B8922F', fontSize: 10, letterSpacing: '0.32em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+            <div style={{ color: '#E8C56B', fontSize: 10, letterSpacing: '0.32em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
               Career archive
             </div>
-            <div style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 22 }}>
+            <div style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 22 }}>
               {state.name || 'Trader'} · {state.rank} · {state.cityId}
             </div>
           </div>
-          <button onClick={onExit} style={{ color: '#586A5B', fontSize: 24 }}>×</button>
+          <button onClick={onExit} style={{ color: '#A0AEC0', fontSize: 24 }}>×</button>
         </div>
 
-        <div className="flex gap-1 px-4 py-2 overflow-x-auto" style={{ borderBottom: '1px solid #FCF8EE' }}>
+        <div className="flex gap-1 px-4 py-2 overflow-x-auto" style={{ borderBottom: '1px solid #1C2333' }}>
           {tabs.map(t => (
             <button
               key={t.id}
@@ -75,7 +75,7 @@ export default function CareerArchivePage({ onExit }) {
               className="px-3 py-1.5 rounded text-[11px] whitespace-nowrap uppercase"
               style={{
                 background: tab === t.id ? 'rgba(200,168,75,0.18)' : 'transparent',
-                color: tab === t.id ? '#B8922F' : '#586A5B',
+                color: tab === t.id ? '#E8C56B' : '#A0AEC0',
                 border: tab === t.id ? '1px solid rgba(200,168,75,0.45)' : '1px solid transparent',
                 fontFamily: 'JetBrains Mono, monospace',
                 letterSpacing: '0.08em',
@@ -90,12 +90,12 @@ export default function CareerArchivePage({ onExit }) {
           {tab === 'cohort' && (
             <div className="flex flex-col gap-2">
               {ranked.map(r => (
-                <div key={r.memberId} className="px-3 py-2 rounded-lg" style={{ background: r.isPlayer ? 'rgba(200,168,75,0.10)' : 'rgba(255,255,255,0.03)', border: r.isPlayer ? '1px solid rgba(200,168,75,0.40)' : '1px solid #D9CDAC' }}>
+                <div key={r.memberId} className="px-3 py-2 rounded-lg" style={{ background: r.isPlayer ? 'rgba(200,168,75,0.10)' : 'rgba(255,255,255,0.03)', border: r.isPlayer ? '1px solid rgba(200,168,75,0.40)' : '1px solid #2D3748' }}>
                   <div className="flex items-baseline justify-between">
-                    <span style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 14 }}>
-                      #{r.position} {r.name} {r.isPlayer && <span style={{ color: '#B8922F', fontSize: 10 }}>· YOU</span>}
+                    <span style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 14 }}>
+                      #{r.position} {r.name} {r.isPlayer && <span style={{ color: '#E8C56B', fontSize: 10 }}>· YOU</span>}
                     </span>
-                    <span className="tabular-nums" style={{ color: r.return >= 0 ? '#1F7A43' : '#BE3A2B', fontFamily: 'JetBrains Mono, monospace' }}>
+                    <span className="tabular-nums" style={{ color: r.return >= 0 ? '#48BB78' : '#FC8181', fontFamily: 'JetBrains Mono, monospace' }}>
                       {r.return >= 0 ? '+' : ''}{(r.return * 100).toFixed(1)}%
                     </span>
                   </div>
@@ -106,15 +106,15 @@ export default function CareerArchivePage({ onExit }) {
 
           {tab === 'alumni' && (
             alumni.length === 0 ? (
-              <div className="text-[13px] italic" style={{ color: '#586A5B' }}>
+              <div className="text-[13px] italic" style={{ color: '#A0AEC0' }}>
                 No alumni yet. When cohort members leave the firm, they appear here.
               </div>
             ) : (
               <div className="flex flex-col gap-2">
                 {alumni.map(a => (
-                  <div key={a.id} className="px-3 py-2 rounded-lg" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #D9CDAC' }}>
-                    <div style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', fontSize: 14 }}>{a.name}</div>
-                    <div className="text-[10px] mt-0.5" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace' }}>
+                  <div key={a.id} className="px-3 py-2 rounded-lg" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #2D3748' }}>
+                    <div style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', fontSize: 14 }}>{a.name}</div>
+                    <div className="text-[10px] mt-0.5" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace' }}>
                       Left as {a.reason.replace('_', ' ')} on day {a.leftDay} (you were {a.finalRank})
                     </div>
                   </div>
@@ -126,25 +126,25 @@ export default function CareerArchivePage({ onExit }) {
           {tab === 'timeline' && (
             <div className="flex flex-col gap-1">
               {(state.careerTimeline || []).slice(-50).reverse().map((t, i) => (
-                <div key={i} className="text-[12px] flex gap-3" style={{ color: '#2E3C30' }}>
-                  <span style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace', minWidth: 60 }}>d{t.day}</span>
+                <div key={i} className="text-[12px] flex gap-3" style={{ color: '#CBD5E0' }}>
+                  <span style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', minWidth: 60 }}>d{t.day}</span>
                   <span>{t.text}</span>
                 </div>
               ))}
               {(!state.careerTimeline || state.careerTimeline.length === 0) && (
-                <div className="text-[13px] italic" style={{ color: '#586A5B' }}>No timeline events yet.</div>
+                <div className="text-[13px] italic" style={{ color: '#A0AEC0' }}>No timeline events yet.</div>
               )}
             </div>
           )}
 
           {tab === 'memoir' && (
             <div>
-              <div className="text-[13px] mb-3" style={{ color: '#2E3C30', fontFamily: 'Playfair Display, serif', lineHeight: 1.5 }}>
+              <div className="text-[13px] mb-3" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', lineHeight: 1.5 }}>
                 The career memoir compiles into a printable PDF at retirement. Preview below — the full export auto-formats with cohort history, every firm, every city, top 10 trades, LP arcs, and the protégés you mentored.
               </div>
               <div className="px-3 py-2 rounded" style={{ background: 'rgba(0,0,0,0.25)' }}>
-                <div className="text-[10px]" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Preview</div>
-                <div className="text-[14px] italic mt-1" style={{ color: '#17271B', fontFamily: 'Playfair Display, serif' }}>
+                <div className="text-[10px]" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Preview</div>
+                <div className="text-[14px] italic mt-1" style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif' }}>
                   "{state.name || 'Trader'} began at {state.cityId} as an intern in year zero. Over the next decade they traded across {alumni.length + ranked.length} named colleagues, made {state.careerArcs ? Object.keys(state.careerArcs).length : 0} career-defining decisions, and rose to {state.rank}. The desk remembers."
                 </div>
               </div>
@@ -152,14 +152,14 @@ export default function CareerArchivePage({ onExit }) {
           )}
 
           {tab === 'plaque' && (
-            <div className="px-6 py-8 rounded-2xl text-center" style={{ background: 'linear-gradient(165deg, rgba(200,168,75,0.18) 0%, #F5EEDC 80%)', border: '1px solid rgba(200,168,75,0.55)' }}>
-              <div className="text-[10px] mb-2" style={{ color: '#B8922F', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.32em', textTransform: 'uppercase' }}>
+            <div className="px-6 py-8 rounded-2xl text-center" style={{ background: 'linear-gradient(165deg, rgba(200,168,75,0.18) 0%, #0A0E1A 80%)', border: '1px solid rgba(200,168,75,0.55)' }}>
+              <div className="text-[10px] mb-2" style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.32em', textTransform: 'uppercase' }}>
                 Your retirement plaque
               </div>
-              <div className="text-[28px]" style={{ color: '#17271B', fontFamily: 'Playfair Display, serif', marginBottom: 8 }}>
+              <div className="text-[28px]" style={{ color: '#F7FAFC', fontFamily: 'Playfair Display, serif', marginBottom: 8 }}>
                 {archetype.label}
               </div>
-              <div className="text-[14px] italic" style={{ color: '#2E3C30', fontFamily: 'Playfair Display, serif', maxWidth: 480, margin: '0 auto' }}>
+              <div className="text-[14px] italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', maxWidth: 480, margin: '0 auto' }}>
                 {state.name || 'Trader'} — {archetype.flavour}
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function CareerArchivePage({ onExit }) {
 
           {tab === 'crown' && (
             <div className="flex flex-col gap-2">
-              <div className="text-[13px] mb-2" style={{ color: '#2E3C30' }}>
+              <div className="text-[13px] mb-2" style={{ color: '#CBD5E0' }}>
                 The Triple Crown — Career Partner + Online league win + Tycoon firm built.
               </div>
               {[
@@ -175,16 +175,16 @@ export default function CareerArchivePage({ onExit }) {
                 { label: 'Online: won a league', ok: tripleCrown.onlineWin },
                 { label: 'Tycoon: built a firm', ok: tripleCrown.tycoonBuilt },
               ].map((row, i) => (
-                <div key={i} className="px-3 py-2 rounded flex items-center justify-between" style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #D9CDAC' }}>
-                  <span style={{ color: '#17271B' }}>{row.label}</span>
-                  <span style={{ color: row.ok ? '#1F7A43' : '#A2AE9F', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>
+                <div key={i} className="px-3 py-2 rounded flex items-center justify-between" style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}>
+                  <span style={{ color: '#F7FAFC' }}>{row.label}</span>
+                  <span style={{ color: row.ok ? '#48BB78' : '#5A6878', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>
                     {row.ok ? '✓' : '○'}
                   </span>
                 </div>
               ))}
               {tripleCrown.allThree && (
-                <div className="mt-3 px-4 py-3 rounded-xl text-center" style={{ background: 'rgba(200,168,75,0.18)', border: '1px solid #B8922F' }}>
-                  <div style={{ color: '#B8922F', fontFamily: 'Playfair Display, serif', fontSize: 18 }}>👑 Triple Crown unlocked</div>
+                <div className="mt-3 px-4 py-3 rounded-xl text-center" style={{ background: 'rgba(200,168,75,0.18)', border: '1px solid #E8C56B' }}>
+                  <div style={{ color: '#E8C56B', fontFamily: 'Playfair Display, serif', fontSize: 18 }}>👑 Triple Crown unlocked</div>
                 </div>
               )}
             </div>

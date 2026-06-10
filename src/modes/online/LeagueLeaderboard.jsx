@@ -80,7 +80,7 @@ function MemberRow({ member, i, isMe, inverse, blind, leagueId, commissionerId, 
           <span
             className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
             style={{
-              color: '#D9624F',
+              color: '#FEB2B2',
               background: 'rgba(252,129,129,0.10)',
               border: '1px solid rgba(252,129,129,0.30)',
               letterSpacing: '0.06em',

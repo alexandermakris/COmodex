@@ -73,7 +73,7 @@ export default function CareerCardExport() {
         <div
           style={{
             height: 3,
-            background: 'linear-gradient(90deg, transparent 0%, #A07D18 40%, #e5c96b 60%, #A07D18 80%, transparent 100%)',
+            background: 'linear-gradient(90deg, transparent 0%, #C8A84B 40%, #e5c96b 60%, #C8A84B 80%, transparent 100%)',
           }}
         />
 
@@ -83,7 +83,7 @@ export default function CareerCardExport() {
             <div>
               <div
                 className="text-lg font-bold tracking-tight"
-                style={{ color: '#A07D18', letterSpacing: '-0.02em' }}
+                style={{ color: '#C8A84B', letterSpacing: '-0.02em' }}
               >
                 COmodex
               </div>
@@ -91,7 +91,7 @@ export default function CareerCardExport() {
             </div>
             <div
               className="px-2.5 py-1 rounded text-micro font-semibold mono tracking-wider"
-              style={{ background: 'rgba(200,168,75,0.15)', color: '#A07D18', border: '1px solid rgba(200,168,75,0.3)' }}
+              style={{ background: 'rgba(200,168,75,0.15)', color: '#C8A84B', border: '1px solid rgba(200,168,75,0.3)' }}
             >
               {rankLabel}
             </div>
@@ -176,7 +176,7 @@ export default function CareerCardExport() {
                     <div key={i} className="flex items-start gap-2">
                       <span
                         className="text-micro mt-0.5 shrink-0"
-                        style={{ color: entry.kind === 'promotion' ? '#A07D18' : '#63B3ED' }}
+                        style={{ color: entry.kind === 'promotion' ? '#C8A84B' : '#63B3ED' }}
                       >
                         {entry.kind === 'promotion' ? '▲' : '→'}
                       </span>
@@ -205,7 +205,7 @@ export default function CareerCardExport() {
         <div
           style={{
             height: 2,
-            background: 'linear-gradient(90deg, transparent 0%, #A07D18 50%, transparent 100%)',
+            background: 'linear-gradient(90deg, transparent 0%, #C8A84B 50%, transparent 100%)',
             opacity: 0.5,
           }}
         />

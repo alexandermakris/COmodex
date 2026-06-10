@@ -20,7 +20,7 @@ function AccuracyBadge({ forecasts }) {
   if (scored.length === 0) return null
   const correct = scored.filter(f => f.correct).length
   const pct = Math.round((correct / scored.length) * 100)
-  const color = pct >= 60 ? '#1F7A43' : pct >= 40 ? '#F6E05E' : '#BE3A2B'
+  const color = pct >= 60 ? '#48BB78' : pct >= 40 ? '#F6E05E' : '#FC8181'
   return (
     <span
       className="text-micro font-semibold px-2 py-0.5 rounded"

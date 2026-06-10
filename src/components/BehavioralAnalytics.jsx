@@ -8,18 +8,18 @@ import { fmtUSD } from '../utils/format.js'
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function tradingStyle(avgHold) {
-  if (avgHold < 3)  return { label: 'Momentum',        color: '#BE3A2B' }
+  if (avgHold < 3)  return { label: 'Momentum',        color: '#FC8181' }
   if (avgHold <= 7) return { label: 'Swing',            color: '#F6E05E' }
-  return               { label: 'Position Trader',   color: '#2E9D5A' }
+  return               { label: 'Position Trader',   color: '#68D391' }
 }
 
 function tradingBias(trades) {
-  if (trades.length === 0) return { label: 'Balanced', color: '#A07D18' }
+  if (trades.length === 0) return { label: 'Balanced', color: '#C8A84B' }
   const longs  = trades.filter(t => t.direction === 'long').length
   const pctL   = longs / trades.length
-  if (pctL > 0.6)      return { label: 'Trend Follower', color: '#2E9D5A' }
-  if (pctL < 0.4)      return { label: 'Contrarian',     color: '#BE3A2B' }
-  return                      { label: 'Balanced',        color: '#A07D18' }
+  if (pctL > 0.6)      return { label: 'Trend Follower', color: '#68D391' }
+  if (pctL < 0.4)      return { label: 'Contrarian',     color: '#FC8181' }
+  return                      { label: 'Balanced',        color: '#C8A84B' }
 }
 
 function StatChip({ label, value, sub, highlight }) {
@@ -34,7 +34,7 @@ function StatChip({ label, value, sub, highlight }) {
 
 function MiniBarRow({ label, value, maxValue, pnl }) {
   const pct = maxValue > 0 ? Math.min(100, (Math.abs(value) / maxValue) * 100) : 0
-  const color = pnl >= 0 ? '#1F7A43' : '#BE3A2B'
+  const color = pnl >= 0 ? '#48BB78' : '#FC8181'
   return (
     <div className="space-y-0.5">
       <div className="flex justify-between items-center">
@@ -189,7 +189,7 @@ export default function BehavioralAnalytics() {
         {bestComm && (
           <span
             className="text-micro font-semibold px-2 py-0.5 rounded"
-            style={{ backgroundColor: '#A07D1822', color: '#A07D18', border: '1px solid #A07D1844' }}
+            style={{ backgroundColor: '#C8A84B22', color: '#C8A84B', border: '1px solid #C8A84B44' }}
           >
             Best: {bestComm.id}
           </span>

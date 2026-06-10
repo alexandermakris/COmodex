@@ -1,9 +1,9 @@
 import { useStore } from '../state/store.jsx'
 
 function daysColor(daysLeft) {
-  if (daysLeft > 50) return '#2E9D5A'
+  if (daysLeft > 50) return '#68D391'
   if (daysLeft > 20) return '#F6E05E'
-  return '#BE3A2B'
+  return '#FC8181'
 }
 
 export default function RetirementCountdownWidget() {
@@ -34,7 +34,7 @@ export default function RetirementCountdownWidget() {
             <button
               onClick={() => dispatch({ type: 'RETIRE_REQUEST' })}
               className="self-start px-3 py-1 rounded text-xs font-semibold text-white"
-              style={{ backgroundColor: '#2E9D5A' }}
+              style={{ backgroundColor: '#68D391' }}
             >
               Retire now →
             </button>
@@ -88,7 +88,7 @@ export default function RetirementCountdownWidget() {
             })
           }
           className="self-start px-3 py-1 rounded text-xs font-semibold text-white mt-1"
-          style={{ backgroundColor: '#2E9D5A' }}
+          style={{ backgroundColor: '#68D391' }}
         >
           Begin countdown →
         </button>

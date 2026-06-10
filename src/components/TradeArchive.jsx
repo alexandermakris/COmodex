@@ -47,7 +47,7 @@ function TradePostMortem({ trade, currentPrices }) {
             className="overflow-hidden"
           >
             <div className="mt-2 p-3 bg-bg-secondary rounded border-l-2 space-y-2 text-data"
-              style={{ borderColor: wasRight ? '#1F7A43' : '#BE3A2B' }}>
+              style={{ borderColor: wasRight ? '#48BB78' : '#FC8181' }}>
 
               {/* Thesis */}
               {trade.reasoning && (
@@ -60,7 +60,7 @@ function TradePostMortem({ trade, currentPrices }) {
               {/* Result */}
               <div>
                 <div className="text-micro uppercase tracking-wider text-text-secondary mb-0.5">What happened</div>
-                <div style={{ color: wasRight ? '#1F7A43' : '#BE3A2B' }}>
+                <div style={{ color: wasRight ? '#48BB78' : '#FC8181' }}>
                   {wasRight ? '✓ Trade was profitable' : '✗ Trade was a loss'} — P&L: {trade.pnl >= 0 ? '+' : ''}{trade.pnl?.toFixed ? '$' + trade.pnl.toFixed(0) : trade.pnl}
                 </div>
               </div>
@@ -70,7 +70,7 @@ function TradePostMortem({ trade, currentPrices }) {
                 <div>
                   <div className="text-micro uppercase tracking-wider text-text-secondary mb-0.5">Since you exited</div>
                   <div className="text-text-secondary">
-                    {trade.commodityId} moved <span style={{ color: afterMove >= 0 ? '#1F7A43' : '#BE3A2B' }}>{afterMove >= 0 ? '+' : ''}{afterMove.toFixed(1)}%</span> after your exit.
+                    {trade.commodityId} moved <span style={{ color: afterMove >= 0 ? '#48BB78' : '#FC8181' }}>{afterMove >= 0 ? '+' : ''}{afterMove.toFixed(1)}%</span> after your exit.
                     {exitedEarly && ' You may have exited too early — the move continued.'}
                     {exitedLate && ' The position continued to go against you — the stop-loss would have helped here.'}
                   </div>

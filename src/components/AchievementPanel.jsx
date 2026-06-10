@@ -28,7 +28,7 @@ export default function AchievementPanel() {
       <div className="h-1.5 bg-bg-secondary rounded-full overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${(earnedCount / ACHIEVEMENTS.length) * 100}%`, backgroundColor: '#A07D18' }}
+          style={{ width: `${(earnedCount / ACHIEVEMENTS.length) * 100}%`, backgroundColor: '#C8A84B' }}
         />
       </div>
 
@@ -61,7 +61,7 @@ export default function AchievementPanel() {
                 {a.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-data font-semibold" style={{ color: isEarned ? '#A07D18' : 'inherit' }}>
+                <div className="text-data font-semibold" style={{ color: isEarned ? '#C8A84B' : 'inherit' }}>
                   {a.label}
                   {isEarned && <span className="ml-2 text-micro text-profit">✓</span>}
                 </div>

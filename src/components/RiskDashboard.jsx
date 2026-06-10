@@ -25,10 +25,10 @@ function MiniBar({ value, max = 100, color }) {
 }
 
 function riskColor(score) {
-  if (score < 30) return '#2E9D5A'  // green
+  if (score < 30) return '#68D391'  // green
   if (score < 60) return '#F6E05E'  // yellow
   if (score < 80) return '#ED8936'  // orange
-  return '#BE3A2B'                   // red
+  return '#FC8181'                   // red
 }
 
 export default function RiskDashboard() {
@@ -47,12 +47,12 @@ export default function RiskDashboard() {
 
   // 1. Concentration
   const conc = Math.max(...positions.map(p => (p.notional || 0))) / (equity || 1) * 100
-  const concColor = conc > 40 ? '#BE3A2B' : conc > 25 ? '#F6E05E' : '#2E9D5A'
+  const concColor = conc > 40 ? '#FC8181' : conc > 25 ? '#F6E05E' : '#68D391'
 
   // 2. VaR 95%
   const var95    = positions.reduce((s, p) => s + (p.notional || 0) * 0.02, 0)
   const varPct   = var95 / (equity || 1) * 100
-  const varColor = varPct > 15 ? '#BE3A2B' : varPct > 8 ? '#F6E05E' : '#2E9D5A'
+  const varColor = varPct > 15 ? '#FC8181' : varPct > 8 ? '#F6E05E' : '#68D391'
 
   // 3. Correlation warning
   const groupMap = {}
@@ -73,7 +73,7 @@ export default function RiskDashboard() {
   // 4. Drawdown
   const peakEquity = state.peakEquity || equity
   const drawdown   = peakEquity > 0 ? (peakEquity - equity) / peakEquity * 100 : 0
-  const ddColor    = drawdown > 15 ? '#BE3A2B' : drawdown > 8 ? '#F6E05E' : '#2E9D5A'
+  const ddColor    = drawdown > 15 ? '#FC8181' : drawdown > 8 ? '#F6E05E' : '#68D391'
 
   // Overall risk score 0–100
   const concScore = Math.min(25, (conc / 40) * 25)
@@ -124,7 +124,7 @@ export default function RiskDashboard() {
             Correlated · {correlatedGroup}
           </span>
         ) : (
-          <span className="text-micro font-semibold px-1.5 py-0.5 rounded" style={{ backgroundColor: '#2E9D5A22', color: '#2E9D5A' }}>
+          <span className="text-micro font-semibold px-1.5 py-0.5 rounded" style={{ backgroundColor: '#68D39122', color: '#68D391' }}>
             Diversified
           </span>
         )}

@@ -61,8 +61,8 @@ export default function CommodityTicker() {
           return (
             <div key={i} className="flex items-center gap-2 text-[11px] font-mono">
               <span className="text-base leading-none">{c.emoji}</span>
-              <span className="text-[#586A5B] tracking-widest">{c.sym}</span>
-              <span className="text-[#17271B] tabular-nums">
+              <span className="text-[#A0AEC0] tracking-widest">{c.sym}</span>
+              <span className="text-[#F7FAFC] tabular-nums">
                 {live.toFixed(c.base < 10 ? 3 : c.base < 100 ? 2 : 1)}
               </span>
               <span

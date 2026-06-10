@@ -59,7 +59,7 @@ const PATHS = [
       'No specialist bonuses',
       'Slower at extremes than the specialist paths',
     ],
-    colour: '#A07D18',
+    colour: '#C8A84B',
   },
 ]
 
@@ -111,7 +111,7 @@ export default function CareerForkScreen() {
                 onMouseLeave={() => setHovered(null)}
                 className="flex-1 text-left rounded-xl border p-5 space-y-3 transition-all duration-200 bg-bg-secondary"
                 style={{
-                  borderColor: highlight ? p.colour : 'var(--border, #D9CDAC)',
+                  borderColor: highlight ? p.colour : 'var(--border, #2A3444)',
                   boxShadow: highlight ? `0 0 20px ${p.colour}33` : 'none',
                 }}
               >

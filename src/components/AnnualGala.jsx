@@ -118,7 +118,7 @@ function buildSlides(awards, playerName) {
       headline: `Ladies and gentlemen of the desk — ${playerName.split(' ')[0]}.`,
       sub: 'A year on the floor. The numbers are in. The room is full. The MD is at the podium.',
       glyph: '🏛',
-      accent: '#A07D18',
+      accent: '#C8A84B',
     },
     {
       key: 'trader_of_year',
@@ -131,7 +131,7 @@ function buildSlides(awards, playerName) {
           : `${playerName} — a year to file.`,
       sub: `${awards.tradeCount} trades closed across the calendar. The MD raises a glass.`,
       glyph: '◆',
-      accent: awards.yearPnL >= 0 ? '#A07D18' : '#586A5B',
+      accent: awards.yearPnL >= 0 ? '#C8A84B' : '#A0AEC0',
     },
   ]
 
@@ -145,7 +145,7 @@ function buildSlides(awards, playerName) {
           ? `"${awards.bestTrade.tradeName}." The desk will remember it.`
           : 'The desk will remember it.',
       glyph: '★',
-      accent: '#1F7A43',
+      accent: '#48BB78',
     })
   }
 
@@ -156,7 +156,7 @@ function buildSlides(awards, playerName) {
       headline: `${awards.worstTrade.direction === 'long' ? 'Long' : 'Short'} ${awards.worstTrade.commodityId} · ${dollars(awards.worstTrade.pnl)}`,
       sub: 'Filed gently. Every trader has one of these. The MD nods.',
       glyph: '◇',
-      accent: '#BE3A2B',
+      accent: '#FC8181',
     })
   }
 
@@ -179,7 +179,7 @@ function buildSlides(awards, playerName) {
       headline: `${playerName.split(' ')[0]} led the rail all year.`,
       sub: awards.cohortName ? `${awards.cohortName} chased close. ${playerName.split(' ')[0]} stayed ahead.` : 'No one closed the gap.',
       glyph: '👑',
-      accent: '#B8922F',
+      accent: '#E8C56B',
     })
   } else if (awards.cohortPosition && awards.cohortPosition <= 2) {
     slides.push({
@@ -188,7 +188,7 @@ function buildSlides(awards, playerName) {
       headline: `${playerName.split(' ')[0]} — second of the rail.`,
       sub: awards.cohortName ? `Just behind ${awards.cohortName} this year. The race is on.` : '',
       glyph: '🥈',
-      accent: '#586A5B',
+      accent: '#A0AEC0',
     })
   }
   if (awards.steadyHand) {
@@ -198,7 +198,7 @@ function buildSlides(awards, playerName) {
       headline: 'Drawdown stayed under 5% all year.',
       sub: 'Quiet, ruthless discipline. The kind of year that gets you to Partner one day.',
       glyph: '🛡️',
-      accent: '#1F7A43',
+      accent: '#48BB78',
     })
   }
   if (awards.woodenSpoon) {
@@ -208,7 +208,7 @@ function buildSlides(awards, playerName) {
       headline: 'A year at the bottom of the cohort.',
       sub: 'The desk is patient. The clock is not. Reset the framework over Christmas.',
       glyph: '🥄',
-      accent: '#BE3A2B',
+      accent: '#FC8181',
     })
   }
   if (awards.bonusPaid != null) {
@@ -218,7 +218,7 @@ function buildSlides(awards, playerName) {
       headline: `${dollars(awards.bonusPaid)} into personal wealth.`,
       sub: awards.cohortPosition ? `Cohort position #${awards.cohortPosition} — the bonus split reflects it.` : 'Year-end pool, settled.',
       glyph: '💰',
-      accent: '#B8922F',
+      accent: '#E8C56B',
     })
   }
 
@@ -228,7 +228,7 @@ function buildSlides(awards, playerName) {
     headline: 'Glasses up. Back at the desk tomorrow.',
     sub: 'The cycle starts again.',
     glyph: '◉',
-    accent: '#A07D18',
+    accent: '#C8A84B',
   })
 
   return slides
@@ -283,7 +283,7 @@ export default function AnnualGala() {
       transition={{ duration: 0.45 }}
       className="fixed inset-0 z-[92] flex flex-col select-none cursor-pointer"
       style={{
-        background: `radial-gradient(ellipse at center, ${slide.accent}24 0%, #F5EEDC 55%, #F5EEDC 100%)`,
+        background: `radial-gradient(ellipse at center, ${slide.accent}24 0%, #0A0E1A 55%, #050810 100%)`,
       }}
       onClick={next}
     >
@@ -350,7 +350,7 @@ export default function AnnualGala() {
               transition={{ delay: 0.55, duration: 0.7 }}
               style={{
                 fontFamily: "'Playfair Display', Georgia, serif",
-                color: '#17271B',
+                color: '#F7FAFC',
                 fontSize: 'clamp(28px, 5vw, 52px)',
                 lineHeight: 1.15,
                 fontWeight: 500,

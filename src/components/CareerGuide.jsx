@@ -175,7 +175,7 @@ function BreakInTab() {
         <div key={step} className="card flex gap-4">
           <div
             className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-bg-primary text-data"
-            style={{ background: '#A07D18' }}
+            style={{ background: '#C8A84B' }}
           >
             {step}
           </div>

@@ -61,7 +61,7 @@ export default function CareerTrackScreen() {
                 onMouseLeave={() => setHovered(null)}
                 className="text-left rounded-xl border p-4 space-y-2.5 transition-all duration-200 bg-bg-secondary"
                 style={{
-                  borderColor: isHovered || isConfirming ? t.colour : 'var(--border, #D9CDAC)',
+                  borderColor: isHovered || isConfirming ? t.colour : 'var(--border, #2A3444)',
                   boxShadow: isHovered || isConfirming ? `0 0 20px ${t.colour}33` : 'none',
                 }}
               >
@@ -79,7 +79,7 @@ export default function CareerTrackScreen() {
                       {t.isStub && (
                         <span
                           className="text-[9px] font-semibold uppercase tracking-[0.15em] px-1.5 py-0.5 rounded"
-                          style={{ color: '#7B8B7C', border: '1px solid #D9CDAC', backgroundColor: '#EBE0C6' }}
+                          style={{ color: '#8899AA', border: '1px solid #2D3748', backgroundColor: '#1A1F2E' }}
                         >
                           Preview
                         </span>
@@ -116,7 +116,7 @@ export default function CareerTrackScreen() {
                 <div
                   className="text-center mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] py-1.5 rounded"
                   style={{
-                    color: isConfirming ? '#FCF8EE' : t.colour,
+                    color: isConfirming ? '#0D1117' : t.colour,
                     backgroundColor: isConfirming ? t.colour : `${t.colour}11`,
                     border: `1px solid ${t.colour}55`,
                   }}

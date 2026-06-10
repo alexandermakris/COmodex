@@ -16,11 +16,11 @@ import { pickReaction } from '../engine/mdReactions.js'
 import { sfx } from '../utils/sound.js'
 
 const BUCKET_TONE = {
-  bigWin:    { accent: '#1F7A43', glyph: '✓' },
-  win:       { accent: '#2E9D5A', glyph: '·' },
-  breakEven: { accent: '#586A5B', glyph: '–' },
-  loss:      { accent: '#BE3A2B', glyph: '·' },
-  bigLoss:   { accent: '#D9624F', glyph: '!' },
+  bigWin:    { accent: '#48BB78', glyph: '✓' },
+  win:       { accent: '#68D391', glyph: '·' },
+  breakEven: { accent: '#A0AEC0', glyph: '–' },
+  loss:      { accent: '#FC8181', glyph: '·' },
+  bigLoss:   { accent: '#FEB2B2', glyph: '!' },
 }
 
 export default function MDLiveToast() {
@@ -68,7 +68,7 @@ export default function MDLiveToast() {
             onClick={() => setActive(null)}
             className="pointer-events-auto block text-left max-w-xs rounded-2xl px-4 py-3"
             style={{
-              background: 'linear-gradient(160deg, #F3E9CE 0%, #FCF8EE 100%)',
+              background: 'linear-gradient(160deg, #14110A 0%, #0D1220 100%)',
               border: `1px solid ${(BUCKET_TONE[active.reaction.bucket] || BUCKET_TONE.win).accent}55`,
               boxShadow: `0 14px 38px -14px ${(BUCKET_TONE[active.reaction.bucket] || BUCKET_TONE.win).accent}55, 0 1px 0 0 rgba(255,255,255,0.04) inset`,
             }}
@@ -86,7 +86,7 @@ export default function MDLiveToast() {
               </span>
               <span
                 style={{
-                  color: '#A07D18',
+                  color: '#C8A84B',
                   fontSize: 10,
                   fontWeight: 600,
                   letterSpacing: '0.24em',
@@ -98,7 +98,7 @@ export default function MDLiveToast() {
             </div>
             <div
               style={{
-                color: '#17271B',
+                color: '#F7FAFC',
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontSize: 15,
                 fontStyle: 'italic',

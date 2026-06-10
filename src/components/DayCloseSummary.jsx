@@ -134,10 +134,10 @@ export default function DayCloseSummary({ data, onDismiss }) {
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="card p-4 border-l-4 border-[#A07D18] bg-[#EBE0C6] mb-3"
+      className="card p-4 border-l-4 border-[#C8A84B] bg-[#1A1F2E] mb-3"
     >
       <div className="flex items-center justify-between mb-2">
-        <div className="text-micro uppercase tracking-wider text-[#A07D18]">Day Close — {data.date}</div>
+        <div className="text-micro uppercase tracking-wider text-[#C8A84B]">Day Close — {data.date}</div>
         <button onClick={onDismiss} className="text-micro text-text-secondary hover:text-text-primary">✕</button>
       </div>
 
@@ -205,11 +205,11 @@ export default function DayCloseSummary({ data, onDismiss }) {
       ))}
 
       {/* Cliffhanger section */}
-      <div className="mt-3 pt-3 border-t border-[#A07D18]/30 bg-[#FCF8EE]/60 rounded-b-lg -mx-4 -mb-4 px-4 pb-4">
-        <div className="text-micro uppercase tracking-widest text-[#A07D18] font-semibold mb-1">
+      <div className="mt-3 pt-3 border-t border-[#C8A84B]/30 bg-[#0D1117]/60 rounded-b-lg -mx-4 -mb-4 px-4 pb-4">
+        <div className="text-micro uppercase tracking-widest text-[#C8A84B] font-semibold mb-1">
           Tomorrow
         </div>
-        <p className="text-data text-[#2E3C30] leading-snug mb-2">
+        <p className="text-data text-[#E2E8F0] leading-snug mb-2">
           {teaser}
         </p>
         <p className="text-micro text-text-secondary italic">

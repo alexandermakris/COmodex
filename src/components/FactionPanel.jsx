@@ -20,7 +20,7 @@ const FACTION_CONFIG = {
   },
   undecided: {
     label:  'Finding Your Style',
-    color:  '#586A5B',
+    color:  '#A0AEC0',
     bonus:  'No bonuses yet',
     desc:   'Your style is not yet established.',
   },

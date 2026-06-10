@@ -58,7 +58,7 @@ export default function PortfolioHeatMap() {
         {[
           { label: 'Open positions', value: enriched.length },
           { label: 'Total notional', value: fmtUSD(totalNotional) },
-          { label: 'Unrealised P&L', value: (totalPnl >= 0 ? '+' : '') + fmtUSD(totalPnl), colour: totalPnl >= 0 ? '#1F7A43' : '#BE3A2B' }
+          { label: 'Unrealised P&L', value: (totalPnl >= 0 ? '+' : '') + fmtUSD(totalPnl), colour: totalPnl >= 0 ? '#48BB78' : '#FC8181' }
         ].map(s => (
           <div key={s.label} className="card p-3 text-center">
             <div className="text-micro text-text-secondary uppercase tracking-wider">{s.label}</div>
@@ -102,15 +102,15 @@ export default function PortfolioHeatMap() {
         const worst = [...enriched].sort((a, b) => a.pnl - b.pnl)[0]
         return (
           <div className="grid grid-cols-2 gap-3">
-            <div className="card p-3 border-l-2" style={{ borderColor: '#1F7A43' }}>
+            <div className="card p-3 border-l-2" style={{ borderColor: '#48BB78' }}>
               <div className="text-micro text-text-secondary uppercase tracking-wider">Best position</div>
               <div className="text-data font-semibold mt-1">{best.commodityId} {best.direction}</div>
-              <div className="text-data" style={{ color: '#1F7A43' }}>+{fmtUSD(best.pnl)}</div>
+              <div className="text-data" style={{ color: '#48BB78' }}>+{fmtUSD(best.pnl)}</div>
             </div>
-            <div className="card p-3 border-l-2" style={{ borderColor: '#BE3A2B' }}>
+            <div className="card p-3 border-l-2" style={{ borderColor: '#FC8181' }}>
               <div className="text-micro text-text-secondary uppercase tracking-wider">Worst position</div>
               <div className="text-data font-semibold mt-1">{worst.commodityId} {worst.direction}</div>
-              <div className="text-data" style={{ color: '#BE3A2B' }}>{fmtUSD(worst.pnl)}</div>
+              <div className="text-data" style={{ color: '#FC8181' }}>{fmtUSD(worst.pnl)}</div>
             </div>
           </div>
         )

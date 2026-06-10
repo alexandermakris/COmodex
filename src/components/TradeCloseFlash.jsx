@@ -233,7 +233,7 @@ export default function TradeCloseFlash() {
             initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }}
             className="card w-full max-w-lg p-8 space-y-4 text-center"
             style={{
-              borderColor: positive ? '#1F7A43' : '#BE3A2B',
+              borderColor: positive ? '#48BB78' : '#FC8181',
               boxShadow: positive ? '0 0 40px rgba(72,187,120,0.35)' : '0 0 40px rgba(252,129,129,0.35)'
             }}>
             <div className="text-text-secondary text-micro uppercase tracking-[0.3em]">

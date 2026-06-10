@@ -104,8 +104,8 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
     <div
       className="fixed inset-0 z-[100] overflow-y-auto"
       style={{
-        background: 'radial-gradient(ellipse at center, #FCF8EE 0%, #F5EEDC 70%, #05070D 100%)',
-        color: '#2E3C30'
+        background: 'radial-gradient(ellipse at center, #0D1220 0%, #0A0E1A 70%, #05070D 100%)',
+        color: '#E5E7EB'
       }}
     >
       {/* Particle layer */}
@@ -121,7 +121,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <div className="text-xs uppercase tracking-[0.4em] opacity-60 mb-3">Career Run</div>
           <h1
             className="text-6xl sm:text-7xl mb-2"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#F4ECD8', textShadow: '0 0 40px #A07D1822' }}
+            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#F4ECD8', textShadow: '0 0 40px #C8A84B22' }}
           >
             Run Ended
           </h1>
@@ -170,9 +170,9 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
           className="p-5 rounded-lg border mb-6"
-          style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+          style={{ background: '#0D1220', borderColor: '#2D3748' }}
         >
-          <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: '#A07D18' }}>
+          <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: '#C8A84B' }}>
             Career Highlights
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -192,9 +192,9 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
             animate={{ opacity: 1 }}
             transition={{ delay: 1.0 }}
             className="p-5 rounded-lg border mb-6"
-            style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+            style={{ background: '#0D1220', borderColor: '#2D3748' }}
           >
-            <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: '#A07D18' }}>
+            <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: '#C8A84B' }}>
               Modifiers
             </div>
             <div className="flex flex-wrap gap-2">
@@ -205,11 +205,11 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
                   <div
                     key={id}
                     className="px-3 py-1.5 rounded text-xs flex items-center gap-2"
-                    style={{ background: '#EBE0C6', border: '1px solid #A07D1833' }}
+                    style={{ background: '#161B22', border: '1px solid #C8A84B33' }}
                   >
                     <span>{m.emoji}</span>
                     <span>{m.name}</span>
-                    <span style={{ color: '#A07D18' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
+                    <span style={{ color: '#C8A84B' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
                   </div>
                 )
               })}
@@ -224,14 +224,14 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           transition={{ delay: 1.1 }}
           className="p-6 rounded-lg border text-center mb-6"
           style={{
-            background: 'linear-gradient(180deg, #EBE0C6 0%, #FCF8EE 100%)',
-            borderColor: '#A07D1866'
+            background: 'linear-gradient(180deg, #161B22 0%, #0D1220 100%)',
+            borderColor: '#C8A84B66'
           }}
         >
           <div className="text-xs uppercase tracking-[0.3em] opacity-60 mb-2">Career Points Earned</div>
           <div
             className="text-6xl sm:text-7xl"
-            style={{ color: '#A07D18', fontFamily: "'Playfair Display', Georgia, serif", textShadow: '0 0 20px #A07D1844' }}
+            style={{ color: '#C8A84B', fontFamily: "'Playfair Display', Georgia, serif", textShadow: '0 0 20px #C8A84B44' }}
           >
             +{displayPoints.toLocaleString()}
           </div>
@@ -253,7 +253,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <button
             onClick={handleShare}
             className="px-6 py-3 rounded-md text-sm font-semibold border"
-            style={{ background: '#EBE0C6', borderColor: '#D9CDAC', color: '#2E3C30' }}
+            style={{ background: '#161B22', borderColor: '#2D3748', color: '#E5E7EB' }}
           >
             Share Run
           </button>
@@ -261,10 +261,10 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
             onClick={onNewRun}
             className="px-8 py-3 rounded-md text-sm font-semibold"
             style={{
-              background: '#A07D18',
-              color: '#F5EEDC',
+              background: '#C8A84B',
+              color: '#0A0E1A',
               fontFamily: "'Playfair Display', Georgia, serif",
-              boxShadow: '0 0 24px #A07D1833'
+              boxShadow: '0 0 24px #C8A84B33'
             }}
           >
             New Run
@@ -272,7 +272,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <button
             onClick={onMenu}
             className="px-6 py-3 rounded-md text-sm font-semibold border"
-            style={{ background: '#FCF8EE', borderColor: '#D9CDAC', color: '#2E3C30' }}
+            style={{ background: '#0D1220', borderColor: '#2D3748', color: '#E5E7EB' }}
           >
             Main Menu
           </button>
@@ -304,7 +304,7 @@ function reasonText(r) {
 
 function reasonColor(r) {
   switch (r) {
-    case 'retired':  return '#A07D18'
+    case 'retired':  return '#C8A84B'
     case 'bankrupt': return '#EF4444'
     case 'fired':    return '#F59E0B'
     default:         return '#9CA3AF'
@@ -368,18 +368,18 @@ async function renderShareCanvas({ archetype, runState, stats, reason, pointsEar
 
     // Background
     const grad = ctx.createRadialGradient(W/2, H/2, 100, W/2, H/2, W)
-    grad.addColorStop(0, '#FCF8EE')
+    grad.addColorStop(0, '#0D1220')
     grad.addColorStop(1, '#05070D')
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, W, H)
 
     // Gold border
-    ctx.strokeStyle = '#A07D18'
+    ctx.strokeStyle = '#C8A84B'
     ctx.lineWidth = 4
     ctx.strokeRect(40, 40, W - 80, H - 80)
 
     // Title
-    ctx.fillStyle = '#A07D18'
+    ctx.fillStyle = '#C8A84B'
     ctx.font = '600 28px Georgia, serif'
     ctx.textAlign = 'center'
     ctx.fillText('COMODEX  ·  CAREER RUN', W/2, 110)
@@ -431,7 +431,7 @@ async function renderShareCanvas({ archetype, runState, stats, reason, pointsEar
     ctx.fillStyle = '#9CA3AF'
     ctx.font = '24px sans-serif'
     ctx.fillText('CAREER POINTS EARNED', W/2, 1000)
-    ctx.fillStyle = '#A07D18'
+    ctx.fillStyle = '#C8A84B'
     ctx.font = '700 140px Georgia, serif'
     ctx.fillText('+' + pointsEarned.toLocaleString(), W/2, 1130)
 
@@ -454,12 +454,12 @@ function BigStat({ label, value, accent }) {
   return (
     <div
       className="p-3 rounded-lg border text-center"
-      style={{ background: '#FCF8EE', borderColor: '#D9CDAC' }}
+      style={{ background: '#0D1220', borderColor: '#2D3748' }}
     >
       <div className="text-[10px] uppercase tracking-widest opacity-60">{label}</div>
       <div
         className="text-base sm:text-lg mt-1 truncate"
-        style={{ color: accent ? '#A07D18' : '#F4ECD8', fontFamily: "'Playfair Display', Georgia, serif" }}
+        style={{ color: accent ? '#C8A84B' : '#F4ECD8', fontFamily: "'Playfair Display', Georgia, serif" }}
       >
         {value}
       </div>
@@ -508,8 +508,8 @@ function ParticleField() {
             width: p.size,
             height: p.size,
             borderRadius: '50%',
-            background: '#A07D18',
-            boxShadow: '0 0 6px #A07D18'
+            background: '#C8A84B',
+            boxShadow: '0 0 6px #C8A84B'
           }}
         />
       ))}

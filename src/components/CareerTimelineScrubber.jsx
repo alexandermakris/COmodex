@@ -11,9 +11,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 
 const KIND_META = {
-  promotion:  { dot: '#A07D18', label: 'PROMOTION', glyph: '↑' },
-  big_win:    { dot: '#1F7A43', label: 'WIN',       glyph: '★' },
-  big_loss:   { dot: '#BE3A2B', label: 'LOSS',      glyph: '◇' },
+  promotion:  { dot: '#C8A84B', label: 'PROMOTION', glyph: '↑' },
+  big_win:    { dot: '#48BB78', label: 'WIN',       glyph: '★' },
+  big_loss:   { dot: '#FC8181', label: 'LOSS',      glyph: '◇' },
   compliance: { dot: '#F6AD55', label: 'COMPLIANCE',glyph: '⚠' },
   city_move:  { dot: '#63B3ED', label: 'MOVE',      glyph: '⌖' },
   milestone:  { dot: '#A78BFA', label: 'MILESTONE', glyph: '◆' },
@@ -47,14 +47,14 @@ export default function CareerTimelineScrubber() {
       <div
         className="rounded-2xl p-6"
         style={{
-          background: '#FCF8EE',
-          border: '1px solid #D9CDAC',
+          background: '#0D1220',
+          border: '1px solid #2D3748',
         }}
       >
-        <div className="text-[10px] mb-3" style={{ color: '#B8922F', letterSpacing: '0.32em', textTransform: 'uppercase', fontWeight: 700 }}>
+        <div className="text-[10px] mb-3" style={{ color: '#E8C56B', letterSpacing: '0.32em', textTransform: 'uppercase', fontWeight: 700 }}>
           Career timeline
         </div>
-        <div style={{ color: '#7B8B7C', fontStyle: 'italic', fontFamily: "'Playfair Display', serif", fontSize: 14 }}>
+        <div style={{ color: '#8899AA', fontStyle: 'italic', fontFamily: "'Playfair Display', serif", fontSize: 14 }}>
           No milestones yet. Every trade is a line in the story to come.
         </div>
       </div>
@@ -67,14 +67,14 @@ export default function CareerTimelineScrubber() {
     <div
       className="rounded-2xl p-6"
       style={{
-        background: 'linear-gradient(165deg, #F3E9CE 0%, #FCF8EE 100%)',
+        background: 'linear-gradient(165deg, #14110A 0%, #0D1220 100%)',
         border: '1px solid rgba(200,168,75,0.30)',
       }}
     >
       <div className="flex items-baseline justify-between mb-5">
         <div
           style={{
-            color: '#B8922F',
+            color: '#E8C56B',
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: '0.32em',
@@ -83,7 +83,7 @@ export default function CareerTimelineScrubber() {
         >
           Career timeline · scrub
         </div>
-        <div className="text-[11px] tabular-nums" style={{ color: '#7B8B7C', fontFamily: "'JetBrains Mono', monospace" }}>
+        <div className="text-[11px] tabular-nums" style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace" }}>
           {events.length} moment{events.length === 1 ? '' : 's'} · day {startDay} → {today}
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function CareerTimelineScrubber() {
         {/* Backing line */}
         <div
           className="absolute left-0 right-0 rounded-full"
-          style={{ top: 28, height: 2, background: 'linear-gradient(90deg, #FCF8EE, #D9CDAC, #FCF8EE)' }}
+          style={{ top: 28, height: 2, background: 'linear-gradient(90deg, #1C2333, #2D3748, #1C2333)' }}
         />
         {/* "You are here" marker at today */}
         <div
@@ -106,7 +106,7 @@ export default function CareerTimelineScrubber() {
             left: '100%',
             top: 18,
             transform: 'translateX(-50%)',
-            color: '#A07D18',
+            color: '#C8A84B',
             fontSize: 9,
             fontFamily: "'JetBrains Mono', monospace",
             letterSpacing: '0.12em',
@@ -163,7 +163,7 @@ export default function CareerTimelineScrubber() {
             transition={{ duration: 0.18 }}
             className="rounded-xl px-4 py-3"
             style={{
-              background: '#F5EEDC',
+              background: '#0A0E1A',
               border: `1px solid ${(KIND_META[hoveredEvent.kind] || KIND_META.milestone).dot}55`,
             }}
           >
@@ -180,14 +180,14 @@ export default function CareerTimelineScrubber() {
               </span>
               <span
                 className="text-[11px] tabular-nums"
-                style={{ color: '#7B8B7C', fontFamily: "'JetBrains Mono', monospace" }}
+                style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace" }}
               >
                 {formatDay(hoveredEvent.day)}
               </span>
             </div>
             <div
               style={{
-                color: '#17271B',
+                color: '#F7FAFC',
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontSize: 15,
                 lineHeight: 1.4,
@@ -199,7 +199,7 @@ export default function CareerTimelineScrubber() {
         ) : (
           <div
             className="text-[12px] italic text-center py-2"
-            style={{ color: '#7B8B7C', fontFamily: "'Playfair Display', serif" }}
+            style={{ color: '#8899AA', fontFamily: "'Playfair Display', serif" }}
           >
             Hover or tap a marker to preview that day.
           </div>

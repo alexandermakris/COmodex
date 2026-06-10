@@ -9,9 +9,9 @@ import { useStore } from '../state/store.jsx'
 // ─── Badge helpers ────────────────────────────────────────────────────────────
 
 const BADGE_STYLES = {
-  green: { color: '#2E9D5A', bg: '#2E9D5A22', label: 'On Track' },
+  green: { color: '#68D391', bg: '#68D39122', label: 'On Track' },
   amber: { color: '#F6E05E', bg: '#F6E05E22', label: 'Needs Work' },
-  red:   { color: '#BE3A2B', bg: '#BE3A2B22', label: 'Below Par' },
+  red:   { color: '#FC8181', bg: '#FC818122', label: 'Below Par' },
 }
 
 function badge(tier) {

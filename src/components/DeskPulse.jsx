@@ -10,7 +10,7 @@ const ZONES = [
     min: 0,
     max: 20,
     label: 'Cautious',
-    colour: '#BE3A2B',
+    colour: '#FC8181',
     icon: '😰',
     note: 'The desk is keeping powder dry. Don\'t force trades.',
   },
@@ -26,7 +26,7 @@ const ZONES = [
     min: 40,
     max: 60,
     label: 'Steady',
-    colour: '#586A5B',
+    colour: '#A0AEC0',
     icon: '😐',
     note: 'Normal conditions. Trade your process.',
   },
@@ -34,7 +34,7 @@ const ZONES = [
     min: 60,
     max: 80,
     label: 'Confident',
-    colour: '#2E9D5A',
+    colour: '#68D391',
     icon: '😏',
     note: 'Constructive mood. Clean setups available.',
   },
@@ -104,7 +104,7 @@ export default function DeskPulse() {
           {zone.icon} {zone.label}
         </div>
         {zone.warning && (
-          <div className="mt-1 text-micro" style={{ color: '#BE3A2B' }}>
+          <div className="mt-1 text-micro" style={{ color: '#FC8181' }}>
             Risk is being underpriced
           </div>
         )}

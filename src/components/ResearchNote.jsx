@@ -29,14 +29,14 @@ function ResultBadge({ correct }) {
   return correct ? (
     <span
       className="text-micro font-semibold px-2 py-0.5 rounded"
-      style={{ color: '#2E9D5A', backgroundColor: '#2E9D5A22', border: '1px solid #2E9D5A44' }}
+      style={{ color: '#68D391', backgroundColor: '#68D39122', border: '1px solid #68D39144' }}
     >
       ✓ Correct
     </span>
   ) : (
     <span
       className="text-micro font-semibold px-2 py-0.5 rounded"
-      style={{ color: '#BE3A2B', backgroundColor: '#BE3A2B22', border: '1px solid #BE3A2B44' }}
+      style={{ color: '#FC8181', backgroundColor: '#FC818122', border: '1px solid #FC818144' }}
     >
       ✗ Incorrect
     </span>
@@ -104,7 +104,7 @@ function SubmittedView({ note, dayIndex }) {
             </div>
           )}
           {note.correct && (
-            <div className="text-micro" style={{ color: '#2E9D5A' }}>
+            <div className="text-micro" style={{ color: '#68D391' }}>
               +1 knowledge
             </div>
           )}
@@ -162,7 +162,7 @@ export default function ResearchNote() {
           const scored  = history.filter(n => n.scoredDay != null)
           const correct = scored.filter(n => n.correct).length
           const pct     = scored.length > 0 ? Math.round((correct / scored.length) * 100) : null
-          const color   = pct == null ? '#586A5B' : pct >= 60 ? '#2E9D5A' : pct >= 40 ? '#F6E05E' : '#BE3A2B'
+          const color   = pct == null ? '#A0AEC0' : pct >= 60 ? '#68D391' : pct >= 40 ? '#F6E05E' : '#FC8181'
           return pct != null ? (
             <span
               className="text-micro font-semibold px-2 py-0.5 rounded"

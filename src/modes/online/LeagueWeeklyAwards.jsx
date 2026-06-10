@@ -250,7 +250,7 @@ export default function LeagueWeeklyAwards({ members, league }) {
               label={inverse ? 'Highest equity' : 'Wooden spoon'}
               name={woodenSpoon.display_name}
               value={fmtUSD(woodenSpoon.equity, { decimals: 0 })}
-              accent="#7B8B7C"
+              accent="#8899AA"
               sub={`${dollars(woodenSpoon.equity - startCash)}`}
             />
           )}

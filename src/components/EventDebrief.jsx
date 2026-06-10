@@ -54,7 +54,7 @@ export default function EventDebrief({ event }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         className="card p-4 border-l-4 mt-3 space-y-3"
-        style={{ borderColor: '#A07D18' }}
+        style={{ borderColor: '#C8A84B' }}
       >
         <div className="flex items-start justify-between">
           <div className="text-micro uppercase tracking-wider text-gold">Market Debrief</div>

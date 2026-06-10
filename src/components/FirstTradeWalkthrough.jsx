@@ -52,12 +52,12 @@ export default function FirstTradeWalkthrough() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -12, scale: 0.97 }}
           transition={{ duration: 0.22 }}
-          className="card max-w-md w-full p-7 border border-[#A07D18]/40"
+          className="card max-w-md w-full p-7 border border-[#C8A84B]/40"
           style={{ boxShadow: '0 0 40px rgba(200,168,75,0.15)' }}
         >
           {/* Header row */}
           <div className="flex items-start justify-between gap-4 mb-1">
-            <div className="text-micro uppercase tracking-widest text-[#A07D18] font-semibold">
+            <div className="text-micro uppercase tracking-widest text-[#C8A84B] font-semibold">
               Step {step + 1} of {STEPS.length}
             </div>
             <button
@@ -85,7 +85,7 @@ export default function FirstTradeWalkthrough() {
               <div
                 key={i}
                 className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
-                  i <= step ? 'bg-[#A07D18]' : 'bg-bg-secondary'
+                  i <= step ? 'bg-[#C8A84B]' : 'bg-bg-secondary'
                 }`}
               />
             ))}

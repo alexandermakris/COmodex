@@ -34,8 +34,8 @@ export default function WeeklyChallenges() {
               key={i}
               className="w-3 h-3 rounded-full border"
               style={{
-                background: c.completed ? '#1F7A43' : 'transparent',
-                borderColor: c.completed ? '#1F7A43' : '#586A5B'
+                background: c.completed ? '#48BB78' : 'transparent',
+                borderColor: c.completed ? '#48BB78' : '#A0AEC0'
               }}
             />
           ))}
@@ -49,8 +49,8 @@ export default function WeeklyChallenges() {
               key={i}
               className="p-2 rounded border text-data"
               style={{
-                borderColor: c.completed ? '#1F7A434D' : '#4A5568',
-                background: c.completed ? '#1F7A4310' : 'transparent'
+                borderColor: c.completed ? '#48BB784D' : '#4A5568',
+                background: c.completed ? '#48BB7810' : 'transparent'
               }}
             >
               <div className="flex items-start gap-2">

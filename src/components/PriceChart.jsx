@@ -77,8 +77,8 @@ function EntryShape({ cx, cy }) {
   // Green up-triangle for trade entry (long) — pointing up, placed below the price point
   return (
     <g>
-      <polygon points={`${cx},${cy - 4} ${cx - 4},${cy + 4} ${cx + 4},${cy + 4}`} fill="#1F7A43" opacity="0.9" />
-      <text x={cx} y={cy + 14} textAnchor="middle" fontSize="7" fill="#586A5B">IN</text>
+      <polygon points={`${cx},${cy - 4} ${cx - 4},${cy + 4} ${cx + 4},${cy + 4}`} fill="#48BB78" opacity="0.9" />
+      <text x={cx} y={cy + 14} textAnchor="middle" fontSize="7" fill="#A0AEC0">IN</text>
     </g>
   )
 }
@@ -87,8 +87,8 @@ function EntryShortShape({ cx, cy }) {
   // Red down-triangle for trade entry (short) — pointing down, placed above the price point
   return (
     <g>
-      <polygon points={`${cx},${cy + 4} ${cx - 4},${cy - 4} ${cx + 4},${cy - 4}`} fill="#BE3A2B" opacity="0.9" />
-      <text x={cx} y={cy - 8} textAnchor="middle" fontSize="7" fill="#586A5B">IN</text>
+      <polygon points={`${cx},${cy + 4} ${cx - 4},${cy - 4} ${cx + 4},${cy - 4}`} fill="#FC8181" opacity="0.9" />
+      <text x={cx} y={cy - 8} textAnchor="middle" fontSize="7" fill="#A0AEC0">IN</text>
     </g>
   )
 }
@@ -96,8 +96,8 @@ function EntryShortShape({ cx, cy }) {
 function ExitShape({ cx, cy, fill }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r="3.5" fill={fill || '#BE3A2B'} opacity="0.8" />
-      <text x={cx} y={cy - 8} textAnchor="middle" fontSize="7" fill="#586A5B">OUT</text>
+      <circle cx={cx} cy={cy} r="3.5" fill={fill || '#FC8181'} opacity="0.8" />
+      <text x={cx} y={cy - 8} textAnchor="middle" fontSize="7" fill="#A0AEC0">OUT</text>
     </g>
   )
 }
@@ -106,7 +106,7 @@ function PriceChartInner({ commodityId, height = 280, showVariableOverlay = fals
   const { state } = useStore()
   const [tf, setTf] = useState(0)
   const [ma, setMa] = useState(0)
-  const c = COMMODITIES[commodityId] || { symbol: commodityId, name: commodityId, unit: '', colour: '#586A5B' }
+  const c = COMMODITIES[commodityId] || { symbol: commodityId, name: commodityId, unit: '', colour: '#A0AEC0' }
   const history = dataProp !== null ? dataProp : (state?.history?.priceHistory?.[commodityId] || [])
   const markers = state?.history?.eventMarkers || []
 
@@ -166,34 +166,34 @@ function PriceChartInner({ commodityId, height = 280, showVariableOverlay = fals
       <div style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="#D9CDAC" strokeDasharray="2 4" />
-            <XAxis dataKey="day" tickFormatter={(d) => `D${d}`} stroke="#D9CDAC" tick={{ fill: '#586A5B', fontFamily: 'JetBrains Mono', fontSize: 10 }}/>
-            <YAxis stroke="#D9CDAC" tick={{ fill: '#586A5B', fontFamily: 'JetBrains Mono', fontSize: 10 }} domain={['auto','auto']} />
+            <CartesianGrid stroke="#1F2937" strokeDasharray="2 4" />
+            <XAxis dataKey="day" tickFormatter={(d) => `D${d}`} stroke="#6B7280" tick={{ fill: '#A0AEC0', fontFamily: 'JetBrains Mono', fontSize: 10 }}/>
+            <YAxis stroke="#6B7280" tick={{ fill: '#A0AEC0', fontFamily: 'JetBrains Mono', fontSize: 10 }} domain={['auto','auto']} />
             <Tooltip
-              contentStyle={{ background: '#F5EEDC', border: '1px solid #D9CDAC', fontFamily: 'JetBrains Mono', fontSize: 12, color: '#17271B' }}
+              contentStyle={{ background: '#0A0E1A', border: '1px solid #2D3748', fontFamily: 'JetBrains Mono', fontSize: 12, color: '#F7FAFC' }}
               labelFormatter={(d) => `Day ${d}`}
               formatter={(val, name) => [val, name]}
             />
             {/* Volume bar is intentionally hidden — removed yAxisId to avoid Recharts invariant crash */}
             <Line dataKey="price" stroke={color || c.colour} dot={false} strokeWidth={2} />
-            {ma > 0 && <Line dataKey="ma" stroke="#586A5B" dot={false} strokeWidth={1.2} strokeDasharray="3 3" />}
+            {ma > 0 && <Line dataKey="ma" stroke="#A0AEC0" dot={false} strokeWidth={1.2} strokeDasharray="3 3" />}
             {(data.length > 0 ? markers.filter(m => m && data[0] && m.day >= data[0].day) : []).map(m => (
-              <ReferenceLine key={m.day} x={m.day} stroke="#A07D18" strokeDasharray="2 2" label={{ value: m.label, fill:'#A07D18', fontSize:9 }} />
+              <ReferenceLine key={m.day} x={m.day} stroke="#C8A84B" strokeDasharray="2 2" label={{ value: m.label, fill:'#C8A84B', fontSize:9 }} />
             ))}
             {/* F12: Open position entry lines */}
             {openPos.map(p => (
               <ReferenceLine key={`open-${p.id}`} y={p.entryPrice}
-                stroke={p.direction === 'long' ? '#1F7A43' : '#BE3A2B'}
+                stroke={p.direction === 'long' ? '#48BB78' : '#FC8181'}
                 strokeDasharray="4 3" strokeWidth={1.5}
-                label={{ value: `${p.direction === 'long' ? 'L' : 'S'} ${p.entryPrice.toFixed(2)}`, fill: p.direction === 'long' ? '#1F7A43' : '#BE3A2B', fontSize: 9, position: 'insideTopRight' }}
+                label={{ value: `${p.direction === 'long' ? 'L' : 'S'} ${p.entryPrice.toFixed(2)}`, fill: p.direction === 'long' ? '#48BB78' : '#FC8181', fontSize: 9, position: 'insideTopRight' }}
               />
             ))}
             {/* F12: Recent closed trade entries (within visible window) */}
             {recentClosed.filter(p => data.length > 0 && p.openedDay >= data[0].day).map(p => (
               <ReferenceLine key={`closed-${p.id}`} x={p.exitDay}
-                stroke={p.pnl >= 0 ? '#1F7A43' : '#BE3A2B'}
+                stroke={p.pnl >= 0 ? '#48BB78' : '#FC8181'}
                 strokeDasharray="2 2" strokeWidth={1}
-                label={{ value: p.pnl >= 0 ? '✓' : '✗', fill: p.pnl >= 0 ? '#1F7A43' : '#BE3A2B', fontSize: 10 }}
+                label={{ value: p.pnl >= 0 ? '✓' : '✗', fill: p.pnl >= 0 ? '#48BB78' : '#FC8181', fontSize: 10 }}
               />
             ))}
             {/* Trade entry/exit markers from entryExits prop */}
@@ -208,7 +208,7 @@ function PriceChartInner({ commodityId, height = 280, showVariableOverlay = fals
                 }
                 // exit — color green if pnl positive, red if not (best effort; use neutral color as fallback)
                 return (
-                  <ReferenceDot key={`ee-${i}`} x={item.day} y={item.price} r={0} shape={<ExitShape fill={item.pnl != null ? (item.pnl >= 0 ? '#1F7A43' : '#BE3A2B') : '#BE3A2B'} />} />
+                  <ReferenceDot key={`ee-${i}`} x={item.day} y={item.price} r={0} shape={<ExitShape fill={item.pnl != null ? (item.pnl >= 0 ? '#48BB78' : '#FC8181') : '#FC8181'} />} />
                 )
               })
             }

@@ -27,7 +27,7 @@ export default function LongArcPanel() {
       transition={{ duration: 0.45 }}
       className="rounded-2xl p-5"
       style={{
-        background: `linear-gradient(165deg, ${arc.accent}14 0%, #FCF8EE 100%)`,
+        background: `linear-gradient(165deg, ${arc.accent}14 0%, #0D1220 100%)`,
         border: `1px solid ${arc.accent}55`,
       }}
     >
@@ -62,7 +62,7 @@ export default function LongArcPanel() {
         <div className="flex-1 min-w-0">
           <div
             style={{
-              color: '#17271B',
+              color: '#F7FAFC',
               fontFamily: "'Playfair Display', Georgia, serif",
               fontSize: 24,
               fontWeight: 500,
@@ -80,7 +80,7 @@ export default function LongArcPanel() {
 
       <p
         style={{
-          color: '#2E3C30',
+          color: '#CBD5E0',
           fontFamily: "'Playfair Display', Georgia, serif",
           fontStyle: 'italic',
           fontSize: 15,
@@ -94,7 +94,7 @@ export default function LongArcPanel() {
       {arc.runnerUp && arc.confidence !== 'low' && (
         <div
           className="text-[11px] mt-3 pt-3"
-          style={{ color: '#7B8B7C', borderTop: '1px solid #FCF8EE' }}
+          style={{ color: '#8899AA', borderTop: '1px solid #1C2333' }}
         >
           Adjacent path:{' '}
           <span style={{ color: arc.runnerUp.accent }}>{arc.runnerUp.label}</span>

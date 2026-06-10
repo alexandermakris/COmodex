@@ -170,8 +170,8 @@ export default function AnnualReportScreen() {
         {/* ── Best / worst trades ── */}
         {(bestTrade || worstTrade) && (
           <div className="flex gap-3">
-            <TradeCard label="Best Trade"  trade={bestTrade}  accent="#1F7A43" />
-            <TradeCard label="Worst Trade" trade={worstTrade} accent="#BE3A2B" />
+            <TradeCard label="Best Trade"  trade={bestTrade}  accent="#48BB78" />
+            <TradeCard label="Worst Trade" trade={worstTrade} accent="#FC8181" />
           </div>
         )}
 
@@ -180,10 +180,10 @@ export default function AnnualReportScreen() {
           <div className="card p-5 space-y-3">
             <div className="text-micro uppercase tracking-widest text-text-secondary">Trade Grade Distribution</div>
             <div className="flex gap-3 items-end" style={{ height: 80 }}>
-              <GradeBar label="A" count={grades.A} max={gradeMax} colour="#1F7A43" />
-              <GradeBar label="B" count={grades.B} max={gradeMax} colour="#2E9D5A" />
+              <GradeBar label="A" count={grades.A} max={gradeMax} colour="#48BB78" />
+              <GradeBar label="B" count={grades.B} max={gradeMax} colour="#68D391" />
               <GradeBar label="C" count={grades.C} max={gradeMax} colour="#F6E05E" />
-              <GradeBar label="D" count={grades.D} max={gradeMax} colour="#BE3A2B" />
+              <GradeBar label="D" count={grades.D} max={gradeMax} colour="#FC8181" />
             </div>
           </div>
         )}
@@ -193,7 +193,7 @@ export default function AnnualReportScreen() {
           {promotionAchieved && (
             <span
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-data font-semibold"
-              style={{ backgroundColor: '#A07D1822', color: '#A07D18', border: '1px solid #A07D1866' }}
+              style={{ backgroundColor: '#C8A84B22', color: '#C8A84B', border: '1px solid #C8A84B66' }}
             >
               ★ Promoted to {promotionLabel(promotionAchieved)}
             </span>
@@ -221,7 +221,7 @@ export default function AnnualReportScreen() {
         {/* ── Closing quote ── */}
         <div
           className="text-center italic font-medium text-body"
-          style={{ color: '#A07D18' }}
+          style={{ color: '#C8A84B' }}
         >
           "{quote}"
         </div>

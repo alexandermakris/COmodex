@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { generateExpertTake } from '../engine/expertTake.js'
 
-const BIAS_COLOUR = { long: '#1F7A43', short: '#BE3A2B', neutral: '#586A5B' }
+const BIAS_COLOUR = { long: '#48BB78', short: '#FC8181', neutral: '#A0AEC0' }
 const CONF_LABEL = { high: 'Strong', medium: 'Moderate', low: 'Tentative' }
 
 export default function ExpertTake() {

@@ -21,7 +21,7 @@ const CITY_EMOJIS = {
 // CSS-only confetti particles
 function Confetti() {
   const particles = Array.from({ length: 40 }, (_, i) => i)
-  const colors = ['#A07D18', '#F6E27A', '#ffffff', '#FFD700', '#FFA500']
+  const colors = ['#C8A84B', '#F6E27A', '#ffffff', '#FFD700', '#FFA500']
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-50">
@@ -108,7 +108,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
       {step >= 1 && step < 4 && (
         <button
           onClick={handleSkip}
-          className="absolute top-4 right-4 text-[11px] text-[#718096] hover:text-[#A07D18] transition-colors z-[101]"
+          className="absolute top-4 right-4 text-[11px] text-[#718096] hover:text-[#C8A84B] transition-colors z-[101]"
         >
           Skip ceremony →
         </button>
@@ -137,7 +137,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.4, duration: 0.8 }}
-              className="text-[#2E3C30] text-xl mt-4 tracking-wide"
+              className="text-[#E2E8F0] text-xl mt-4 tracking-wide"
             >
               ...then erupts.
             </motion.p>
@@ -166,7 +166,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.8 }}
-              className="text-[#2E3C30] text-xl italic leading-relaxed border-l-2 border-[#A07D18] pl-6 text-left"
+              className="text-[#E2E8F0] text-xl italic leading-relaxed border-l-2 border-[#C8A84B] pl-6 text-left"
             >
               "{mdQuote}"
             </motion.blockquote>
@@ -196,7 +196,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.8, ease: 'easeOut' }}
               style={{
-                background: 'linear-gradient(135deg, #A07D18 0%, #F6E27A 50%, #A07D18 100%)',
+                background: 'linear-gradient(135deg, #C8A84B 0%, #F6E27A 50%, #C8A84B 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
@@ -209,7 +209,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 1.0, duration: 0.6, ease: 'easeOut' }}
-              className="h-px bg-[#A07D18] mt-6 mx-auto max-w-xs"
+              className="h-px bg-[#C8A84B] mt-6 mx-auto max-w-xs"
             />
           </motion.div>
         )}
@@ -241,7 +241,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
                   className="flex items-center justify-center gap-4"
                 >
                   <span className="text-5xl">{CITY_EMOJIS[promotion.cityId]}</span>
-                  <span className="text-4xl font-bold text-[#A07D18] tracking-wider">
+                  <span className="text-4xl font-bold text-[#C8A84B] tracking-wider">
                     {promotion.cityId}
                   </span>
                 </motion.div>
@@ -252,7 +252,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.6 }}
-                className="text-[#586A5B] text-lg italic"
+                className="text-[#A0AEC0] text-lg italic"
               >
                 The desk is yours. Make it count.
               </motion.p>
@@ -272,7 +272,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
           >
             <div
               style={{
-                background: 'linear-gradient(135deg, #A07D18 0%, #F6E27A 50%, #A07D18 100%)',
+                background: 'linear-gradient(135deg, #C8A84B 0%, #F6E27A 50%, #C8A84B 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',

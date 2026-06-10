@@ -21,7 +21,7 @@ export default function SyndicateTrade() {
   return (
     <div
       className="card p-4 border-l-4 space-y-3"
-      style={{ borderLeftColor: '#A07D18' }}
+      style={{ borderLeftColor: '#C8A84B' }}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
@@ -32,7 +32,7 @@ export default function SyndicateTrade() {
           <div className="flex items-center gap-2 mt-1">
             <span
               className="text-data font-semibold"
-              style={{ color: c?.colour || '#A07D18' }}
+              style={{ color: c?.colour || '#C8A84B' }}
             >
               {c?.name ?? trade.commodity}
             </span>

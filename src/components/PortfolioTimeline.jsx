@@ -70,7 +70,7 @@ export default function PortfolioTimeline() {
 
       {/* Legend */}
       <div className="flex gap-4 text-micro text-text-secondary">
-        {[['Long', '#1F7A43'], ['Short', '#BE3A2B'], ['Flat', '#D9CDAC']].map(([l, c]) => (
+        {[['Long', '#48BB78'], ['Short', '#FC8181'], ['Flat', '#2D3748']].map(([l, c]) => (
           <div key={l} className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: c }} />
             <span>{l}</span>
@@ -97,7 +97,7 @@ export default function PortfolioTimeline() {
               <div className="flex gap-0.5 h-6">
                 {daySlots.map(day => {
                   const pos = timeline[commodityId][day] || 'flat'
-                  const bgColor = pos === 'long' ? '#1F7A43' : pos === 'short' ? '#BE3A2B' : '#D9CDAC'
+                  const bgColor = pos === 'long' ? '#48BB78' : pos === 'short' ? '#FC8181' : '#2D3748'
                   return (
                     <div
                       key={day}

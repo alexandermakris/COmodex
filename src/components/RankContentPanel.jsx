@@ -33,23 +33,23 @@ function CoffeeRunSurface() {
   ]
   if (doneToday) {
     return (
-      <div className="text-[11px]" style={{ color: '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="text-[11px]" style={{ color: '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>
         ✓ Coffee run done today
       </div>
     )
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="text-[11px]" style={{ color: '#2E3C30' }}>Pick who you bring coffee to:</div>
+      <div className="text-[11px]" style={{ color: '#CBD5E0' }}>Pick who you bring coffee to:</div>
       {targets.map(t => (
         <button
           key={t.id}
           onClick={() => { dispatch({ type: 'COFFEE_RUN', target: t.id, kind: t.kind }); sfx.click() }}
           className="text-left px-2 py-1.5 rounded text-[11px]"
-          style={{ background: 'rgba(0,0,0,0.18)', color: '#2E3C30', border: '1px solid #D9CDAC' }}
+          style={{ background: 'rgba(0,0,0,0.18)', color: '#CBD5E0', border: '1px solid #2D3748' }}
         >
-          <div style={{ color: '#17271B' }}>{t.label}</div>
-          <div className="text-[10px]" style={{ color: '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>{t.reward}</div>
+          <div style={{ color: '#F7FAFC' }}>{t.label}</div>
+          <div className="text-[10px]" style={{ color: '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>{t.reward}</div>
         </button>
       ))}
     </div>
@@ -71,17 +71,17 @@ function ResearchSurface() {
     const daysLeft = Math.max(0, (active.dueDay || 0) - (state.dayIndex || 0))
     return (
       <div>
-        <div className="text-[11px] mb-1" style={{ color: '#2E3C30' }}>
-          Working: <strong style={{ color: '#17271B' }}>{active.label}</strong>
+        <div className="text-[11px] mb-1" style={{ color: '#CBD5E0' }}>
+          Working: <strong style={{ color: '#F7FAFC' }}>{active.label}</strong>
         </div>
-        <div className="text-[10px] mb-2" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace' }}>
+        <div className="text-[10px] mb-2" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace' }}>
           {daysLeft > 0 ? `${daysLeft} days remaining` : 'Due today'}
         </div>
         {daysLeft <= 0 && (
           <button
             onClick={() => { dispatch({ type: 'COMPLETE_RESEARCH' }); sfx.achievement() }}
             className="text-[10px] px-2 py-1 rounded uppercase"
-            style={{ background: '#1F7A43', color: '#F5EEDC', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}
+            style={{ background: '#48BB78', color: '#0A0E1A', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}
           >
             Submit + claim +2 knowledge
           </button>
@@ -91,14 +91,14 @@ function ResearchSurface() {
   }
   return (
     <div>
-      <div className="text-[11px] mb-1.5" style={{ color: '#2E3C30' }}>Take on a research project (5-day):</div>
+      <div className="text-[11px] mb-1.5" style={{ color: '#CBD5E0' }}>Take on a research project (5-day):</div>
       <div className="flex flex-col gap-1">
         {RESEARCH_TOPICS.slice(0, 3).map(r => (
           <button
             key={r.id}
             onClick={() => { dispatch({ type: 'START_RESEARCH', topic: r }); sfx.click() }}
             className="text-left px-2 py-1 rounded text-[11px]"
-            style={{ background: 'rgba(0,0,0,0.18)', color: '#2E3C30', border: '1px solid #D9CDAC' }}
+            style={{ background: 'rgba(0,0,0,0.18)', color: '#CBD5E0', border: '1px solid #2D3748' }}
           >
             {r.label}
           </button>
@@ -113,14 +113,14 @@ function FirstClientCallSurface() {
   const done = state.firstClientCallDone
   if (done) {
     return (
-      <div className="text-[11px]" style={{ color: '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="text-[11px]" style={{ color: '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>
         ✓ First client call handled — {state.firstClientCallLp || 'Maple Capital'} sentiment recorded
       </div>
     )
   }
   return (
     <div>
-      <div className="text-[11px] mb-2 italic" style={{ color: '#2E3C30', fontFamily: 'Playfair Display, serif' }}>
+      <div className="text-[11px] mb-2 italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif' }}>
         Maple Capital is on the line. The senior trader nods at you to pick up.
       </div>
       <div className="flex flex-col gap-1">
@@ -133,7 +133,7 @@ function FirstClientCallSurface() {
             key={opt.id}
             onClick={() => { dispatch({ type: 'FIRST_CLIENT_CALL', choice: opt.id, delta: opt.delta }); sfx.achievement() }}
             className="text-left px-2 py-1.5 rounded text-[11px]"
-            style={{ background: 'rgba(0,0,0,0.18)', color: '#17271B', border: '1px solid #D9CDAC' }}
+            style={{ background: 'rgba(0,0,0,0.18)', color: '#F7FAFC', border: '1px solid #2D3748' }}
           >
             {opt.text}
           </button>
@@ -146,16 +146,16 @@ function FirstClientCallSurface() {
 function AssignedLpSurface() {
   const { state } = useStore()
   const lp = state.assignedLp || { name: 'Maple Capital', sentiment: 60 }
-  const sentColour = lp.sentiment >= 70 ? '#1F7A43' : lp.sentiment >= 40 ? '#586A5B' : '#BE3A2B'
+  const sentColour = lp.sentiment >= 70 ? '#48BB78' : lp.sentiment >= 40 ? '#A0AEC0' : '#FC8181'
   return (
     <div>
-      <div className="text-[11px] mb-1" style={{ color: '#2E3C30' }}>
-        Your assigned LP: <strong style={{ color: '#17271B' }}>{lp.name}</strong>
+      <div className="text-[11px] mb-1" style={{ color: '#CBD5E0' }}>
+        Your assigned LP: <strong style={{ color: '#F7FAFC' }}>{lp.name}</strong>
       </div>
       <div className="text-[10px] mb-2" style={{ color: sentColour, fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
         Sentiment · {lp.sentiment}/100
       </div>
-      <div className="text-[10px] italic" style={{ color: '#586A5B' }}>
+      <div className="text-[10px] italic" style={{ color: '#A0AEC0' }}>
         Your quarterly P&L feeds their happiness directly. Reach out in the LP Inbox to nudge sentiment.
       </div>
     </div>
@@ -173,9 +173,9 @@ function MentorSelectionSurface() {
   if (mentees.length >= 1) {
     return (
       <div>
-        <div className="text-[11px] mb-1" style={{ color: '#2E3C30' }}>Mentoring:</div>
+        <div className="text-[11px] mb-1" style={{ color: '#CBD5E0' }}>Mentoring:</div>
         {mentees.map(id => (
-          <div key={id} className="text-[11px]" style={{ color: '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>
+          <div key={id} className="text-[11px]" style={{ color: '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>
             ✓ {id.replace('mentee_', '').replace(/^./, l => l.toUpperCase())}
           </div>
         ))}
@@ -184,17 +184,17 @@ function MentorSelectionSurface() {
   }
   return (
     <div>
-      <div className="text-[11px] mb-1.5" style={{ color: '#2E3C30' }}>Pick a junior to mentor:</div>
+      <div className="text-[11px] mb-1.5" style={{ color: '#CBD5E0' }}>Pick a junior to mentor:</div>
       <div className="flex flex-col gap-1">
         {candidates.map(c => (
           <button
             key={c.id}
             onClick={() => { dispatch({ type: 'SELECT_MENTEE', menteeId: c.id }); sfx.achievement() }}
             className="text-left px-2 py-1 rounded text-[11px]"
-            style={{ background: 'rgba(0,0,0,0.18)', color: '#2E3C30', border: '1px solid #D9CDAC' }}
+            style={{ background: 'rgba(0,0,0,0.18)', color: '#CBD5E0', border: '1px solid #2D3748' }}
           >
-            <div style={{ color: '#17271B' }}>{c.name}</div>
-            <div className="text-[10px] italic" style={{ color: '#586A5B' }}>{c.hint}</div>
+            <div style={{ color: '#F7FAFC' }}>{c.name}</div>
+            <div className="text-[10px] italic" style={{ color: '#A0AEC0' }}>{c.hint}</div>
           </button>
         ))}
       </div>
@@ -209,7 +209,7 @@ function BoardroomSurface() {
   const due = currentMonth > lastMonth
   if (!due) {
     return (
-      <div className="text-[11px]" style={{ color: '#586A5B' }}>
+      <div className="text-[11px]" style={{ color: '#A0AEC0' }}>
         Next board meeting in {20 - ((state.dayIndex || 0) % 20)} days.
       </div>
     )
@@ -221,7 +221,7 @@ function BoardroomSurface() {
   ]
   return (
     <div>
-      <div className="text-[11px] mb-1.5 italic" style={{ color: '#2E3C30', fontFamily: 'Playfair Display, serif' }}>
+      <div className="text-[11px] mb-1.5 italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif' }}>
         Monthly board. Cast your vote:
       </div>
       <div className="flex flex-col gap-1">
@@ -230,7 +230,7 @@ function BoardroomSurface() {
             key={d.id}
             onClick={() => { dispatch({ type: 'BOARDROOM_VOTE', decision: d.id, month: currentMonth }); sfx.click() }}
             className="text-left px-2 py-1.5 rounded text-[11px]"
-            style={{ background: 'rgba(0,0,0,0.18)', color: '#17271B', border: '1px solid #D9CDAC' }}
+            style={{ background: 'rgba(0,0,0,0.18)', color: '#F7FAFC', border: '1px solid #2D3748' }}
           >
             {d.text}
           </button>
@@ -247,14 +247,14 @@ function YearEndLetterSurface() {
   const submitted = state.lastYearEndLetter?.year === new Date().getFullYear()
   if (submitted) {
     return (
-      <div className="text-[11px]" style={{ color: '#1F7A43', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="text-[11px]" style={{ color: '#48BB78', fontFamily: 'JetBrains Mono, monospace' }}>
         ✓ This year's letter signed ({state.lastYearEndLetter.tone})
       </div>
     )
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="text-[11px]" style={{ color: '#2E3C30' }}>Annual partner letter — pick a tone:</div>
+      <div className="text-[11px]" style={{ color: '#CBD5E0' }}>Annual partner letter — pick a tone:</div>
       <div className="flex gap-1">
         {['Proud', 'Measured', 'Blunt'].map(t => (
           <button
@@ -263,8 +263,8 @@ function YearEndLetterSurface() {
             className="flex-1 text-[10px] px-2 py-1 rounded uppercase"
             style={{
               background: tone === t ? 'rgba(200,168,75,0.25)' : 'rgba(0,0,0,0.18)',
-              color: tone === t ? '#B8922F' : '#2E3C30',
-              border: tone === t ? '1px solid #B8922F' : '1px solid #D9CDAC',
+              color: tone === t ? '#E8C56B' : '#CBD5E0',
+              border: tone === t ? '1px solid #E8C56B' : '1px solid #2D3748',
               fontFamily: 'JetBrains Mono, monospace',
               letterSpacing: '0.08em',
             }}
@@ -273,7 +273,7 @@ function YearEndLetterSurface() {
           </button>
         ))}
       </div>
-      <div className="text-[11px]" style={{ color: '#2E3C30' }}>Highlight one win:</div>
+      <div className="text-[11px]" style={{ color: '#CBD5E0' }}>Highlight one win:</div>
       <div className="flex flex-col gap-1">
         {['Our metals desk', 'Our LP relationships', 'Our junior promotions'].map(h => (
           <button
@@ -282,8 +282,8 @@ function YearEndLetterSurface() {
             className="text-left px-2 py-1 rounded text-[10px]"
             style={{
               background: highlight === h ? 'rgba(200,168,75,0.18)' : 'rgba(0,0,0,0.18)',
-              color: highlight === h ? '#B8922F' : '#2E3C30',
-              border: highlight === h ? '1px solid #B8922F' : '1px solid #D9CDAC',
+              color: highlight === h ? '#E8C56B' : '#CBD5E0',
+              border: highlight === h ? '1px solid #E8C56B' : '1px solid #2D3748',
             }}
           >
             {h}
@@ -294,7 +294,7 @@ function YearEndLetterSurface() {
         onClick={() => { dispatch({ type: 'SIGN_YEAR_END_LETTER', tone, highlight, year: new Date().getFullYear() }); sfx.achievement() }}
         disabled={!tone || !highlight}
         className="text-[10px] px-2 py-1.5 rounded uppercase disabled:opacity-40"
-        style={{ background: '#A07D18', color: '#F5EEDC', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}
+        style={{ background: '#C8A84B', color: '#0A0E1A', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}
       >
         Sign + send
       </button>
@@ -338,13 +338,13 @@ export default function RankContentPanel() {
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl overflow-hidden"
-      style={{ background: '#FCF8EE', border: '1px solid #D9CDAC' }}
+      style={{ background: '#0D1220', border: '1px solid #2D3748' }}
     >
-      <div className="px-3 py-2.5 flex items-baseline justify-between" style={{ borderBottom: '1px solid #FCF8EE' }}>
-        <span style={{ color: '#B8922F', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="px-3 py-2.5 flex items-baseline justify-between" style={{ borderBottom: '1px solid #1C2333' }}>
+        <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
           {header.label}
         </span>
-        <span className="text-[9px]" style={{ color: '#7B8B7C', fontFamily: 'JetBrains Mono, monospace' }}>
+        <span className="text-[9px]" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace' }}>
           {header.kind}
         </span>
       </div>

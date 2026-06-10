@@ -314,7 +314,7 @@ function Slider({ value, min, max, step, onChange, format, suffix, accent }) {
           width: 22px;
           height: 22px;
           border-radius: 9999px;
-          background: #F5EEDC;
+          background: #0A0E1A;
           border: 2px solid ${accent || gold.base};
           box-shadow: 0 4px 18px -2px ${accent || gold.glow}, 0 0 0 4px rgba(200,168,75,0.08);
           cursor: grab;
@@ -331,7 +331,7 @@ function Slider({ value, min, max, step, onChange, format, suffix, accent }) {
           width: 22px;
           height: 22px;
           border-radius: 9999px;
-          background: #F5EEDC;
+          background: #0A0E1A;
           border: 2px solid ${accent || gold.base};
           box-shadow: 0 4px 18px -2px ${accent || gold.glow};
           cursor: grab;

@@ -141,7 +141,7 @@ export default function GeopoliticalCrisisScreen() {
                 </button>
                 <button
                   onClick={handleFlat}
-                  className="btn flex-1 text-text-secondary hover:text-gold transition-colors"
+                  className="btn flex-1 text-text-secondary hover:text-white transition-colors"
                 >
                   Stay Flat — too uncertain
                 </button>

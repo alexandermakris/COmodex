@@ -170,9 +170,9 @@ function StatsPageBody() {
         {/* MD Relationship Mode badge */}
         {safe(() => {
           const mdRel = state?.flags?.mdRel?.[state?.cityId] ?? 0
-          const mode = mdRel >= 6 ? { label: 'Mentor', colour: '#A07D18', desc: 'Your MD is invested in your success.' }
-                     : mdRel <= -5 ? { label: 'Adversarial', colour: '#BE3A2B', desc: 'Your MD is scrutinising your book.' }
-                     : { label: 'Indifferent', colour: '#586A5B', desc: 'Standard professional distance.' }
+          const mode = mdRel >= 6 ? { label: 'Mentor', colour: '#C8A84B', desc: 'Your MD is invested in your success.' }
+                     : mdRel <= -5 ? { label: 'Adversarial', colour: '#FC8181', desc: 'Your MD is scrutinising your book.' }
+                     : { label: 'Indifferent', colour: '#A0AEC0', desc: 'Standard professional distance.' }
           return (
             <div className="mt-3 p-2 rounded-lg border flex items-center gap-3"
               style={{ borderColor: mode.colour + '50', background: mode.colour + '10' }}>
@@ -262,10 +262,10 @@ function StatsPageBody() {
         <div className="text-text-secondary text-micro uppercase tracking-wider mb-3">Wellbeing & Focus</div>
         <div className="space-y-3">
           {[
-            { key: 'careerSatisfaction', label: 'Career Satisfaction', colour: '#A07D18' },
+            { key: 'careerSatisfaction', label: 'Career Satisfaction', colour: '#C8A84B' },
             { key: 'workFocus',          label: 'Work Focus',          colour: '#63B3ED' },
             { key: 'socialCapital',      label: 'Social Capital',      colour: '#9AE6B4' },
-            { key: 'wellbeing',          label: 'Wellbeing',           colour: '#BE3A2B' },
+            { key: 'wellbeing',          label: 'Wellbeing',           colour: '#FC8181' },
           ].map(({ key, label, colour }) => {
             const val = clampPct(state?.[key] ?? 50)
             const level = val >= 70 ? 'High' : val >= 40 ? 'Moderate' : 'Low'
@@ -587,7 +587,7 @@ function ActionableInsights({ state }) {
     })
   }
 
-  const levelColour = { low: '#BE3A2B', medium: '#F6AD55', warning: '#BE3A2B', strong: '#1F7A43' }
+  const levelColour = { low: '#FC8181', medium: '#F6AD55', warning: '#FC8181', strong: '#48BB78' }
   const levelLabel = { low: '↑ Improve', medium: '→ Develop', warning: '⚠ Warning', strong: '✓ Strong' }
 
   return (
@@ -601,7 +601,7 @@ function ActionableInsights({ state }) {
           </div>
           <div className="text-data text-text-secondary leading-relaxed">{ins.text}</div>
           {ins.action && (
-            <div className="text-micro text-[#A07D18] mt-1">→ {ins.action}</div>
+            <div className="text-micro text-[#C8A84B] mt-1">→ {ins.action}</div>
           )}
         </div>
       ))}

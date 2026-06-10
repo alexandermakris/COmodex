@@ -2,10 +2,10 @@ import { ACHIEVEMENTS } from '../engine/achievements.js'
 import { useStore } from '../state/store.jsx'
 
 const CATEGORY_META = {
-  trading:       { label: 'Trading',       color: '#A07D18' },
+  trading:       { label: 'Trading',       color: '#C8A84B' },
   returns:       { label: 'Returns',        color: '#9AE6B4' },
   career:        { label: 'Career',         color: '#63B3ED' },
-  relationships: { label: 'Relationships',  color: '#BE3A2B' },
+  relationships: { label: 'Relationships',  color: '#FC8181' },
   knowledge:     { label: 'Knowledge',      color: '#B794F4' },
 }
 

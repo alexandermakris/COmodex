@@ -41,13 +41,13 @@ export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-[#F5EEDC]/95 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#0A0E1A]/95 backdrop-blur-md overflow-y-auto"
     >
       <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <div className="text-[10px] tracking-[0.4em] text-[#A07D18]/70 uppercase">
+            <div className="text-[10px] tracking-[0.4em] text-[#C8A84B]/70 uppercase">
               Hire
             </div>
             <h2
@@ -59,7 +59,7 @@ export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, 
           </div>
           <button
             onClick={onClose}
-            className="text-[#586A5B] hover:text-[#17271B] text-sm"
+            className="text-[#A0AEC0] hover:text-[#F7FAFC] text-sm"
           >
             Close ✕
           </button>
@@ -74,7 +74,7 @@ export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, 
 
         {/* Refresh button */}
         <div className="flex items-center justify-between mb-4">
-          <div className="text-[11px] text-[#7B8B7C]">
+          <div className="text-[11px] text-[#8899AA]">
             New traders rotate in once you refresh.
           </div>
           <button
@@ -82,7 +82,7 @@ export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, 
             disabled={!canRefresh}
             className={`text-[11px] px-3 py-1.5 rounded-md border transition ${
               canRefresh
-                ? 'border-[#D9CDAC] hover:border-[#A07D18]/60 text-[#586A5B] hover:text-[#A07D18]'
+                ? 'border-[#2D3748] hover:border-[#C8A84B]/60 text-[#A0AEC0] hover:text-[#C8A84B]'
                 : 'border-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
             }`}
           >
@@ -93,7 +93,7 @@ export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, 
         {/* Candidate list */}
         <div className="space-y-3">
           {(state.hireRoster || []).length === 0 && (
-            <div className="text-center text-[#7B8B7C] text-sm py-8">
+            <div className="text-center text-[#8899AA] text-sm py-8">
               No candidates right now. Refresh to roll a new list.
             </div>
           )}
@@ -130,10 +130,10 @@ export default function HireRoster({ state, targetOfficeKey, onHire, onRefresh, 
 }
 
 function Stat({ label, value, highlight, bad }) {
-  const colour = bad ? 'text-[#FC8181]' : highlight ? 'text-[#A07D18]' : 'text-[#17271B]'
+  const colour = bad ? 'text-[#FC8181]' : highlight ? 'text-[#C8A84B]' : 'text-[#F7FAFC]'
   return (
-    <div className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-xl px-3 py-2">
-      <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest">{label}</div>
+    <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl px-3 py-2">
+      <div className="text-[9px] text-[#8899AA] uppercase tracking-widest">{label}</div>
       <div className={`font-mono text-sm mt-0.5 ${colour}`}>{value}</div>
     </div>
   )
@@ -155,7 +155,7 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.25 }}
-      className="bg-[#FCF8EE] border border-[#D9CDAC] rounded-2xl p-4 flex items-start gap-4 hover:border-[#A07D18]/40 transition-colors"
+      className="bg-[#0D1220] border border-[#2D3748] rounded-2xl p-4 flex items-start gap-4 hover:border-[#C8A84B]/40 transition-colors"
     >
       {/* Avatar */}
       <div className="flex-shrink-0">
@@ -166,7 +166,7 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 flex-wrap">
           <span
-            className="text-base text-[#17271B]"
+            className="text-base text-[#F7FAFC]"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
             {c.name}
@@ -178,10 +178,10 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
             {c.tierLabel}
           </span>
         </div>
-        <div className="text-[11px] text-[#586A5B] mt-0.5">
+        <div className="text-[11px] text-[#A0AEC0] mt-0.5">
           {c.specializationEmoji} {c.specializationLabel} · Skill {c.skill.toFixed(1)}
         </div>
-        <div className="text-[10px] text-[#7B8B7C] mt-2 leading-snug max-w-xs">
+        <div className="text-[10px] text-[#8899AA] mt-2 leading-snug max-w-xs">
           {/* Per-tier flavour line — pulled from the tier description on the candidate */}
           {c.tierKey === 'junior'   && 'Eager. Mostly does the homework.'}
           {c.tierKey === 'analyst'  && 'Builds the models everyone else uses.'}
@@ -193,7 +193,7 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
         {/* Office picker — only when more than one desk is open */}
         {showOfficePicker && (
           <div className="mt-3">
-            <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest mb-1">
+            <div className="text-[9px] text-[#8899AA] uppercase tracking-widest mb-1">
               Place at
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -209,17 +209,17 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
                     disabled={full}
                     className={`flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] transition ${
                       selected
-                        ? 'border-[#A07D18] bg-[#A07D18]/10 text-[#A07D18]'
+                        ? 'border-[#C8A84B] bg-[#C8A84B]/10 text-[#C8A84B]'
                         : full
                         ? 'border-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
-                        : 'border-[#D9CDAC] text-[#586A5B] hover:border-[#A07D18]/50'
+                        : 'border-[#2D3748] text-[#A0AEC0] hover:border-[#C8A84B]/50'
                     }`}
                   >
                     <span>{cat?.emoji}</span>
                     <span>{cat?.label}</span>
                     <span className="text-[#4a5568]">{cap.free}/{cap.slots}</span>
                     {matches && (
-                      <span className="text-[#A07D18]">⚡</span>
+                      <span className="text-[#C8A84B]">⚡</span>
                     )}
                   </button>
                 )
@@ -252,7 +252,7 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
           disabled={!canHire}
           className={`text-xs px-4 py-2 rounded-lg font-semibold transition ${
             canHire
-              ? 'bg-[#A07D18] text-[#17271B] hover:bg-[#d4b860] active:scale-95'
+              ? 'bg-[#C8A84B] text-[#0A0E1A] hover:bg-[#d4b860] active:scale-95'
               : 'bg-[#1a1f2e] text-[#4a5568] cursor-not-allowed'
           }`}
         >
@@ -268,10 +268,10 @@ function CandidateCard({ candidate: c, fee, perSec, canHire, reason, onHire, cap
 
 function Mini({ label, value, colour, tag }) {
   return (
-    <div className="bg-[#F5EEDC] border border-[#1a1f2e] rounded-md px-2 py-1.5 relative">
-      <div className="text-[9px] text-[#7B8B7C] uppercase tracking-widest leading-none flex items-center justify-between">
+    <div className="bg-[#0A0E1A] border border-[#1a1f2e] rounded-md px-2 py-1.5 relative">
+      <div className="text-[9px] text-[#8899AA] uppercase tracking-widest leading-none flex items-center justify-between">
         <span>{label}</span>
-        {tag && <span className="text-[#A07D18] font-semibold normal-case tracking-normal">{tag}</span>}
+        {tag && <span className="text-[#C8A84B] font-semibold normal-case tracking-normal">{tag}</span>}
       </div>
       <div className="font-mono mt-1" style={{ color: colour || '#F7FAFC' }}>{value}</div>
     </div>

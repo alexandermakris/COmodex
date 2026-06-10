@@ -16,13 +16,13 @@
   }
   .card::before {
     content: '';
-    @apply absolute top-0 left-0 right-0 h-[2px] bg-green;
+    @apply absolute top-0 left-0 right-0 h-[2px] bg-gold;
   }
   .btn {
     @apply px-4 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-body font-medium transition-all hover:border-gold hover:text-gold;
   }
   .btn-primary {
-    @apply px-4 py-2 rounded-lg bg-green text-bg-card font-semibold text-body transition-all hover:brightness-110;
+    @apply px-4 py-2 rounded-lg bg-gold text-bg-primary font-semibold text-body transition-all hover:brightness-110;
   }
   .btn-danger {
     @apply px-4 py-2 rounded-lg border border-loss text-loss bg-transparent hover:bg-loss hover:text-bg-primary;
@@ -33,16 +33,16 @@
   .chip {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-micro uppercase tracking-wider border border-border bg-bg-secondary text-text-secondary;
   }
-  .num-pos { @apply text-profit mono; text-shadow: 0 0 8px rgba(31,122,67,0.25); }
-  .num-neg { @apply text-loss mono; text-shadow: 0 0 8px rgba(190,58,43,0.25); }
+  .num-pos { @apply text-profit mono; text-shadow: 0 0 8px rgba(72,187,120,0.4); }
+  .num-neg { @apply text-loss mono; text-shadow: 0 0 8px rgba(252,129,129,0.4); }
   .num-neu { @apply text-text-primary mono; }
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #EBE0C6; }
-::-webkit-scrollbar-thumb { background: #C9BC98; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #A07D18; }
+::-webkit-scrollbar-track { background: #0A0E1A; }
+::-webkit-scrollbar-thumb { background: #2D3748; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #C8A84B; }
 
 /* ===== MOBILE IMPROVEMENTS ===== */
 
@@ -118,6 +118,6 @@
 
 /* Better focus rings for keyboard/touch users */
 button:focus-visible {
-  outline: 2px solid #A07D18;
+  outline: 2px solid #C8A84B;
   outline-offset: 2px;
 }

@@ -173,11 +173,16 @@ export default function DailyRitual({
                   {profile.name}
                 </div>
                 <div className="mt-0.5 flex items-center gap-1.5 text-[10px]" style={{ color: ink.faint, fontFamily: type_.mono }}>
-                  <span style={{ color: gold.warm }}>🔥 {streak.current}</span>
+                  <span className="flex items-center gap-1" style={{ color: gold.warm }}>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 2c1 3-2 4-2 7a2 2 0 0 0 4 0c2 2 3 4 3 6a5 5 0 0 1-10 0c0-4 3-6 5-13Z" />
+                    </svg>
+                    {streak.current}
+                  </span>
                   {badges.length > 0 && (
                     <>
                       <span style={{ color: ink.ghost }}>·</span>
-                      <span>{badges.length}/{BADGES.length} 🎖️</span>
+                      <span>{badges.length}/{BADGES.length} badges</span>
                     </>
                   )}
                 </div>
@@ -215,8 +220,13 @@ export default function DailyRitual({
             className="md:col-span-2 rounded-2xl px-6 py-5"
             style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}
           >
-            <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, marginBottom: 8 }}>
-              📡 Today's catalyst
+            <div className="flex items-center gap-1.5" style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, marginBottom: 8 }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12a7 7 0 0 1 7-7" />
+                <path d="M5 8a11 11 0 0 1 11 11" />
+                <circle cx="6" cy="18" r="1.2" />
+              </svg>
+              Today's catalyst
             </div>
             <p style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 17, lineHeight: 1.4 }}>
               {catalyst}
@@ -236,7 +246,7 @@ export default function DailyRitual({
           >
             <div className="flex items-baseline justify-between mb-1.5">
               <div style={{ color: gold.warm, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono }}>
-                🌅 Daily contest · Wordle for finance
+                Daily contest · Wordle for finance
               </div>
               <div className="text-[10px]" style={{ color: result ? st.profit : gold.warm, fontFamily: type_.mono, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 {result ? '✓ played' : 'Open'}
@@ -294,11 +304,11 @@ export default function DailyRitual({
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}
           className="flex flex-wrap items-center gap-2 pt-2"
         >
-          {onProfile     && <Pill onClick={onProfile}     label="👤 Profile" />}
-          {onSociety     && <Pill onClick={onSociety}     label="🏛️ Society" />}
-          {onHallOfFame  && <Pill onClick={onHallOfFame}  label="🏆 Hall of Fame" />}
-          {onWrapped     && <Pill onClick={onWrapped}     label="🎬 Wrapped" />}
-          {onAllModes    && <Pill onClick={onAllModes}    label="☰ All modes" />}
+          {onProfile     && <Pill onClick={onProfile}     label="Profile" />}
+          {onSociety     && <Pill onClick={onSociety}     label="Society" />}
+          {onHallOfFame  && <Pill onClick={onHallOfFame}  label="Hall of Fame" />}
+          {onWrapped     && <Pill onClick={onWrapped}     label="Wrapped" />}
+          {onAllModes    && <Pill onClick={onAllModes}    label="All modes" />}
         </motion.div>
       </div>
     </div>

@@ -13,40 +13,35 @@ const REGIMES = [
     label: 'Energy Crunch',
     colour: '#F59E0B',
     test: v => v.opec > 88 || v.geo > 7 || v.eia < -2,
-    hint: 'CRUDE & NATGAS historically outperform. Consider long energy.',
-    icon: '🔥'
+    hint: 'CRUDE & NATGAS historically outperform. Consider long energy.'
   },
   {
     id: 'risk_on',
     label: 'Risk-On',
     colour: '#48BB78',
     test: v => v.risk > 105 && v.usd < 103 && v.pmi > 51,
-    hint: 'COPPER & CRUDE benefit from growth optimism. Momentum favoured.',
-    icon: '📈'
+    hint: 'COPPER & CRUDE benefit from growth optimism. Momentum favoured.'
   },
   {
     id: 'risk_off',
     label: 'Risk-Off',
     colour: '#FC8181',
     test: v => v.risk < 95 || v.geo > 6,
-    hint: 'GOLD and safe havens outperform. Reduce cyclical exposure.',
-    icon: '🛡'
+    hint: 'GOLD and safe havens outperform. Reduce cyclical exposure.'
   },
   {
     id: 'stagflation',
     label: 'Stagflation',
     colour: '#B794F4',
     test: v => v.inflation > 3.5 && v.realRate < 0.5 && v.pmi < 50,
-    hint: 'GOLD as inflation hedge. Avoid long COPPER on weak growth.',
-    icon: '⚠️'
+    hint: 'GOLD as inflation hedge. Avoid long COPPER on weak growth.'
   },
   {
     id: 'disinflation',
     label: 'Disinflation',
     colour: '#63B3ED',
     test: v => v.inflation < 1.5 && v.realRate > 2 && v.usd > 104,
-    hint: 'Strong USD pressures all commodities. Selective longs only.',
-    icon: '❄️'
+    hint: 'Strong USD pressures all commodities. Selective longs only.'
   }
 ]
 
@@ -57,7 +52,7 @@ function classifyRegime(variables) {
   for (const r of REGIMES) {
     if (r.test(v)) return r
   }
-  return { id: 'neutral', label: 'Neutral', colour: '#A0AEC0', hint: 'No dominant theme. Focus on individual commodity catalysts.', icon: '〰️' }
+  return { id: 'neutral', label: 'Neutral', colour: '#A0AEC0', hint: 'No dominant theme. Focus on individual commodity catalysts.' }
 }
 
 // Compute a simple strength score for key variable groups (0-100)
@@ -84,7 +79,7 @@ export default function MarketRegime({ compact = false }) {
     return (
       <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border"
         style={{ borderColor: regime.colour + '60', background: regime.colour + '12' }}>
-        <span>{regime.icon}</span>
+        <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ backgroundColor: regime.colour }} />
         <span className="text-micro mono uppercase tracking-wider" style={{ color: regime.colour }}>{regime.label}</span>
       </div>
     )
@@ -95,9 +90,9 @@ export default function MarketRegime({ compact = false }) {
       <div className="text-text-secondary text-micro uppercase tracking-wider">Market Regime</div>
 
       {/* Regime badge */}
-      <div className="flex items-center gap-3 p-3 rounded-lg border"
+      <div className="flex items-center gap-3 p-3 rounded-xl border"
         style={{ borderColor: regime.colour + '60', background: regime.colour + '10' }}>
-        <span className="text-h">{regime.icon}</span>
+        <span className="w-2.5 h-2.5 rounded-full flex-none" style={{ backgroundColor: regime.colour }} />
         <div>
           <div className="text-data font-semibold" style={{ color: regime.colour }}>{regime.label}</div>
           <div className="text-micro text-text-secondary mt-0.5">{regime.hint}</div>

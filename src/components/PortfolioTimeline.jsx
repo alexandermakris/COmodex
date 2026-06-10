@@ -3,7 +3,6 @@ import { useStore } from '../state/store.jsx'
 
 const COMMODITIES = ['CRUDE', 'NATGAS', 'GOLD', 'COPPER', 'WHEAT']
 const COMMODITY_LABELS = { CRUDE: 'Crude', NATGAS: 'NatGas', GOLD: 'Gold', COPPER: 'Copper', WHEAT: 'Wheat' }
-const COMMODITY_ICONS = { CRUDE: '🛢️', NATGAS: '🔥', GOLD: '🥇', COPPER: '🔩', WHEAT: '🌾' }
 
 function buildTimeline(closedTrades, positions, dayIndex, days = 30) {
   const startDay = Math.max(0, dayIndex - days)
@@ -90,7 +89,6 @@ export default function PortfolioTimeline() {
           return (
             <div key={commodityId} className="space-y-1">
               <div className="flex items-center gap-2 text-data">
-                <span>{COMMODITY_ICONS[commodityId]}</span>
                 <span className="font-semibold">{COMMODITY_LABELS[commodityId]}</span>
               </div>
               {/* Position bar */}

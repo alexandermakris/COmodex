@@ -15,7 +15,7 @@ function GossipCard({ gossip, onDismiss }) {
       style={{ background: 'rgba(159,122,234,0.08)', border: '1px solid rgba(159,122,234,0.30)' }}
     >
       <div style={{ color: '#9F7AEA', fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, marginBottom: 4 }}>
-        💬 Desk gossip
+        Desk gossip
       </div>
       <div style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' }}>
         {gossip.text}
@@ -35,7 +35,7 @@ function LunchCard({ lunch, onAccept, onDecline }) {
       style={{ background: 'rgba(72,187,120,0.08)', border: '1px solid rgba(72,187,120,0.30)' }}
     >
       <div style={{ color: '#48BB78', fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, marginBottom: 4 }}>
-        🥪 Lunch
+        Lunch
       </div>
       <div style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' }}>
         {lunch.text}
@@ -60,7 +60,7 @@ function NightOutCard({ night, onAccept, onDecline }) {
       style={{ background: 'rgba(232,197,107,0.10)', border: '1px solid rgba(232,197,107,0.35)' }}
     >
       <div style={{ color: '#E8C56B', fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, marginBottom: 4 }}>
-        🍻 Drinks tonight
+        Drinks tonight
       </div>
       <div style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' }}>
         {night.text}
@@ -85,7 +85,7 @@ function LifeEventCard({ event, onDismiss }) {
       style={{ background: 'rgba(99,179,237,0.08)', border: '1px solid rgba(99,179,237,0.30)' }}
     >
       <div style={{ color: '#63B3ED', fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, marginBottom: 4 }}>
-        🎈 Cohort news
+        Cohort news
       </div>
       <div style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' }}>
         {event.text}

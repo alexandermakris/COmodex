@@ -259,7 +259,7 @@ export default function MacroThesisPanel() {
     <div className="card p-4">
       {/* Panel title */}
       <div className="text-micro mono uppercase tracking-wider text-gold mb-3">
-        📐 Macro Thesis
+        Macro Thesis
       </div>
 
       {thesis ? (

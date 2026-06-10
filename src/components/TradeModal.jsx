@@ -194,7 +194,10 @@ export default function TradeModal({ commodityId, direction, onClose }) {
           <input type="range" min={1} max={rank.maxSizePct} step={0.5}
             value={sizePct} onChange={e => setSizePct(+e.target.value)} className="w-full accent-gold" />
           {isLargeTrade && (
-            <div className="text-micro text-gold mono">⚑ Large position — macro thesis will be required</div>
+            <div className="text-micro text-gold mono flex items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg>
+              Large position — macro thesis will be required
+            </div>
           )}
         </div>
 
@@ -340,8 +343,9 @@ export default function TradeModal({ commodityId, direction, onClose }) {
                         </span>
                       </div>
                       {riskPct > 10 && (
-                        <div className="text-micro" style={{ color: '#FC8181' }}>
-                          ⚠ This position risks more than 10% of your book on a single trade. Professional traders typically risk 1–2%.
+                        <div className="text-micro flex items-start gap-1" style={{ color: '#FC8181' }}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-shrink-0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                          <span>This position risks more than 10% of your book on a single trade. Professional traders typically risk 1–2%.</span>
                         </div>
                       )}
                       {riskPct > 0 && riskPct <= 5 && (
@@ -414,7 +418,10 @@ export default function TradeModal({ commodityId, direction, onClose }) {
         {/* Options education hint — only at Trader rank+ */}
         {rank && (rank.id === 'trader' || rank.id === 'senior' || rank.id === 'vp' || rank.id === 'partner') && (
           <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2">
-            <div className="text-[10px] text-blue-400 font-semibold mb-0.5">💡 Options available at your rank</div>
+            <div className="text-[10px] text-blue-400 font-semibold mb-0.5 flex items-center gap-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.76.76 1.23 1.52 1.41 2.5" /></svg>
+              Options available at your rank
+            </div>
             <div className="text-[9px] text-text-secondary leading-relaxed">
               Options let you define maximum loss upfront (the premium) while keeping unlimited upside.
               Use a <strong className="text-text-primary">call option</strong> when bullish but uncertain on timing.

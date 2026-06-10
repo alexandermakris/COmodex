@@ -190,8 +190,12 @@ function StatsPageBody() {
           return (
             <div className="mt-2 flex flex-wrap gap-2">
               {perks.map(p => (
-                <span key={p.kind} className="chip border-gold/40 text-gold text-micro">
-                  🔎 {p.label}
+                <span key={p.kind} className="chip border-gold/40 text-gold text-micro inline-flex items-center gap-1">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  {p.label}
                 </span>
               ))}
             </div>
@@ -361,7 +365,13 @@ function StatsPageBody() {
       {/* Crisis mode status */}
       {state?.crisisMode && (
         <div className="card p-4 lg:col-span-2 border-loss/50">
-          <div className="text-loss text-micro uppercase tracking-wider">⚠ Crisis Mode Active</div>
+          <div className="text-loss text-micro uppercase tracking-wider inline-flex items-center gap-1.5">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.3 3.7 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+              <path d="M12 9v4M12 17h.01" />
+            </svg>
+            Crisis Mode Active
+          </div>
           <div className="mt-2 grid grid-cols-3 gap-3 text-data">
             <Kpi label="Recovery deadline" value={`Day ${state.crisisMode.recoveryDeadline}`} colour="text-loss" />
             <Kpi label="Days remaining" value={`${Math.max(0, state.crisisMode.recoveryDeadline - state.dayIndex)}`} colour="text-gold" />
@@ -588,7 +598,7 @@ function ActionableInsights({ state }) {
   }
 
   const levelColour = { low: '#FC8181', medium: '#F6AD55', warning: '#FC8181', strong: '#48BB78' }
-  const levelLabel = { low: '↑ Improve', medium: '→ Develop', warning: '⚠ Warning', strong: '✓ Strong' }
+  const levelLabel = { low: '↑ Improve', medium: '→ Develop', warning: '! Warning', strong: '✓ Strong' }
 
   return (
     <div className="card p-4 space-y-3">

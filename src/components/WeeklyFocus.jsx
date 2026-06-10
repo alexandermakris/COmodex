@@ -6,7 +6,13 @@ import { calendarFor } from '../state/calendar.js'
 const FOCUS_AREAS = [
   {
     id: 'fundamentals',
-    icon: '📊',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10" />
+        <line x1="12" y1="20" x2="12" y2="4" />
+        <line x1="6" y1="20" x2="6" y2="14" />
+      </svg>
+    ),
     title: 'Commodity Fundamentals',
     description: 'Deep-dive on supply and demand drivers for one commodity. Use the Research panel daily. Read every EIA and OPEC release carefully.',
     weeklyGoals: [
@@ -19,7 +25,11 @@ const FOCUS_AREAS = [
   },
   {
     id: 'risk_management',
-    icon: '🛡️',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
+    ),
     title: 'Risk Management',
     description: 'Focus on position sizing, stop-losses, and portfolio-level risk. Every position this week must have a stop-loss defined before entry.',
     weeklyGoals: [
@@ -32,7 +42,13 @@ const FOCUS_AREAS = [
   },
   {
     id: 'macro_reading',
-    icon: '🌐',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      </svg>
+    ),
     title: 'Macro & Market Reading',
     description: 'Focus on reading the morning brief critically. Use "Break it down" every day. Understand what each variable means before you trade.',
     weeklyGoals: [
@@ -45,7 +61,11 @@ const FOCUS_AREAS = [
   },
   {
     id: 'event_trading',
-    icon: '⚡',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg>
+    ),
     title: 'Event & Catalyst Trading',
     description: 'Prepare for scheduled events. Use the Catalyst Calendar. Position before events with a clear written thesis about the likely outcome.',
     weeklyGoals: [
@@ -58,7 +78,13 @@ const FOCUS_AREAS = [
   },
   {
     id: 'career_strategy',
-    icon: '🎯',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <circle cx="12" cy="12" r="6" />
+        <circle cx="12" cy="12" r="2" />
+      </svg>
+    ),
     title: 'Career Strategy',
     description: 'Focus on rank progression and career development. Review your objectives. Understand exactly what the MD needs to see to promote you.',
     weeklyGoals: [
@@ -186,7 +212,7 @@ function FocusCard({ area, onSelect }) {
       className="text-left card p-4 space-y-2 hover:border-[#C8A84B]/50 transition-all w-full"
     >
       <div className="flex items-center gap-3">
-        <span className="text-2xl">{area.icon}</span>
+        <span className="flex-none" style={{ color: area.colour }}>{area.icon}</span>
         <div>
           <div className="text-data font-semibold" style={{ color: area.colour }}>{area.title}</div>
         </div>

@@ -6,12 +6,12 @@ import React, { useState } from 'react'
 import { useStore } from '../state/store.jsx'
 import { cityCharacters, characterRelationship } from '../data/characters.js'
 
-const ROLE_ICON = {
-  colleague:  '👤',
-  desk_rival: '⚔️',
-  mentor:     '🎓',
-  client:     '💼',
-  admin:      '🗂️'
+const ROLE_TAG = {
+  colleague:  'COL',
+  desk_rival: 'RIV',
+  mentor:     'MEN',
+  client:     'CLI',
+  admin:      'ADM'
 }
 
 const ROLE_LABEL = {
@@ -51,7 +51,7 @@ export default function DeskCharacters({ compact = false }) {
                 onClick={() => setExpanded(isOpen ? null : c.id)}
                 className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-bg-primary transition-colors text-left"
               >
-                <span className="text-sm">{ROLE_ICON[c.role] || '👤'}</span>
+                <span className="text-micro mono font-semibold text-text-secondary w-8 shrink-0 text-center">{ROLE_TAG[c.role] || 'COL'}</span>
                 <div className="flex-1 min-w-0">
                   <div className="text-data truncate">{c.name}</div>
                   {!compact && (

@@ -150,7 +150,7 @@ export default function CohortSidebar() {
       <div className="px-3 py-2.5" style={{ borderBottom: '1px solid #1C2333' }}>
         <div className="flex items-baseline justify-between">
           <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
-            ⚔️ Your cohort
+            Your cohort
           </span>
           <span className="text-[9px]" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace' }}>
             {ranked.length} traders

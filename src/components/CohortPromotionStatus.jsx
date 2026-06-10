@@ -125,7 +125,7 @@ export default function CohortPromotionStatus() {
 
       {manageOut.atRisk && manageOut.severity !== 'safe' && (
         <div
-          className="mt-2 px-2 py-1.5 rounded-md text-[11px] italic"
+          className="mt-2 px-2 py-1.5 rounded-md text-[11px] italic flex items-start gap-1.5"
           style={{
             background: 'rgba(252,129,129,0.10)',
             border: '1px solid rgba(252,129,129,0.30)',
@@ -133,9 +133,16 @@ export default function CohortPromotionStatus() {
             fontFamily: 'Playfair Display, serif',
           }}
         >
-          {manageOut.severity === 'fired' && '⚠️ Performance Improvement Plan failed. The MD wants a meeting.'}
-          {manageOut.severity === 'pip'    && '⚠️ On formal PIP. ' + manageOut.quartersAtBottom + ' quarters at the bottom of the cohort.'}
-          {manageOut.severity === 'talked' && '⚠️ The MD has flagged your trajectory. Quiet conversation pending.'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>
+            {manageOut.severity === 'fired' && 'Performance Improvement Plan failed. The MD wants a meeting.'}
+            {manageOut.severity === 'pip'    && 'On formal PIP. ' + manageOut.quartersAtBottom + ' quarters at the bottom of the cohort.'}
+            {manageOut.severity === 'talked' && 'The MD has flagged your trajectory. Quiet conversation pending.'}
+          </span>
         </div>
       )}
     </motion.div>

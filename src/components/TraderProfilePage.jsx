@@ -132,7 +132,17 @@ export default function TraderProfilePage({ profile, onExit }) {
         {/* Stats row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
           {[
-            { label: 'Day streak', value: `🔥 ${streak.current}` },
+            {
+              label: 'Day streak',
+              value: (
+                <span className="inline-flex items-center gap-1.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2c1 3-2 4-2 7a2 2 0 0 0 4 0c2 2 3 4 3 6a5 5 0 0 1-10 0c0-4 3-6 5-13Z" />
+                  </svg>
+                  {streak.current}
+                </span>
+              ),
+            },
             { label: 'Longest streak', value: streak.longest },
             { label: 'Badges earned', value: `${badges.length} / ${BADGES.length}` },
             { label: 'Leagues finished', value: legacy.length },
@@ -147,14 +157,23 @@ export default function TraderProfilePage({ profile, onExit }) {
         {/* DNA + Badges */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
           <div className="rounded-2xl px-5 py-6" style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}>
-            <div style={{ color: gold.warm, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, fontWeight: 700, marginBottom: 16 }}>
-              🧬 Trader DNA
+            <div className="flex items-center gap-2" style={{ color: gold.warm, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, fontWeight: 700, marginBottom: 16 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 3c0 5 10 5 10 9s-10 4-10 9" />
+                <path d="M17 3c0 5-10 5-10 9s10 4 10 9" />
+                <path d="M8 7h8M8 17h8" />
+              </svg>
+              Trader DNA
             </div>
             <DnaRadar profile={dna} />
           </div>
           <div className="rounded-2xl px-5 py-6" style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}>
-            <div style={{ color: gold.warm, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, fontWeight: 700, marginBottom: 16 }}>
-              🎖️ Badge case
+            <div className="flex items-center gap-2" style={{ color: gold.warm, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, fontWeight: 700, marginBottom: 16 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="9" r="5" />
+                <path d="M9 13.5 7.5 21l4.5-2.7L16.5 21 15 13.5" />
+              </svg>
+              Badge case
             </div>
             <div className="grid grid-cols-5 gap-2">
               {BADGES.map(b => {
@@ -181,8 +200,13 @@ export default function TraderProfilePage({ profile, onExit }) {
 
         {/* Hall of Fame summary */}
         <div className="rounded-2xl px-5 py-5" style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}>
-          <div style={{ color: gold.warm, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, fontWeight: 700, marginBottom: 12 }}>
-            🏆 Hall of Fame
+          <div className="flex items-center gap-2" style={{ color: gold.warm, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', fontFamily: type_.mono, fontWeight: 700, marginBottom: 12 }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 4h12v3a6 6 0 0 1-12 0V4Z" />
+              <path d="M6 5H3v1a3 3 0 0 0 3 3M18 5h3v1a3 3 0 0 1-3 3" />
+              <path d="M9 20h6M10 16v4M14 16v4" />
+            </svg>
+            Hall of Fame
           </div>
           {legacy.length === 0 ? (
             <div className="text-[13px] italic" style={{ color: ink.faint }}>
@@ -192,7 +216,12 @@ export default function TraderProfilePage({ profile, onExit }) {
             <div className="flex flex-col gap-1.5">
               {legacy.slice(0, 5).map(l => (
                 <div key={l.league_id} className="flex items-center gap-3 text-[13px]" style={{ color: ink.body }}>
-                  <span style={{ color: gold.warm, fontFamily: type_.mono, fontSize: 11 }}>🥇</span>
+                  <span style={{ color: gold.warm }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="14" r="6" />
+                      <path d="M9 4 7 9M15 4l2 5" />
+                    </svg>
+                  </span>
                   <span style={{ color: ink.hi }}>{l.standings[0]?.display_name}</span>
                   <span style={{ color: ink.ghost }}>· {l.name}</span>
                 </div>

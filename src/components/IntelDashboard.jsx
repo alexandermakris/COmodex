@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { useStore } from '../state/store.jsx'
 
 const COMMODITY_INTEL = {
-  CRUDE:  { label: 'Crude Oil',    colour: '#FC8181', vars: ['opec','eia','refinery','geo'],            icon: '🛢️' },
-  NATGAS: { label: 'Natural Gas',  colour: '#63B3ED', vars: ['storage','hdd','lng','indDemand'],        icon: '🔥' },
-  GOLD:   { label: 'Gold',         colour: '#C8A84B', vars: ['realRate','cbBuying','inflation','usd'],  icon: '🥇' },
-  COPPER: { label: 'Copper',       colour: '#F6AD55', vars: ['pmi','infra','mineDisrupt','ev'],         icon: '🔧' },
-  WHEAT:  { label: 'Wheat',        colour: '#9AE6B4', vars: ['blackSea','harvest','foodAlert'],         icon: '🌾' },
+  CRUDE:  { label: 'Crude Oil',    colour: '#FC8181', vars: ['opec','eia','refinery','geo'] },
+  NATGAS: { label: 'Natural Gas',  colour: '#63B3ED', vars: ['storage','hdd','lng','indDemand'] },
+  GOLD:   { label: 'Gold',         colour: '#C8A84B', vars: ['realRate','cbBuying','inflation','usd'] },
+  COPPER: { label: 'Copper',       colour: '#F6AD55', vars: ['pmi','infra','mineDisrupt','ev'] },
+  WHEAT:  { label: 'Wheat',        colour: '#9AE6B4', vars: ['blackSea','harvest','foodAlert'] },
 }
 
 const VAR_META = {
@@ -173,14 +173,13 @@ export default function IntelDashboard() {
       {Object.entries(COMMODITY_INTEL).map(([key, info]) => {
         const isOpen = !!expanded[key]
         return (
-          <div key={key} className="border border-border rounded overflow-hidden">
+          <div key={key} className="border border-border rounded-lg overflow-hidden">
             {/* Section header */}
             <button
               onClick={() => toggle(key)}
               className="w-full flex items-center justify-between px-3 py-2 hover:bg-bg-tertiary transition-colors"
             >
               <div className="flex items-center gap-2">
-                <span className="text-sm">{info.icon}</span>
                 <span
                   className="text-micro font-semibold"
                   style={{ color: info.colour }}

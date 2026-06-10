@@ -1,11 +1,11 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 
-const TYPE_ICONS = {
-  client_dinner: '🍷',
-  charity_day: '🎗️',
-  away_day: '🏃',
-  desk_drinks: '🥂',
+const TYPE_TAGS = {
+  client_dinner: 'DINNER',
+  charity_day: 'CHARITY',
+  away_day: 'AWAY DAY',
+  desk_drinks: 'DRINKS',
 }
 
 const REWARD_LABELS = {
@@ -29,7 +29,7 @@ export default function DeskCultureEvent() {
 
   if (!event) return null
 
-  const icon = TYPE_ICONS[event.type] ?? '📅'
+  const typeTag = TYPE_TAGS[event.type] ?? 'EVENT'
 
   const rewards = event.reward ? Object.entries(event.reward) : []
   const costs = event.cost ? Object.entries(event.cost) : []
@@ -55,8 +55,11 @@ export default function DeskCultureEvent() {
         {/* Header row */}
         <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xl leading-none flex-shrink-0" aria-hidden="true">
-              {icon}
+            <span
+              className="mono text-micro leading-none flex-shrink-0 rounded px-1.5 py-0.5 font-semibold"
+              style={{ background: '#C8A84B22', color: '#C8A84B' }}
+            >
+              {typeTag}
             </span>
             <span className="font-bold text-white text-sm leading-snug">
               {event.title}

@@ -31,7 +31,7 @@ function StreakBadge({ history }) {
   if (streak < 3) return null
   return (
     <div className="text-micro text-[#F6AD55] font-semibold mt-1">
-      🔥 {streak} correct in a row!
+      {streak} correct in a row!
     </div>
   )
 }
@@ -85,7 +85,7 @@ export default function HotTake() {
           <div className="text-data font-semibold text-text-primary">
             {COMMODITY_LABELS[hotTake.commodity]}{' '}
             <span className={hotTake.direction === 'Bull' ? 'text-[#68D391]' : 'text-[#FC8181]'}>
-              {hotTake.direction === 'Bull' ? '📈 Bull' : '📉 Bear'}
+              {hotTake.direction === 'Bull' ? '↑ Bull' : '↓ Bear'}
             </span>
           </div>
           <div className="text-micro text-text-secondary mt-0.5">Result at EOD.</div>
@@ -132,7 +132,7 @@ export default function HotTake() {
                   : 'bg-bg-secondary border-border text-text-secondary hover:text-[#68D391]',
               ].join(' ')}
             >
-              📈 Bull
+              ↑ Bull
             </button>
             <button
               onClick={() => setSelectedDirection('Bear')}
@@ -143,7 +143,7 @@ export default function HotTake() {
                   : 'bg-bg-secondary border-border text-text-secondary hover:text-[#FC8181]',
               ].join(' ')}
             >
-              📉 Bear
+              ↓ Bear
             </button>
           </div>
 

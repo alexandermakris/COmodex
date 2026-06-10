@@ -4,13 +4,19 @@
 
 import React from 'react'
 
+const Ico = ({ d }) => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    {d}
+  </svg>
+)
+
 const PHASES = [
-  { id: 'pre',       label: 'Open',    icon: '🌅' },
-  { id: 'brief',     label: 'Brief',   icon: '📋' },
-  { id: 'situation', label: 'Desk',    icon: '⚡' },
-  { id: 'event',     label: 'News',    icon: '📰' },
-  { id: 'trading',   label: 'Trade',   icon: '📈' },
-  { id: 'eod',       label: 'Close',   icon: '🔔' },
+  { id: 'pre',       label: 'Open',    icon: <Ico d={<><circle cx="12" cy="14" r="4" /><path d="M12 4v2M4 14H2M22 14h-2M5.6 7.6 4.2 6.2M18.4 7.6l1.4-1.4" /></>} /> },
+  { id: 'brief',     label: 'Brief',   icon: <Ico d={<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></>} /> },
+  { id: 'situation', label: 'Desk',    icon: <Ico d={<path d="M13 2 4 13h7l-2 9 9-11h-7z" />} /> },
+  { id: 'event',     label: 'News',    icon: <Ico d={<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h6M7 13h6M16 9h1M16 13h1" /></>} /> },
+  { id: 'trading',   label: 'Trade',   icon: <Ico d={<path d="M3 17 9 11l4 4 8-8M21 7v5M21 7h-5" />} /> },
+  { id: 'eod',       label: 'Close',   icon: <Ico d={<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M10 21a2 2 0 0 0 4 0" /></>} /> },
 ]
 
 const PHASE_MAP = {
@@ -23,7 +29,7 @@ export default function DayTimeline({ phase }) {
   const activeIdx = PHASES.findIndex(p => p.id === activeId)
 
   return (
-    <div className="bg-bg-secondary border-b border-border px-3 py-1.5">
+    <div className="bg-bg-secondary border-b border-[#1C2333] px-3 py-1.5">
       <div className="max-w-[1600px] mx-auto flex items-center justify-center gap-0">
         {PHASES.map((p, i) => {
           const isPast   = i < activeIdx

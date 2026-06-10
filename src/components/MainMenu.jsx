@@ -204,7 +204,7 @@ export default function MainMenu({
                 <>
                   <span className="mx-1.5" style={{ color: surface.borderHi }}>·</span>
                   <span style={{ color: gold.warm }} title="League badges">
-                    {badges.length}/{BADGES.length} 🎖️
+                    {badges.length}/{BADGES.length} badges
                   </span>
                 </>
               )}
@@ -220,7 +220,9 @@ export default function MainMenu({
               }}
               title={`Daily streak${streak.longest > streak.current ? ` · longest ${streak.longest}` : ''}`}
             >
-              <span style={{ fontSize: 12 }}>🔥</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={gold.warm} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2c1 3-2 4-2 7a2 2 0 0 0 4 0c2 2 3 4 3 6a5 5 0 0 1-10 0c0-4 3-6 5-13Z" />
+              </svg>
               <span
                 className="tabular-nums"
                 style={{
@@ -278,13 +280,13 @@ export default function MainMenu({
       {/* Meta surface links */}
       {(onProfile || onMail || onWrapped || onRecap || onSociety || onHallOfFame || onDaily) && (
         <div className="mt-12 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
-          {onDaily && <SurfaceLink onClick={onDaily} label="🌅 Today" />}
-          {onProfile && <SurfaceLink onClick={onProfile} label="👤 Profile" />}
-          {onSociety && <SurfaceLink onClick={onSociety} label="🏛️ Society" />}
-          {onHallOfFame && <SurfaceLink onClick={onHallOfFame} label="🏆 Hall of Fame" />}
-          {onWrapped && <SurfaceLink onClick={onWrapped} label="🎬 Wrapped" />}
-          {onRecap && <SurfaceLink onClick={onRecap} label="📊 Recap card" />}
-          {onMail && <SurfaceLink onClick={onMail} label="✉️ Mail prefs" />}
+          {onDaily && <SurfaceLink onClick={onDaily} label="Today" />}
+          {onProfile && <SurfaceLink onClick={onProfile} label="Profile" />}
+          {onSociety && <SurfaceLink onClick={onSociety} label="Society" />}
+          {onHallOfFame && <SurfaceLink onClick={onHallOfFame} label="Hall of Fame" />}
+          {onWrapped && <SurfaceLink onClick={onWrapped} label="Wrapped" />}
+          {onRecap && <SurfaceLink onClick={onRecap} label="Recap card" />}
+          {onMail && <SurfaceLink onClick={onMail} label="Mail prefs" />}
         </div>
       )}
 

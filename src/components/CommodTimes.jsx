@@ -87,7 +87,10 @@ export default function CommodTimes({ onClose }) {
           </div>
           <div className="text-right">
             <div className="text-data text-text-primary mono">{state.calendar?.label}</div>
-            <button onClick={onClose} className="mt-1 text-micro text-text-secondary hover:text-gold">Close ✕</button>
+            <button onClick={onClose} className="mt-1 text-micro text-text-secondary hover:text-gold inline-flex items-center gap-1">
+              Close
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -192,8 +195,9 @@ function ArticleActions({ article, state, dispatch, onOpen }) {
       <button onClick={onOpen} className="text-micro text-gold hover:underline">Read full →</button>
       <span className="text-text-secondary">·</span>
       <button onClick={() => dispatch({ type: 'TOGGLE_BOOKMARK', id: article.id })}
-        className={`text-micro ${bookmarked ? 'text-gold' : 'text-text-secondary hover:text-text-primary'}`}>
-        {bookmarked ? '★ Saved' : '☆ Save to reading list'}
+        className={`text-micro inline-flex items-center gap-1 ${bookmarked ? 'text-gold' : 'text-text-secondary hover:text-text-primary'}`}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+        {bookmarked ? 'Saved' : 'Save to reading list'}
       </button>
     </div>
   )
@@ -219,8 +223,9 @@ function ArticleOverlay({ article, state, dispatch, onClose }) {
         )}
         <div className="flex justify-between mt-6 pt-4 border-t border-border">
           <button onClick={() => dispatch({ type: 'TOGGLE_BOOKMARK', id: article.id })}
-            className={`btn ${bookmarked ? 'border-gold text-gold' : ''}`}>
-            {bookmarked ? '★ Saved to reading list' : '☆ Save to reading list'}
+            className={`btn inline-flex items-center gap-1.5 ${bookmarked ? 'border-gold text-gold' : ''}`}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+            {bookmarked ? 'Saved to reading list' : 'Save to reading list'}
           </button>
           <button onClick={onClose} className="btn-primary">Close</button>
         </div>

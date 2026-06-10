@@ -138,7 +138,9 @@ export default function DayCloseSummary({ data, onDismiss }) {
     >
       <div className="flex items-center justify-between mb-2">
         <div className="text-micro uppercase tracking-wider text-[#C8A84B]">Day Close — {data.date}</div>
-        <button onClick={onDismiss} className="text-micro text-text-secondary hover:text-text-primary">✕</button>
+        <button onClick={onDismiss} className="text-text-secondary hover:text-text-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
       </div>
 
       {data.biggestMove && (
@@ -191,8 +193,13 @@ export default function DayCloseSummary({ data, onDismiss }) {
             ? 'border-green-500/60 bg-green-500/8 text-green-300'
             : 'border-yellow-500/60 bg-yellow-500/8 text-yellow-300'
         }`}>
-          <div className="font-semibold mb-0.5">
-            {g.supported ? '✓ Thesis supported' : '⚡ Thesis challenged'} — {g.commodityId} {g.direction}
+          <div className="font-semibold mb-0.5 flex items-center gap-1">
+            {g.supported ? (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><polyline points="20 6 9 17 4 12" /></svg>
+            ) : (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+            )}
+            <span>{g.supported ? 'Thesis supported' : 'Thesis challenged'} — {g.commodityId} {g.direction}</span>
           </div>
           <div className="text-[10px] opacity-75 italic truncate">"{g.thesis}"</div>
           <div className="text-[10px] mt-0.5 opacity-80">

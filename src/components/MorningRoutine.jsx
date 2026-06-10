@@ -109,7 +109,7 @@ export default function MorningRoutine() {
     >
       <div className="px-3 py-2.5" style={{ borderBottom: '1px solid #1C2333' }}>
         <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
-          🌅 Morning routine
+          Morning routine
         </span>
       </div>
       <div className="p-2.5 flex flex-col gap-2">
@@ -140,7 +140,7 @@ export default function MorningRoutine() {
         {predictionTarget && (
           <div className="px-3 py-2 rounded-xl" style={{ background: 'rgba(99,179,237,0.08)', border: '1px solid rgba(99,179,237,0.30)' }}>
             <div style={{ color: '#63B3ED', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
-              📊 Prediction · today
+              Prediction · today
             </div>
             <div className="text-[12px] mb-2" style={{ color: '#CBD5E0' }}>
               Will <strong>{predictionTarget.name}</strong> outperform you today?
@@ -165,7 +165,7 @@ export default function MorningRoutine() {
         {/* Desk gossip */}
         <div className="px-3 py-2 rounded-xl" style={{ background: 'rgba(159,122,234,0.06)', border: '1px solid rgba(159,122,234,0.25)' }}>
           <div style={{ color: '#9F7AEA', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
-            💬 The wire
+            The wire
           </div>
           <div className="text-[12px] italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif' }}>
             {gossip}
@@ -175,7 +175,7 @@ export default function MorningRoutine() {
         {/* Judgment question */}
         <div className="px-3 py-2 rounded-xl" style={{ background: 'rgba(72,187,120,0.06)', border: '1px solid rgba(72,187,120,0.25)' }}>
           <div style={{ color: '#48BB78', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
-            ⚖️ Judgment · today
+            Judgment · today
           </div>
           <div className="text-[12px] mb-2" style={{ color: '#CBD5E0' }}>
             {question.q}

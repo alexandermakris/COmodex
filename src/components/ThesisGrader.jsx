@@ -39,7 +39,9 @@ export default function ThesisGrader({ prevPrices }) {
     >
       <div className="flex items-start justify-between">
         <div className="text-micro uppercase tracking-wider text-text-secondary">Today's Thesis Check</div>
-        <button onClick={() => setDismissed(true)} className="text-micro text-text-secondary hover:text-text-primary">✕</button>
+        <button onClick={() => setDismissed(true)} className="text-text-secondary hover:text-text-primary" aria-label="Dismiss">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
       </div>
       <div className="text-data text-text-secondary">{summary}</div>
       <div className="space-y-2">

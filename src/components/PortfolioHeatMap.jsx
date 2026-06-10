@@ -2,7 +2,7 @@ import React from 'react'
 import { useStore } from '../state/store.jsx'
 import { fmtUSD } from '../utils/format.js'
 
-const COMMODITY_ICONS = { CRUDE: '🛢️', NATGAS: '🔥', GOLD: '🥇', COPPER: '🔩', WHEAT: '🌾' }
+const COMMODITY_TAGS = { CRUDE: 'CL', NATGAS: 'NG', GOLD: 'AU', COPPER: 'CU', WHEAT: 'ZW' }
 
 function pnlColor(pnl, max) {
   if (max === 0) return '#4A5568'
@@ -76,7 +76,7 @@ export default function PortfolioHeatMap() {
             style={{ backgroundColor: pnlColor(p.pnl, maxAbsPnl) }}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xl">{COMMODITY_ICONS[p.commodityId] || '📊'}</span>
+              <span className="text-micro font-bold mono text-white/80 tracking-wider">{COMMODITY_TAGS[p.commodityId] || p.commodityId}</span>
               <span className="text-micro font-bold text-white/80 uppercase">{p.direction}</span>
             </div>
             <div>

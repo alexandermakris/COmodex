@@ -1,12 +1,69 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
 
+const ICON_PROPS = {
+  width: 20,
+  height: 20,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.6,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+}
+
 const COMMODITIES = [
-  { id: 'CRUDE',  label: 'Crude Oil',     symbol: 'CL', icon: '🛢️' },
-  { id: 'NATGAS', label: 'Natural Gas',   symbol: 'NG', icon: '🔥' },
-  { id: 'GOLD',   label: 'Gold',          symbol: 'XAU',icon: '🥇' },
-  { id: 'COPPER', label: 'Copper',        symbol: 'HG', icon: '🔩' },
-  { id: 'WHEAT',  label: 'Wheat',         symbol: 'ZW', icon: '🌾' },
+  {
+    id: 'CRUDE', label: 'Crude Oil', symbol: 'CL',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M5 21V8l7-5 7 5v13" />
+        <line x1="5" y1="21" x2="19" y2="21" />
+        <rect x="9" y="12" width="6" height="9" />
+      </svg>
+    ),
+  },
+  {
+    id: 'NATGAS', label: 'Natural Gas', symbol: 'NG',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M12 2c1.5 3-1 5 0 7 1 2 4 2 4 6a4 4 0 0 1-8 0c0-2 1-3 1-5-2 1-3 3-3 5a6 6 0 0 0 12 0c0-5-6-6-6-13z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'GOLD', label: 'Gold', symbol: 'XAU',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'COPPER', label: 'Copper', symbol: 'HG',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <circle cx="12" cy="12" r="4" />
+        <line x1="12" y1="2" x2="12" y2="6" />
+        <line x1="12" y1="18" x2="12" y2="22" />
+        <line x1="2" y1="12" x2="6" y2="12" />
+        <line x1="18" y1="12" x2="22" y2="12" />
+      </svg>
+    ),
+  },
+  {
+    id: 'WHEAT', label: 'Wheat', symbol: 'ZW',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <line x1="12" y1="22" x2="12" y2="8" />
+        <path d="M12 8c0-3 2-5 4-6-1 3-2 5-4 6z" />
+        <path d="M12 8c0-3-2-5-4-6 1 3 2 5 4 6z" />
+        <path d="M12 14c0-2 2-4 4-5-1 3-2 4-4 5z" />
+        <path d="M12 14c0-2-2-4-4-5 1 3 2 4 4 5z" />
+      </svg>
+    ),
+  },
 ]
 
 const LEVELS = [
@@ -51,7 +108,7 @@ export default function CommodityMastery() {
             <div key={c.id} className="card p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{c.icon}</span>
+                  <span className="flex-none" style={{ color: level.colour }}>{c.icon}</span>
                   <div>
                     <div className="text-data font-semibold">{c.label}</div>
                     <div className="mono text-micro text-text-secondary">{c.symbol}</div>

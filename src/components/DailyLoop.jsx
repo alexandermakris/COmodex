@@ -168,22 +168,18 @@ const PHASE_INTROS = {
   situation: {
     title: 'Desk Decision',
     body: 'Each day you\'ll face a real desk scenario. Your choice affects your Risk, Decision, and Knowledge stats — which determine your promotion timeline. There\'s no perfect answer.',
-    icon: '⚡',
   },
   event: {
     title: 'Market Event',
     body: 'News breaks. Variables shift. Prices move. You can\'t control events — only how you position before them. Watch how each event maps to the commodity fundamentals.',
-    icon: '📰',
   },
   trading: {
     title: 'Trading Window',
     body: 'This is where your edge is built. Open positions based on the morning brief signal. Write a thesis for large trades — it\'s graded at end of day.',
-    icon: '📈',
   },
   eod: {
     title: 'End of Day',
     body: 'See what moved and why. Your thesis is graded against the actual price move. This is where you learn — not when you\'re right, but when you review why.',
-    icon: '🔔',
   },
 }
 
@@ -203,7 +199,9 @@ function TomorrowEventWarning({ event }) {
   if (!event) return null
   return (
     <div className="rounded-lg border border-yellow-500/40 bg-yellow-500/8 px-3 py-2.5 flex gap-3">
-      <span className="text-base flex-shrink-0">⚠️</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0 mt-0.5 text-yellow-300">
+        <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      </svg>
       <div>
         <div className="text-xs font-semibold text-yellow-300">
           {event.daysAway === 1 ? 'Tomorrow:' : `In ${event.daysAway} days:`} {event.title}
@@ -224,7 +222,6 @@ function PhaseIntroCard({ phaseKey, onDismiss }) {
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-base">{intro.icon}</span>
           <span className="text-sm font-semibold text-gold">{intro.title}</span>
           <span className="text-[9px] text-gold/60 uppercase tracking-wider mono">First time</span>
         </div>
@@ -820,9 +817,12 @@ function DailyLoopInner() {
               {(state.positions || []).length > 0 && (
                 <button
                   onClick={() => setShowPeekPositions(true)}
-                  className="text-[10px] mono text-text-secondary hover:text-gold border border-border rounded px-2 py-1 self-end"
+                  className="text-[10px] mono text-text-secondary hover:text-gold border border-border rounded px-2 py-1 self-end inline-flex items-center gap-1.5"
                 >
-                  📊 {state.positions.length} open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+                  </svg>
+                  {state.positions.length} open
                 </button>
               )}
               {!signalRevealed ? (
@@ -834,7 +834,7 @@ function DailyLoopInner() {
                       ? 'border-gold/50 text-gold hover:bg-gold/10 cursor-pointer'
                       : 'border-border text-text-secondary/40 cursor-not-allowed'}`}
                 >
-                  {signalRevealable ? '🔍 Extract signal →' : '⏳ Reading brief...'}
+                  {signalRevealable ? 'Extract signal →' : 'Reading brief...'}
                 </button>
               ) : (
                 <BriefSignalCard signal={extractSignal(state)} />
@@ -899,12 +899,12 @@ function DailyLoopInner() {
                   <div className="card p-4 space-y-3 mt-3">
                     <div className="text-[10px] text-text-secondary uppercase tracking-wider mono">Morning Brief</div>
                     {[
-                      { icon: '📊', label: 'Market',           text: marketLine },
-                      { icon: '⚡', label: "Today's catalyst", text: catalystLine },
-                      { icon: '💼', label: 'Your book',         text: bookLine },
+                      { icon: <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />, label: 'Market',           text: marketLine },
+                      { icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, label: "Today's catalyst", text: catalystLine },
+                      { icon: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></>, label: 'Your book',         text: bookLine },
                     ].map(b => (
                       <div key={b.label} className="flex gap-3">
-                        <span className="text-base flex-shrink-0 mt-0.5">{b.icon}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0 mt-0.5 text-text-secondary">{b.icon}</svg>
                         <div>
                           <span className="text-xs font-semibold text-text-primary">{b.label}: </span>
                           <GlossaryText className="text-xs text-text-secondary">{b.text}</GlossaryText>
@@ -1005,7 +1005,9 @@ function DailyLoopInner() {
                   initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                   className="card p-8 text-center border-2 border-dashed border-gold/30"
                 >
-                  <div className="text-4xl mb-3">📈</div>
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-3 text-gold/70">
+                    <path d="M3 17 9 11l4 4 8-8M21 7v5M21 7h-5" />
+                  </svg>
                   <div className="text-h font-semibold text-text-primary">No open positions</div>
                   <div className="text-data text-text-secondary mt-2 max-w-sm mx-auto">
                     The trading window is open. Find a commodity you have a view on and open a position below.
@@ -1022,7 +1024,9 @@ function DailyLoopInner() {
                   className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-bg-secondary transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">📊</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-text-secondary">
+                      <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+                    </svg>
                     <span className="text-data font-medium text-text-primary">Market context</span>
                     <span className="text-micro text-text-secondary">ticker · news · heat map</span>
                   </div>
@@ -1067,17 +1071,22 @@ function DailyLoopInner() {
                   <button onClick={() => dispatch({ type: 'TOGGLE_TIMER_CHALLENGE' })}
                     className={`btn text-micro ${state.timerChallengeMode ? 'text-gold border-gold/60' : ''}`}
                     title="Toggle 20-second decision timer on situation cards">
-                    ⏱ {state.timerChallengeMode ? 'Timer ON' : 'Timer'}
+                    {state.timerChallengeMode ? 'Timer ON' : 'Timer'}
                   </button>
                   <button onClick={() => dispatch({ type: 'TOGGLE_TRADE_BUILDER' })}
                     className="btn text-micro text-gold border-gold/40"
                     title="Step-by-step guided trade entry">
-                    🧭 Trade Builder
+                    Trade Builder
                   </button>
                 </div>
                 {showStopLossNudge && (
                   <div className="card p-4 border border-amber/30 mb-3 space-y-2">
-                    <div className="text-data font-semibold" style={{ color: '#F6AD55' }}>⚠ No stop-loss on {(state.positions || []).filter(p => !p.stopLoss && !p.sl).length} position(s)</div>
+                    <div className="text-data font-semibold inline-flex items-center gap-1.5" style={{ color: '#F6AD55' }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                      </svg>
+                      No stop-loss on {(state.positions || []).filter(p => !p.stopLoss && !p.sl).length} position(s)
+                    </div>
                     <div className="text-data text-text-secondary">Holding overnight without a stop-loss is how traders blow up accounts. Set stop-losses in your positions, or continue anyway.</div>
                     <div className="flex gap-2">
                       <button onClick={() => setShowStopLossNudge(false)} className="btn text-micro">Go back and set stops</button>
@@ -1128,7 +1137,12 @@ function DailyLoopInner() {
         <StalenessAlert />
         {state.insiderOfferPending && (
           <div className="card p-3 border border-[#F6E05E44]">
-            <div className="text-micro uppercase tracking-widest text-[#F6E05E] font-semibold mb-1">⚠ Confidential</div>
+            <div className="text-micro uppercase tracking-widest text-[#F6E05E] font-semibold mb-1 inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+              </svg>
+              Confidential
+            </div>
             <p className="text-micro text-text-secondary mb-2">A contact offered you non-public information on <span className="text-text-primary font-semibold">{state.insiderOfferPending.commodity}</span>. This carries compliance risk.</p>
             <div className="flex gap-2">
               <button className="btn text-micro border-[#FC8181] text-[#FC8181]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
@@ -1215,7 +1229,12 @@ function DailyLoopInner() {
         <DemotionWarning />
         {state.insiderOfferPending && (
           <div className="card p-3 border border-[#F6E05E44]">
-            <div className="text-micro uppercase tracking-widest text-[#F6E05E] font-semibold mb-1">⚠ Confidential</div>
+            <div className="text-micro uppercase tracking-widest text-[#F6E05E] font-semibold mb-1 inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+              </svg>
+              Confidential
+            </div>
             <p className="text-micro text-text-secondary mb-2">A contact offered you non-public information on <span className="text-text-primary font-semibold">{state.insiderOfferPending.commodity}</span>. This carries compliance risk.</p>
             <div className="flex gap-2">
               <button className="btn text-micro border-[#FC8181] text-[#FC8181]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
@@ -1267,7 +1286,12 @@ function DailyLoopInner() {
         }}
         title="Open Career archive — cohort, alumni, timeline, memoir, plaque, Triple Crown"
       >
-        📚 Archive
+        <span className="inline-flex items-center gap-1.5">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h13" />
+          </svg>
+          Archive
+        </span>
       </button>
 
       {/* "Make a trade" CTA. Career v2 Batch F — adapts to phase:
@@ -1328,12 +1352,12 @@ function isMonday(state) {
 
 // ─── Fix 1: Phase instruction banner ─────────────────────────────────────────
 const PHASE_META = {
-  weekly:    { icon: '📅', label: 'Monday Morning',   colour: '#C8A84B', instruction: 'Read your weekly report to see how last week went, then start the day.' },
-  brief:     { icon: '📋', label: 'Morning Brief',    colour: '#4299E1', instruction: 'Read the market overview. When you\'re ready, tap "Open the day →".' },
-  situation: { icon: '⚡', label: 'Desk Decision',    colour: '#F6AD55', instruction: 'Something needs your call. Read the scenario and pick a response to continue.' },
-  event:     { icon: '📰', label: 'Market Event',     colour: '#FC8181', instruction: 'A market event is unfolding. Review it and react — this affects your positions.' },
-  trading:   { icon: '📈', label: 'Trading Window',   colour: '#68D391', instruction: 'The market is open. Open or close positions below. Done? Tap "Close the trading window →".' },
-  eod:       { icon: '🔔', label: 'End of Day',       colour: '#C8A84B', instruction: 'Review today\'s result, then close the day to advance to tomorrow.' },
+  weekly:    { icon: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>, label: 'Monday Morning',   colour: '#C8A84B', instruction: 'Read your weekly report to see how last week went, then start the day.' },
+  brief:     { icon: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></>, label: 'Morning Brief',    colour: '#4299E1', instruction: 'Read the market overview. When you\'re ready, tap "Open the day →".' },
+  situation: { icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, label: 'Desk Decision',    colour: '#F6AD55', instruction: 'Something needs your call. Read the scenario and pick a response to continue.' },
+  event:     { icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h6M7 13h6M16 9h1M16 13h1" /></>, label: 'Market Event',     colour: '#FC8181', instruction: 'A market event is unfolding. Review it and react — this affects your positions.' },
+  trading:   { icon: <path d="M3 17 9 11l4 4 8-8M21 7v5M21 7h-5" />, label: 'Trading Window',   colour: '#68D391', instruction: 'The market is open. Open or close positions below. Done? Tap "Close the trading window →".' },
+  eod:       { icon: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M10 21a2 2 0 0 0 4 0" /></>, label: 'End of Day',       colour: '#C8A84B', instruction: 'Review today\'s result, then close the day to advance to tomorrow.' },
 }
 
 function PhaseInstructionBanner({ phase, hasPositions, state }) {
@@ -1344,7 +1368,7 @@ function PhaseInstructionBanner({ phase, hasPositions, state }) {
       style={{ borderColor: meta.colour + '40', background: meta.colour + '10' }}
     >
       <div className="flex items-start gap-3">
-        <span className="text-xl flex-shrink-0 mt-0.5">{meta.icon}</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0 mt-0.5" style={{ color: meta.colour }}>{meta.icon}</svg>
         <div className="min-w-0">
           <div className="text-micro font-semibold uppercase tracking-wider" style={{ color: meta.colour }}>
             {meta.label}
@@ -1372,9 +1396,9 @@ function PromotionProgressStrip({ state }) {
   const stats = state.stats || {}
 
   const bars = [
-    { key: 'risk',      label: 'Risk',      icon: '🛡️', val: stats.risk || 0,      req: reqs.risk },
-    { key: 'decision',  label: 'Decision',  icon: '⚡', val: stats.decision || 0,  req: reqs.decision },
-    { key: 'knowledge', label: 'Knowledge', icon: '📚', val: stats.knowledge || 0, req: reqs.knowledge },
+    { key: 'risk',      label: 'Risk',      icon: <path d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z" />, val: stats.risk || 0,      req: reqs.risk },
+    { key: 'decision',  label: 'Decision',  icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, val: stats.decision || 0,  req: reqs.decision },
+    { key: 'knowledge', label: 'Knowledge', icon: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h13" />, val: stats.knowledge || 0, req: reqs.knowledge },
   ]
 
   const allMet = bars.every(b => b.val >= b.req)
@@ -1391,7 +1415,7 @@ function PromotionProgressStrip({ state }) {
           const met = b.val >= b.req
           return (
             <div key={b.key} className="flex items-center gap-1.5 min-w-[80px]">
-              <span className="text-[10px]">{b.icon}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-text-secondary">{b.icon}</svg>
               <div className="flex-1">
                 <div className="flex justify-between text-[9px] mb-0.5">
                   <span className={met ? 'text-green-400' : 'text-text-secondary'}>{b.label}</span>
@@ -1589,9 +1613,9 @@ function JumpOverlay({ anim }) {
 }
 
 const EFFECT_META = {
-  risk:      { icon: '🛡️', label: 'Risk',      pos: 'text-blue-400',   neg: 'text-orange-400' },
-  decision:  { icon: '⚡',  label: 'Decision',  pos: 'text-yellow-400', neg: 'text-orange-400' },
-  knowledge: { icon: '📚', label: 'Knowledge', pos: 'text-purple-400', neg: 'text-orange-400' },
+  risk:      { icon: <path d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z" />, label: 'Risk',      pos: 'text-blue-400',   neg: 'text-orange-400' },
+  decision:  { icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, label: 'Decision',  pos: 'text-yellow-400', neg: 'text-orange-400' },
+  knowledge: { icon: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h13" />, label: 'Knowledge', pos: 'text-purple-400', neg: 'text-orange-400' },
 }
 
 function SituationCardView({ card, dispatch, advance, onFeedback }) {
@@ -1667,9 +1691,10 @@ function SituationCardView({ card, dispatch, advance, onFeedback }) {
                   const m = EFFECT_META[k]
                   const pos = v > 0
                   return (
-                    <span key={k} className={`text-[9px] mono px-1.5 py-0.5 rounded-full border
+                    <span key={k} className={`text-[9px] mono px-1.5 py-0.5 rounded-full border inline-flex items-center gap-1
                       ${pos ? 'border-green-500/30 bg-green-500/10 ' + m.pos : 'border-orange-500/30 bg-orange-500/10 ' + m.neg}`}>
-                      {m.icon} {pos ? '+' : ''}{v} {m.label}
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{m.icon}</svg>
+                      {pos ? '+' : ''}{v} {m.label}
                     </span>
                   )
                 })}
@@ -1732,10 +1757,10 @@ function describeEffectChips(e) {
     chips.push({ text: `MD ${e.md >= 0 ? '+' : ''}${e.md}`, cls })
   }
   if (e.flag) {
-    chips.push({ text: `⚠ ${String(e.flag.key).replace(/([A-Z])/g, ' $1').toLowerCase()}`, cls: 'bg-loss/15 text-loss' })
+    chips.push({ text: `${String(e.flag.key).replace(/([A-Z])/g, ' $1').toLowerCase()}`, cls: 'bg-loss/15 text-loss' })
   }
   if (e.intel) {
-    chips.push({ text: `🔎 ${e.intel.commodity} ${e.intel.direction}`, cls: 'bg-blue-500/15 text-blue-300' })
+    chips.push({ text: `${e.intel.commodity} ${e.intel.direction}`, cls: 'bg-blue-500/15 text-blue-300' })
   }
   return chips
 }

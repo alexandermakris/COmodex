@@ -26,11 +26,11 @@ export default function RunSetup({ onBegin, onBack }) {
   const [eraId, setEraId] = useState(null)
 
   const ALL_CITIES = [
-    { id: 'LONDON', name: 'London', flag: '🇬🇧', tagline: 'The City. Tradition. Whisky.' },
-    { id: 'GENEVA', name: 'Geneva', flag: '🇨🇭', tagline: 'Discreet. Surgical. Lake views.' },
-    { id: 'SINGAPORE', name: 'Singapore', flag: '🇸🇬', tagline: 'East-meets-West. Always-on.' },
-    { id: 'HOUSTON', name: 'Houston', flag: '🇺🇸', tagline: 'Crude country. Old money, new oil.' },
-    { id: 'DUBAI', name: 'Dubai', flag: '🇦🇪', tagline: 'No tax. No mercy.' }
+    { id: 'LONDON', name: 'London', flag: 'GB', tagline: 'The City. Tradition. Whisky.' },
+    { id: 'GENEVA', name: 'Geneva', flag: 'CH', tagline: 'Discreet. Surgical. Lake views.' },
+    { id: 'SINGAPORE', name: 'Singapore', flag: 'SG', tagline: 'East-meets-West. Always-on.' },
+    { id: 'HOUSTON', name: 'Houston', flag: 'US', tagline: 'Crude country. Old money, new oil.' },
+    { id: 'DUBAI', name: 'Dubai', flag: 'AE', tagline: 'No tax. No mercy.' }
   ]
 
   const scoreMul = useMemo(() => totalScoreMultiplier(modifierIds), [modifierIds])
@@ -99,8 +99,9 @@ export default function RunSetup({ onBegin, onBack }) {
                   <div className="text-sm font-semibold" style={{ color: selected ? '#C8A84B' : '#E5E7EB' }}>{a.name}</div>
                   <div className="text-[11px] opacity-60 mt-1 leading-snug">{a.tagline}</div>
                   {!unlocked && (
-                    <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#C8A84B' }}>
-                      🔒 {req} pts
+                    <div className="text-[10px] mt-2 uppercase tracking-wider flex items-center gap-1" style={{ color: '#C8A84B' }}>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                      {req} pts
                     </div>
                   )}
                 </button>
@@ -191,7 +192,9 @@ export default function RunSetup({ onBegin, onBack }) {
               }}
             >
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-2xl">🎲</span>
+                <span style={{ color: eraId === null ? '#C8A84B' : '#A0AEC0' }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8" cy="8" r="1" fill="currentColor" /><circle cx="16" cy="8" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /><circle cx="8" cy="16" r="1" fill="currentColor" /><circle cx="16" cy="16" r="1" fill="currentColor" /></svg>
+                </span>
                 <span className="text-sm font-semibold" style={{ color: eraId === null ? '#C8A84B' : '#E5E7EB' }}>
                   Surprise me
                 </span>
@@ -225,11 +228,14 @@ export default function RunSetup({ onBegin, onBack }) {
                         cursor: unlocked ? 'pointer' : 'not-allowed'
                       }}
                     >
-                      <div className="text-2xl">{c.flag}</div>
+                      <div className="text-sm font-bold tracking-widest" style={{ fontFamily: 'ui-monospace, monospace', color: '#A0AEC0' }}>{c.flag}</div>
                       <div className="text-sm font-semibold mt-1" style={{ color: selected ? '#C8A84B' : '#E5E7EB' }}>{c.name}</div>
                       <div className="text-[11px] opacity-60 mt-1 leading-snug">{c.tagline}</div>
                       {!unlocked && (
-                        <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#C8A84B' }}>🔒 {req} pts</div>
+                        <div className="text-[10px] mt-2 uppercase tracking-wider flex items-center gap-1" style={{ color: '#C8A84B' }}>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                          {req} pts
+                        </div>
                       )}
                     </button>
                   )
@@ -270,7 +276,10 @@ export default function RunSetup({ onBegin, onBack }) {
                       </div>
                       <div className="text-[12px] opacity-70 mt-1 leading-snug">{m.description}</div>
                       {!unlocked && (
-                        <div className="text-[10px] mt-2 uppercase tracking-wider" style={{ color: '#C8A84B' }}>🔒 {req} pts</div>
+                        <div className="text-[10px] mt-2 uppercase tracking-wider flex items-center gap-1" style={{ color: '#C8A84B' }}>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                          {req} pts
+                        </div>
                       )}
                     </button>
                   )

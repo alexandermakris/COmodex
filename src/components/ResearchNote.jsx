@@ -28,17 +28,24 @@ function ResultBadge({ correct }) {
   if (correct === undefined || correct === null) return null
   return correct ? (
     <span
-      className="text-micro font-semibold px-2 py-0.5 rounded"
+      className="text-micro font-semibold px-2 py-0.5 rounded inline-flex items-center gap-1"
       style={{ color: '#68D391', backgroundColor: '#68D39122', border: '1px solid #68D39144' }}
     >
-      ✓ Correct
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      Correct
     </span>
   ) : (
     <span
-      className="text-micro font-semibold px-2 py-0.5 rounded"
+      className="text-micro font-semibold px-2 py-0.5 rounded inline-flex items-center gap-1"
       style={{ color: '#FC8181', backgroundColor: '#FC818122', border: '1px solid #FC818144' }}
     >
-      ✗ Incorrect
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+      Incorrect
     </span>
   )
 }
@@ -51,8 +58,8 @@ function MiniResultRow({ note }) {
       <span className="text-micro text-text-secondary flex-1">Wk {note.weekIndex + 1}</span>
       {scored ? (
         note.correct
-          ? <span className="text-micro text-profit font-semibold shrink-0">✓</span>
-          : <span className="text-micro text-loss font-semibold shrink-0">✗</span>
+          ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-profit shrink-0"><polyline points="20 6 9 17 4 12" /></svg>
+          : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-loss shrink-0"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
       ) : (
         <span className="text-micro text-text-secondary italic shrink-0">pending</span>
       )}

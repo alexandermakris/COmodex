@@ -10,12 +10,12 @@ const MD_QUOTES = {
   partner:  "Welcome to the partnership. You've earned it. Now earn it again every single day.",
 }
 
-const CITY_EMOJIS = {
-  LONDON:    '🇬🇧',
-  GENEVA:    '🇨🇭',
-  SINGAPORE: '🇸🇬',
-  DUBAI:     '🇦🇪',
-  HOUSTON:   '🇺🇸',
+const CITY_IDS = {
+  LONDON:    true,
+  GENEVA:    true,
+  SINGAPORE: true,
+  DUBAI:     true,
+  HOUSTON:   true,
 }
 
 // CSS-only confetti particles
@@ -67,7 +67,7 @@ function Confetti() {
 export default function PromotionCeremony({ promotion, onComplete }) {
   const [step, setStep] = useState(0)
   // steps: 0=applause, 1=md, 2=title, 3=city(optional), 4=done
-  const hasCity = promotion?.cityId && CITY_EMOJIS[promotion.cityId]
+  const hasCity = promotion?.cityId && CITY_IDS[promotion.cityId]
   const mdQuote = MD_QUOTES[promotion?.id] || "You've earned this. Keep going."
 
   useEffect(() => {
@@ -240,7 +240,6 @@ export default function PromotionCeremony({ promotion, onComplete }) {
                   transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
                   className="flex items-center justify-center gap-4"
                 >
-                  <span className="text-5xl">{CITY_EMOJIS[promotion.cityId]}</span>
                   <span className="text-4xl font-bold text-[#C8A84B] tracking-wider">
                     {promotion.cityId}
                   </span>

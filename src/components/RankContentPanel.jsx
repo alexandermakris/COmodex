@@ -305,14 +305,14 @@ function YearEndLetterSurface() {
 // ─── Top-level switcher ────────────────────────────────────────────────────
 
 const RANK_HEADERS = {
-  intern:    { label: '☕ Coffee run', kind: 'Daily' },
-  graduate:  { label: '📝 Research project', kind: 'Weekly' },
-  analyst:   { label: '📝 Research project', kind: 'Weekly' },
-  junior:    { label: '☎️ First client call', kind: 'One-time' },
-  trader:    { label: '👤 Assigned LP', kind: 'Quarterly' },
-  senior:    { label: '🎓 Mentor selection', kind: 'Quarterly' },
-  vp:        { label: '🏛️ Boardroom', kind: 'Monthly' },
-  partner:   { label: '✍️ Year-end letter', kind: 'Annual' },
+  intern:    { label: 'Coffee run', kind: 'Daily' },
+  graduate:  { label: 'Research project', kind: 'Weekly' },
+  analyst:   { label: 'Research project', kind: 'Weekly' },
+  junior:    { label: 'First client call', kind: 'One-time' },
+  trader:    { label: 'Assigned LP', kind: 'Quarterly' },
+  senior:    { label: 'Mentor selection', kind: 'Quarterly' },
+  vp:        { label: 'Boardroom', kind: 'Monthly' },
+  partner:   { label: 'Year-end letter', kind: 'Annual' },
 }
 
 export default function RankContentPanel() {

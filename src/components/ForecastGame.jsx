@@ -77,7 +77,10 @@ function PendingForecast({ forecast, state }) {
             ? <span className="text-micro text-profit font-semibold">✓ Correct</span>
             : <span className="text-micro text-loss font-semibold">✗ Wrong</span>
         ) : (
-          <span className="text-micro text-gold">⏳ Scoring in {Math.max(0, daysLeft)}d</span>
+          <span className="text-micro text-gold inline-flex items-center gap-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>
+            Scoring in {Math.max(0, daysLeft)}d
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">

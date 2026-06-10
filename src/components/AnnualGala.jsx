@@ -117,7 +117,7 @@ function buildSlides(awards, playerName) {
       eyebrow: 'The Annual Gala',
       headline: `Ladies and gentlemen of the desk — ${playerName.split(' ')[0]}.`,
       sub: 'A year on the floor. The numbers are in. The room is full. The MD is at the podium.',
-      glyph: '🏛',
+      glyph: '◉',
       accent: '#C8A84B',
     },
     {
@@ -178,7 +178,7 @@ function buildSlides(awards, playerName) {
       eyebrow: 'Top of the Cohort',
       headline: `${playerName.split(' ')[0]} led the rail all year.`,
       sub: awards.cohortName ? `${awards.cohortName} chased close. ${playerName.split(' ')[0]} stayed ahead.` : 'No one closed the gap.',
-      glyph: '👑',
+      glyph: '★',
       accent: '#E8C56B',
     })
   } else if (awards.cohortPosition && awards.cohortPosition <= 2) {
@@ -187,7 +187,7 @@ function buildSlides(awards, playerName) {
       eyebrow: 'Cohort silver medal',
       headline: `${playerName.split(' ')[0]} — second of the rail.`,
       sub: awards.cohortName ? `Just behind ${awards.cohortName} this year. The race is on.` : '',
-      glyph: '🥈',
+      glyph: '◆',
       accent: '#A0AEC0',
     })
   }
@@ -197,7 +197,7 @@ function buildSlides(awards, playerName) {
       eyebrow: 'The Steady Hand',
       headline: 'Drawdown stayed under 5% all year.',
       sub: 'Quiet, ruthless discipline. The kind of year that gets you to Partner one day.',
-      glyph: '🛡️',
+      glyph: '◇',
       accent: '#48BB78',
     })
   }
@@ -207,7 +207,7 @@ function buildSlides(awards, playerName) {
       eyebrow: 'Wooden Spoon',
       headline: 'A year at the bottom of the cohort.',
       sub: 'The desk is patient. The clock is not. Reset the framework over Christmas.',
-      glyph: '🥄',
+      glyph: '○',
       accent: '#FC8181',
     })
   }
@@ -217,7 +217,7 @@ function buildSlides(awards, playerName) {
       eyebrow: 'Bonus reveal',
       headline: `${dollars(awards.bonusPaid)} into personal wealth.`,
       sub: awards.cohortPosition ? `Cohort position #${awards.cohortPosition} — the bonus split reflects it.` : 'Year-end pool, settled.',
-      glyph: '💰',
+      glyph: '◆',
       accent: '#E8C56B',
     })
   }
@@ -289,7 +289,7 @@ export default function AnnualGala() {
     >
       <div className="px-6 pt-6 pb-3 flex items-center justify-between" style={{ borderBottom: `1px solid ${slide.accent}33` }}>
         <div className="flex items-center gap-2.5" style={{ color: slide.accent }}>
-          <span style={{ fontSize: 18, lineHeight: 1 }}>🏛</span>
+          <span style={{ fontSize: 18, lineHeight: 1 }}>◆</span>
           <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.36em', textTransform: 'uppercase' }}>
             COmodex · annual gala
           </span>

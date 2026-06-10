@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore, scheduledEventsForToday, rollShock, currentPnL, totalEquity } from '../state/store.jsx'
 import { generateBrief, extractSignal } from '../engine/brief.js'
 import BriefSignalCard from './BriefSignalCard.jsx'
+import GlossaryText from './GlossaryText.jsx'
 import CareerEventCard from './CareerEventCard.jsx'
 import { selectDailyCareerEvent, applyCareerEventChoice, isLifeEvent } from '../engine/careerEventEngine.js'
 import { COMMODITIES } from '../engine/commodities.js'
@@ -906,7 +907,7 @@ function DailyLoopInner() {
                         <span className="text-base flex-shrink-0 mt-0.5">{b.icon}</span>
                         <div>
                           <span className="text-xs font-semibold text-text-primary">{b.label}: </span>
-                          <span className="text-xs text-text-secondary">{b.text}</span>
+                          <GlossaryText className="text-xs text-text-secondary">{b.text}</GlossaryText>
                         </div>
                       </div>
                     ))}

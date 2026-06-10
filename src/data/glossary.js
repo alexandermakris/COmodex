@@ -338,4 +338,83 @@ export const GLOSSARY = [
     definition: 'Sell-side firms (banks, brokers) sell financial products and services to clients. Buy-side firms (hedge funds, asset managers) invest money. In commodities, the line blurs: trading houses are neither — they are physical merchants. Hedge funds focusing on commodities are buy-side.',
     category: 'career',
   },
+
+  // ── BRIEF SHORTHAND (terms that show up in the daily desk note) ───────────
+  {
+    term: 'OPEC Compliance',
+    definition: 'How closely OPEC members are sticking to their agreed oil production quotas, as a percentage. High compliance (above ~90%) means members are holding back supply as promised — bullish for crude. Low compliance (below ~80%) means members are over-producing — bearish.',
+    category: 'commodities',
+    match: ['OPEC compliance', 'compliance'],
+  },
+  {
+    term: 'EIA Inventories',
+    definition: 'The weekly US crude oil stockpile report from the Energy Information Administration. An "inventory draw" (stocks falling) signals demand outpacing supply — bullish for crude. A "build" (stocks rising) is bearish. One of the most market-moving scheduled data releases in energy.',
+    category: 'commodities',
+    match: ['EIA', 'inventory draw', 'inventory draws', 'inventory build', 'inventory builds', 'draws'],
+  },
+  {
+    term: 'HDD (Heating Degree Days)',
+    definition: 'A measure of how cold the weather is, used to forecast heating demand. The colder it gets, the higher the HDD reading and the more natural gas is burned for heating — a key bullish driver for gas prices in winter.',
+    category: 'commodities',
+    match: ['HDD', 'heating degree days', 'heating demand'],
+  },
+  {
+    term: 'Crack Spread',
+    definition: 'The profit margin a refinery makes from turning crude oil into refined products like petrol and diesel. A wide crack spread means refining is highly profitable, encouraging refiners to buy more crude — bullish for demand. It is a core indicator of refining economics.',
+    category: 'commodities',
+    match: ['crack spread', 'crack spreads'],
+  },
+  {
+    term: 'Refinery Utilisation',
+    definition: 'The percentage of a refinery\'s total capacity that is actually in use. High utilisation (above ~90%) means strong demand for crude oil as feedstock — bullish. Low utilisation, often during maintenance season, reduces crude demand.',
+    category: 'commodities',
+    match: ['refinery utilisation', 'refinery utilization', 'refining capacity'],
+  },
+  {
+    term: 'Geopolitical Premium',
+    definition: 'The extra amount baked into a commodity\'s price to account for the risk of supply disruption from wars, sanctions, or political instability. When tensions rise (e.g. in the Middle East for oil), the premium widens and prices climb even before any actual supply is lost.',
+    category: 'macro',
+    match: ['geopolitical premium', 'geopolitical risk premium', 'risk premium'],
+  },
 ]
+
+// ── Inline-definition matching ──────────────────────────────────────────────
+// Surface phrases (case-insensitive, boundary-aware) that should become
+// tappable in generated copy, each mapped to its glossary entry. Covers the
+// base term, sensible aliases, and the awkward parenthetical/slash terms.
+const EXTRA_MATCHES = {
+  'Long': ['going long', 'long position'],
+  'Short': ['going short', 'short position'],
+  'Leverage': ['leveraged'],
+  'Stop-Loss': ['stop-loss', 'stop loss'],
+  'Take-Profit': ['take-profit', 'take profit'],
+  'Options (Call / Put)': ['call option', 'put option', 'options'],
+  'ITM / OTM': ['ITM', 'OTM', 'in-the-money', 'out-of-the-money'],
+  'P&L': ['P&L'],
+  'Mark-to-Market': ['mark-to-market', 'marked to market'],
+  'VaR (Value at Risk)': ['VaR'],
+  'USD Index (DXY)': ['DXY', 'USD index', 'dollar index'],
+  'Real Interest Rate': ['real rates', 'real rate'],
+  'VP (Vice President)': ['VP'],
+  'MD (Managing Director)': ['MD'],
+  'MNPI (Material Non-Public Information)': ['MNPI'],
+  'Risk-On / Risk-Off': ['risk-on', 'risk-off'],
+  'Book (Trading Book)': ['trading book'],
+}
+
+// One ordered list of { phrase, entry }, longest phrase first so multi-word
+// matches win over the single words inside them. Built once at module load.
+export const GLOSSARY_MATCHERS = (() => {
+  const out = []
+  for (const entry of GLOSSARY) {
+    const phrases = new Set()
+    const base = entry.term.replace(/\s*\(.*?\)\s*/g, '').trim()
+    if (base && !base.includes('/')) phrases.add(base)
+    for (const p of (EXTRA_MATCHES[entry.term] || [])) phrases.add(p)
+    for (const p of (entry.match || [])) phrases.add(p)
+    for (const phrase of phrases) {
+      if (phrase.length >= 2) out.push({ phrase, entry })
+    }
+  }
+  return out.sort((a, b) => b.phrase.length - a.phrase.length)
+})()

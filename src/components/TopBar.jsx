@@ -146,7 +146,7 @@ export default function TopBar({ onNav, current, onExit }) {
             style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace' }}
             title="Accumulated bonus + life wealth (separate from book equity)"
           >
-            💰 {fmtUSD(state.personalWealth, { decimals: 0 })}
+            <span className="uppercase tracking-wider text-[8px] opacity-70 mr-1">Wealth</span>{fmtUSD(state.personalWealth, { decimals: 0 })}
           </div>
         )}
       </div>
@@ -187,17 +187,20 @@ export default function TopBar({ onNav, current, onExit }) {
           </div>
         )}
 
-        {/* Simple ⇄ Deep depth toggle — complexity is opt-in. */}
-        <button
-          onClick={() => { toggleDepth(); setMoreOpen(false) }}
-          className="ml-1 px-2.5 py-1 rounded-md text-micro border border-border text-text-secondary hover:text-gold hover:border-gold transition-colors flex items-center gap-1"
-          title={depth === 'deep'
-            ? 'Switch to Simple — just the essentials'
-            : 'Switch to Deep — every tool, organised'}
-        >
-          <span>{depth === 'deep' ? '◧' : '◰'}</span>
-          {depth === 'deep' ? 'Simple' : 'Deep'}
-        </button>
+        {/* Simple ⇄ Deep — complexity is opt-in. Segmented control. */}
+        <div className="ml-2 flex items-center rounded-full border border-border overflow-hidden text-micro"
+          title="Simple keeps just the essentials. Deep shows every tool.">
+          {['simple', 'deep'].map(mode => (
+            <button key={mode}
+              onClick={() => { if (depth !== mode) toggleDepth(); setMoreOpen(false) }}
+              className={`px-3 py-1 capitalize transition-colors ${
+                depth === mode
+                  ? 'bg-gold text-bg-primary font-semibold'
+                  : 'text-text-secondary hover:text-text-primary'}`}>
+              {mode}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

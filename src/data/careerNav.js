@@ -6,61 +6,61 @@
 // into labelled sections instead of one endless list.
 
 export const CORE_NAV = [
-  { key: 'day',        label: 'Day',        icon: '📋' },
-  { key: 'markets',    label: 'Markets',    icon: '📈' },
-  { key: 'intel',      label: 'Intel',      icon: '🔍' },
-  { key: 'stats',      label: 'Career',     icon: '👤' },
-  { key: 'objectives', label: 'Objectives', icon: '✓'  },
+  { key: 'day',        label: 'Day' },
+  { key: 'markets',    label: 'Markets' },
+  { key: 'intel',      label: 'Intel' },
+  { key: 'stats',      label: 'Career' },
+  { key: 'objectives', label: 'Objectives'  },
 ]
 
 export const NAV_GROUPS = [
   {
     label: 'Desk & People',
     items: [
-      { key: 'md',         label: 'MD',           icon: '👔' },
-      { key: 'mentor',     label: 'Mentor',       icon: '✉️' },
-      { key: 'skills',     label: 'My Skills',    icon: '⭐' },
-      { key: 'psychology', label: 'Psychology',   icon: '🧠' },
-      { key: 'focus',      label: 'Weekly Focus', icon: '🎯' },
-      { key: 'apply',      label: 'Apply',        icon: '📝' },
+      { key: 'md',         label: 'MD' },
+      { key: 'mentor',     label: 'Mentor' },
+      { key: 'skills',     label: 'My Skills' },
+      { key: 'psychology', label: 'Psychology' },
+      { key: 'focus',      label: 'Weekly Focus' },
+      { key: 'apply',      label: 'Apply' },
     ],
   },
   {
     label: 'Analysis',
     items: [
-      { key: 'correlations', label: 'Correlations', icon: '🔗' },
-      { key: 'heatmap',      label: 'Heat Map',     icon: '🟥' },
-      { key: 'timeline',     label: 'Timeline',     icon: '📅' },
-      { key: 'benchmark',    label: 'Benchmark',    icon: '📊' },
-      { key: 'mastery',      label: 'Mastery',      icon: '🎖' },
+      { key: 'correlations', label: 'Correlations' },
+      { key: 'heatmap',      label: 'Heat Map' },
+      { key: 'timeline',     label: 'Timeline' },
+      { key: 'benchmark',    label: 'Benchmark' },
+      { key: 'mastery',      label: 'Mastery' },
     ],
   },
   {
     label: 'Records',
     items: [
-      { key: 'journal',       label: 'Journal',       icon: '📓' },
-      { key: 'archive',       label: 'Trades',        icon: '📂' },
-      { key: 'reports',       label: 'Reports',       icon: '🧾' },
-      { key: 'annual-letter', label: 'Annual Letter', icon: '📜' },
-      { key: 'career-card',   label: 'Career Card',   icon: '🎴' },
-      { key: 'achievements',  label: 'Achievements',  icon: '🏆' },
+      { key: 'journal',       label: 'Journal' },
+      { key: 'archive',       label: 'Trades' },
+      { key: 'reports',       label: 'Reports' },
+      { key: 'annual-letter', label: 'Annual Letter' },
+      { key: 'career-card',   label: 'Career Card' },
+      { key: 'achievements',  label: 'Achievements' },
     ],
   },
   {
     label: 'World',
     items: [
-      { key: 'map',        label: 'World Map',   icon: '🌍' },
-      { key: 'city',       label: 'City',        icon: '🏙' },
-      { key: 'times',      label: 'CommodTimes', icon: '📰' },
-      { key: 'historical', label: 'Scenarios',   icon: '🎬' },
+      { key: 'map',        label: 'World Map' },
+      { key: 'city',       label: 'City' },
+      { key: 'times',      label: 'CommodTimes' },
+      { key: 'historical', label: 'Scenarios' },
     ],
   },
   {
     label: 'Learn',
     items: [
-      { key: 'glossary',  label: 'Glossary',     icon: '📖' },
-      { key: 'guide',     label: 'Career Guide', icon: '🏢' },
-      { key: 'classroom', label: 'Classroom',    icon: '🏫' },
+      { key: 'glossary',  label: 'Glossary' },
+      { key: 'guide',     label: 'Career Guide' },
+      { key: 'classroom', label: 'Classroom' },
     ],
   },
 ]

@@ -7,37 +7,45 @@ touching code.
 
 ## Quick orientation
 
-- **Stack:** React 18, Vite, Tailwind, Supabase (auth), Framer Motion,
-  Recharts, D3-geo, topojson.
+- **Stack:** React 18, Vite, Tailwind, Supabase (auth + Postgres),
+  Framer Motion, Recharts, D3-geo, topojson.
 - **Run dev:** `npm run dev` → http://localhost:5173
 - **Build:** `npm run build`
 - **Env vars required:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
   in `.env.local`. See `.env.example`.
 
-## The four game modes
+## The three game modes
 
-COmodex has exactly four game modes. **Read `docs/PRODUCT.md` for the full
+COmodex has exactly three game modes. **Read `docs/PRODUCT.md` for the full
 spec** — that's the source of truth for what each mode is and how it works.
 TL;DR:
 
-|              | Solo (private)        | Multiplayer (others join)       |
-| ------------ | --------------------- | ------------------------------- |
-| Long-form    | **Career**            | **Leagues** (OSM-style)         |
-| Short-form   | **Tycoon** (idle)     | **Competitions** (open, 7-day)  |
+- **Career** — solo, long-form. Private market, your own story, no
+  leaderboards. Multiple save slots. The default mode for first-timers.
+- **Leagues** — multiplayer, long-form (OSM-style). Invite-only private
+  leagues with host-defined seasons (4w / 8w / 12w / academic year).
+  Each league has its own market, its own roster locked at start, its
+  own leaderboard. The Exeter CTS league lives here.
+- **Competitions** — multiplayer, short-form. Open to all platform
+  users, fresh $50k sandbox, fixed ~7-day duration. Themed contests +
+  sponsored drops. The artefact that drives sponsorship.
 
 Where each mode lives in code:
 
 - **Career** — `src/components/CareerHub.jsx`, the `Game` route in
   `App.jsx`, ~30 sub-routes in `src/components/`. The deepest mode.
-- **Tycoon** — `src/modes/tycoon/` (TycoonMode + sub-components).
-  Self-contained with its own engine (`src/engine/firmEngine.js`).
-- **Leagues** — `src/modes/leagues/` (consolidated from the old
-  `Competition.jsx` + `LeagueHub.jsx`). Date-locked, invite-only.
-- **Competitions** — not yet built. Will live in `src/modes/competitions/`.
-  Skeleton planned next.
+- **Leagues** — `src/modes/online/` *(pending rename to
+  `src/modes/leagues/`, see `BACKLOG.md` item 2)*. Date-locked,
+  invite-only, Supabase-backed with realtime updates.
+- **Competitions** — `src/modes/competitions/`. Engine and nine
+  hand-authored scenarios built; **mode is currently unreachable from
+  the menu**. Re-routing is `BACKLOG.md` item 7.
 
-The brochure's "Flash" name has been replaced by **Competitions** —
-same concept, clearer name.
+**Tycoon was cut from scope on 2026-06-18.** The code at
+`src/modes/tycoon/` and `src/engine/firmEngine.js` is scheduled for
+deletion per `BACKLOG.md` item 12. Do not add new Tycoon features.
+If you see "Tycoon" or "Run a firm" in older docs/comments, treat
+them as historical.
 
 ## Folder conventions
 
@@ -45,15 +53,15 @@ same concept, clearer name.
 src/
 ├── App.jsx                 ← top-level routing (auth → menu → mode)
 ├── main.jsx                ← entry
-├── modes/                  ← One folder per non-Career mode.
-│   ├── leagues/            ← Leagues mode + its sub-components
-│   └── tycoon/             ← Tycoon mode + its sub-components
+├── modes/                  ← One folder per multiplayer mode.
+│   ├── online/             ← Leagues mode (pending rename to leagues/)
+│   ├── competitions/       ← Competitions mode (engine built, not wired)
+│   └── tycoon/             ← SCHEDULED FOR DELETION — do not extend
 ├── components/             ← shared + Career-mode UI (legacy flat layout)
 │   ├── shared/             ← cross-mode components (avatars, nav, loading)
 │   ├── auth/               ← auth screens
-│   └── quicklife/          ← partially used (CharacterCreation is alive;
-│                              LifestylePanel was deleted in dead-code audit)
-├── engine/                 ← pure logic, no UI. Shared by all modes.
+│   └── quicklife/          ← CharacterCreation only; rest deleted
+├── engine/                 ← pure logic, no UI. Shared by Career + modes.
 ├── state/                  ← stores (store.jsx, authContext.jsx,
 │                              playerProfile.js)
 ├── data/                   ← static configs (cities, commodities, firms,
@@ -67,14 +75,18 @@ When adding pure logic: it goes in `src/engine/` — no React imports there.
 
 ## Workflow
 
-This repo uses a multi-Claude operator/builder/reviewer pattern. The human
-plays operator from a browser chat; terminal Claude sessions are builders
-and reviewers running in **git worktrees** (one branch = one worktree).
+This repo uses a multi-Claude operator/builder/reviewer/planner pattern.
+The human plays operator from a browser chat; terminal Claude sessions are
+builders and reviewers running in **git worktrees** (one branch = one
+worktree).
 
 - See `docs/CYCLE.md` for the full development cycle.
-- See `docs/BACKLOG.md` for prioritized open work.
-- Builders work in their own worktree on a feature branch and push when
-  done. Reviewers verify on a separate worktree before merge.
+- See `docs/BACKLOG.md` for prioritized open work — every item is
+  written as a builder-ready brief.
+- See `docs/design/MASTER_ANALYSIS.md` for the audit evidence behind
+  current priorities.
+- Builders work in their own worktree on a feature branch and push
+  when done. Reviewers verify on a separate worktree before merge.
 
 **Autonomous-operator mode (browser-chat operator session):** in-process
 `Agent` subagents have **no Bash access in the current sandbox**. They
@@ -95,36 +107,48 @@ These are real things we've hit. Avoid them.
    configuration." Fix: `cp ~/Downloads/COmodex/.env.local <new-worktree>/`
    immediately after creating any worktree.
 
-2. **`npm run build` passing ≠ the app works.** Build only checks
+2. **Supabase free-tier projects auto-delete after long inactivity.**
+   When the project is deleted, the URL returns NXDOMAIN, the auth
+   client hangs forever (no timeout in `authContext.jsx`), and the app
+   sits on the "CONNECTING" splash. Hit on 2026-06-18 — moving to the
+   Pro tier is `BACKLOG.md` item 4. Defensive timeout patch is item 20a.
+
+3. **`npm run build` passing ≠ the app works.** Build only checks
    compilation. It does not load the app. Before declaring a UI change
    done, **start the dev server and verify the app actually renders in
    the browser**, including at least one click into the changed surface.
 
-3. **Old "Global Competition" naming.** Pre-refactor copy still calls the
-   Leagues season "Global Competition" / "Enter Season". The product
-   model has shifted to OSM-style private leagues — see `docs/PRODUCT.md`.
+4. **Old "Global Competition" naming.** Pre-refactor copy still calls
+   the Leagues season "Global Competition" / "Enter Season". The product
+   model is now OSM-style private leagues — see `docs/PRODUCT.md`.
    When you touch user-facing Leagues copy, update it to "Leagues" /
    "Join a league" / "Create a league".
 
-4. **`quicklife/CharacterCreation.jsx` is alive** — it's imported by
-   `PlayerProfileSetup.jsx`. Only `quicklife/LifestylePanel.jsx` is dead.
-   Don't `rm -rf` the folder.
+5. **`quicklife/CharacterCreation.jsx` is alive** — it's imported by
+   `PlayerProfileSetup.jsx`. Only `quicklife/LifestylePanel.jsx` was
+   deleted. Don't `rm -rf` the folder.
 
-5. **Career mode files live flat in `src/components/`.** Don't refactor
-   them into a `modes/career/` folder unless you've been asked to — there
-   are ~30 of them and the cost of broken imports is high. The folder
-   convention applies to *new* modes for now.
+6. **Career mode files live flat in `src/components/`.** Don't refactor
+   them into a `modes/career/` folder unless you've been asked to —
+   there are ~30 of them and the cost of broken imports is high. The
+   folder convention applies to *new* modes for now.
 
-6. **Don't widen scope.** Each builder brief is intentionally narrow. If
-   you find an unrelated bug, note it in your commit message or
+7. **Don't widen scope.** Each builder brief is intentionally narrow.
+   If you find an unrelated bug, note it in your commit message or
    `docs/BACKLOG.md`, don't fix it inline.
 
-7. **Moving a mode into `src/modes/` breaks `../shared/` imports.** Files
-   under `src/components/<mode>/` import shared components via
+8. **Moving a mode into `src/modes/` breaks `../shared/` imports.**
+   Files under `src/components/<mode>/` import shared components via
    `../shared/X.jsx` (resolving inside `src/components/`). After moving
    to `src/modes/<mode>/`, those paths resolve to a non-existent
    `src/modes/shared/`. Rewrite them to `../../components/shared/X.jsx`.
-   (Discovered in the Tycoon → `src/modes/tycoon/` move.)
+   (Discovered during a prior cross-mode refactor.)
+
+9. **`BACKLOG.md` "shipped feature" counts are not the right scorecard.**
+   The "Brochure vs Reality" table at the top of `BACKLOG.md` is the
+   operator-facing scorecard. A feature is shipped when the player can
+   reach it AND it works end-to-end. A JSX component with stub data is
+   not shipped.
 
 ## Code style
 
@@ -151,6 +175,9 @@ These are real things we've hit. Avoid them.
 1. Read `docs/PRODUCT.md` for product questions.
 2. Read `docs/CYCLE.md` for workflow questions.
 3. Read `docs/BACKLOG.md` for "what should I work on next".
-4. Ask the operator (the human running you) before widening scope.
+4. Read `docs/design/MASTER_ANALYSIS.md` for context on why a current
+   priority exists.
+5. Ask the operator (the human running you) before widening scope.
 
-*Updated: 2026-05-14*
+*Updated: 2026-06-18. Three-mode product (Career / Leagues / Competitions).
+Tycoon cut from scope.*

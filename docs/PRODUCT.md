@@ -4,7 +4,8 @@ The source of truth for what COmodex is, who plays it, and how its modes
 fit together. Read this before specifying any new mode-level feature.
 
 This document is product-only. For code structure, see `ARCHITECTURE.md`.
-For workflow / build conventions, see the root `CLAUDE.md`.
+For workflow / build conventions, see the root `CLAUDE.md`. For the
+prioritized work plan, see `docs/BACKLOG.md`.
 
 ---
 
@@ -14,20 +15,20 @@ A commodity trading simulation built by the Exeter Commodity Trading
 Society. Members sign in, build a trading career, and compete with
 friends across a season. Six months of play; one trophy at the end.
 
-The product is one platform with **four distinct game modes** —
-two solo, two multiplayer.
+The product is one platform with **three distinct game modes** — one
+solo, two multiplayer.
 
 ---
 
-## The four modes
+## The three modes
 
-|              | **Solo (private)** | **Multiplayer (others join)** |
-| ------------ | ------------------ | ----------------------------- |
-| **Long-form**| **Career**         | **Leagues**                   |
-| **Short-form**| **Tycoon**        | **Competitions**              |
+| Mode             | Audience                          | Multiplayer? | Cadence              |
+| ---------------- | --------------------------------- | ------------ | -------------------- |
+| **Career**       | Solo players learning the craft   | No           | Long-form, open-ended |
+| **Leagues**      | Friend groups, the Exeter CTS league | Invite-only | Season-long (4w–academic year) |
+| **Competitions** | Anyone on the platform, sponsors  | Open         | Short-form (~7 days) |
 
-Each mode answers a different need. Members don't have to pick one —
-they can use all four in parallel.
+Members don't have to pick one — they can use all three in parallel.
 
 ---
 
@@ -48,32 +49,13 @@ Your own market, your own story. No leaderboards.
   and city moves are the rhythm; retirement is the bookend.
 
 **What this mode is for:** practice, exploration, and the kind of
-trading sandbox where mistakes are cheap.
+trading sandbox where mistakes are cheap. Career is where a member
+goes when they want to play for an hour and not think about anyone
+else's score.
 
 ---
 
-### 2. Tycoon — solo, short-form (idle / ambient)
-
-**The pitch.** Run a firm instead of a seat. Hire traders, allocate
-capital, watch the money tick.
-
-- **Audience.** Members who want to think like a head of desk, not a
-  junior trader. Also: players who want a low-attention idle mode they
-  check in on once a day.
-- **Who joins.** Only you. Tycoon is also private.
-- **Pacing.** Real-time elapsed earnings. The firm keeps trading while
-  you're away; when you return, you see a "while you were away" delta.
-- **Saves.** One firm per player. (May expand if there's demand for
-  multiple firms.)
-- **Win condition.** None. Tycoon is open-ended — grow AUM, hire
-  better traders, expand into more products.
-
-**What this mode is for:** the ambient, low-friction check-in. The
-mode you open between lectures.
-
----
-
-### 3. Leagues — multiplayer, long-form (OSM-style)
+### 2. Leagues — multiplayer, long-form (OSM-style)
 
 **The pitch.** A private trading league with your friends, your
 society, or your cohort. Season-long. One winner.
@@ -115,7 +97,7 @@ gives the platform its narrative arc.
 
 ---
 
-### 4. Competitions — multiplayer, short-form
+### 3. Competitions — multiplayer, short-form
 
 **The pitch.** Weekly themed contests. Anyone on the platform can
 join. Sponsored ones drop here.
@@ -151,8 +133,8 @@ sponsor surface.
 
 These are decided. Don't relitigate without strong reason.
 
-1. **Solo vs. multiplayer split.** Career + Tycoon are private (nobody
-   joins). Leagues + Competitions are multiplayer (others join).
+1. **Solo vs. multiplayer split.** Career is private (nobody joins).
+   Leagues + Competitions are multiplayer (others join).
 2. **Leagues are private only.** There is no global auto-rank.
    Members must be in a league (created by them or someone they know)
    to play Leagues mode.
@@ -170,12 +152,30 @@ These are decided. Don't relitigate without strong reason.
 
 ---
 
+## Removed from scope
+
+Documenting cuts so future contributors don't reintroduce them by
+mistake.
+
+- **Tycoon mode** *(cut 2026-06-18).* A solo idle/ambient firm-management
+  mode where the player runs a desk rather than trades a seat. Cut for
+  scope reasons: the audits at `docs/design/MASTER_ANALYSIS.md` showed
+  Tycoon was the most over-built and under-cohered mode — polished
+  surface, shallow simulation, sixteen-plus read-only sidebar panels,
+  no shared state with Career, and a hard expansion ceiling. The
+  three-mode product (Career / Leagues / Competitions) is what
+  COmodex ships. The Tycoon code is scheduled for deletion per
+  `docs/BACKLOG.md` item 12. The brochure's "Run a firm" surface is
+  retired with the mode.
+
+---
+
 ## Pricing
 
 - **£20 annual membership**, one fee. Includes every event, workshop,
   contest, and full platform access.
 - **Prize pool** funded by membership + sponsorship. Pays out across:
-  - Flash (Competition) prizes — top finishers each week share a pool
+  - Competition prizes — top finishers each week share a pool
   - Monthly Leagues prize — best performer each month
   - The Exeter Cup — year-end headline prize + trophy + dinner
 
@@ -199,39 +199,44 @@ These are decided. Don't relitigate without strong reason.
 - **Sponsor scorecard format.** PDF? Shareable URL? Auto-emailed?
   Downloadable from inside the competition view? (Decide once the
   first sponsor is signed.)
-- **Tycoon expansion.** Is Tycoon ever multiplayer (e.g. firms
-  compete by AUM)? Default: stays solo.
 - **Skill-based matchmaking for Leagues.** Eventually, suggest league
   sizes/leagues based on the player's solo Career experience? Default:
   no, host runs the show.
+- **Sponsored contests storage model.** Materialise as `leagues` rows
+  on first join, or keep `sponsored_templates` separate with a parallel
+  `competition_entries` table? Recommendation: separate. Decide before
+  more code lands.
+- **Prize payouts.** Cash via Stripe, vouchers, in-kind sponsor items?
+  Needs a committee decision before sponsor outreach.
 
 ---
 
 ## What this means for the code
 
-The current code state (post-`leagues-refactor` merge) implements an
-older model where one global "competition career" is auto-created
-per calendar year. That model is no longer correct.
+The code today does not yet match this spec. Three specific gaps
+matter most:
 
-**The next Leagues refactor** must:
-- Drop the auto-create-global-career flow
-- Add a league creation UI: name, size, duration, start date, market
-  seed (auto or host-chosen)
-- Add a league join flow: invite link → preview league → confirm
-- Store one career save per league, keyed by league ID
-- Surface "My leagues" on the Leagues entry: list of active leagues
-  with their standings and the player's rank in each
-- Surface "Create league" and "Join league" as the primary actions
-  (not "Enter Season")
+- **Leagues mode** silently violates locked decisions #4 (roster locks
+  at start) and #6 (host picks duration). The code hardcodes
+  `start_at = now + 60s` and offers `1/3/7/14/30/90` day windows. The
+  Exeter CTS academic-year season cannot run on the current
+  implementation. This is `BACKLOG.md` item 3 — the highest-stakes
+  fix in the document.
+- **Competitions mode** has its engine and nine hand-authored scenarios
+  built, but the mode is unreachable from any menu. The route was
+  deleted from `App.jsx` during an earlier merger. This is `BACKLOG.md`
+  item 7.
+- **The sponsor scorecard** — the load-bearing artifact of the
+  sponsorship pitch — does not exist in any form. This is `BACKLOG.md`
+  item 6.
 
-**Competitions mode** (to be built) is structurally similar to a
-league season but: open-roster, fresh $50k per entrant, short
-fixed duration, no league-membership requirement.
-
-See `BACKLOG.md` for the prioritized work plan.
+See `BACKLOG.md` for the full prioritized work plan and
+`docs/design/MASTER_ANALYSIS.md` for the audit evidence behind these
+gaps.
 
 ---
 
-*Last updated: 2026-05-14. When product decisions change, update
-this file first, then announce the change in CLAUDE.md so future
-builders see it.*
+*Last updated: 2026-06-18. Tycoon mode was cut from scope on this
+date; three-mode product is canonical. When product decisions change,
+update this file first, then announce the change in CLAUDE.md so
+future builders see it.*

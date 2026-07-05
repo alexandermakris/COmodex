@@ -14,7 +14,9 @@ import CharacterAvatar, {
   MOUTH_SHAPES,
   JAW_LINES,
   EYE_SHAPES,
-  SUIT_COLOURS,
+  GARMENTS,
+  GARMENT_COLOURS,
+  PATTERNS,
   SHIRT_COLOURS,
   TIE_OPTIONS,
   WATCH_OPTIONS,
@@ -34,15 +36,38 @@ const STAGES = [
 ]
 
 const HAIRSTYLE_LABELS = {
-  short:     'Short Crop',
-  slick:     'Slick Back',
-  sidepart:  'Side Part',
-  fade:      'Tight Fade',
-  longswept: 'Long Swept',
-  buzz:      'Buzz Cut',
-  curly:     'Curls',
-  bald:      'Clean Shave',
+  short:        'Short Crop',
+  slick:        'Slick Back',
+  sidepart:     'Side Part',
+  fade:         'Tight Fade',
+  longswept:    'Long Swept',
+  buzz:         'Buzz Cut',
+  curly:        'Curls',
+  bald:         'Clean Shave',
+  afro:         'Afro',
+  bun:          'Top Bun',
+  ponytail:     'Ponytail',
+  braids:       'Braids',
+  waves:        'Shoulder Waves',
+  longstraight: 'Long Straight',
 }
+
+const PATTERN_LABELS = {
+  solid:     'Solid',
+  pinstripe: 'Pinstripe',
+  check:     'Check',
+  knit:      'Knit',
+}
+
+// One-tap wardrobe looks. Each applies a full style in one click.
+const WARDROBE_PRESETS = [
+  { key: 'partner',  label: 'The Partner',  style: { garment: 'suit',       garmentColour: 'charcoal', pattern: 'pinstripe', shirtColour: 'white', tie: 'crimson', watch: 'statement' } },
+  { key: 'founder',  label: 'The Founder',  style: { garment: 'turtleneck', garmentColour: 'black',    pattern: 'solid',     shirtColour: 'white', tie: 'none',    watch: 'classic' } },
+  { key: 'desk',     label: 'Desk Casual',  style: { garment: 'crewneck',   garmentColour: 'navy',     pattern: 'solid',     shirtColour: 'white', tie: 'none',    watch: 'simple' } },
+  { key: 'offduty',  label: 'Off Duty',     style: { garment: 'hoodie',     garmentColour: 'grey',     pattern: 'solid',     shirtColour: 'white', tie: 'none',    watch: 'none' } },
+  { key: 'editor',   label: 'The Editor',   style: { garment: 'overcoat',   garmentColour: 'camel',    pattern: 'solid',     shirtColour: 'cream', tie: 'none',    watch: 'classic' } },
+  { key: 'closer',   label: 'The Closer',   style: { garment: 'blazer',     garmentColour: 'burgundy', pattern: 'check',     shirtColour: 'cream', tie: 'none',    watch: 'statement' } },
+]
 
 const FACE_LABELS         = { oval: 'Oval', round: 'Round', angular: 'Angular' }
 const FACIAL_HAIR_LABELS  = { clean: 'Clean Shaven', stubble: 'Stubble', goatee: 'Goatee', beard: 'Full Beard' }
@@ -221,10 +246,12 @@ export default function CharacterCreation({ onBegin, onBack }) {
 
   // Style
   const [style, setStyle] = useState({
-    suitColour:  'charcoal',
-    shirtColour: 'white',
-    tie:         'navy',
-    watch:       'simple',
+    garment:       'suit',
+    garmentColour: 'charcoal',
+    pattern:       'solid',
+    shirtColour:   'white',
+    tie:           'navy',
+    watch:         'simple',
   })
 
   // Body + identity (folded into Body stage)
@@ -296,6 +323,33 @@ export default function CharacterCreation({ onBegin, onBack }) {
     else setStage(stage - 1)
   }
 
+  const randomise = useCallback(() => {
+    const r = (arr) => arr[Math.floor(Math.random() * arr.length)]
+    setAppearance({
+      faceShape:  r(FACE_SHAPES),
+      skinTone:   r(SKIN_TONES).key,
+      hairstyle:  r(HAIRSTYLES),
+      hairColour: r(HAIR_COLOURS).key,
+      eyeColour:  r(EYE_COLOURS).key,
+      facialHair: r(FACIAL_HAIRS),
+      glasses:    r(GLASSES_OPTIONS),
+      eyebrow:    r(EYEBROW_STYLES),
+      nose:       r(NOSE_SHAPES),
+      mouth:      r(MOUTH_SHAPES),
+      jaw:        r(JAW_LINES),
+      eyeShape:   r(EYE_SHAPES),
+    })
+    const garment = r(GARMENTS)
+    setStyle({
+      garment:       garment.key,
+      garmentColour: r(GARMENT_COLOURS).key,
+      pattern:       garment.pattern ? r(PATTERNS) : 'solid',
+      shirtColour:   r(SHIRT_COLOURS).key,
+      tie:           garment.tie ? r(TIE_OPTIONS).key : 'none',
+      watch:         r(WATCH_OPTIONS),
+    })
+  }, [])
+
   const finish = () => {
     const personality = traderTypeToPersonality(traderType)
     const character = {
@@ -334,9 +388,20 @@ export default function CharacterCreation({ onBegin, onBack }) {
               Forge Your Trader
             </h1>
           </div>
-          <div className="hidden sm:block text-right">
-            <div className="text-[10px] tracking-[0.3em] text-[#8899AA]">STAGE {stage + 1} OF {STAGES.length}</div>
-            <div className="text-sm text-[#A0AEC0] mt-0.5 uppercase tracking-[0.2em]">{STAGES[stage].label}</div>
+          <div className="flex items-center gap-4">
+            {stage <= 2 && (
+              <button
+                onClick={randomise}
+                className="px-4 py-2 rounded-lg border border-[#2D3748] text-[#A0AEC0] text-xs uppercase tracking-[0.18em] hover:border-[#C8A84B]/60 hover:text-[#C8A84B] transition min-h-[44px]"
+                title="Randomise appearance and wardrobe"
+              >
+                Surprise me
+              </button>
+            )}
+            <div className="hidden sm:block text-right">
+              <div className="text-[10px] tracking-[0.3em] text-[#8899AA]">STAGE {stage + 1} OF {STAGES.length}</div>
+              <div className="text-sm text-[#A0AEC0] mt-0.5 uppercase tracking-[0.2em]">{STAGES[stage].label}</div>
+            </div>
           </div>
         </div>
       </div>
@@ -451,7 +516,7 @@ function AppearanceStage({ appearance, setAppearance, style }) {
   const set = (k, v) => setAppearance(prev => ({ ...prev, [k]: v }))
 
   return (
-    <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
       {/* Preview */}
       <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
         <SmallCaps>Live Preview</SmallCaps>
@@ -526,7 +591,13 @@ function AppearanceStage({ appearance, setAppearance, style }) {
             options={HAIRSTYLES.map(k => ({ key: k, label: HAIRSTYLE_LABELS[k] }))}
             value={appearance.hairstyle}
             onChange={v => set('hairstyle', v)}
-            renderSwatch={(o, selected) => <MiniHairPreview kind={o.key} selected={selected} />}
+            renderSwatch={(o, selected) => (
+              <MiniAvatarSwatch
+                appearance={{ ...appearance, hairstyle: o.key }}
+                style={style}
+                selected={selected}
+              />
+            )}
           />
         )}
 
@@ -627,7 +698,7 @@ function BodyStage({
 }) {
   // Compose head over body silhouette in the preview.
   return (
-    <div className="grid md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-6">
       {/* Live full-body preview */}
       <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
         <SmallCaps>Full-Body Preview</SmallCaps>
@@ -743,42 +814,97 @@ function BodySlider({ label, unit, min, max, value, onChange }) {
 // ============================================================
 function StyleStage({ appearance, style, setStyle }) {
   const set = (k, v) => setStyle(prev => ({ ...prev, [k]: v }))
+  const garmentDef = GARMENTS.find(g => g.key === style.garment) || GARMENTS[0]
+  // Shirt colour doubles as the scarf on the overcoat; label accordingly.
+  const shirtLabel = style.garment === 'overcoat' ? 'Scarf'
+    : garmentDef.collar ? 'Shirt Underneath'
+    : style.garment === 'shirt' ? 'Shirt Colour'
+    : null
+
   return (
-    <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
       <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5">
         <SmallCaps>Live Preview</SmallCaps>
         <div className="mt-3 mx-auto w-full aspect-square max-w-[360px] rounded-lg overflow-hidden ring-1 ring-[#2D3748]">
           <CharacterAvatar appearance={appearance} style={style} size={400} className="w-full h-full" />
         </div>
-        <div className="mt-3 text-center text-xs text-[#8899AA] tracking-wide">Wardrobe & accessories</div>
+        <div className="mt-4">
+          <SmallCaps>Looks</SmallCaps>
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {WARDROBE_PRESETS.map(p => (
+              <button
+                key={p.key}
+                onClick={() => setStyle(prev => ({ ...prev, ...p.style }))}
+                className="px-3 py-2 rounded-md text-xs tracking-[0.14em] uppercase border border-[#2D3748] text-[#A0AEC0] hover:border-[#C8A84B]/60 hover:text-[#C8A84B] transition min-h-[44px]"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-5 space-y-6">
         <SwatchGrid
-          label="Suit Colour"
-          options={SUIT_COLOURS.map(c => ({ key: c.key, label: c.key, colour: c.value }))}
-          value={style.suitColour}
-          onChange={v => set('suitColour', v)}
-          renderSwatch={(o, selected) => <ColourSwatch colour={o.colour} selected={selected} />}
+          label="Garment"
+          options={GARMENTS.map(g => ({ key: g.key, label: g.label }))}
+          value={style.garment}
+          onChange={v => {
+            const def = GARMENTS.find(g => g.key === v)
+            setStyle(prev => ({
+              ...prev,
+              garment: v,
+              pattern: def?.pattern ? prev.pattern : 'solid',
+              tie: def?.tie ? prev.tie : 'none',
+            }))
+          }}
+          renderSwatch={(o, selected) => (
+            <MiniAvatarSwatch
+              appearance={appearance}
+              style={{ ...style, garment: o.key }}
+              selected={selected}
+              crop="torso"
+            />
+          )}
         />
         <SwatchGrid
-          label="Shirt Colour"
-          options={SHIRT_COLOURS.map(c => ({ key: c.key, label: c.key, colour: c.value }))}
-          value={style.shirtColour}
-          onChange={v => set('shirtColour', v)}
+          label="Garment Colour"
+          options={GARMENT_COLOURS.map(c => ({ key: c.key, label: c.key, colour: c.value }))}
+          value={style.garmentColour}
+          onChange={v => set('garmentColour', v)}
           renderSwatch={(o, selected) => <ColourSwatch colour={o.colour} selected={selected} />}
         />
-        <SwatchGrid
-          label="Tie / Accessory"
-          options={TIE_OPTIONS.map(t => ({ key: t.key, label: t.label, colour: t.value }))}
-          value={style.tie}
-          onChange={v => set('tie', v)}
-          renderSwatch={(o, selected) =>
-            o.colour
-              ? <ColourSwatch colour={o.colour} selected={selected} />
-              : <PillSwatch label="—" selected={selected} />
-          }
-        />
+        {garmentDef.pattern && (
+          <SwatchGrid
+            label="Fabric"
+            options={PATTERNS.map(k => ({ key: k, label: PATTERN_LABELS[k] }))}
+            value={style.pattern}
+            onChange={v => set('pattern', v)}
+            renderSwatch={(o, selected) => <PillSwatch label={o.label} selected={selected} />}
+          />
+        )}
+        {shirtLabel && (
+          <SwatchGrid
+            label={shirtLabel}
+            options={SHIRT_COLOURS.map(c => ({ key: c.key, label: c.key, colour: c.value }))}
+            value={style.shirtColour}
+            onChange={v => set('shirtColour', v)}
+            renderSwatch={(o, selected) => <ColourSwatch colour={o.colour} selected={selected} />}
+          />
+        )}
+        {garmentDef.tie && (
+          <SwatchGrid
+            label="Tie / Accessory"
+            options={TIE_OPTIONS.map(t => ({ key: t.key, label: t.label, colour: t.value }))}
+            value={style.tie}
+            onChange={v => set('tie', v)}
+            renderSwatch={(o, selected) =>
+              o.colour
+                ? <ColourSwatch colour={o.colour} selected={selected} />
+                : <PillSwatch label="—" selected={selected} />
+            }
+          />
+        )}
         <SwatchGrid
           label="Watch"
           options={WATCH_OPTIONS.map(k => ({ key: k, label: WATCH_LABELS[k] }))}
@@ -798,7 +924,7 @@ function AttributesStage({
   attributes, setAttr, bumpAttr, remaining, overall, grade, traderType, applyPreset, activePreset,
 }) {
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6">
       <div className="space-y-3">
         <div className="bg-[#0D1220] border border-[#2D3748] rounded-xl p-4">
           <SmallCaps>Quick Presets</SmallCaps>
@@ -1043,31 +1169,20 @@ function FaceShapeSwatch({ shape, selected }) {
   )
 }
 
-function MiniHairPreview({ kind, selected }) {
-  const stroke = selected ? '#C8A84B' : '#7a7a82'
+function MiniAvatarSwatch({ appearance, style, selected, crop = 'head' }) {
+  // Renders the real avatar so every option previews itself accurately —
+  // no hand-drawn mini icons to keep in sync with the render engine.
+  const shift = crop === 'torso' ? '-46px' : '0px'
   return (
     <span
-      className={`w-12 h-12 rounded-md border-2 flex items-center justify-center ${
-        selected ? 'border-[#C8A84B] bg-[#1a1610]' : 'border-[#2D3748] bg-[#0A0E1A]'
+      className={`w-12 h-12 rounded-md border-2 overflow-hidden block ${
+        selected ? 'border-[#C8A84B]' : 'border-[#2D3748]'
       }`}
+      style={{ position: 'relative' }}
     >
-      <svg viewBox="0 0 40 40" width="34" height="34">
-        <ellipse cx="20" cy="26" rx="9" ry="11" fill="#3a3438" />
-        {kind === 'short'    && <path d="M 11 20 Q 20 12 29 20 Q 27 16 20 14 Q 13 16 11 20 Z" fill={stroke} />}
-        {kind === 'slick'    && <path d="M 11 22 Q 11 12 20 11 Q 29 12 29 22 Q 24 16 20 18 Q 16 16 11 22 Z" fill={stroke} />}
-        {kind === 'sidepart' && <path d="M 11 22 Q 12 12 20 11 Q 29 13 29 22 Q 24 14 16 18 Q 12 18 11 22 Z" fill={stroke} />}
-        {kind === 'fade'     && <path d="M 14 20 Q 16 14 20 13 Q 24 14 26 20 Q 24 16 20 16 Q 16 16 14 20 Z" fill={stroke} />}
-        {kind === 'longswept'&& <path d="M 9 28 Q 8 12 20 11 Q 32 12 31 28 Q 28 22 24 20 Q 20 26 14 24 Q 10 24 9 28 Z" fill={stroke} />}
-        {kind === 'buzz'     && <path d="M 12 20 Q 20 14 28 20 Q 26 18 20 16 Q 14 18 12 20 Z" fill={stroke} opacity="0.7" />}
-        {kind === 'curly'    && (
-          <g fill={stroke}>
-            <circle cx="14" cy="16" r="3.5" />
-            <circle cx="20" cy="13" r="3.8" />
-            <circle cx="26" cy="16" r="3.5" />
-          </g>
-        )}
-        {kind === 'bald'     && <ellipse cx="20" cy="20" rx="8" ry="9" fill="none" stroke={stroke} strokeWidth="1.4" />}
-      </svg>
+      <span style={{ position: 'absolute', top: shift, left: '-24px' }}>
+        <CharacterAvatar appearance={appearance} style={style} size={96} />
+      </span>
     </span>
   )
 }

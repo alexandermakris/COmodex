@@ -9,7 +9,7 @@ import { motion } from 'framer-motion'
 import {
   gold, surface, text as ink, type as type_, status as st, cls,
 } from '../styles/tokens.js'
-import CharacterAvatar from './shared/CharacterAvatar.jsx'
+import TraderMonogram from './shared/TraderMonogram.jsx'
 import { getStreak } from '../utils/dailyStreak.js'
 import { getTodayContest, getTodayResult } from '../engine/dailyContest.js'
 import { readEarnedBadges, BADGES } from '../engine/leagueBadges.js'
@@ -152,22 +152,7 @@ export default function DailyRitual({
               onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
               onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
             >
-              {profile.appearance ? (
-                <CharacterAvatar appearance={profile.appearance} style={profile.style} size={32} />
-              ) : (
-                <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                  style={{
-                    background: surface.deep,
-                    border: `1px solid ${gold.edge}`,
-                    color: gold.base,
-                    fontFamily: type_.serif,
-                    fontSize: 12,
-                  }}
-                >
-                  {(profile.name || '·').slice(0, 2).toUpperCase()}
-                </div>
-              )}
+              <TraderMonogram name={profile.name} size={32} />
               <div className="text-left">
                 <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 12, lineHeight: 1 }}>
                   {profile.name}

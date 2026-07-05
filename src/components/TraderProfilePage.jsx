@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import {
   gold, surface, text as ink, type as type_, cls, status as st,
 } from '../styles/tokens.js'
-import CharacterAvatar from './shared/CharacterAvatar.jsx'
+import TraderMonogram from './shared/TraderMonogram.jsx'
 import TraderTierBadge from './shared/TraderTierBadge.jsx'
 import { computeProfile } from '../engine/traderDNA.js'
 import { readEarnedBadges, BADGES, BADGE_INDEX } from '../engine/leagueBadges.js'
@@ -102,16 +102,7 @@ export default function TraderProfilePage({ profile, onExit }) {
 
         {/* Hero */}
         <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-6 mb-10">
-          {profile.appearance ? (
-            <CharacterAvatar appearance={profile.appearance} style={profile.style} size={108} />
-          ) : (
-            <div
-              className="w-[108px] h-[108px] rounded-full flex items-center justify-center"
-              style={{ background: surface.raised, border: `1px solid ${gold.edge}`, color: gold.base, fontFamily: type_.serif, fontSize: 36 }}
-            >
-              {(profile.name || '·').slice(0, 2).toUpperCase()}
-            </div>
-          )}
+          <TraderMonogram name={profile.name} size={108} ring={true} />
           <div className="flex-1 min-w-0">
             <div style={{ color: gold.warm, fontFamily: type_.mono, fontSize: 11, letterSpacing: '0.28em', textTransform: 'uppercase', marginBottom: 4 }}>
               Trader profile

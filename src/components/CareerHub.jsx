@@ -8,7 +8,7 @@ import React, { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { listSlots, deleteSlot, MAX_CAREER_SLOTS } from '../state/store.jsx'
 import { fmtUSD } from '../utils/format.js'
-import CharacterAvatar from './shared/CharacterAvatar.jsx'
+import TraderMonogram from './shared/TraderMonogram.jsx'
 import {
   gold, surface, text as ink, status as st, type as type_, cls, motion as mo,
 } from '../styles/tokens.js'
@@ -240,22 +240,7 @@ export default function CareerHub({
           </motion.button>
           {profile && (
             <div className="flex items-center gap-2.5">
-              {profile.appearance ? (
-                <CharacterAvatar appearance={profile.appearance} style={profile.style} size={36} />
-              ) : (
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center"
-                  style={{
-                    background: surface.deep,
-                    border: `1px solid ${gold.edge}`,
-                    color: gold.base,
-                    fontFamily: type_.serif,
-                    fontSize: 12,
-                  }}
-                >
-                  {(profile.name || '·').slice(0, 2).toUpperCase()}
-                </div>
-              )}
+              <TraderMonogram name={profile.name} size={36} />
               <div className="text-[12px] hidden sm:block" style={{ color: ink.muted }}>
                 {profile.name}
               </div>

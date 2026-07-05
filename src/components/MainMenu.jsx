@@ -10,7 +10,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import CharacterAvatar from './shared/CharacterAvatar.jsx'
+import TraderMonogram from './shared/TraderMonogram.jsx'
 import TraderTierBadge from './shared/TraderTierBadge.jsx'
 import { useAuth } from '../state/authContext.jsx'
 import { loadLifetimeMeta, unlockedBadgeIds } from '../modes/competitions/competitionMeta.js'
@@ -172,22 +172,7 @@ export default function MainMenu({
           onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
           title="Edit profile"
         >
-          {profile.appearance ? (
-            <CharacterAvatar appearance={profile.appearance} style={profile.style} size={48} />
-          ) : (
-            <div
-              className="w-12 h-12 rounded-full flex items-center justify-center"
-              style={{
-                background: surface.deep,
-                border: `1px solid ${gold.edge}`,
-                color: gold.base,
-                fontFamily: type_.serif,
-                fontSize: 15,
-              }}
-            >
-              {(profile.name || '·').slice(0, 2).toUpperCase()}
-            </div>
-          )}
+          <TraderMonogram name={profile.name} size={48} ring={true} />
           <div className="text-left">
             <div style={{ color: ink.hi, fontSize: 14, fontFamily: type_.serif, fontWeight: 500, lineHeight: 1.1 }}>
               {profile.name}

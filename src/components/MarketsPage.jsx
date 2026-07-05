@@ -12,6 +12,7 @@ import { useStore } from '../state/store.jsx'
 import { commodityPoolForFirm } from '../data/firms.js'
 import { fmtUSD } from '../utils/format.js'
 import Sparkline from './Sparkline.jsx'
+import { gold, surface } from '../styles/tokens.js'
 
 // Inline compact commodity list with expandable price charts
 function CommodityChartList() {
@@ -40,16 +41,16 @@ function CommodityChartList() {
         const commodityId = c.id
         return (
           <div key={commodityId}>
-            <div className="flex items-center justify-between bg-bg-secondary rounded px-2 py-1">
+            <button
+              onClick={() => setExpandedChart(expandedChart === commodityId ? null : commodityId)}
+              className="w-full min-h-[44px] lg:min-h-0 flex items-center justify-between bg-bg-secondary rounded px-2 py-1 text-left"
+              title="Price chart"
+            >
               <span className="mono text-data" style={{ color: c.colour }}>{c.symbol}</span>
-              <button
-                onClick={() => setExpandedChart(expandedChart === commodityId ? null : commodityId)}
-                className="text-micro text-text-secondary hover:text-gold ml-2"
-                title="Price chart"
-              >
-                📈
-              </button>
-            </div>
+              <span className={`mono text-micro uppercase tracking-wider ml-2 ${expandedChart === commodityId ? 'text-gold' : 'text-text-secondary'}`}>
+                {expandedChart === commodityId ? 'Hide' : 'Chart'}
+              </span>
+            </button>
             {expandedChart === commodityId && (
               <div className="mt-3 mb-1">
                 <PriceChart
@@ -89,6 +90,12 @@ export default function MarketsPage() {
   return <ErrorBoundary><MarketsPageBody /></ErrorBoundary>
 }
 
+const MOBILE_PANES = [
+  { id: 'watchlist', label: 'Watchlist' },
+  { id: 'chart', label: 'Chart' },
+  { id: 'positions', label: 'Positions' },
+]
+
 function MarketsPageBody() {
   const { state } = useStore()
   // Career v2 — Markets panel only shows your firm's pool.
@@ -96,6 +103,7 @@ function MarketsPageBody() {
   const list = useMemo(() => (COMMODITY_LIST || []).filter(c => pool.includes(c.id)), [pool])
   const [pick, setPick] = useState(list[0]?.id)
   const [groupFilter, setGroupFilter] = useState('all')
+  const [pane, setPane] = useState('chart')
   const filteredList = useMemo(() => {
     if (groupFilter === 'all') return list
     return list.filter(c => c.group === groupFilter)
@@ -124,37 +132,78 @@ function MarketsPageBody() {
 
   const active = pick || list[0].id
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_320px] gap-3 p-3 pb-24">
-      <div className="space-y-3">
-        <Markets compact />
-        <CommodityChartList />
-      </div>
-      <div className="space-y-3">
-        <div className="flex gap-1 flex-wrap items-center">
-          <button
-            onClick={() => setGroupFilter('all')}
-            className={`px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === 'all' ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
-            All
-          </button>
-          {COMMODITY_GROUPS.map(g => (
-            <button key={g.id} onClick={() => setGroupFilter(g.id)}
-              className={`px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === g.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
-              {g.label}
-            </button>
-          ))}
-          <span className="w-px h-4 bg-border mx-1" />
-          {filteredList.map(c => (
-            <button key={c.id} onClick={() => setPick(c.id)}
-              className={`px-3 py-1 rounded-md mono text-data ${active === c.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
-              {c.symbol}
+    <div className="min-w-0">
+      <div
+        className="lg:hidden sticky top-0 z-30 px-3 pt-3 pb-2"
+        style={{ backgroundColor: `${surface.deep}F0`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}
+      >
+        <div
+          className="grid grid-cols-3 gap-1 p-1 rounded-xl border"
+          style={{ backgroundColor: surface.raised, borderColor: surface.border }}
+        >
+          {MOBILE_PANES.map(p => (
+            <button
+              key={p.id}
+              onClick={() => setPane(p.id)}
+              className={`min-h-[44px] rounded-lg mono text-micro uppercase tracking-wider transition-colors ${
+                pane === p.id ? 'bg-gold text-bg-primary font-semibold' : 'text-text-secondary'
+              }`}
+              style={pane === p.id ? { boxShadow: `0 0 14px ${gold.glow}` } : undefined}
+            >
+              {p.label}
             </button>
           ))}
         </div>
-        <CommodityHeader commodityId={active} />
-        <PriceChart commodityId={active} height={360} entryExits={getMarkers(active)} />
-        <ActiveEventsForCommodity commodityId={active} />
       </div>
-      <Positions />
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_320px] gap-3 p-3 pb-24">
+        <div className={`space-y-3 min-w-0 ${pane === 'watchlist' ? '' : 'hidden'} lg:block`}>
+          <Markets compact />
+          <CommodityChartList />
+        </div>
+        <div className={`space-y-3 min-w-0 ${pane === 'chart' ? '' : 'hidden'} lg:block`}>
+          <div className="space-y-2 lg:space-y-0">
+            <select
+              value={groupFilter}
+              onChange={e => setGroupFilter(e.target.value)}
+              className="lg:hidden w-full min-h-[44px] px-3 rounded-md bg-bg-secondary border border-border text-text-primary mono text-data uppercase tracking-wider focus:outline-none focus:border-gold"
+            >
+              <option value="all">All groups</option>
+              {COMMODITY_GROUPS.map(g => (
+                <option key={g.id} value={g.id}>{g.label}</option>
+              ))}
+            </select>
+            <div
+              className="flex gap-1 items-center flex-nowrap overflow-x-auto -mx-3 px-3 lg:mx-0 lg:px-0 lg:flex-wrap lg:overflow-visible"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+            >
+              <button
+                onClick={() => setGroupFilter('all')}
+                className={`hidden lg:inline-block px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === 'all' ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
+                All
+              </button>
+              {COMMODITY_GROUPS.map(g => (
+                <button key={g.id} onClick={() => setGroupFilter(g.id)}
+                  className={`hidden lg:inline-block px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === g.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
+                  {g.label}
+                </button>
+              ))}
+              <span className="hidden lg:block w-px h-4 bg-border mx-1" />
+              {filteredList.map(c => (
+                <button key={c.id} onClick={() => setPick(c.id)}
+                  className={`shrink-0 whitespace-nowrap px-3 py-1 min-h-[44px] lg:min-h-0 rounded-md mono text-data ${active === c.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
+                  {c.symbol}
+                </button>
+              ))}
+            </div>
+          </div>
+          <CommodityHeader commodityId={active} />
+          <PriceChart commodityId={active} height={360} entryExits={getMarkers(active)} />
+          <ActiveEventsForCommodity commodityId={active} />
+        </div>
+        <div className={`min-w-0 ${pane === 'positions' ? '' : 'hidden'} lg:block`}>
+          <Positions />
+        </div>
+      </div>
     </div>
   )
 }

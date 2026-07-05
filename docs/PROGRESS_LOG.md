@@ -1,0 +1,43 @@
+# Progress Log — completion pass
+
+Newest first. One entry per shipped unit of work on `feat/fable-completion`.
+
+---
+
+## Checkpoint — session 1 (2026-07-05)
+
+**Shipped this session (4 commits on `feat/fable-completion`):**
+
+1. `fb77223` — Feature registry (docs/FEATURE_REGISTRY.md, ~90 rows) +
+   dev-only `?preview=` harness with an avatar-gallery workbench.
+   Tree-shaken from prod (verified absent from dist).
+2. `9566642` — Avatar engine: **fixed the SVG id-collision bug** (all
+   same-size avatars rendered the first avatar's suit colour — gradient
+   ids were keyed by size, now `useId()`), 10-garment wardrobe with
+   12 colours + 3 fabric patterns, 6 new hairstyles (afro, bun,
+   ponytail, braids, waves, longstraight), 2 new skin tones (honey,
+   ebony), modernized eyes (iris ring/pupil/catchlight/lash) and
+   glasses (thinner, lens tint). Fully backward-compatible.
+3. `b8a3b89` — Builder UI: garment picker with live mini-avatar
+   swatches, 6 one-tap Looks presets, "Surprise me" randomizer,
+   conditional Fabric/Tie/Shirt sections, **fixed mobile overflow**
+   (grid min-content at 375px).
+4. (this commit) — registry/progress/decisions doc updates.
+
+**Verification:** every change built clean (`npm run build`) and was
+visually verified in the running app via the preview harness, at
+desktop and 375px. Hoodie hood-rim and mobile overflow were caught in
+the adversarial pass and fixed before commit.
+
+**Before/after:** the character builder went from a single tan-suit
+render (colour bug) with 4 wardrobe options to a working 10-garment
+wardrobe with patterns, presets, randomize, and inclusive hair/skin
+ranges.
+
+**Next up (first `todo`s in the registry):** AuthScreen audit,
+MainMenu (Exeter CTS identity + three-door), auth-loading timeout
+(BACKLOG 20a), then the Career core-loop items (roguelite wiring,
+missions auto-detect).
+
+**Blocked:** sponsor scorecard (RED — PDF pipeline/hosting decision,
+see OPEN_QUESTIONS.md when raised).

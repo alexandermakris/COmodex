@@ -25,8 +25,8 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 |---|---|---|---|
 | AuthScreen | src/components/auth/AuthScreen.jsx | todo | Reference design implementation; audit forgot-password gap, callback route |
 | PlayerProfileSetup | src/components/PlayerProfileSetup.jsx | todo | |
-| CharacterCreation (builder UI) | src/components/quicklife/CharacterCreation.jsx | todo | FLAGSHIP — rebuild with live preview, presets, randomize |
-| CharacterAvatar (SVG render) | src/components/shared/CharacterAvatar.jsx | todo | FLAGSHIP — wardrobe expansion (formal+casual), render modernization |
+| CharacterCreation (builder UI) | src/components/quicklife/CharacterCreation.jsx | done | Garment picker w/ live mini-avatar swatches, 6 one-tap Looks, Surprise-me randomizer, conditional fabric/tie/shirt sections, mobile overflow fixed (b8a3b89) |
+| CharacterAvatar (SVG render) | src/components/shared/CharacterAvatar.jsx | done | 10 garments + 12 colours + 3 fabric patterns, 6 new hairstyles, 2 new skin tones, eye/glasses polish; FIXED document-global SVG id collision that made all same-size avatars share one suit colour (9566642) |
 | Player profile page | src/components/TraderProfilePage.jsx (verify name) | todo | |
 
 ## 2. Shell

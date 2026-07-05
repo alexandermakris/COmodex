@@ -4,6 +4,27 @@ AMBER-tier calls made autonomously. What / why / alternative considered.
 
 ---
 
+## 2026-07-05 — Identity system: monograms replace illustrated avatars (operator-directed)
+
+**What.** New `TraderMonogram` (initials, Playfair serif, deterministic
+muted ground, gold ring for self) is now the only identity mark on
+MainMenu, CareerHub, DailyRitual, and TraderProfilePage. The illustrated
+SVG portrait no longer appears in the app shell.
+
+**Why.** Operator direction: cartoon avatars undermine trust on a
+finance platform; Slack/Notion/Linear-style initials read professional.
+Also converges with the four surfaces' existing initials fallbacks.
+
+**Open fork (needs operator call).** The character builder's
+Appearance/Style stages still exist and render the illustrated portrait
+as in-game fiction. Either (a) keep them as the Career-mode "trader
+persona" feature with monograms owning all identity UI, or (b) strip the
+builder to Identity + Attributes and delete the illustration engine.
+Recommendation: (a) — the wardrobe work is shippable game flavour and
+costs nothing while monograms own every trust-sensitive surface.
+
+---
+
 ## 2026-07-05 — Wardrobe data model: additive `garment` axis, not a rework
 
 **What.** New `style.garment` key (10 garments) with `garmentColour` +

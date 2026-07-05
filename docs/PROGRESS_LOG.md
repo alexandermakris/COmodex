@@ -4,6 +4,14 @@ Newest first. One entry per shipped unit of work on `feat/fable-completion`.
 
 ---
 
+## Update — identity pivot (2026-07-05, later)
+
+5. `f4d0078` — TraderMonogram identity system. Operator reviewed the
+   avatar gallery and directed: no cartoon avatars on a finance product.
+   Monograms (deterministic colour + serif initials) now own all four
+   identity surfaces. Illustrated engine retained for in-game fiction
+   pending an operator call (see DECISIONS.md).
+
 ## Checkpoint — session 1 (2026-07-05)
 
 **Shipped this session (4 commits on `feat/fable-completion`):**

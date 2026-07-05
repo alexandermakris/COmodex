@@ -120,7 +120,24 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
+// Dev-only preview harness (?preview=<key>) — renders components in isolation
+// without auth. The static DEV check lets Vite drop this from prod builds.
+// Lives in App() (no hooks) so AppInner's hook order stays unconditional.
+const PreviewHarness = import.meta.env.DEV
+  ? lazy(() => import('./dev/PreviewHarness.jsx'))
+  : null
+
 export default function App() {
+  if (import.meta.env.DEV && PreviewHarness &&
+      new URLSearchParams(window.location.search).has('preview')) {
+    return (
+      <AppErrorBoundary>
+        <Suspense fallback={null}>
+          <PreviewHarness />
+        </Suspense>
+      </AppErrorBoundary>
+    )
+  }
   return (
     <AppErrorBoundary>
       <AppInner />

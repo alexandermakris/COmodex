@@ -12,8 +12,8 @@ import { StoreProvider, newCareer } from '../state/store.jsx'
 import CharacterAvatar, {
   SKIN_TONES, HAIR_COLOURS, EYE_COLOURS, FACE_SHAPES, HAIRSTYLES,
   FACIAL_HAIRS, GLASSES_OPTIONS, EYEBROW_STYLES, NOSE_SHAPES,
-  MOUTH_SHAPES, JAW_LINES, EYE_SHAPES, SUIT_COLOURS, SHIRT_COLOURS,
-  TIE_OPTIONS, WATCH_OPTIONS,
+  MOUTH_SHAPES, JAW_LINES, EYE_SHAPES, GARMENTS, GARMENT_COLOURS,
+  PATTERNS, SHIRT_COLOURS, TIE_OPTIONS, WATCH_OPTIONS,
 } from '../components/shared/CharacterAvatar.jsx'
 
 const AuthScreen = lazy(() => import('../components/auth/AuthScreen.jsx'))
@@ -73,7 +73,9 @@ export function randomAppearance(rng) {
 
 export function randomStyle(rng) {
   return {
-    suitColour: pick(rng, SUIT_COLOURS).key,
+    garment: pick(rng, GARMENTS).key,
+    garmentColour: pick(rng, GARMENT_COLOURS).key,
+    pattern: pick(rng, PATTERNS),
     shirtColour: pick(rng, SHIRT_COLOURS).key,
     tie: pick(rng, TIE_OPTIONS).key,
     watch: pick(rng, WATCH_OPTIONS),
@@ -112,7 +114,8 @@ function AvatarGallery() {
           <div key={p.id} className="rounded-xl border border-[#1C2333] bg-[#0D1220] p-3 flex flex-col items-center gap-2">
             <CharacterAvatar appearance={p.appearance} style={p.style} size={size} />
             <div className="text-[9px] font-mono text-[#5A6878] text-center leading-tight">
-              {p.appearance.hairstyle} · {p.appearance.facialHair} · {p.style.suitColour}
+              {p.appearance.hairstyle} · {p.style.garment} · {p.style.garmentColour}
+              {p.style.pattern !== 'solid' ? ` · ${p.style.pattern}` : ''}
             </div>
           </div>
         ))}

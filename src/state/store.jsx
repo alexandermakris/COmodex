@@ -55,6 +55,8 @@ import { rollGeopoliticalCrisis } from '../engine/geopoliticalEvents.js'
 import { rollCityArc, applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
+import { isModifierActive, bookSizeMultiplier } from '../engine/roguelite.js'
+import { evaluateMissionCompletion } from '../engine/missions.js'
 import { STARTING_BONUSES } from '../engine/metaProgression.js'
 import { getEra, randomEraId } from '../data/eras.js'
 
@@ -401,6 +403,34 @@ export function newCareerWithSeed({ name, university, identity, trait, slot, neg
 
 // ---- Reducer ----
 
+// Daily-mission auto-detect: wraps the next state of trade-open, trade-close
+// and day-advance cases. Mirrors the COMPLETE_MISSION case exactly so streak
+// math stays in sync whether completion is manual or automatic.
+function withMissionAutoCheck(nextState, action) {
+  const mission = nextState.currentMission
+  if (!mission || mission.completed) return nextState
+  let done = false
+  try { done = evaluateMissionCompletion(nextState, action) } catch { done = false }
+  if (!done) return nextState
+  // STEP_MARKET has already advanced dayIndex; credit the day that closed.
+  const today = action.type === 'STEP_MARKET' ? nextState.dayIndex - 1 : nextState.dayIndex
+  const last = nextState.lastMissionDay
+  const prevStreak = nextState.missionStreak || 0
+  let newStreak
+  if (last == null) newStreak = 1
+  else if (today === last) newStreak = prevStreak || 1
+  else if (today === last + 1) newStreak = prevStreak + 1
+  else newStreak = 1
+  return {
+    ...nextState,
+    currentMission: { ...mission, completed: true, autoCompleted: true },
+    completedMissions: [...(nextState.completedMissions || []), { id: mission.id, day: today }],
+    missionStreak: newStreak,
+    bestMissionStreak: Math.max(nextState.bestMissionStreak || 0, newStreak),
+    lastMissionDay: today,
+  }
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case 'LOAD':
@@ -681,6 +711,8 @@ function reducer(state, action) {
       const entryPrice = state.prices[commodityId]
       const qty = notional / entryPrice
       const finalReasoning = reasoning?.trim() || 'No written reasoning provided.'
+      // Roguelite: Iron Stomach — stop-losses are disabled for the whole run.
+      const stopsDisabled = isModifierActive(state, 'no_stop_loss')
       const pos = {
         id: `pos-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
         commodityId, direction, sizePct, leverage,
@@ -688,7 +720,7 @@ function reducer(state, action) {
         openedDay: state.dayIndex,
         recordedVars: { ...state.variables },
         // F7: Optional auto-close levels (as % move from entry, e.g. 0.05 = 5%)
-        stopLoss:   stopLoss   ?? null,
+        stopLoss:   stopsDisabled ? null : (stopLoss ?? null),
         takeProfit: takeProfit ?? null,
         thesis:     thesis     ?? null
       }
@@ -698,7 +730,7 @@ function reducer(state, action) {
         ? { ...state.stats, knowledge: (state.stats.knowledge || 0) + reasoningBonus }
         : state.stats
       const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${sizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
-      return { ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }
+      return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }, action)
     }
 
     case 'CLOSE_POSITION': {
@@ -721,7 +753,7 @@ function reducer(state, action) {
           day: state.dayIndex, kind: 'close',
           text: `Closed spread ${pos.legA}/${pos.legB} — P&L $${pnl.toFixed(2)}`
         }]
-        return { ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }
+        return withMissionAutoCheck({ ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }, action)
       }
       if (pos.type === 'option') {
         // Options that are manually closed early get intrinsic value
@@ -737,7 +769,7 @@ function reducer(state, action) {
           day: state.dayIndex, kind: 'close',
           text: `Closed ${pos.optionKind} option ${pos.commodityId} early — P&L $${pnl.toFixed(2)}`
         }]
-        return { ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }
+        return withMissionAutoCheck({ ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }, action)
       }
 
       exitPrice = state.prices[pos.commodityId]
@@ -884,7 +916,7 @@ function reducer(state, action) {
           if (msg) cohortChatter = msg
         } catch {}
       }
-      return {
+      return withMissionAutoCheck({
         ...state,
         cash: newCash,
         positions: state.positions.filter(p => p.id !== action.id),
@@ -908,7 +940,7 @@ function reducer(state, action) {
           streaks[cid] = { recent, wins: recent.filter(Boolean).length, total: recent.length }
           return streaks
         })(),
-      }
+      }, action)
     }
     case 'CLEAR_COHORT_CHATTER':
       return { ...state, cohortChatter: null }
@@ -1276,12 +1308,16 @@ function reducer(state, action) {
       let postAutoJournal = [...state.journal]
       let postAutoClosed = [...state.closedTrades]
       let postAutoConsequences = [...(state.consequenceLog || [])]
+      // Roguelite: Iron Stomach — stops are stripped at open, but also ignore
+      // any stopLoss that predates the modifier (older saves, event-injected).
+      const runStopsDisabled = isModifierActive(state, 'no_stop_loss')
       for (const pos of state.positions) {
-        if (!pos.stopLoss && !pos.takeProfit) continue
+        const posStopLoss = runStopsDisabled ? null : pos.stopLoss
+        if (!posStopLoss && !pos.takeProfit) continue
         const curPrice = prices[pos.commodityId]
         const move = (curPrice - pos.entryPrice) / pos.entryPrice
         const pnlMove = move * (pos.direction === 'long' ? 1 : -1)
-        const hitSL = pos.stopLoss   != null && pnlMove <= -pos.stopLoss
+        const hitSL = posStopLoss   != null && pnlMove <= -posStopLoss
         const hitTP = pos.takeProfit != null && pnlMove >= pos.takeProfit
         if (hitSL || hitTP) {
           const pnl = pnlMove * pos.notional
@@ -2355,7 +2391,7 @@ function reducer(state, action) {
       // Keep full closed trades for stats but cap to last 500 (oldest beyond 500 don't affect active gameplay)
       const cappedClosedTrades = postAutoClosed.length > 500 ? postAutoClosed.slice(-500) : postAutoClosed
 
-      return {
+      return withMissionAutoCheck({
         ...state,
         dayIndex: market.dayIndex,
         prices, variables, history, fleet, energy, daysPlayed, rivals, cohort, ambientCityEvents, commodTimesLog,
@@ -2482,7 +2518,7 @@ function reducer(state, action) {
           const todayEvents = (state.eventLog || []).filter(e => e.day === state.dayIndex)
           return [...(state.weekEvents || []), ...todayEvents]
         })(),
-      }
+      }, action)
       } catch (err) {
         // If STEP_MARKET throws for any reason, log it and advance the day minimally
         // so the game never gets permanently stuck.
@@ -2565,7 +2601,8 @@ function reducer(state, action) {
         rank: action.rank,
         cityId: action.cityId || state.cityId,
         salary: Math.round((newRankObj?.salary || state.salary || 22000) * salaryMult),
-        bookSize: Math.round((newRankObj?.bookSize || state.bookSize || 10000) * bookMult),
+        // Roguelite: Tight Book halves the rank-derived book at every promotion.
+        bookSize: Math.round((newRankObj?.bookSize || state.bookSize || 10000) * bookMult * bookSizeMultiplier(state)),
         lastPromotionDay: state.dayIndex,
         promotionPending: null,
         pendingPromotion: null,
@@ -2704,7 +2741,8 @@ function reducer(state, action) {
       if (!firm) return state
       const curRank = rankById(state.rank)
       const salary = Math.round((curRank?.salary || state.salary) * (firm.salaryMult || 1))
-      const bookSize = Math.round((curRank?.bookSize || state.bookSize) * (firm.bookMult || 1))
+      // Roguelite: Tight Book — re-derivation from rank must keep the 0.5x.
+      const bookSize = Math.round((curRank?.bookSize || state.bookSize) * (firm.bookMult || 1) * bookSizeMultiplier(state))
       const careerTimeline = [...(state.careerTimeline || []), {
         day: state.dayIndex,
         kind: 'firm_move',
@@ -2838,7 +2876,7 @@ function reducer(state, action) {
         kind: 'open',
         text: `Opened spread: LONG ${legA} / SHORT ${legB} · ${fmtMoney(notional)} per leg`
       }]
-      return { ...state, positions: [...state.positions, pos], journal }
+      return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], journal }, action)
     }
 
     // F6: Options — simple calls/puts
@@ -2863,7 +2901,7 @@ function reducer(state, action) {
         kind: 'open',
         text: `Bought ${optionKind.toUpperCase()} option on ${commodityId} · strike ${strike.toFixed(2)} · exp D${expiryDay} · premium ${fmtMoney(premium)}`
       }]
-      return { ...state, positions: [...state.positions, pos], cash: state.cash - premium, journal }
+      return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], cash: state.cash - premium, journal }, action)
     }
 
     // F5: Headhunter — accept or decline

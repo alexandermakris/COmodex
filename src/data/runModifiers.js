@@ -4,6 +4,18 @@
 //
 // Active modifier IDs live in state.runState.modifierIds.
 // Helpers below: isModifierActive(state, id), totalScoreMultiplier(ids).
+// Engine-facing helpers (preferred for reducers): src/engine/roguelite.js.
+//
+// Wiring status (see src/state/store.jsx):
+//   WIRED     bear_market      — STEP_MARKET applies -0.25% price drift/step
+//   WIRED     fast_markets     — STEP_MARKET amplifies each step's move 2x
+//   WIRED     iron_stomach     — OPEN_POSITION strips stopLoss; the SL/TP
+//                                auto-close loop ignores stops for the run
+//   WIRED     tight_book       — 0.5x book via bookSizeMultiplier() at new
+//                                career, PROMOTE and CHANGE_FIRM
+//   PARTIAL   compliance_watch — only insider-offer acceptance ends the run;
+//                                other compliance flags don't yet
+//   NOT WIRED solo_desk        — colleague events still fire
 
 export const RUN_MODIFIERS = [
   {
@@ -31,6 +43,8 @@ export const RUN_MODIFIERS = [
     gameplayHook: 'no_colleague_events'
   },
   {
+    // WIRED — bookSizeMultiplier() in engine/roguelite.js, applied wherever
+    // bookSize is derived from rank (newCareer, PROMOTE, CHANGE_FIRM).
     id: 'tight_book',
     name: 'Tight Book',
     emoji: '🔒',
@@ -47,6 +61,8 @@ export const RUN_MODIFIERS = [
     gameplayHook: 'double_volatility'
   },
   {
+    // WIRED — OPEN_POSITION strips stopLoss on open; STEP_MARKET's SL/TP
+    // auto-close loop ignores stop-losses while the run is active.
     id: 'iron_stomach',
     name: 'Iron Stomach',
     emoji: '💀',

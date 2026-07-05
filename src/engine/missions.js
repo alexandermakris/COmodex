@@ -4,8 +4,12 @@
 // Missions come in two flavours:
 //   - Process missions (use the intel panel, read the dossier, etc.) — these
 //     require the player to mark them done manually.
-//   - Action missions (catch a +3% move, close a profitable trade) — players
-//     mark them done themselves for now; auto-detect comes in a later pass.
+//   - Action missions (catch a +2% move, close a profitable trade) — these
+//     auto-detect via evaluateMissionCompletion(), called from the reducer
+//     after trade opens/closes and day advancement. Missions without an
+//     evaluator keep the manual completion path.
+
+import { COMMODITIES } from './commodities.js'
 
 const RANK_MISSIONS = {
   analyst: [
@@ -89,4 +93,95 @@ export function isStreakAlive(state, today) {
   const last = state.lastMissionDay
   if (last == null) return false
   return (today - last) <= 1
+}
+
+// ─── Mission auto-detection ────────────────────────────────────────────────
+//
+// evaluateMissionCompletion(state, action) is called from the reducer with
+// the POST-action state. For STEP_MARKET the state has already advanced, so
+// the mission belongs to the day that just closed (dayIndex - 1) and end-of-
+// day conditions ("flat by close", "all stops set") become checkable.
+//
+// Evaluators receive a context of derived trade sets; a mission id with no
+// evaluator stays manual. Manual: read_brief, use_intel, check_calendar,
+// read_dossier, read_news, event_position, use_research, review_week,
+// no_revenge, portfolio_check, correlate, thesis_grade, hold_through,
+// thesis_a (nothing writes thesisGrade yet), day_plus_two (day-open equity
+// is not tracked in state).
+
+const END_OF_DAY_ACTIONS = new Set(['STEP_MARKET'])
+
+function commodityIdsOf(pos) {
+  return pos.type === 'spread' ? [pos.legA, pos.legB] : [pos.commodityId]
+}
+
+function inGroups(pos, groups) {
+  return commodityIdsOf(pos).every(id => groups.includes(COMMODITIES[id]?.group))
+}
+
+function wordCount(text) {
+  return String(text || '').trim().split(/\s+/).filter(Boolean).length
+}
+
+function absMoveFromEntry(pos, prices) {
+  if (pos.type === 'spread' || !pos.entryPrice) return 0
+  const cur = pos.exitPrice ?? prices?.[pos.commodityId]
+  if (!cur) return 0
+  return Math.abs((cur - pos.entryPrice) / pos.entryPrice)
+}
+
+const MISSION_EVALUATORS = {
+  // ── analyst ──
+  thesis_trade:   ctx => ctx.openedToday.some(p => wordCount(p.reasoning) >= 8),
+  set_stop:       ctx => ctx.endOfDay && ctx.openedToday.length > 0 && ctx.openedToday.every(p => p.stopLoss != null),
+  close_winner:   ctx => ctx.closedToday.some(t => (t.pnl || 0) > 0),
+  small_size:     ctx => ctx.endOfDay && ctx.openedToday.length > 0 && ctx.openedToday.every(p => (p.sizePct || 0) < 5),
+  one_and_done:   ctx => ctx.endOfDay && ctx.openedToday.length === 1,
+  cash_close:     ctx => ctx.endOfDay && ctx.openPositions.length === 0,
+  // ── junior ──
+  two_commodities: ctx => new Set(ctx.openPositions.flatMap(commodityIdsOf).filter(Boolean)).size >= 2,
+  catch_move:     ctx => ctx.endOfDay && ctx.openedToday.some(p => absMoveFromEntry(p, ctx.state.prices) >= 0.02),
+  short_today:    ctx => ctx.openedToday.some(p => p.direction === 'short'),
+  energy_day:     ctx => ctx.endOfDay && ctx.openedToday.length > 0 && ctx.openedToday.every(p => inGroups(p, ['energy'])),
+  metals_day:     ctx => ctx.endOfDay && ctx.openedToday.length > 0 && ctx.openedToday.every(p => inGroups(p, ['metals'])),
+  softs_day:      ctx => ctx.endOfDay && ctx.openedToday.length > 0 && ctx.openedToday.every(p => inGroups(p, ['softs', 'grains'])),
+  small_book:     ctx => ctx.closedToday.length >= 1,
+  // ── trader ──
+  size_down:      ctx => {
+    if (!ctx.endOfDay) return false
+    const touched = [...ctx.openPositions, ...ctx.closedToday]
+    return touched.length > 0 && touched.every(p => (p.sizePct || 0) < 10)
+  },
+  spread_trade:   ctx => ctx.openedToday.some(p => p.type === 'spread'),
+  options_play:   ctx => ctx.openedToday.some(p => p.type === 'option'),
+  big_winner:     ctx => ctx.closedToday.some(t => (t.pnl || 0) >= 5000),
+}
+
+export const AUTO_DETECTED_MISSION_IDS = Object.keys(MISSION_EVALUATORS)
+
+export function evaluateMissionCompletion(state, action) {
+  const mission = state?.currentMission
+  if (!mission || mission.completed) return false
+  const evaluator = MISSION_EVALUATORS[mission.id]
+  if (!evaluator) return false
+
+  const endOfDay = END_OF_DAY_ACTIONS.has(action?.type)
+  const day = endOfDay ? state.dayIndex - 1 : state.dayIndex
+  const openPositions = state.positions || []
+  const closedTrades = state.closedTrades || []
+  const openedToday = [
+    ...openPositions.filter(p => p.openedDay === day),
+    ...closedTrades.filter(t => t.openedDay === day),
+  ]
+  // Auto-closes (stop-loss/take-profit) during STEP_MARKET record exitDay on
+  // the new day index — count them toward the day being closed out.
+  const closedToday = closedTrades.filter(
+    t => t.exitDay === day || (endOfDay && t.exitDay === day + 1)
+  )
+
+  try {
+    return !!evaluator({ state, action, day, endOfDay, openedToday, closedToday, openPositions })
+  } catch {
+    return false
+  }
 }

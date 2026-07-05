@@ -3,7 +3,8 @@
 //
 // Exposes:
 //   { session, user, loading,
-//     signInWithMagicLink, signInWithPassword, signUpWithPassword, signOut }
+//     signInWithMagicLink, signInWithPassword, signUpWithPassword,
+//     resetPassword, signOut }
 //
 // Methods return { error } shape — null on success, an Error-like on failure.
 // `loading` is true until the initial getSession() resolves; the app gate in
@@ -21,13 +22,32 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let mounted = true
+    let settled = false
+
+    // A dead backend (e.g. deleted Supabase project → NXDOMAIN) makes
+    // getSession() hang forever, pinning the app on the CONNECTING shell.
+    // Race it against a 5s timeout and treat timeout as signed-out.
+    const sessionTimeout = setTimeout(() => {
+      if (!mounted || settled) return
+      settled = true
+      console.warn(
+        '[auth] supabase.auth.getSession() did not resolve within 5s — ' +
+        'backend unreachable or misconfigured. Treating as signed out.'
+      )
+      setSession(null)
+      setLoading(false)
+    }, 5000)
 
     supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return
+      if (!mounted || settled) return
+      settled = true
+      clearTimeout(sessionTimeout)
       setSession(data?.session ?? null)
       setLoading(false)
     }).catch(() => {
-      if (!mounted) return
+      if (!mounted || settled) return
+      settled = true
+      clearTimeout(sessionTimeout)
       setSession(null)
       setLoading(false)
     })
@@ -39,6 +59,7 @@ export function AuthProvider({ children }) {
 
     return () => {
       mounted = false
+      clearTimeout(sessionTimeout)
       sub?.subscription?.unsubscribe?.()
     }
   }, [])
@@ -69,6 +90,13 @@ export function AuthProvider({ children }) {
     return { error }
   }, [])
 
+  const resetPassword = useCallback(async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    })
+    return { error }
+  }, [])
+
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut()
     return { error }
@@ -81,6 +109,7 @@ export function AuthProvider({ children }) {
     signInWithMagicLink,
     signInWithPassword,
     signUpWithPassword,
+    resetPassword,
     signOut,
   }
 

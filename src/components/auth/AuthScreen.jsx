@@ -65,7 +65,7 @@ const primaryBtnStyle = {
 }
 
 export default function AuthScreen() {
-  const { signInWithMagicLink, signInWithPassword, signUpWithPassword } = useAuth()
+  const { signInWithMagicLink, signInWithPassword, signUpWithPassword, resetPassword } = useAuth()
   const [tab, setTab] = useState('magic')
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
@@ -74,12 +74,14 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [magicSentTo, setMagicSentTo] = useState('')
+  const [resetSentTo, setResetSentTo] = useState('')
 
   const switchTab = (id) => {
     if (busy) return
     setTab(id)
     setErr('')
     setMagicSentTo('')
+    setResetSentTo('')
   }
 
   const onMagicSubmit = async (e) => {
@@ -106,6 +108,16 @@ export default function AuthScreen() {
     const { error } = await fn(email.trim(), password)
     setBusy(false)
     if (error) { setErr(error.message || 'Authentication failed.'); return }
+  }
+
+  const onForgotPassword = async () => {
+    setErr('')
+    if (!email) { setErr('Enter your email first — the reset link needs somewhere to go.'); return }
+    setBusy(true)
+    const { error } = await resetPassword(email.trim())
+    setBusy(false)
+    if (error) { setErr(error.message || 'Could not send the reset link. Try again.'); return }
+    setResetSentTo(email.trim())
   }
 
   return (
@@ -137,7 +149,7 @@ export default function AuthScreen() {
             textTransform: 'uppercase',
           }}
         >
-          Commodity Trading Terminal
+          Exeter CTS · Commodity Trading Terminal
         </div>
       </div>
 
@@ -307,6 +319,49 @@ export default function AuthScreen() {
               exit={{ opacity: 0, x: -8 }}
               transition={{ duration: 0.18 }}
             >
+              {resetSentTo ? (
+                <div
+                  className="rounded-md p-4"
+                  style={{
+                    background: surface.raisedHi,
+                    border: `1px solid ${gold.edge}`,
+                  }}
+                >
+                  <div
+                    className="mb-1.5"
+                    style={{
+                      color: gold.base,
+                      fontFamily: type_.mono,
+                      fontSize: 12,
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    Reset link dispatched
+                  </div>
+                  <div style={{ color: ink.hi, fontSize: 13, lineHeight: 1.35 }}>
+                    Check your inbox — we sent a password reset link to{' '}
+                    <span style={{ color: gold.base, fontFamily: type_.mono }}>{resetSentTo}</span>.
+                    Follow it to set a new password, then sign in here.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setResetSentTo('')}
+                    className="mt-3 transition-colors"
+                    style={{
+                      color: ink.faint,
+                      fontFamily: type_.mono,
+                      fontSize: 11,
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
+                  >
+                    ← Back to sign in
+                  </button>
+                </div>
+              ) : (
               <form onSubmit={onPasswordSubmit} className="flex flex-col gap-3">
                 <div>
                   <FieldLabel>Email</FieldLabel>
@@ -368,40 +423,74 @@ export default function AuthScreen() {
                     ? <><Spinner /> &nbsp;{mode === 'signup' ? 'Creating' : 'Signing in'}</>
                     : (mode === 'signup' ? 'Create account' : 'Sign in')}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setErr('') }}
-                  className="self-start transition-colors"
-                  style={{
-                    color: ink.faint,
-                    fontFamily: type_.mono,
-                    fontSize: 11,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
-                  disabled={busy}
-                >
-                  {mode === 'signup' ? '← Already have an account? Sign in' : 'Create account →'}
-                </button>
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setErr('') }}
+                    className="min-h-[44px] transition-colors"
+                    style={{
+                      color: ink.faint,
+                      fontFamily: type_.mono,
+                      fontSize: 11,
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
+                    disabled={busy}
+                  >
+                    {mode === 'signup' ? '← Already have an account? Sign in' : 'Create account →'}
+                  </button>
+                  {mode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={onForgotPassword}
+                      className="min-h-[44px] transition-colors"
+                      style={{
+                        color: ink.faint,
+                        fontFamily: type_.mono,
+                        fontSize: 11,
+                        letterSpacing: '0.04em',
+                        textTransform: 'uppercase',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
+                      disabled={busy}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
               </form>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
 
-      <div
-        className="mt-8"
-        style={{
-          color: ink.ghost,
-          fontFamily: type_.mono,
-          fontSize: 10,
-          letterSpacing: '0.22em',
-          textTransform: 'uppercase',
-        }}
-      >
-        Single-player. No public leaderboard. Saves stay on this device.
+      <div className="mt-8 flex flex-col items-center gap-1.5 text-center">
+        <div
+          style={{
+            color: ink.ghost,
+            fontFamily: type_.mono,
+            fontSize: 10,
+            letterSpacing: '0.22em',
+            textTransform: 'uppercase',
+          }}
+        >
+          Single-player. No public leaderboard. Saves stay on this device.
+        </div>
+        <div
+          style={{
+            color: ink.ghost,
+            fontFamily: type_.mono,
+            fontSize: 10,
+            letterSpacing: '0.22em',
+            textTransform: 'uppercase',
+          }}
+        >
+          A product of the Exeter Commodity Trading Society.
+        </div>
       </div>
     </div>
   )

@@ -23,7 +23,7 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 
 | Feature | Files | Status | Notes |
 |---|---|---|---|
-| AuthScreen | src/components/auth/AuthScreen.jsx | todo | Reference design implementation; audit forgot-password gap, callback route |
+| AuthScreen | src/components/auth/AuthScreen.jsx | done | Forgot-password flow + Exeter CTS identity (d8dc4ba); recovery deep-link screen is a follow-up |
 | PlayerProfileSetup | src/components/PlayerProfileSetup.jsx | todo | |
 | CharacterCreation (builder UI) | src/components/quicklife/CharacterCreation.jsx | done | Garment picker w/ live mini-avatar swatches, 6 one-tap Looks, Surprise-me randomizer, conditional fabric/tie/shirt sections, mobile overflow fixed (b8a3b89) |
 | CharacterAvatar (SVG render) | src/components/shared/CharacterAvatar.jsx | done | 10 garments + 12 colours + 3 fabric patterns, 6 new hairstyles, 2 new skin tones, eye/glasses polish; FIXED document-global SVG id collision that made all same-size avatars share one suit colour (9566642) |
@@ -38,7 +38,7 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 | BottomNav (mobile) | src/components/BottomNav.jsx | todo | |
 | Routing / view switch | src/App.jsx | todo | Stale-view null-render trap; legacy route comments |
 | LoadingScreen | src/components/LoadingScreen.jsx | todo | |
-| Auth loading shell timeout | src/state/authContext.jsx | todo | BACKLOG 20a — 5s timeout so dead backend degrades to auth screen |
+| Auth loading shell timeout | src/state/authContext.jsx | done | 5s race, degrades to sign-in + console.warn (d8dc4ba) |
 | PWA banner / update flow | src/components/PWAUpdateBanner.jsx | todo | |
 | Daily streak / daily view | src/App.jsx `daily` view + its component | todo | |
 | Mail view | src/App.jsx `mail` view | todo | |
@@ -53,7 +53,7 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 |---|---|---|---|
 | CareerHub (slots) | src/components/CareerHub.jsx | todo | |
 | RunSetup (archetype/modifiers) | src/components/RunSetup.jsx, src/data/archetypes.js, src/data/runModifiers.js | todo | Modifiers + abilities UNWIRED — wire or remove promise |
-| Roguelite engine wiring | src/state/store.jsx, src/engine/* | todo | Iron Stomach, Tight Book, Sixth Sense, Deep Dive as real effects |
+| Roguelite engine wiring | src/engine/roguelite.js, src/state/store.jsx | done | Iron Stomach + Tight Book wired (0a8742f); Sixth Sense/Deep Dive engine helpers ready, UI hook deferred |
 | Onboarding cinematic | src/components/Onboarding.jsx | todo | |
 | DailyLoop composer | src/components/DailyLoop.jsx (2,005 lines) | todo | 100+ imports; density; phase structure is sound |
 | — Brief phase + extractSignal | src/engine/brief.js, BriefBreakdown, BriefSignalCard | todo | Strongest pedagogy — promote, don't bury |
@@ -61,16 +61,16 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 | — Event phase | src/engine/events.js, CareerEventCard | todo | |
 | — Trading phase | trading components inside DailyLoop | todo | |
 | — EOD summary | EODSummary inside DailyLoop | todo | skip-3-days undermines day weight |
-| Daily missions | src/engine/missions.js | todo | AUTO-DETECT completion (BACKLOG 9) — the retention hook |
+| Daily missions | src/engine/missions.js | done | 17 mission ids auto-detect on trade/day actions (0a8742f); narrative missions stay manual |
 | WhileYouWereAway | src/components/WhileYouWereAway.jsx | todo | |
 
 ## 4. Career — sub-routes (Game switch)
 
 | Feature | Files | Status | Notes |
 |---|---|---|---|
-| MarketsPage | src/components/MarketsPage.jsx | todo | 14-chip swarm on mobile |
+| MarketsPage | src/components/MarketsPage.jsx | done | Mobile segmented control + scrollable chips + select groups (ee71fb9); verified at 375px |
 | IntelDashboard | src/components/IntelDashboard.jsx | todo | |
-| StatsPage | src/components/StatsPage.jsx | todo | 21 equal cards — needs hero + tiers |
+| StatsPage | src/components/StatsPage.jsx | done | Hero + 3 KPI tiles + 9 collapsed accordions; tokens sweep (6453af3); browser-verified |
 | Journal | src/components/Journal.jsx | todo | cmod_ key prefix; auto-narrative voice; touch targets |
 | ObjectivesPage | src/components/ObjectivesPage.jsx | todo | |
 | ApplyPage | src/components/ApplyPage.jsx | todo | |
@@ -79,7 +79,7 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 | CareerGuide | src/components/CareerGuide.jsx | todo | |
 | SkillsPanel | src/components/SkillsPanel.jsx | todo | unlocks.js promises `skills` — verify real payoff |
 | PsychologyPanel | src/components/PsychologyPanel.jsx | todo | Genuine pedagogy — surface weekly |
-| HistoricalScenarioScreen | src/components/HistoricalScenarioScreen.jsx | todo | STUB alert() — wire to competitions time-travel scenarios |
+| HistoricalScenarioScreen | src/components/HistoricalScenarioScreen.jsx | done | Playable via buildCompetitionCareer + CompetitionDesk in nested StoreProvider (465c8bd); browser-verified |
 | MDWeeklyConversation | src/components/MDWeeklyConversation.jsx | todo | slate/amber off-brand; tone-bucket templating |
 | WeeklyFocus | src/components/WeeklyFocus.jsx | todo | Weekly* family overlap |
 | CommodityMastery | src/components/CommodityMastery.jsx | todo | |

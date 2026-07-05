@@ -4,6 +4,25 @@ Newest first. One entry per shipped unit of work on `feat/fable-completion`.
 
 ---
 
+## Build Wave 1 — five parallel agents (2026-07-05, later)
+
+Commits 0a8742f, 465c8bd, d8dc4ba, 6453af3, ee71fb9 — five areas built
+in parallel by scoped agents (disjoint file ownership), combined build
+verified, all browser-verified by the operator agent:
+
+- Roguelite is real: Iron Stomach strips stops, Tight Book halves book
+  size; 17 daily missions auto-detect (the retention hook, fixed).
+- Historical Scenarios playable end-to-end (2020 Oil Crash verified live).
+- Auth: 5s dead-backend timeout, forgot-password, Exeter CTS identity.
+- StatsPage: hero/KPI/accordion tiered dashboard.
+- MarketsPage: mobile segmented control; App-Store-grade at 375px.
+
+Follow-ups noted by agents: password-recovery deep-link screen
+(PASSWORD_RECOVERY event unhandled); thesisGrade is never written
+anywhere (pre-existing dead check in missions + achievements);
+solo_desk modifier still unwired; day_plus_two mission needs day-open
+equity tracking.
+
 ## Update — identity pivot (2026-07-05, later)
 
 5. `f4d0078` — TraderMonogram identity system. Operator reviewed the

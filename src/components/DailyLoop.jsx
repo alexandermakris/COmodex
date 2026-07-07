@@ -238,6 +238,31 @@ function PhaseIntroCard({ phaseKey, onDismiss }) {
   )
 }
 
+// ONE-THING-FIRST: during the morning brief the rails fold behind a single
+// "Desk intel" disclosure so the brief card is the only focal point. The
+// <details> element stays mounted across phases — panel state survives —
+// and outside the brief phase it is forced open with the summary hidden,
+// which preserves the existing trading-phase density exactly.
+function DeskIntelGroup({ demoted, children }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details
+      open={demoted ? open : true}
+      onToggle={e => { if (demoted) setOpen(e.target.open) }}
+      className="space-y-3"
+    >
+      <summary
+        hidden={!demoted}
+        className="card px-3 min-h-[44px] flex items-center justify-between cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden"
+      >
+        <span className="text-micro mono uppercase tracking-widest text-text-secondary">Desk intel</span>
+        <span className="text-micro mono text-text-secondary">{open ? 'Fold' : 'Open'}</span>
+      </summary>
+      {children}
+    </details>
+  )
+}
+
 const NEXT_RANK_REQUIREMENTS = {
   intern:    { risk: 10, decision: 8,  knowledge: 12 },
   graduate:  { risk: 25, decision: 22, knowledge: 35 },
@@ -754,11 +779,13 @@ function DailyLoopInner() {
       {/* Left sidebar — desktop only */}
       <aside className="hidden lg:block space-y-3">
         <CharacterCard />
-        <DeskCharacters compact />
-        <WorldClock compact />
-        <CohortLeaderboard compact />
-        <Leaderboard compact />
-        <Markets compact />
+        <DeskIntelGroup demoted={phase === 'brief'}>
+          <DeskCharacters compact />
+          <WorldClock compact />
+          <CohortLeaderboard compact />
+          <Leaderboard compact />
+          <Markets compact />
+        </DeskIntelGroup>
       </aside>
 
       <main className="space-y-3 min-h-[60vh]">

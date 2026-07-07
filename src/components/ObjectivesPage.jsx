@@ -8,6 +8,7 @@ import { FIRMS } from '../data/firms.js'
 import { CITIES } from '../data/cities.js'
 import { cohortLeaderboard } from '../engine/cohort.js'
 import { fmtUSD } from '../utils/format.js'
+import { cls } from '../styles/tokens.js'
 
 class ErrorBoundary extends React.Component {
   constructor(p) { super(p); this.state = { err: null } }
@@ -86,15 +87,15 @@ function ObjectivesBody() {
       {/* Role header */}
       <div className="card p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="text-text-secondary text-micro uppercase tracking-wider">Current Role</div>
-            <div className="text-cinema font-semibold text-gold mt-1">{rank.label}</div>
+          <div className="min-w-0">
+            <div className={cls.ceremonialLabel}>Current role</div>
+            <div className="font-serif font-semibold text-gold mt-1 leading-tight text-[32px] md:text-cinema">{rank.label}</div>
             <div className="text-data text-text-secondary mt-1">{firmName} · {city.name}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <TenureChip status={tenure.status} label={tenure.label} />
             {allMet && next && (
-              <span className="chip border-profit text-profit text-micro">✓ Promotion eligible</span>
+              <span className="chip border-profit text-profit text-micro">Promotion eligible</span>
             )}
           </div>
         </div>
@@ -154,25 +155,24 @@ function ObjectivesBody() {
       ) : (
         <div className="card p-4">
           <div className="text-text-secondary text-micro uppercase tracking-wider">Status</div>
-          <div className="text-h font-semibold text-gold mt-2">Partner — top of the ladder</div>
+          <div className="font-serif text-h font-semibold text-gold mt-2">Partner. Top of the ladder.</div>
+          <div className="text-data text-text-secondary mt-1">Nothing left to prove. Plenty left to lose.</div>
         </div>
       )}
 
       {/* Retention risk */}
       {tenure.status === 'at_risk' ? (
         <div className="card p-4 border-l-4 border-loss">
-          <div className="text-text-secondary text-micro uppercase tracking-wider text-loss">Retention Risk</div>
+          <div className="text-loss text-micro uppercase tracking-wider">Retention risk</div>
           <div className="text-body text-text-primary mt-2">
-            You have exceeded the expected tenure window for {rank.label}. The firm will begin looking
-            elsewhere for the next move. Promotion pressure is rising.
+            Past the expected tenure window for {rank.label}. The firm has started weighing
+            other names for the seat. Quietly, for now.
           </div>
         </div>
       ) : (
-        <div className="card p-4 border-l-4" style={{ borderLeftColor: '#48BB78' }}>
-          <div className="text-text-secondary text-micro uppercase tracking-wider" style={{ color: '#48BB78' }}>
-            Retention
-          </div>
-          <div className="text-data text-text-primary mt-1">On track — within expected tenure window.</div>
+        <div className="card p-4 border-l-4 border-profit">
+          <div className="text-profit text-micro uppercase tracking-wider">Retention</div>
+          <div className="text-data text-text-primary mt-1">On track. Inside the window.</div>
         </div>
       )}
 
@@ -202,7 +202,7 @@ function ObjectivesBody() {
             ))}
           </div>
           <div className="mt-2 text-micro text-text-secondary">
-            Top 3 performers in the cohort earn an accelerated offer.
+            Top three in the cohort get the accelerated offer. Everyone else gets a handshake.
           </div>
         </div>
       )}
@@ -212,7 +212,7 @@ function ObjectivesBody() {
         <div className="card p-4">
           <div className="text-text-secondary text-micro uppercase tracking-wider">Path to {next.label}</div>
           <div className="text-body text-text-primary mt-2 leading-relaxed">
-            {next.promotionObjective || `Develop all four core scores and maintain MD standing to progress to ${next.label}.`}
+            {next.promotionObjective || `Four scores up, MD onside, record clean. That is the route to ${next.label}.`}
           </div>
           <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-2 text-micro">
             <InfoChip label="Salary" value={`${fmtUSD(next.salary ?? 0, { decimals: 0 })} base`} />

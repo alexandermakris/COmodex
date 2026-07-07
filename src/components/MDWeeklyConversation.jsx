@@ -2,54 +2,118 @@ import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { selectMDConversation } from '../data/mdConversations.js'
+import { gold, surface, text as ink, status, type as type_, cls, motion as mo } from '../styles/tokens.js'
 
 const TONE_STYLES = {
   positive: {
-    border: 'border-l-4 border-amber-400',
-    badge: 'bg-amber-400/10 text-amber-300 border border-amber-400/30',
-    badgeText: 'Positive Feedback',
-    dot: 'bg-amber-400',
+    accent: gold.base,
+    border: 'border-l-4 border-[#C8A84B]',
+    badge: 'bg-[#C8A84B]/10 text-[#E8C56B] border border-[#C8A84B]/30',
+    badgeText: 'Positive',
+    dot: 'bg-[#C8A84B]',
   },
   neutral: {
-    border: 'border-l-4 border-slate-500',
-    badge: 'bg-slate-700/50 text-slate-300 border border-slate-600',
-    badgeText: 'Weekly Check-In',
-    dot: 'bg-slate-400',
+    accent: ink.muted,
+    border: 'border-l-4 border-[#2D3748]',
+    badge: 'bg-[#1C2333]/60 text-[#A0AEC0] border border-[#2D3748]',
+    badgeText: 'Check-in',
+    dot: 'bg-[#A0AEC0]',
   },
   concern: {
-    border: 'border-l-4 border-orange-500',
-    badge: 'bg-orange-500/10 text-orange-300 border border-orange-500/30',
-    badgeText: 'Concern Raised',
-    dot: 'bg-orange-400',
+    accent: status.warn,
+    border: 'border-l-4 border-[#F6AD55]',
+    badge: 'bg-[#F6AD55]/10 text-[#F6AD55] border border-[#F6AD55]/30',
+    badgeText: 'Concern raised',
+    dot: 'bg-[#F6AD55]',
   },
   warning: {
-    border: 'border-l-4 border-red-500',
-    badge: 'bg-red-500/10 text-red-300 border border-red-500/30',
-    badgeText: 'Formal Warning',
-    dot: 'bg-red-500',
+    accent: status.loss,
+    border: 'border-l-4 border-[#FC8181]',
+    badge: 'bg-[#FC8181]/10 text-[#FC8181] border border-[#FC8181]/30',
+    badgeText: 'Formal warning',
+    dot: 'bg-[#FC8181]',
   },
 }
 
-const ELABORATIONS = [
-  "The fundamentals I keep coming back to are position sizing and process. Every decision should be repeatable and explainable. If you can't write it down in three sentences, the thesis isn't solid enough to trade.",
-  "What I mean is this: the market doesn't reward being right — it rewards being right and sized correctly. Think about your last five trades. How many of those position sizes matched your conviction level?",
-  "I'll put it plainly: at your level, the edge comes from doing the same thing well, consistently, over time. Not from finding the perfect trade. Find a process that works and repeat it.",
-]
+// Hartwell, when asked to elaborate. He distrusts adjectives, praises briefly,
+// and reaches for the Vitol years when a point needs weight.
+const ELABORATIONS = {
+  positive: [
+    "You want elaboration on a good week. Fine. The entries were early enough, the sizes matched the conviction, and you got out without ceremony. That's the whole review. At Vitol we'd have said nothing at all and let the book speak.",
+    "'Good' is an adjective and I don't trade adjectives. What I can measure: entry timing, sizing against conviction, exit discipline. This week the three agreed with each other. That happens less often than you'd think.",
+    "Not much to add. You did the work and the numbers followed. Write down what you did — precisely, no flattery — because in the next drawdown you won't remember it, and the notebook will.",
+  ],
+  neutral: [
+    "Position sizing and process. Every decision repeatable and explainable. If the thesis doesn't fit in three sentences, it isn't a thesis. It's a mood with a ticket attached.",
+    "The market doesn't pay you for being right. It pays you for being right and sized properly. Go back through your last five tickets and count how many sizes actually matched the conviction. The number is usually smaller than people expect.",
+    "Edge at your level is doing one thing well, repeatedly, for a long time. Not the perfect trade — there's no such instrument. There's a process, run daily, until the compounding shows up in the book.",
+    "Ten years at Vitol taught me one thing worth repeating: the traders who lasted were not the clever ones. They were the ones whose Tuesday looked like their Thursday. Consistency is a skill. Treat it like one.",
+  ],
+  concern: [
+    "When a book drifts it's rarely one bad trade. It's ten small permissions you gave yourself, one at a time. I've watched it happen at three firms. Find the first permission and revoke it.",
+    "I sat next to a man at Vitol who was twice as clever as either of us and blew up twice. Cleverness wasn't the issue. He couldn't say 'I don't know' with money on the line. Practice saying it. It's cheaper than the alternative.",
+    "Here's what I mean, without decoration: your losses are behaving normally and your winners aren't paying for them. That's a process problem, and process problems don't fix themselves. They calcify.",
+  ],
+  warning: [
+    "Elaboration: the sequence is warning, infraction, escalation, and then a conversation with people who don't work in this building. I've seen careers end at step three. Yours is at step one. Keep it there.",
+    "I'll say this once, plainly. Talent buys you patience from me. It buys you nothing from the regulator. At Vitol I watched a twenty-year man walk out with a box over one shortcut he'd taken forty times before. The forty-first counted.",
+    "You want more detail. The detail is that I now read your book before I read anyone else's, and I would like to stop. What changes that is boring, defensible trading, documented, for several consecutive weeks.",
+  ],
+}
 
+// Hartwell on priorities, per tone.
 const FOCUS_SUGGESTIONS = {
-  positive: "Keep doing what you're doing, but document it. Write down why each trade is on the book before you put it on. The habit of articulating the thesis is what separates a trader from a speculator.",
-  neutral: "This week: focus on one commodity. Know it better than anyone on the desk. Read the morning brief, check the data, understand the supply chain. Depth over breadth.",
-  concern: "This week I want to see smaller positions, more research notes before each trade, and a written thesis on every open position. Bring it to me at the end of the week.",
-  warning: "Immediate priority: review everything in your book with fresh eyes. I want you to identify every position you can't fully defend and close it. Clean the book. Then we rebuild.",
+  positive: [
+    "Keep the process. Document it. One line per ticket: why it's on, what kills it. The habit of writing the thesis down is what separates a trader from a customer.",
+    "This week, do nothing new. Same setups, same sizes. I want to see whether the edge survives being ordinary.",
+    "Pick your best trade of the week and write down what you'd have done at half conviction. Sizing to conviction is the next skill. The rest you have.",
+  ],
+  neutral: [
+    "One commodity. Know it better than anyone on this floor. Morning brief, the data, the supply chain end to end. Depth beats breadth at your stage — breadth is what you buy later with depth.",
+    "Before each ticket this week, write the exit first. Both directions. If you can't name the price where you're wrong, you don't have a position. You have an opinion.",
+    "Spend one evening with your closed trades and sort them by what you knew at entry, not what happened after. The market grades on outcomes. I grade on process. Only one of those is in your control.",
+    "Read the morning brief before you look at the prices, not after. Prices first turns research into rationalisation. I've watched it ruin better readers than you.",
+  ],
+  concern: [
+    "Smaller positions, more written theses, and a note on every open position by Friday. On my desk. Not because I enjoy paperwork — because writing it down makes the weak ones obvious.",
+    "This week you cut every position you can't defend in two sentences. Not trim. Cut. Then we look at what's left and decide if it deserves the capital.",
+    "No new positions before noon. Use the morning to read. A forced pause does more for a drifting book than any amount of advice from me.",
+  ],
+  warning: [
+    "Immediate priority: go through the book line by line and close anything you can't fully defend. Clean it. Then we rebuild from zero, slowly, with everything written down.",
+    "This week the book stays small enough that nothing in it can hurt the firm. That is not a suggestion. Show me a flat, documented, boring week and we'll talk about limits again.",
+    "Every ticket this week comes with a written thesis before it goes on, and you copy compliance on all of it. Tedious, yes. Tedium is what rebuilding trust looks like.",
+  ],
+}
+
+function pickFromPool(pool, tone, seed) {
+  const bucket = pool[tone] || pool.neutral
+  return bucket[Math.abs(seed) % bucket.length]
 }
 
 function MdAvatar() {
   return (
     <div className="relative flex-shrink-0">
-      <div className="w-16 h-16 rounded-full bg-slate-800 border-2 border-amber-400/60 flex items-center justify-center shadow-lg">
-        <span className="text-xl font-bold text-amber-300 tracking-wide">RH</span>
+      <div
+        className="w-16 h-16 rounded-full flex items-center justify-center"
+        style={{
+          backgroundColor: surface.raisedHi,
+          border: `2px solid ${gold.edge}`,
+          boxShadow: `0 0 24px -6px ${gold.glow}`,
+        }}
+      >
+        <span
+          className="text-xl tracking-wide"
+          style={{ fontFamily: type_.serif, color: gold.warm }}
+        >
+          RH
+        </span>
       </div>
-      <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-green-500 border-2 border-slate-900" title="In office" />
+      <span
+        className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#48BB78]"
+        style={{ border: `2px solid ${surface.deep}` }}
+        title="In office"
+      />
     </div>
   )
 }
@@ -57,28 +121,41 @@ function MdAvatar() {
 function MDRelationshipBar({ value }) {
   const clamped = Math.max(-10, Math.min(10, value || 0))
   const pct = ((clamped + 10) / 20) * 100
-  const color = clamped >= 3 ? 'bg-amber-400' : clamped <= -3 ? 'bg-red-500' : 'bg-slate-400'
-  const label = clamped >= 5 ? 'Strong — MD actively supports you'
-    : clamped >= 2 ? 'Good — MD is pleased with your progress'
-    : clamped <= -5 ? 'Strained — MD has serious concerns'
-    : clamped <= -2 ? 'Tense — MD is watching closely'
-    : 'Neutral — standard professional relationship'
+  const barColor = clamped >= 3 ? gold.base : clamped <= -3 ? status.loss : ink.faint
+  const label = clamped >= 5 ? 'Strong — he takes your calls first'
+    : clamped >= 2 ? 'Good — he reads your book without frowning'
+    : clamped <= -5 ? 'Strained — he reads your book first, and not kindly'
+    : clamped <= -2 ? 'Tense — he is watching closely'
+    : 'Neutral — strictly professional'
   return (
     <div className="mt-2">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs text-slate-400 uppercase tracking-wider font-medium">MD Relationship</span>
-        <span className="text-xs text-slate-300 font-semibold">{clamped > 0 ? '+' : ''}{clamped} / 10</span>
+        <span className={cls.sectionLabel}>MD relationship</span>
+        <span
+          className="text-xs font-semibold"
+          style={{ fontFamily: type_.mono, color: ink.body }}
+        >
+          {clamped > 0 ? '+' : ''}{clamped} / 10
+        </span>
       </div>
-      <div className="relative h-2 bg-slate-700 rounded-full overflow-hidden">
+      <div className="relative h-2 rounded-full overflow-hidden" style={{ backgroundColor: surface.border }}>
         <div
-          className={`absolute top-0 left-0 h-full rounded-full transition-all duration-700 ${color}`}
-          style={{ width: `${pct}%` }}
+          className="absolute top-0 left-0 h-full rounded-full transition-all duration-700"
+          style={{ width: `${pct}%`, backgroundColor: barColor }}
         />
-        <div className="absolute top-0 left-1/2 w-px h-full bg-slate-500/60" />
+        <div className="absolute top-0 left-1/2 w-px h-full" style={{ backgroundColor: surface.borderHi }} />
       </div>
-      <p className="text-xs text-slate-500 mt-1 italic">{label}</p>
+      <p className="text-xs mt-1 italic" style={{ color: ink.faint }}>{label}</p>
     </div>
   )
+}
+
+const CITY_LABELS = {
+  LONDON: 'London',
+  GENEVA: 'Geneva',
+  SINGAPORE: 'Singapore',
+  DUBAI: 'Dubai',
+  HOUSTON: 'Houston',
 }
 
 export default function MDWeeklyConversation() {
@@ -99,13 +176,13 @@ export default function MDWeeklyConversation() {
     : template.mdText
 
   const toneStyle = TONE_STYLES[template.tone] || TONE_STYLES.neutral
-  const elaboration = ELABORATIONS[Math.floor((state.daysPlayed || 0) / 3) % ELABORATIONS.length]
-  const focusSuggestion = FOCUS_SUGGESTIONS[template.tone] || FOCUS_SUGGESTIONS.neutral
+  const weekSeed = Math.floor((state.daysPlayed || 0) / 7)
+  const elaboration = pickFromPool(ELABORATIONS, template.tone, weekSeed)
+  const focusSuggestion = pickFromPool(FOCUS_SUGGESTIONS, template.tone, weekSeed + 1)
 
   const mdRel = state.flags?.mdRel?.[state.cityId] ?? 0
 
-  // Calendar info
-  const weekNumber = Math.floor((state.daysPlayed || 0) / 7) + 1
+  const weekNumber = weekSeed + 1
   const dayLabels = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
   const dayOfWeek = dayLabels[(state.dayIndex || 0) % 7] || 'Monday'
 
@@ -122,60 +199,79 @@ export default function MDWeeklyConversation() {
 
   const TONE_LABEL = {
     positive: 'Positive',
-    neutral: 'Check-In',
+    neutral: 'Check-in',
     concern: 'Concern',
     warning: 'Warning',
   }
 
+  const secondaryBtn =
+    'flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-sm transition-colors duration-200 ' +
+    'bg-[#0D1220] border border-[#2D3748] text-[#CBD5E0] ' +
+    'hover:border-[#C8A84B]/45 hover:text-[#E8C56B] ' +
+    'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#2D3748] disabled:hover:text-[#CBD5E0]'
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8">
+    <div className={`${cls.page} p-4 md:p-8`}>
       <div className="max-w-5xl mx-auto">
 
         {/* Header */}
         <div className="mb-8">
-          <p className="text-xs text-amber-400/70 uppercase tracking-widest font-semibold mb-1">
+          <p className={`${cls.ceremonialLabel} mb-2`}>
             {dayOfWeek} · Week {weekNumber}
           </p>
-          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
-            Managing Director — Weekly 1:1
+          <h1
+            className="text-2xl md:text-3xl tracking-tight"
+            style={{ fontFamily: type_.serif, color: ink.hi }}
+          >
+            The Weekly 1:1
           </h1>
-          <p className="text-slate-400 text-sm mt-1">Hartwell's office, {state.cityId === 'LONDON' ? 'London' : state.cityId === 'GENEVA' ? 'Geneva' : state.cityId === 'SINGAPORE' ? 'Singapore' : state.cityId === 'DUBAI' ? 'Dubai' : 'Houston'}</p>
+          <p className="text-sm mt-1" style={{ color: ink.muted }}>
+            Hartwell's office, {CITY_LABELS[state.cityId] || 'Houston'}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Left: MD Profile Card */}
           <div className="lg:col-span-1">
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl">
+            <div className={`${cls.card} p-5`}>
               <div className="flex items-center gap-4 mb-5">
                 <MdAvatar />
                 <div>
-                  <p className="font-bold text-white text-base leading-tight">Richard Hartwell</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Managing Director</p>
-                  <p className="text-xs text-amber-400/80 font-medium">London Commodities</p>
+                  <p
+                    className="text-lg leading-tight"
+                    style={{ fontFamily: type_.serif, color: ink.hi }}
+                  >
+                    Richard Hartwell
+                  </p>
+                  <p className="text-xs mt-0.5" style={{ color: ink.muted }}>Managing Director</p>
+                  <p className="text-xs font-medium" style={{ color: gold.base }}>London Commodities</p>
                 </div>
               </div>
 
-              <div className="space-y-3 text-sm border-t border-slate-800 pt-4">
+              <div
+                className="space-y-3 text-sm pt-4"
+                style={{ borderTop: `1px solid ${surface.border}` }}
+              >
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Industry experience</span>
-                  <span className="text-slate-200 font-semibold">28 years</span>
+                  <span style={{ color: ink.faint }}>Industry experience</span>
+                  <span style={{ color: ink.body, fontFamily: type_.mono }}>28 years</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Specialisation</span>
-                  <span className="text-slate-200 font-semibold">Energy & Metals</span>
+                  <span style={{ color: ink.faint }}>Specialisation</span>
+                  <span style={{ color: ink.body }}>Energy & Metals</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Previous roles</span>
-                  <span className="text-slate-200 font-semibold">JPM, Vitol, Trafigura</span>
+                  <span style={{ color: ink.faint }}>Previous roles</span>
+                  <span style={{ color: ink.body }}>JPM, Vitol, Trafigura</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Reputation</span>
-                  <span className="text-slate-200 font-semibold">Demanding but fair</span>
+                  <span style={{ color: ink.faint }}>Reputation</span>
+                  <span style={{ color: ink.body }}>Demanding but fair</span>
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-slate-800 pt-4">
+              <div className="mt-5 pt-4" style={{ borderTop: `1px solid ${surface.border}` }}>
                 <MDRelationshipBar value={mdRel} />
               </div>
 
@@ -189,22 +285,20 @@ export default function MDWeeklyConversation() {
 
             {/* Previous conversations */}
             {recentLog.length > 0 && (
-              <div className="mt-4 bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-                <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-3">Previous Conversations</p>
+              <div className={`${cls.card} mt-4 p-4`}>
+                <p className={`${cls.sectionLabel} mb-3`}>Previous conversations</p>
                 <div className="space-y-2">
-                  {recentLog.map((entry, i) => (
-                    <div key={i} className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400">Day {entry.day}</span>
-                      <span className={`px-2 py-0.5 rounded-full border text-xs font-medium ${
-                        entry.tone === 'positive' ? 'bg-amber-400/10 text-amber-300 border-amber-400/20'
-                        : entry.tone === 'warning' ? 'bg-red-500/10 text-red-300 border-red-500/20'
-                        : entry.tone === 'concern' ? 'bg-orange-500/10 text-orange-300 border-orange-500/20'
-                        : 'bg-slate-700/50 text-slate-400 border-slate-600'
-                      }`}>
-                        {TONE_LABEL[entry.tone] || 'Check-In'}
-                      </span>
-                    </div>
-                  ))}
+                  {recentLog.map((entry, i) => {
+                    const entryStyle = TONE_STYLES[entry.tone] || TONE_STYLES.neutral
+                    return (
+                      <div key={i} className="flex items-center justify-between text-xs">
+                        <span style={{ color: ink.muted, fontFamily: type_.mono }}>Day {entry.day}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${entryStyle.badge}`}>
+                          {TONE_LABEL[entry.tone] || 'Check-in'}
+                        </span>
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             )}
@@ -214,27 +308,40 @@ export default function MDWeeklyConversation() {
           <div className="lg:col-span-2 flex flex-col gap-4">
 
             {/* Scene setter */}
-            <div className="bg-slate-900/40 border border-slate-800/60 rounded-lg px-4 py-2.5 text-sm text-slate-500 italic">
+            <div
+              className="rounded-xl px-4 py-2.5 text-sm italic"
+              style={{
+                backgroundColor: gold.faint,
+                border: `1px solid ${surface.border}`,
+                color: ink.faint,
+              }}
+            >
               Hartwell gestures to the chair across the desk. He finishes a note, sets down his pen, and looks up.
             </div>
 
             {/* MD main message */}
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-              className={`bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg ${toneStyle.border}`}
+              {...mo.fadeUp}
+              className={`${cls.card} p-5 ${toneStyle.border}`}
             >
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-7 h-7 rounded-full bg-slate-800 border border-amber-400/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-[10px] font-bold text-amber-300">RH</span>
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                  style={{ backgroundColor: surface.raisedHi, border: `1px solid ${gold.edge}` }}
+                >
+                  <span className="text-[10px]" style={{ fontFamily: type_.serif, color: gold.warm }}>RH</span>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-slate-400">Richard Hartwell</span>
-                  <span className="ml-2 text-xs text-slate-600">MD</span>
+                  <span
+                    className="text-sm"
+                    style={{ fontFamily: type_.serif, color: ink.hi }}
+                  >
+                    Richard Hartwell
+                  </span>
+                  <span className="ml-2 text-xs" style={{ color: ink.ghost, fontFamily: type_.mono }}>MD</span>
                 </div>
               </div>
-              <p className="text-slate-200 text-sm leading-relaxed tracking-wide">
+              <p className="text-sm leading-relaxed" style={{ color: ink.body }}>
                 {mdText}
               </p>
             </motion.div>
@@ -245,13 +352,13 @@ export default function MDWeeklyConversation() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.35, ease: 'easeOut' }}
-                className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 ml-4"
+                className={`${cls.card} p-4 ml-4`}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-1 h-1 rounded-full bg-slate-500" />
-                  <span className="text-xs text-slate-500 italic">A beat. He leans back.</span>
+                  <div className="w-1 h-1 rounded-full" style={{ backgroundColor: ink.ghost }} />
+                  <span className="text-xs italic" style={{ color: ink.faint }}>A beat. He leans back.</span>
                 </div>
-                <p className="text-slate-400 text-sm leading-relaxed italic">
+                <p className="text-sm leading-relaxed italic" style={{ color: ink.muted }}>
                   "{template.followUp}"
                 </p>
               </motion.div>
@@ -260,16 +367,14 @@ export default function MDWeeklyConversation() {
             {/* Elaboration if shown */}
             {showElaboration && (
               <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 ml-4"
+                {...mo.fadeUp}
+                className={`${cls.card} p-4 ml-4`}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-1 h-1 rounded-full bg-amber-400/60" />
-                  <span className="text-xs text-slate-500 italic">Hartwell elaborates.</span>
+                  <div className="w-1 h-1 rounded-full" style={{ backgroundColor: gold.base }} />
+                  <span className="text-xs italic" style={{ color: ink.faint }}>Hartwell elaborates.</span>
                 </div>
-                <p className="text-slate-300 text-sm leading-relaxed">
+                <p className="text-sm leading-relaxed" style={{ color: ink.body }}>
                   {elaboration}
                 </p>
               </motion.div>
@@ -278,16 +383,18 @@ export default function MDWeeklyConversation() {
             {/* Focus suggestion if shown */}
             {showFocusSuggestion && (
               <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="bg-amber-950/30 border border-amber-800/40 rounded-xl p-4 ml-4"
+                {...mo.fadeUp}
+                className="rounded-2xl p-4 ml-4"
+                style={{
+                  backgroundColor: gold.faint,
+                  border: `1px solid ${gold.edge}`,
+                }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-1 h-1 rounded-full bg-amber-400" />
-                  <span className="text-xs text-amber-500/80 italic">Hartwell on priorities.</span>
+                  <div className="w-1 h-1 rounded-full" style={{ backgroundColor: gold.base }} />
+                  <span className="text-xs italic" style={{ color: gold.base }}>Hartwell on priorities.</span>
                 </div>
-                <p className="text-amber-200/80 text-sm leading-relaxed">
+                <p className="text-sm leading-relaxed" style={{ color: ink.body }}>
                   {focusSuggestion}
                 </p>
               </motion.div>
@@ -296,28 +403,27 @@ export default function MDWeeklyConversation() {
             {/* Response buttons */}
             {!acknowledged ? (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                {...mo.fadeIn}
                 transition={{ delay: 0.5 }}
                 className="flex flex-col sm:flex-row gap-2 mt-1"
               >
                 <button
                   onClick={handleAcknowledge}
-                  className="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors"
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 bg-gradient-to-b from-[#E8C56B] to-[#C8A84B] text-[#0A0E1A] hover:from-[#FFE066] hover:to-[#E8C56B]"
                 >
                   Understood. I'll review my process.
                 </button>
                 <button
                   onClick={() => setShowElaboration(true)}
                   disabled={showElaboration}
-                  className="flex-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 text-sm px-4 py-2.5 rounded-lg border border-slate-700 transition-colors"
+                  className={secondaryBtn}
                 >
                   Can you elaborate?
                 </button>
                 <button
                   onClick={() => setShowFocusSuggestion(true)}
                   disabled={showFocusSuggestion}
-                  className="flex-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 text-sm px-4 py-2.5 rounded-lg border border-slate-700 transition-colors"
+                  className={secondaryBtn}
                 >
                   What should I focus on?
                 </button>
@@ -326,22 +432,32 @@ export default function MDWeeklyConversation() {
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 text-center"
+                className={`${cls.card} p-4 text-center`}
               >
-                <p className="text-slate-500 text-sm italic">
+                <p className="text-sm italic" style={{ color: ink.muted }}>
                   You nod. Hartwell picks up his pen. The meeting is over.
                 </p>
-                <div className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-600">
-                  <div className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+                <div
+                  className="mt-3 flex items-center justify-center gap-2 text-xs"
+                  style={{ color: ink.ghost, fontFamily: type_.mono }}
+                >
+                  <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ink.ghost }} />
                   Conversation logged — Day {state.dayIndex}
                 </div>
               </motion.div>
             )}
 
             {/* Contextual note */}
-            <div className="bg-slate-900/30 border border-slate-800/40 rounded-lg p-3 text-xs text-slate-600 leading-relaxed">
-              <span className="font-semibold text-slate-500">About these meetings: </span>
-              Weekly 1:1s with the MD are based on your actual performance metrics — win rate, compliance record, position sizing, and research activity. The feedback is specific to your book.
+            <div
+              className="rounded-xl p-3 text-xs leading-relaxed"
+              style={{
+                backgroundColor: surface.raised,
+                border: `1px solid ${surface.border}`,
+                color: ink.ghost,
+              }}
+            >
+              <span className="font-semibold" style={{ color: ink.faint }}>About these meetings: </span>
+              Hartwell reads the book, not the mood. His feedback tracks your actual numbers — win rate, compliance record, sizing, research activity.
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../state/store.jsx'
+import { gold, surface, text as ink, status, type as type_, cls } from '../styles/tokens.js'
 
 const COMMODITY_INTEL = {
   CRUDE:  { label: 'Crude Oil',    colour: '#FC8181', vars: ['opec','eia','refinery','geo'] },
@@ -33,9 +34,11 @@ const VAR_META = {
   freight:    { label: 'Freight Index',    unit: '',      min: 80,  max: 160, mean: 100,  bullHigh: false },
 }
 
-const BULL_COLOR    = '#68D391'
-const BEAR_COLOR    = '#FC8181'
-const NEUTRAL_COLOR = '#A0AEC0'
+const SIGNAL_STYLES = {
+  bullish: { color: status.profitHi, label: 'Bullish' },
+  bearish: { color: status.loss,     label: 'Bearish' },
+  neutral: { color: ink.muted,       label: 'Neutral' },
+}
 
 function getSignal(key, value) {
   const meta = VAR_META[key]
@@ -54,24 +57,12 @@ function getSignal(key, value) {
   return 'neutral'
 }
 
-function getBarColor(key, value) {
-  const signal = getSignal(key, value)
-  if (signal === 'bullish') return BULL_COLOR
-  if (signal === 'bearish') return BEAR_COLOR
-  return NEUTRAL_COLOR
-}
-
 function SignalBadge({ signal }) {
-  const styles = {
-    bullish: { bg: '#68D39122', color: '#68D391', label: 'Bullish' },
-    bearish: { bg: '#FC818122', color: '#FC8181', label: 'Bearish' },
-    neutral: { bg: '#A0AEC022', color: '#A0AEC0', label: 'Neutral' },
-  }
-  const s = styles[signal] || styles.neutral
+  const s = SIGNAL_STYLES[signal] || SIGNAL_STYLES.neutral
   return (
     <span
-      className="text-micro px-1.5 py-0.5 rounded font-semibold"
-      style={{ backgroundColor: s.bg, color: s.color }}
+      className="text-micro px-1.5 py-0.5 rounded font-semibold shrink-0"
+      style={{ backgroundColor: `${s.color}22`, color: s.color }}
     >
       {s.label}
     </span>
@@ -85,22 +76,35 @@ function VarRow({ varKey, value }) {
   const pct  = value != null
     ? Math.min(100, Math.max(0, (value - meta.min) / (meta.max - meta.min) * 100))
     : 0
-  const barColor = getBarColor(varKey, value)
   const signal   = getSignal(varKey, value)
+  const barColor = (SIGNAL_STYLES[signal] || SIGNAL_STYLES.neutral).color
   const display  = value != null
     ? `${value % 1 === 0 ? value.toFixed(0) : value.toFixed(1)}${meta.unit ? ' ' + meta.unit : ''}`
     : '—'
 
   return (
-    <div className="flex items-center gap-2 py-0.5">
-      <span className="text-micro text-text-secondary w-32 shrink-0 truncate">{meta.label}</span>
-      <div className="flex-1 h-1 rounded-full bg-bg-tertiary overflow-hidden">
+    <div className="flex items-center gap-2 py-1">
+      <span
+        className="text-micro w-28 sm:w-32 shrink-0 truncate"
+        style={{ color: ink.muted }}
+      >
+        {meta.label}
+      </span>
+      <div
+        className="flex-1 h-1 rounded-full overflow-hidden"
+        style={{ backgroundColor: surface.borderHi }}
+      >
         <div
           className="h-full rounded-full transition-all duration-500"
           style={{ width: `${pct}%`, backgroundColor: barColor }}
         />
       </div>
-      <span className="text-micro font-mono text-text-primary w-16 text-right shrink-0">{display}</span>
+      <span
+        className="text-micro w-16 text-right shrink-0"
+        style={{ fontFamily: type_.mono, color: ink.hi }}
+      >
+        {display}
+      </span>
       <SignalBadge signal={signal} />
     </div>
   )
@@ -115,28 +119,22 @@ function CommoditySentimentChip({ commodityKey, variables }) {
     else if (sig === 'bearish') bear++
   }
   const total = vars.length
-  if (bull > bear) {
-    return (
-      <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#68D39122', color: '#68D391' }}>
-        {bull}/{total} Bull
-      </span>
-    )
-  }
-  if (bear > bull) {
-    return (
-      <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#FC818122', color: '#FC8181' }}>
-        {bear}/{total} Bear
-      </span>
-    )
-  }
+  const chip = bull > bear
+    ? { color: status.profitHi, label: `${bull}/${total} Bull` }
+    : bear > bull
+      ? { color: status.loss, label: `${bear}/${total} Bear` }
+      : { color: ink.muted, label: 'Mixed' }
   return (
-    <span className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2" style={{ backgroundColor: '#A0AEC022', color: '#A0AEC0' }}>
-      Mixed
+    <span
+      className="text-micro px-1.5 py-0.5 rounded font-semibold ml-2"
+      style={{ backgroundColor: `${chip.color}22`, color: chip.color, fontFamily: type_.mono }}
+    >
+      {chip.label}
     </span>
   )
 }
 
-export default function IntelDashboard() {
+export default function IntelDashboard({ fullPage = false }) {
   const { state } = useStore()
   const variables = state?.variables || {}
   const positions = state?.positions || []
@@ -161,39 +159,69 @@ export default function IntelDashboard() {
     setExpanded(prev => ({ ...prev, [key]: !prev[key] }))
   }
 
-  return (
-    <div className="card p-3 space-y-1">
+  const panel = (
+    <div className={`${cls.card} p-3 sm:p-4 space-y-1.5`}>
       {/* Header */}
       <div className="mb-2">
-        <p className="text-micro uppercase tracking-widest text-text-secondary font-semibold">Market Intelligence</p>
-        <p className="text-micro text-text-secondary">Variables driving prices today</p>
+        {fullPage ? (
+          <>
+            <h1
+              className="text-xl tracking-tight"
+              style={{ fontFamily: type_.serif, color: ink.hi }}
+            >
+              Market Intelligence
+            </h1>
+            <p className="text-micro mt-0.5" style={{ color: ink.muted }}>
+              The numbers under the prices. Green helps the bulls, red doesn't.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className={cls.ceremonialLabel}>Market Intelligence</p>
+            <p className="text-micro mt-0.5" style={{ color: ink.muted }}>
+              The numbers under the prices.
+            </p>
+          </>
+        )}
       </div>
 
       {/* Commodity sections */}
       {Object.entries(COMMODITY_INTEL).map(([key, info]) => {
         const isOpen = !!expanded[key]
         return (
-          <div key={key} className="border border-border rounded-lg overflow-hidden">
+          <div
+            key={key}
+            className="rounded-xl overflow-hidden"
+            style={{
+              border: `1px solid ${isOpen ? gold.edge : surface.borderHi}`,
+              backgroundColor: isOpen ? surface.raisedHi : 'transparent',
+            }}
+          >
             {/* Section header */}
             <button
               onClick={() => toggle(key)}
-              className="w-full flex items-center justify-between px-3 py-2 hover:bg-bg-tertiary transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-between px-3 py-2.5 transition-colors hover:bg-white/[0.03]"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center">
                 <span
-                  className="text-micro font-semibold"
+                  className="text-sm font-semibold"
                   style={{ color: info.colour }}
                 >
                   {info.label}
                 </span>
                 <CommoditySentimentChip commodityKey={key} variables={variables} />
               </div>
-              <span className="text-text-secondary text-micro">{isOpen ? '▲' : '▼'}</span>
+              <span className="text-micro" style={{ color: isOpen ? gold.base : ink.faint }}>
+                {isOpen ? '▲' : '▼'}
+              </span>
             </button>
 
             {/* Variable rows */}
             {isOpen && (
-              <div className="px-3 pb-2 pt-1 space-y-0.5 border-t border-border bg-bg-tertiary bg-opacity-30">
+              <div
+                className="px-3 pb-2.5 pt-1.5 space-y-0.5"
+                style={{ borderTop: `1px solid ${surface.border}` }}
+              >
                 {info.vars.map(varKey => (
                   <VarRow key={varKey} varKey={varKey} value={variables[varKey]} />
                 ))}
@@ -202,6 +230,14 @@ export default function IntelDashboard() {
           </div>
         )
       })}
+    </div>
+  )
+
+  if (!fullPage) return panel
+
+  return (
+    <div className={`${cls.page} p-4 md:p-8`}>
+      <div className="max-w-3xl mx-auto">{panel}</div>
     </div>
   )
 }

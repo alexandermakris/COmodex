@@ -10,6 +10,7 @@
 
 import React, { useMemo, useState } from 'react'
 import { useStore } from '../state/store.jsx'
+import { surface } from '../styles/tokens.js'
 
 const SECTIONS = ['All', 'Markets', 'Macro', 'Energy', 'Metals', 'Shipping', 'Agri', 'Careers', 'Opinion']
 
@@ -75,19 +76,19 @@ export default function CommodTimes({ onClose }) {
   return (
     <div className="fixed inset-0 z-40 bg-[#141410] flex flex-col" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
       {/* Masthead */}
-      <div className="bg-[#1a1a16] border-b-4 border-double border-gold px-8 pt-4 pb-2">
-        <div className="flex items-baseline justify-between">
-          <div>
-            <div className="text-gold text-[40px] font-bold tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>
+      <div className="bg-[#1a1a16] border-b-4 border-double border-gold px-4 sm:px-8 pt-4 pb-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-gold text-[26px] sm:text-[40px] font-bold tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>
               The Commod<span className="italic">Times</span>
             </div>
             <div className="text-micro text-text-secondary mono uppercase tracking-[0.3em]">
               Global Commodity Intelligence · Est. 1873
             </div>
           </div>
-          <div className="text-right">
+          <div className="text-right shrink-0">
             <div className="text-data text-text-primary mono">{state.calendar?.label}</div>
-            <button onClick={onClose} className="mt-1 text-micro text-text-secondary hover:text-gold inline-flex items-center gap-1">
+            <button onClick={onClose} className="mt-1 min-h-[44px] px-2 -mr-2 text-micro text-text-secondary hover:text-gold inline-flex items-center gap-1">
               Close
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
             </button>
@@ -96,21 +97,21 @@ export default function CommodTimes({ onClose }) {
       </div>
 
       {/* Nav ribbon */}
-      <div className="bg-bg-secondary border-b border-border px-8 py-2 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 flex-wrap">
+      <div className="bg-bg-secondary border-b border-border px-4 sm:px-8 py-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex gap-1 flex-wrap w-full sm:w-auto overflow-x-auto">
           {SECTIONS.map(s => (
             <button key={s} onClick={() => setSection(s)}
-              className={`px-2 py-1 text-micro mono uppercase tracking-wider ${section === s ? 'text-gold border-b border-gold' : 'text-text-secondary hover:text-text-primary'}`}>
+              className={`min-h-[44px] px-2.5 text-micro mono uppercase tracking-wider ${section === s ? 'text-gold border-b border-gold' : 'text-text-secondary hover:text-text-primary'}`}>
               {s}
             </button>
           ))}
         </div>
         <div className="flex-1" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto pb-2 sm:pb-0">
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
-            className="bg-bg-primary border border-border rounded px-2 py-1 text-data text-text-primary w-48" />
+            className="bg-bg-primary border border-border rounded px-2 py-2 text-data text-text-primary flex-1 min-w-0 sm:flex-none sm:w-48" />
           <select value={showList} onChange={e => setShowList(e.target.value)}
-            className="bg-bg-primary border border-border rounded px-2 py-1 text-data text-text-primary">
+            className="bg-bg-primary border border-border rounded px-2 py-2 text-data text-text-primary">
             <option value="all">All articles</option>
             <option value="bookmarks">Reading list ({state.readingList?.length || 0})</option>
             <option value="unread">Unread only</option>
@@ -120,12 +121,12 @@ export default function CommodTimes({ onClose }) {
 
       {/* Tag row */}
       {allTags.length > 0 && (
-        <div className="bg-[#1a1a16] border-b border-border px-8 py-1 flex items-center gap-2 overflow-x-auto">
-          <span className="text-micro text-text-secondary mono uppercase">tags</span>
-          <button onClick={() => setTag(null)} className={`chip text-micro ${!tag ? 'border-gold text-gold' : ''}`}>all</button>
+        <div className="bg-[#1a1a16] border-b border-border px-4 sm:px-8 py-1.5 flex items-center gap-2 overflow-x-auto">
+          <span className="text-micro text-text-secondary mono uppercase shrink-0">tags</span>
+          <button onClick={() => setTag(null)} className={`chip text-micro min-h-[32px] shrink-0 ${!tag ? 'border-gold text-gold' : ''}`}>all</button>
           {allTags.slice(0, 20).map(t => (
             <button key={t} onClick={() => setTag(t === tag ? null : t)}
-              className={`chip text-micro ${tag === t ? 'border-gold text-gold' : ''}`}>
+              className={`chip text-micro min-h-[32px] shrink-0 ${tag === t ? 'border-gold text-gold' : ''}`}>
               {t}
             </button>
           ))}
@@ -133,7 +134,7 @@ export default function CommodTimes({ onClose }) {
       )}
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-8 py-6 bg-[#1a1a16]">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 bg-[#1a1a16]">
         {filtered.length === 0 ? (
           <div className="text-center text-text-secondary text-data py-20">No articles match your filter yet.</div>
         ) : (
@@ -147,7 +148,7 @@ export default function CommodTimes({ onClose }) {
                   {lead.headline}
                 </h1>
                 <div className="text-micro text-text-secondary mono mt-2">{lead.byline} · {lead.dateLabel}</div>
-                <div className="mt-4 columns-1 md:columns-2 gap-6 text-body text-text-primary leading-relaxed whitespace-pre-line" style={{ columnRule: '1px solid #2A3444' }}>
+                <div className="mt-4 columns-1 md:columns-2 gap-6 text-body text-text-primary leading-relaxed whitespace-pre-line" style={{ columnRule: `1px solid ${surface.borderHi}` }}>
                   {lead.body}
                 </div>
                 <ArticleActions article={lead} state={state} dispatch={dispatch} onOpen={() => open(lead)} />
@@ -191,11 +192,11 @@ function SectionBadge({ section }) {
 function ArticleActions({ article, state, dispatch, onOpen }) {
   const bookmarked = (state.readingList || []).includes(article.id)
   return (
-    <div className="flex gap-2 mt-3">
-      <button onClick={onOpen} className="text-micro text-gold hover:underline">Read full →</button>
+    <div className="flex items-center gap-2 mt-2">
+      <button onClick={onOpen} className="min-h-[44px] px-1 -ml-1 text-micro text-gold hover:underline">Read full →</button>
       <span className="text-text-secondary">·</span>
       <button onClick={() => dispatch({ type: 'TOGGLE_BOOKMARK', id: article.id })}
-        className={`text-micro inline-flex items-center gap-1 ${bookmarked ? 'text-gold' : 'text-text-secondary hover:text-text-primary'}`}>
+        className={`min-h-[44px] px-1 text-micro inline-flex items-center gap-1 ${bookmarked ? 'text-gold' : 'text-text-secondary hover:text-text-primary'}`}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
         {bookmarked ? 'Saved' : 'Save to reading list'}
       </button>
@@ -208,12 +209,12 @@ function ArticleOverlay({ article, state, dispatch, onClose }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center px-4"
       style={{ fontFamily: "'Georgia', serif" }}>
-      <div className="bg-[#141410] border-2 border-gold/50 max-w-3xl w-full max-h-[90vh] overflow-y-auto p-8 rounded">
+      <div className="bg-[#141410] border-2 border-gold/50 max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-8 rounded">
         <SectionBadge section={article.section} />
         <h1 className="text-cinema font-bold text-text-primary leading-tight mt-2">{article.headline}</h1>
         <div className="text-micro text-text-secondary mono mt-2">{article.byline} · {article.dateLabel}</div>
         <div className="mt-5 text-body text-text-primary leading-relaxed whitespace-pre-line columns-1 md:columns-2 gap-8"
-          style={{ columnRule: '1px solid #2A3444' }}>
+          style={{ columnRule: `1px solid ${surface.borderHi}` }}>
           {article.body}
         </div>
         {article.tags && article.tags.length > 0 && (

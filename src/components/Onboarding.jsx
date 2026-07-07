@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion as mo } from '../styles/tokens.js'
 import { UNIVERSITIES } from '../data/cities.js'
 
 const TICKERS = [
@@ -13,30 +14,27 @@ const TICKERS = [
 const DIFFICULTIES = [
   {
     id: 'learning',
-    icon: '📖',
     title: 'LEARNING MODE',
-    tagline: "I'm new to trading — guide me.",
-    desc: 'You get a guided 5-day tutorial. Events include plain-English explanations. The game doesn\'t penalise you for mistakes — focus on learning the mechanics.',
-    recommended: 'Recommended if: you\'ve never traded before.',
+    tagline: 'A guided first week.',
+    desc: 'Five days with the annotations on. Events arrive explained, and mistakes stay off your record. Training wheels, clearly labelled.',
+    recommended: 'For anyone who has never read a tape.',
     badge: null,
     badgeStyle: ''
   },
   {
     id: 'career',
-    icon: '💼',
     title: 'CAREER MODE',
-    tagline: 'I know the basics — let me play.',
-    desc: 'Full career simulation with real consequences. Events, compliance, risk limits. The standard experience — no hand-holding, but no artificial difficulty.',
-    recommended: 'Recommended for most players.',
+    tagline: 'The standard book.',
+    desc: 'The full simulation — events, compliance, risk limits, consequences. Nobody walks you through it. Nobody rigs it against you.',
+    recommended: 'Where most desks run.',
     badge: null,
     badgeStyle: ''
   },
   {
     id: 'challenge',
-    icon: '⚡',
     title: 'CHALLENGE MODE',
-    tagline: 'I want to feel real pressure.',
-    desc: '25% drawdown = career ended. No second chances. One mistake can end your run. For experienced players only.',
+    tagline: 'One drawdown from the door.',
+    desc: 'A 25% drawdown ends the career. No second chances, no appeals process.',
     recommended: '',
     badge: 'HARD',
     badgeStyle: 'text-amber-400 border-amber-500 bg-amber-950/40'
@@ -82,19 +80,20 @@ export default function Onboarding({ onComplete, slot }) {
 }
 
 function StepSetup({ name, setName, difficulty, setDifficulty, onNext }) {
+  const reducedMotion = useReducedMotion()
   const [shift, setShift] = useState(0)
   useEffect(() => {
+    if (reducedMotion) return
     const id = setInterval(() => setShift(s => (s + 1) % 1000), 60)
     return () => clearInterval(id)
-  }, [])
+  }, [reducedMotion])
 
   const canProceed = name.trim().length > 0
 
   return (
     <motion.div
       key="setup"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      {...mo.fadeIn}
       exit={{ opacity: 0 }}
       className="flex-1 flex flex-col min-h-screen"
     >
@@ -102,7 +101,7 @@ function StepSetup({ name, setName, difficulty, setDifficulty, onNext }) {
       <div className="border-b border-border bg-bg-secondary/80 py-2 overflow-hidden">
         <div
           className="whitespace-nowrap mono text-data"
-          style={{ transform: `translateX(${-shift * 1.2}px)` }}
+          style={{ transform: `translateX(${reducedMotion ? 0 : -shift * 1.2}px)` }}
         >
           {Array.from({ length: 6 }).flatMap((_, k) =>
             TICKERS.map(t => (
@@ -125,19 +124,19 @@ function StepSetup({ name, setName, difficulty, setDifficulty, onNext }) {
           <div className="text-center space-y-2">
             <div className="text-micro uppercase tracking-[0.3em] text-gold mono">COmodex</div>
             <h1 className="text-H font-semibold tracking-tight">
-              A career in commodity trading starts here.
+              There's an open seat on the desk.
             </h1>
           </div>
 
           {/* Name input */}
           <div className="space-y-2">
-            <div className="text-data text-text-secondary text-center">What's your name?</div>
+            <div className="text-data text-text-secondary text-center">Name, for the HR file.</div>
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && canProceed && onNext()}
-              placeholder="Enter your name"
+              placeholder="Your name"
               className="w-full max-w-sm mx-auto block bg-bg-secondary border border-border rounded-lg px-4 py-3 text-h text-center text-text-primary placeholder-text-secondary/40 focus:outline-none focus:border-gold transition-colors"
               autoFocus
             />
@@ -145,7 +144,7 @@ function StepSetup({ name, setName, difficulty, setDifficulty, onNext }) {
 
           {/* Difficulty */}
           <div className="space-y-3">
-            <div className="text-data text-text-secondary text-center">How do you want to play?</div>
+            <div className="text-data text-text-secondary text-center">How much rope do you want?</div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {DIFFICULTIES.map(diff => (
                 <DifficultyCard
@@ -165,7 +164,7 @@ function StepSetup({ name, setName, difficulty, setDifficulty, onNext }) {
               disabled={!canProceed}
               className="btn-primary px-10 py-3 text-ui disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Start your career →
+              Take the seat →
             </button>
           </div>
         </div>
@@ -178,8 +177,7 @@ function StepCinematic({ name, onBegin }) {
   return (
     <motion.div
       key="cinematic"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      {...mo.fadeIn}
       exit={{ opacity: 0 }}
       className="flex-1 flex items-center justify-center min-h-screen bg-[#0A0D12]"
     >
@@ -190,7 +188,7 @@ function StepCinematic({ name, onBegin }) {
           transition={{ delay: 0.3 }}
           className="text-micro uppercase tracking-[0.4em] text-gold"
         >
-          Goldman Commodity Desk · London
+          Sterling Trading Group · London
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -227,7 +225,7 @@ function StepCinematic({ name, onBegin }) {
           </button>
           <button
             onClick={onBegin}
-            className="text-micro text-text-secondary hover:text-text-primary transition-colors"
+            className="text-micro text-text-secondary hover:text-text-primary transition-colors px-4 py-3 -my-1"
           >
             Skip intro
           </button>
@@ -246,7 +244,6 @@ function DifficultyCard({ def, selected, onSelect }) {
         : 'border-border bg-bg-card opacity-80 hover:opacity-100 hover:border-gold/30'}`}
     >
       <div className="flex items-center gap-2">
-        <span className="text-2xl">{def.icon}</span>
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <div className="text-ui font-semibold">{def.title}</div>
@@ -259,9 +256,9 @@ function DifficultyCard({ def, selected, onSelect }) {
           <div className="text-micro text-gold italic">{def.tagline}</div>
         </div>
       </div>
-      <div className="text-data text-text-secondary leading-relaxed hidden md:block">{def.desc}</div>
+      <div className="text-data text-text-secondary leading-relaxed">{def.desc}</div>
       {def.recommended && (
-        <div className="text-micro text-text-secondary opacity-70 hidden md:block">{def.recommended}</div>
+        <div className="text-micro text-text-secondary opacity-70">{def.recommended}</div>
       )}
     </button>
   )

@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { gold, type as type_ } from '../styles/tokens.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, totalScoreMultiplier } from '../data/runModifiers.js'
 import { ERAS, randomEraId } from '../data/eras.js'
@@ -12,6 +13,12 @@ import {
 
 // Roguelite pre-run setup screen.
 // Props: onBegin({ archetypeId, modifierIds, cityId }), onBack()
+
+// Only modifiers with engine hooks actually connected are selectable.
+// Verified against the wiring-status header in src/data/runModifiers.js —
+// compliance_watch (partial) and solo_desk (unwired) stay hidden until wired.
+const WIRED_MODIFIER_IDS = ['bear_market', 'fast_markets', 'iron_stomach', 'tight_book']
+const SELECTABLE_MODIFIERS = RUN_MODIFIERS.filter(m => WIRED_MODIFIER_IDS.includes(m.id))
 export default function RunSetup({ onBegin, onBack }) {
   const [meta, setMeta] = useState(() => loadMeta())
   useEffect(() => { setMeta(loadMeta()) }, [])
@@ -138,13 +145,6 @@ export default function RunSetup({ onBegin, onBack }) {
                       <Stat label="Knowledge" value={archetype.startStats.knowledge} />
                       <Stat label="Cash Δ" value={`${archetype.startCash >= 0 ? '+' : ''}$${archetype.startCash.toLocaleString()}`} />
                     </div>
-
-                    <div className="mt-4 p-3 rounded border" style={{ borderColor: '#C8A84B33', background: '#0D1220' }}>
-                      <div className="text-[11px] uppercase tracking-widest" style={{ color: '#C8A84B' }}>
-                        Special Ability — {archetype.specialAbility.name}
-                      </div>
-                      <div className="text-sm mt-1 opacity-90">{archetype.specialAbility.description}</div>
-                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -248,7 +248,7 @@ export default function RunSetup({ onBegin, onBack }) {
               subtitle={`Stack the difficulty for bigger payouts. Current multiplier: ${scoreMul.toFixed(2)}x`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {RUN_MODIFIERS.map(m => {
+                {SELECTABLE_MODIFIERS.map(m => {
                   const unlocked = unlocks.modifiers.includes(m.id)
                   const active = modifierIds.includes(m.id)
                   const req = unlockRequirementFor('modifiers', m.id)
@@ -270,6 +270,12 @@ export default function RunSetup({ onBegin, onBack }) {
                           <span className="text-xl">{m.emoji}</span>
                           <span className="text-sm font-semibold" style={{ color: active ? '#C8A84B' : '#E5E7EB' }}>
                             {m.name}
+                          </span>
+                          <span
+                            className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded border"
+                            style={{ fontFamily: type_.mono, color: gold.base, borderColor: gold.edge, background: gold.faint }}
+                          >
+                            Live effect
                           </span>
                         </div>
                         <span className="text-[11px]" style={{ color: '#C8A84B' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
@@ -417,7 +423,6 @@ function buildRunGoals(archetypeId, cityId, modifierIds) {
   else goals.push('Reach Senior Trader.')
   // Modifier flavour
   if (modifierIds.includes('iron_stomach')) goals.push('Close a winning trade after a 20% drawdown.')
-  else if (modifierIds.includes('compliance_watch')) goals.push('Reach VP without a single compliance flag.')
   else if (modifierIds.length >= 3) goals.push('Survive 100 days with 3+ modifiers active.')
   else goals.push('Make $100k in week 1.')
   return goals.slice(0, 3)

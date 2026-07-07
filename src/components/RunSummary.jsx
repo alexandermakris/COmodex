@@ -8,6 +8,7 @@ import {
   getCurrentTierInfo,
   awardPointsForRun
 } from '../engine/metaProgression.js'
+import { gold, surface, text as ink, status, type as type_ } from '../styles/tokens.js'
 
 // Cinematic end-of-run summary screen.
 // Props:
@@ -104,8 +105,8 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
     <div
       className="fixed inset-0 z-[100] overflow-y-auto"
       style={{
-        background: 'radial-gradient(ellipse at center, #0D1220 0%, #0A0E1A 70%, #05070D 100%)',
-        color: '#E5E7EB'
+        background: `radial-gradient(ellipse at center, ${surface.raised} 0%, ${surface.deep} 70%, #05070D 100%)`,
+        color: ink.body
       }}
     >
       {/* Particle layer */}
@@ -121,13 +122,13 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <div className="text-xs uppercase tracking-[0.4em] opacity-60 mb-3">Career Run</div>
           <h1
             className="text-6xl sm:text-7xl mb-2"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#F4ECD8', textShadow: '0 0 40px #C8A84B22' }}
+            style={{ fontFamily: type_.serif, color: ink.hi, textShadow: `0 0 40px ${gold.glow}` }}
           >
             Run Ended
           </h1>
           <div
             className="text-xl mt-2"
-            style={{ color: reasonColor(reason), fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic' }}
+            style={{ color: reasonColor(reason), fontFamily: type_.serif, fontStyle: 'italic' }}
           >
             {reasonLabel}
           </div>
@@ -140,7 +141,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           transition={{ delay: 0.4, duration: 0.6 }}
           className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"
         >
-          <BigStat label="Archetype" value={`${archetype.emoji} ${archetype.name.replace('The ', '')}`} />
+          <BigStat label="Archetype" value={archetype.name.replace('The ', '')} />
           <BigStat label="Final Rank" value={(state?.rank || 'intern').toUpperCase()} accent />
           <BigStat label="Days" value={stats.daysSurvived.toLocaleString()} />
           <BigStat label="Final Equity" value={`$${Math.round(stats.finalEquity).toLocaleString()}`} accent />
@@ -156,8 +157,8 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <span
             className="text-2xl"
             style={{
-              color: stats.pnlPct >= 0 ? '#10B981' : '#EF4444',
-              fontFamily: "'Playfair Display', Georgia, serif"
+              color: stats.pnlPct >= 0 ? status.profit : status.loss,
+              fontFamily: type_.serif
             }}
           >
             {stats.pnlPct >= 0 ? '+' : ''}{stats.pnlPct.toFixed(1)}%
@@ -170,9 +171,9 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
           className="p-5 rounded-lg border mb-6"
-          style={{ background: '#0D1220', borderColor: '#2D3748' }}
+          style={{ background: surface.raised, borderColor: surface.borderHi }}
         >
-          <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: '#C8A84B' }}>
+          <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: gold.base }}>
             Career Highlights
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -192,9 +193,9 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
             animate={{ opacity: 1 }}
             transition={{ delay: 1.0 }}
             className="p-5 rounded-lg border mb-6"
-            style={{ background: '#0D1220', borderColor: '#2D3748' }}
+            style={{ background: surface.raised, borderColor: surface.borderHi }}
           >
-            <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: '#C8A84B' }}>
+            <div className="text-[11px] uppercase tracking-widest mb-3" style={{ color: gold.base }}>
               Modifiers
             </div>
             <div className="flex flex-wrap gap-2">
@@ -205,11 +206,10 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
                   <div
                     key={id}
                     className="px-3 py-1.5 rounded text-xs flex items-center gap-2"
-                    style={{ background: '#161B22', border: '1px solid #C8A84B33' }}
+                    style={{ background: surface.raisedHi, border: `1px solid ${gold.edge}` }}
                   >
-                    <span>{m.emoji}</span>
                     <span>{m.name}</span>
-                    <span style={{ color: '#C8A84B' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
+                    <span style={{ color: gold.base }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
                   </div>
                 )
               })}
@@ -224,14 +224,14 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           transition={{ delay: 1.1 }}
           className="p-6 rounded-lg border text-center mb-6"
           style={{
-            background: 'linear-gradient(180deg, #161B22 0%, #0D1220 100%)',
-            borderColor: '#C8A84B66'
+            background: `linear-gradient(180deg, ${surface.raisedHi} 0%, ${surface.raised} 100%)`,
+            borderColor: gold.edge
           }}
         >
           <div className="text-xs uppercase tracking-[0.3em] opacity-60 mb-2">Career Points Earned</div>
           <div
             className="text-6xl sm:text-7xl"
-            style={{ color: '#C8A84B', fontFamily: "'Playfair Display', Georgia, serif", textShadow: '0 0 20px #C8A84B44' }}
+            style={{ color: gold.base, fontFamily: type_.serif, textShadow: `0 0 20px ${gold.glow}` }}
           >
             +{displayPoints.toLocaleString()}
           </div>
@@ -253,7 +253,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <button
             onClick={handleShare}
             className="px-6 py-3 rounded-md text-sm font-semibold border"
-            style={{ background: '#161B22', borderColor: '#2D3748', color: '#E5E7EB' }}
+            style={{ background: surface.raisedHi, borderColor: surface.borderHi, color: ink.body }}
           >
             Share Run
           </button>
@@ -261,10 +261,10 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
             onClick={onNewRun}
             className="px-8 py-3 rounded-md text-sm font-semibold"
             style={{
-              background: '#C8A84B',
-              color: '#0A0E1A',
-              fontFamily: "'Playfair Display', Georgia, serif",
-              boxShadow: '0 0 24px #C8A84B33'
+              background: gold.base,
+              color: surface.deep,
+              fontFamily: type_.serif,
+              boxShadow: `0 0 24px ${gold.glow}`
             }}
           >
             New Run
@@ -272,7 +272,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
           <button
             onClick={onMenu}
             className="px-6 py-3 rounded-md text-sm font-semibold border"
-            style={{ background: '#0D1220', borderColor: '#2D3748', color: '#E5E7EB' }}
+            style={{ background: surface.raised, borderColor: surface.borderHi, color: ink.body }}
           >
             Main Menu
           </button>
@@ -304,10 +304,10 @@ function reasonText(r) {
 
 function reasonColor(r) {
   switch (r) {
-    case 'retired':  return '#C8A84B'
-    case 'bankrupt': return '#EF4444'
-    case 'fired':    return '#F59E0B'
-    default:         return '#9CA3AF'
+    case 'retired':  return gold.base
+    case 'bankrupt': return status.loss
+    case 'fired':    return status.warn
+    default:         return ink.muted
   }
 }
 
@@ -343,7 +343,7 @@ function buildShareText({ archetype, runState, stats, reason, pointsEarned, tota
   return [
     `COMODEX — Career Run`,
     ``,
-    `${archetype.emoji} ${archetype.name}`,
+    `${archetype.name}`,
     `City: ${runState.cityId}`,
     `Modifiers: ${mods}`,
     ``,
@@ -368,36 +368,34 @@ async function renderShareCanvas({ archetype, runState, stats, reason, pointsEar
 
     // Background
     const grad = ctx.createRadialGradient(W/2, H/2, 100, W/2, H/2, W)
-    grad.addColorStop(0, '#0D1220')
+    grad.addColorStop(0, surface.raised)
     grad.addColorStop(1, '#05070D')
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, W, H)
 
     // Gold border
-    ctx.strokeStyle = '#C8A84B'
+    ctx.strokeStyle = gold.base
     ctx.lineWidth = 4
     ctx.strokeRect(40, 40, W - 80, H - 80)
 
     // Title
-    ctx.fillStyle = '#C8A84B'
+    ctx.fillStyle = gold.base
     ctx.font = '600 28px Georgia, serif'
     ctx.textAlign = 'center'
     ctx.fillText('COMODEX  ·  CAREER RUN', W/2, 110)
 
-    ctx.fillStyle = '#F4ECD8'
+    ctx.fillStyle = ink.hi
     ctx.font = '700 96px Georgia, serif'
     ctx.fillText('RUN ENDED', W/2, 220)
 
-    ctx.fillStyle = '#9CA3AF'
+    ctx.fillStyle = ink.muted
     ctx.font = 'italic 32px Georgia, serif'
     ctx.fillText(reason.toUpperCase(), W/2, 270)
 
     // Archetype
-    ctx.font = '120px sans-serif'
-    ctx.fillText(archetype.emoji, W/2, 410)
-    ctx.fillStyle = '#F4ECD8'
+    ctx.fillStyle = ink.hi
     ctx.font = '600 44px Georgia, serif'
-    ctx.fillText(archetype.name, W/2, 470)
+    ctx.fillText(archetype.name, W/2, 440)
 
     // Stats grid
     const statsRow = [
@@ -410,33 +408,33 @@ async function renderShareCanvas({ archetype, runState, stats, reason, pointsEar
     const cellW = (W - 160) / 4
     statsRow.forEach(([label, value], i) => {
       const x = 80 + i * cellW + cellW / 2
-      ctx.fillStyle = '#9CA3AF'
+      ctx.fillStyle = ink.muted
       ctx.font = '20px sans-serif'
       ctx.fillText(label.toUpperCase(), x, sy)
-      ctx.fillStyle = '#F4ECD8'
+      ctx.fillStyle = ink.hi
       ctx.font = '600 36px Georgia, serif'
       ctx.fillText(value, x, sy + 50)
     })
 
     // Modifiers
     const mods = (runState.modifierIds || []).map(id => getModifier(id)?.name).filter(Boolean)
-    ctx.fillStyle = '#9CA3AF'
+    ctx.fillStyle = ink.muted
     ctx.font = '20px sans-serif'
     ctx.fillText('MODIFIERS', W/2, 780)
-    ctx.fillStyle = '#F4ECD8'
+    ctx.fillStyle = ink.hi
     ctx.font = '28px Georgia, serif'
     ctx.fillText(mods.length ? mods.join('  ·  ') : 'None', W/2, 820)
 
     // Points
-    ctx.fillStyle = '#9CA3AF'
+    ctx.fillStyle = ink.muted
     ctx.font = '24px sans-serif'
     ctx.fillText('CAREER POINTS EARNED', W/2, 1000)
-    ctx.fillStyle = '#C8A84B'
+    ctx.fillStyle = gold.base
     ctx.font = '700 140px Georgia, serif'
     ctx.fillText('+' + pointsEarned.toLocaleString(), W/2, 1130)
 
     // Footer
-    ctx.fillStyle = '#6B7280'
+    ctx.fillStyle = ink.ghost
     ctx.font = '20px sans-serif'
     ctx.fillText('Trade. Survive. Compound.', W/2, 1260)
 
@@ -454,12 +452,12 @@ function BigStat({ label, value, accent }) {
   return (
     <div
       className="p-3 rounded-lg border text-center"
-      style={{ background: '#0D1220', borderColor: '#2D3748' }}
+      style={{ background: surface.raised, borderColor: surface.borderHi }}
     >
       <div className="text-[10px] uppercase tracking-widest opacity-60">{label}</div>
       <div
         className="text-base sm:text-lg mt-1 truncate"
-        style={{ color: accent ? '#C8A84B' : '#F4ECD8', fontFamily: "'Playfair Display', Georgia, serif" }}
+        style={{ color: accent ? gold.base : ink.hi, fontFamily: type_.serif }}
       >
         {value}
       </div>
@@ -474,8 +472,8 @@ function Highlight({ label, value, pos, neg }) {
       <div
         className="text-lg mt-0.5"
         style={{
-          color: pos ? '#10B981' : neg ? '#EF4444' : '#F4ECD8',
-          fontFamily: "'Playfair Display', Georgia, serif"
+          color: pos ? status.profit : neg ? status.loss : ink.hi,
+          fontFamily: type_.serif
         }}
       >
         {value}
@@ -508,8 +506,8 @@ function ParticleField() {
             width: p.size,
             height: p.size,
             borderRadius: '50%',
-            background: '#C8A84B',
-            boxShadow: '0 0 6px #C8A84B'
+            background: gold.base,
+            boxShadow: `0 0 6px ${gold.base}`
           }}
         />
       ))}

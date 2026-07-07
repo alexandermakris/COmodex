@@ -6,13 +6,14 @@
 // option felt like a failure tax.
 //
 // Now: bankruptcy opens a structured 30-day comeback arc. Player picks
-// from three narrative paths:
-//   - "Rebuild as junior" — start with $25k, same desk, same MD; the desk
+// from three narrative paths (all dispatch START_COMEBACK_ARC; the
+// reducer's target is a return to starting capital within 30 days):
+//   - "Rebuild as junior" — $25k stake, same desk, same MD; the desk
 //     remembers but the story continues
-//   - "Leave the desk" — start over in a smaller firm, $10k stake; the
-//     bankruptcy follows you in the legacy ledger
-//   - "Hostile takeover bid" — $50k from a backer; high-stakes 30-day
-//     play to clear the loss before the backer pulls
+//   - "Leave the desk" — $10k stake, quieter book; the bankruptcy
+//     follows you in the legacy ledger
+//   - "Hostile takeover bid" — $50k from a backer; rebuild starting
+//     capital inside the window or they pull
 //
 // Plus the original "give up" path which saves the legacy and starts fresh.
 
@@ -21,6 +22,7 @@ import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { saveLegacyTrader } from '../engine/legacyTraders.js'
 import { sfx } from '../utils/sound.js'
+import { surface, text as ink, status, type as type_ } from '../styles/tokens.js'
 
 const PATHS = [
   {
@@ -30,25 +32,25 @@ const PATHS = [
     body:
       'The MD offers a seat back, with a junior\'s book. $25k stake. Same desk, same colleagues, the room knows what happened. Walk back in. Re-earn it.',
     cta: 'Start the rebuild →',
-    accent: '#48BB78',
+    accent: status.profit,
   },
   {
     id: 'industry',
     eyebrow: 'Pivot',
     title: 'Leave the desk',
     body:
-      'A smaller firm in another corner of the industry has reached out. $10k stake. Lower book size, fewer eyes. A quieter way back. The bankruptcy follows you in the books — but not on the door.',
+      'A quieter corner of the industry has an opening. $10k stake, smaller lines, fewer eyes. The bankruptcy follows you in the books — but not on the door.',
     cta: 'Take the smaller seat →',
-    accent: '#A0AEC0',
+    accent: ink.muted,
   },
   {
     id: 'takeover',
     eyebrow: 'Bet bigger',
     title: 'Take the backer\'s money',
     body:
-      'A family-office contact will stake you $50k for a 30-day proof. Hit your old high-water mark inside the window or they pull. High-stakes, single chance.',
+      'A family-office contact will stake you $50k for a 30-day proof. Rebuild your starting capital inside the window or they pull. One window, no extensions.',
     cta: 'Make the call →',
-    accent: '#FC8181',
+    accent: status.loss,
   },
 ]
 
@@ -76,7 +78,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
       className="fixed inset-0 z-[100] overflow-y-auto"
       style={{
         background:
-          'radial-gradient(ellipse at top, rgba(252,129,129,0.20) 0%, #0A0E1A 50%, #050810 100%)',
+          `radial-gradient(ellipse at top, rgba(252,129,129,0.20) 0%, ${surface.deep} 50%, #050810 100%)`,
       }}
     >
       <div className="max-w-2xl mx-auto px-6 py-12">
@@ -90,7 +92,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
             style={{
               fontSize: 56,
               lineHeight: 1,
-              color: '#FC8181',
+              color: status.loss,
               textShadow: '0 0 60px rgba(252,129,129,0.45)',
               marginBottom: 24,
             }}
@@ -99,7 +101,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
           </div>
           <div
             style={{
-              color: '#FC8181',
+              color: status.loss,
               fontSize: 11,
               fontWeight: 700,
               letterSpacing: '0.36em',
@@ -111,8 +113,8 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
           </div>
           <h1
             style={{
-              color: '#F7FAFC',
-              fontFamily: "'Playfair Display', Georgia, serif",
+              color: ink.hi,
+              fontFamily: type_.serif,
               fontSize: 'clamp(32px, 5vw, 48px)',
               lineHeight: 1.1,
               fontWeight: 500,
@@ -124,8 +126,8 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
           </h1>
           <div
             style={{
-              color: '#CBD5E0',
-              fontFamily: "'Playfair Display', Georgia, serif",
+              color: ink.body,
+              fontFamily: type_.serif,
               fontStyle: 'italic',
               fontSize: 17,
               lineHeight: 1.55,
@@ -134,7 +136,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
             }}
           >
             {lossPct}% of your starting capital is gone. The risk desk has stepped in.
-            Every trader gets one of these days. What you do next is the story.
+            Every trader gets one of these days. Few put it on a CV.
           </div>
         </motion.div>
 
@@ -179,8 +181,8 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
                 </div>
                 <div
                   style={{
-                    color: '#F7FAFC',
-                    fontFamily: "'Playfair Display', Georgia, serif",
+                    color: ink.hi,
+                    fontFamily: type_.serif,
                     fontSize: 22,
                     fontWeight: 500,
                     marginBottom: 8,
@@ -188,7 +190,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
                 >
                   {p.title}
                 </div>
-                <p style={{ color: '#CBD5E0', fontSize: 14, lineHeight: 1.55 }}>{p.body}</p>
+                <p style={{ color: ink.body, fontSize: 14, lineHeight: 1.55 }}>{p.body}</p>
                 <div
                   style={{
                     color: p.accent,
@@ -212,7 +214,7 @@ export default function BankruptcyScreen({ onContinue, onRestart }) {
             }}
             disabled={!!chose}
             className="text-[12px] underline"
-            style={{ color: '#8899AA', opacity: chose ? 0.3 : 0.8 }}
+            style={{ color: ink.faint, opacity: chose ? 0.3 : 0.8 }}
           >
             Or — close the book and start a new career
           </button>

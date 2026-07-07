@@ -53,28 +53,61 @@ function legacyLabel(score) {
   return { label: 'Difficult', colour: '#FC8181', desc: 'The market was unkind, or the choices were.' }
 }
 
+// The MD's letter cites the actual career — best ticket, worst ticket,
+// the city arc, the junior left behind — not a template pleasantry.
 function generateRetirementLetter(state) {
+  const name = state.name || 'Trader'
   const rank = state.rank || 'analyst'
   const equity = totalEquity(state)
   const pnl = equity - (state.initialCash || state.startingEquity || 10000)
   const trades = state.closedTrades || []
-  const winRate = trades.length > 0 ? (trades.filter(t => t.pnl > 0).length / trades.length * 100) : 0
   const years = Math.floor((state.daysPlayed || state.dayIndex || 0) / 260) + 1
+  const jt = state.juniorTrader
 
-  const rankMessage = {
-    intern: 'You showed glimpses of what was possible.',
-    intern_ii: 'You showed real potential in your time here.',
-    analyst: 'You showed real potential in your time here.',
-    analyst_ii: 'You grew considerably from where you started.',
-    analyst_iii: 'You grew considerably from where you started.',
-    junior: 'You grew considerably from where you started.',
-    trader: 'You proved you can run a real book.',
-    senior: "You've had a career most traders would envy.",
-    vp: "You've reached the highest levels of this desk. Few do.",
-    partner: "You've reached the highest levels of this desk. Few do."
-  }[rank] || 'You gave it everything.'
+  const bestTrade = trades.reduce((best, t) => (t.pnl || 0) > (best?.pnl || 0) ? t : best, null)
+  const worstTrade = trades.reduce((worst, t) => (t.pnl || 0) < (worst?.pnl || 0) ? t : worst, null)
 
-  return `${state.name || 'Trader'}, after ${years} year${years !== 1 ? 's' : ''} on the desk, it's time. ${rankMessage} A ${winRate.toFixed(0)}% win rate across ${trades.length} trades. ${pnl >= 0 ? 'You made money for this firm.' : 'The market won more days than you did, but you never stopped fighting.'} The desk won't be the same without you. — The MD`
+  const rankLine = {
+    intern: 'You arrived an intern and left one. Stranger careers have started better and ended worse.',
+    intern_ii: 'You showed enough that people stopped double-checking your tickets. On this floor, that is the compliment.',
+    analyst: 'You showed enough that people stopped double-checking your tickets. On this floor, that is the compliment.',
+    analyst_ii: 'You came in green and left knowing which end of a forward curve bites.',
+    analyst_iii: 'You came in green and left knowing which end of a forward curve bites.',
+    junior: 'You came in green and left knowing which end of a forward curve bites.',
+    trader: 'You ran a real book and the firm is still standing. The two facts are related.',
+    senior: 'Most careers on this floor end quieter than yours. Take that as intended.',
+    vp: 'The floor will argue about your calls for years. That is the best that can be said of anyone.',
+    partner: 'Partner. There is no higher desk to walk away from.'
+  }[rank] || 'You did the job. Not everyone does.'
+
+  const parts = [`${name} — ${years} year${years !== 1 ? 's' : ''} on the desk, and now this. ${rankLine}`]
+
+  if (bestTrade && bestTrade.pnl > 0) {
+    const label = bestTrade.tradeName ? `"${bestTrade.tradeName}"` : `the ${bestTrade.commodityId} ${bestTrade.direction || 'trade'}`
+    parts.push(`Nobody here has forgotten ${label} — ${fmtUSD(bestTrade.pnl, { decimals: 0 })} on one ticket. The retelling adds ten percent a year. The ledger does not.`)
+  }
+  if (worstTrade && worstTrade.pnl < 0 && worstTrade !== bestTrade) {
+    parts.push(`The ${worstTrade.commodityId} position that cost ${fmtUSD(Math.abs(worstTrade.pnl), { decimals: 0 })} gets left out of the retelling. You came in the next morning anyway. It was noted at the time.`)
+  }
+
+  const cityNames = [...new Set([
+    ...Object.keys(state.flags?.mdRel || {}),
+    state.cityId,
+  ])].map(id => CITIES[id]?.name).filter(Boolean)
+  if (cityNames.length >= 2) {
+    parts.push(`${cityNames.join(', then ')}. The desks change accent. The margin calls do not.`)
+  }
+
+  if (jt?.name) {
+    parts.push(`${jt.name} runs a book now — rated ${jt.rating}/100 the day you left. That entry sits on your ledger too.`)
+  }
+
+  parts.push(pnl >= 0
+    ? `You leave the firm ${fmtUSD(pnl, { decimals: 0 })} better than you found it. Accounts settled.`
+    : `The book closes ${fmtUSD(Math.abs(pnl), { decimals: 0 })} light. We have agreed not to dwell.`)
+  parts.push('Clear the desk by Friday. — The MD')
+
+  return parts.join(' ')
 }
 
 function buildShareCode(state, score) {

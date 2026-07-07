@@ -4,6 +4,17 @@ Newest first. One entry per shipped unit of work on `feat/fable-completion`.
 
 ---
 
+## Build Wave 2 — died at session close; fragment salvaged (2026-07-07)
+
+Wave 2 (onboarding, DailyLoop, ceremonies, sub-routes, CommodTimes) was
+launched 2026-07-05 and died ~3 minutes in when the session closed. Its
+one completed edit — DailyLoop one-thing-first brief (left rail folds
+behind a Desk intel disclosure during the brief phase) — was coherent,
+build-verified, and committed. The remaining Wave-2 scope stays `todo`
+in FEATURE_REGISTRY.md. Resume by relaunching a build wave over the
+first todos.
+
+
 ## Build Wave 1 — five parallel agents (2026-07-05, later)
 
 Commits 0a8742f, 465c8bd, d8dc4ba, 6453af3, ee71fb9 — five areas built

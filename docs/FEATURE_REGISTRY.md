@@ -52,9 +52,9 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 | Feature | Files | Status | Notes |
 |---|---|---|---|
 | CareerHub (slots) | src/components/CareerHub.jsx | todo | |
-| RunSetup (archetype/modifiers) | src/components/RunSetup.jsx, src/data/archetypes.js, src/data/runModifiers.js | todo | Modifiers + abilities UNWIRED — wire or remove promise |
+| RunSetup (archetype/modifiers) | src/components/RunSetup.jsx | done | Only wired modifiers shown, LIVE EFFECT tags, fake ability cards removed (fff15c4) |
 | Roguelite engine wiring | src/engine/roguelite.js, src/state/store.jsx | done | Iron Stomach + Tight Book wired (0a8742f); Sixth Sense/Deep Dive engine helpers ready, UI hook deferred |
-| Onboarding cinematic | src/components/Onboarding.jsx | todo | |
+| Onboarding cinematic | src/components/Onboarding.jsx | done | Desk voice, reduced-motion guard, 44px, firm reference fixed (fff15c4) |
 | DailyLoop composer | src/components/DailyLoop.jsx (2,005 lines) | todo | 100+ imports; density; phase structure is sound |
 | — Brief phase + extractSignal | src/engine/brief.js, BriefBreakdown, BriefSignalCard | todo | Strongest pedagogy — promote, don't bury |
 | — Situation cards | src/data/situationCards.js + card component | todo | |
@@ -69,18 +69,18 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 | Feature | Files | Status | Notes |
 |---|---|---|---|
 | MarketsPage | src/components/MarketsPage.jsx | done | Mobile segmented control + scrollable chips + select groups (ee71fb9); verified at 375px |
-| IntelDashboard | src/components/IntelDashboard.jsx | todo | |
+| IntelDashboard | src/components/IntelDashboard.jsx | done | Tokens/mobile/44px presentation pass (d92f03c) |
 | StatsPage | src/components/StatsPage.jsx | done | Hero + 3 KPI tiles + 9 collapsed accordions; tokens sweep (6453af3); browser-verified |
-| Journal | src/components/Journal.jsx | todo | cmod_ key prefix; auto-narrative voice; touch targets |
-| ObjectivesPage | src/components/ObjectivesPage.jsx | todo | |
+| Journal | src/components/Journal.jsx | done | Desk-note narrative from trade data, key migration, 44px delete (61bee44); browser-verified |
+| ObjectivesPage | src/components/ObjectivesPage.jsx | done | Playfair header, tokens, laconic copy (61bee44) |
 | ApplyPage | src/components/ApplyPage.jsx | todo | |
 | TradeArchive | src/components/TradeArchive.jsx | todo | |
-| GlossaryPanel | src/components/GlossaryPanel.jsx | todo | |
+| GlossaryPanel | src/components/GlossaryPanel.jsx | done | Header, 44px search/tabs, voice (61bee44) |
 | CareerGuide | src/components/CareerGuide.jsx | todo | |
 | SkillsPanel | src/components/SkillsPanel.jsx | todo | unlocks.js promises `skills` — verify real payoff |
 | PsychologyPanel | src/components/PsychologyPanel.jsx | todo | Genuine pedagogy — surface weekly |
 | HistoricalScenarioScreen | src/components/HistoricalScenarioScreen.jsx | done | Playable via buildCompetitionCareer + CompetitionDesk in nested StoreProvider (465c8bd); browser-verified |
-| MDWeeklyConversation | src/components/MDWeeklyConversation.jsx | todo | slate/amber off-brand; tone-bucket templating |
+| MDWeeklyConversation | src/components/MDWeeklyConversation.jsx | done | House tokens; Hartwell voice, 10+ entries/tone (d92f03c) |
 | WeeklyFocus | src/components/WeeklyFocus.jsx | todo | Weekly* family overlap |
 | CommodityMastery | src/components/CommodityMastery.jsx | todo | |
 | CorrelationMatrix | src/components/CorrelationMatrix.jsx | todo | |
@@ -93,17 +93,17 @@ Status key: `todo` · `in-progress` · `done` · `blocked(<reason>)`
 | MentorLetter | src/components/MentorLetter.jsx | todo | |
 | CityMap | src/components/CityMap.jsx | todo | |
 | WorldMap | src/components/WorldMap.jsx | todo | |
-| CommodTimes (newspaper) | src/components/CommodTimes.jsx, src/engine/commodTimes.js | todo | Voice gold standard; expand headline families later |
+| CommodTimes (newspaper) | src/components/CommodTimes.jsx, src/engine/commodTimes.js | done | Headline bank ~doubled, orphaned shocks covered, mobile broadsheet (4f8dd4a) |
 | WeeklyReportsArchive | src/components/WeeklyReportsArchive.jsx | todo | |
 
 ## 5. Career — ceremonies & endings
 
 | Feature | Files | Status | Notes |
 |---|---|---|---|
-| PromotionCeremony | src/components/PromotionCeremony.jsx | todo | Raw hex → tokens; MD quote voice |
-| BankruptcyScreen | src/components/BankruptcyScreen.jsx | todo | Strongest beat — verify all 3 paths |
-| RetirementScreen | src/components/RetirementScreen.jsx | todo | Letter should cite actual career specifics |
-| RunSummary | src/components/RunSummary.jsx | todo | |
+| PromotionCeremony | src/components/PromotionCeremony.jsx | done | Tokens + laconic MD quotes (ef39317) |
+| BankruptcyScreen | src/components/BankruptcyScreen.jsx | done | 3 paths verified vs reducer; copy/state mismatches fixed (ef39317) |
+| RetirementScreen | src/components/RetirementScreen.jsx | done | Letter cites best/worst ticket, city arc, junior legacy from state (ef39317) |
+| RunSummary | src/components/RunSummary.jsx | done | Tokens + de-emoji; share-card intact (ef39317) |
 | Promotion system coherence | src/engine/ranks.js vs src/engine/cohortPromotion.js | todo | AMBER: dual system contradiction; tooltips lie |
 | Path-to-next-rank visibility | CohortPromotionStatus.jsx | todo | Player needs a fuel gauge |
 

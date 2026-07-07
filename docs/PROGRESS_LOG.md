@@ -4,6 +4,22 @@ Newest first. One entry per shipped unit of work on `feat/fable-completion`.
 
 ---
 
+## Build Wave 2 relaunch — five parallel agents, 5/5 (2026-07-07)
+
+Commits fff15c4, ef39317, 61bee44, d92f03c, 4f8dd4a. Combined build
+verified; Journal browser-verified via preview harness. Ships:
+- RunSetup honesty (only wired modifiers shown, LIVE EFFECT tags),
+  Onboarding desk voice + reduced-motion.
+- Four ceremonies: tokens, laconic voice, retirement letter cites the
+  real career from state.
+- Journal desk-note narrative (from trade data), storage-key migration,
+  touch targets; Objectives + Glossary pass.
+- Hartwell on house tokens with a persistent character voice.
+- CommodTimes headline bank ~doubled.
+Agent follow-ups: RunSetup still shows emoji glyphs from data files;
+industry comeback path is narrative-only (no firm change in reducer);
+Journal narrative-log colours closes red regardless of sign.
+
 ## Build Wave 2 — died at session close; fragment salvaged (2026-07-07)
 
 Wave 2 (onboarding, DailyLoop, ceremonies, sub-routes, CommodTimes) was

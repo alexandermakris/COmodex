@@ -53,6 +53,35 @@ The always-current scorecard. Re-truthed after every merge that touches a mode.
 
 ---
 
+## Codex audit triage — 2026-07-08
+
+Independent audit at docs/reviews/CODEX_REVIEW.md. Fixed same-day:
+option equity double-count (leaderboard-relevant), partial-close mission
+gap, journal migration safety, duplicate researchNotes key, blank-view
+fallback. Verified stale: the ?join= invite-link finding (already fixed
+at HEAD). Queued below by severity:
+
+- **CRITICAL — league_members RLS bypass.** Direct INSERT into any known
+  league and arbitrary equity/state UPDATE are permitted despite the
+  "RPC only" comment (001_online_leagues.sql:191-199). Fold into the
+  server-authority work: writes via RPC only, equity recomputed
+  server-side. Blocks any prize-bearing competition.
+- **HIGH — sponsored "Join for free" is a placebo.** Appends local React
+  state only; no membership, no persistence (SponsoredCompetitions.jsx:
+  155-177). Part of BACKLOG item 7 (Competitions reachability).
+- **HIGH — league saves are last-write-wins.** No revision column, no
+  unload flush; two tabs or a slow network can drop trades
+  (LeagueGameView.jsx:338-345). Add a revision/updated_at guard.
+- **HIGH — historical scenarios share one save slot.** All scenarios
+  write commodex_save_competition-mode and never restore it; runs
+  silently overwrite each other (HistoricalScenarioScreen.jsx:272-280).
+  Use the per-scenario save helpers that already exist.
+- **MEDIUM — v2 tables trust client-authored fields.** Chat author names
+  forgeable; trade proposals/shared portfolios can name uninvolved users
+  (004_online_v2.sql:160-178). Tighten policies when wiring item 11.
+- **LOW — raw Supabase errors reach the UI; invite lookup is an
+  enumeration oracle; 1MB entry chunk.**
+
 ## In Flight
 
 *(Empty — populate when a builder branch is open.)*

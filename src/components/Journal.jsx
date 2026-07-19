@@ -11,14 +11,19 @@ function loadEntries() {
   try {
     const current = localStorage.getItem(STORAGE_KEY)
     if (current) return JSON.parse(current)
+  } catch { return [] }
+  // Migrate the legacy key only after its payload parses — a corrupt value
+  // must not be destroyed before we know the copy is good.
+  try {
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
     if (legacy) {
+      const parsed = JSON.parse(legacy)
       localStorage.setItem(STORAGE_KEY, legacy)
       localStorage.removeItem(LEGACY_STORAGE_KEY)
-      return JSON.parse(legacy)
+      return parsed
     }
-    return []
-  } catch { return [] }
+  } catch {}
+  return []
 }
 
 const COUNT_WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight']

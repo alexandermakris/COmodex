@@ -2392,9 +2392,9 @@ function reducer(state, action) {
         dayIndex: market.dayIndex,
         prices, variables, history, fleet, energy, daysPlayed, rivals, cohort, ambientCityEvents, commodTimesLog,
         // Career Feature 15 — persist resolved player-commissioned research
+        // (researchNotes is set once, below, with the Block-9 group — a
+        // duplicate key here silently shadowed and tripped Vite's warning)
         commissionedResearch: newCommissionedResearch,
-        // Existing block-9 weekly research-note scoring (kept untouched)
-        researchNotes: newResearchNotes,
         eventLog: cappedEventLog, pendingCascades: newPendingCascades, flags,
         // Career Feature 21 — record when the Bloomberg Moment profile fired
         // so the once-a-year gate works on the next STEP_MARKET.
@@ -3230,7 +3230,7 @@ function reducer(state, action) {
         narrative: pnl > 0 ? `Taking ${Math.round(fraction*100)}% off the table. The rest runs.` : `Cutting ${Math.round(fraction*100)}% of the position. Managing the damage.`,
         isCareerDefining: false,
       }
-      return { ...state, cash: newCash, positions: state.positions.map(p => p.id === action.id ? remainingPos : p), closedTrades: [...state.closedTrades, partialClosed], journal, tradeFlash }
+      return withMissionAutoCheck({ ...state, cash: newCash, positions: state.positions.map(p => p.id === action.id ? remainingPos : p), closedTrades: [...state.closedTrades, partialClosed], journal, tradeFlash }, action)
     }
 
     case 'ADD_PRICE_ALERT': {
@@ -4018,7 +4018,14 @@ export function currentPnL(state) {
 }
 
 export function totalEquity(state) {
-  return state.cash + currentPnL(state)
+  // currentPnL marks options net of premium (trade-relative P&L), but cash
+  // already paid the premium at open — adding the two would double-count it.
+  // Add open premiums back so an option's equity contribution is its value.
+  let openPremiums = 0
+  for (const p of state.positions) {
+    if (p.type === 'option') openPremiums += p.premium || 0
+  }
+  return state.cash + currentPnL(state) + openPremiums
 }
 
 // Retrospective: did the variable cited in reasoning actually move the predicted way?

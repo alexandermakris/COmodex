@@ -451,7 +451,19 @@ function AuthedApp() {
       </Suspense>
     </StoreProvider>
   )
-  return null
+  // Unknown or stale view (e.g. a route name removed in a refactor) — never
+  // strand the player on a blank page.
+  return (
+    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center gap-4">
+      <div className="text-[#8899AA] text-sm font-mono uppercase tracking-widest">That screen no longer exists.</div>
+      <button
+        onClick={exitToMenu}
+        className="px-6 py-3 rounded-lg bg-[#C8A84B] text-[#0A0E1A] font-semibold hover:bg-[#d4b860] transition-colors min-h-[44px]"
+      >
+        Back to the desk
+      </button>
+    </div>
+  )
 }
 
 function Game({ onExit }) {

@@ -1760,6 +1760,9 @@ function effectTone(e) {
   if (e.stat) for (const k of Object.keys(e.stat)) s += e.stat[k]
   if (e.md)   s += e.md
   if (e.flag) s -= 5
+  if (typeof e.cash === 'number') s += e.cash > 0 ? 2 : e.cash < 0 ? -1 : 0
+  if (typeof e.bookMult === 'number') s += e.bookMult > 1 ? 2 : e.bookMult < 1 ? -1 : 0
+  if (e.pending) s -= 1
   return s >= 2 ? 'good' : s <= -2 ? 'bad' : 'neutral'
 }
 
@@ -1788,6 +1791,17 @@ function describeEffectChips(e) {
   }
   if (e.intel) {
     chips.push({ text: `${e.intel.commodity} ${e.intel.direction}`, cls: 'bg-blue-500/15 text-blue-300' })
+  }
+  if (typeof e.cash === 'number' && e.cash !== 0) {
+    const a = Math.abs(e.cash)
+    const txt = `${e.cash >= 0 ? '+' : '−'}$${a >= 1000 ? Math.round(a / 1000) + 'k' : a}`
+    chips.push({ text: txt, cls: e.cash >= 0 ? 'bg-profit/15 text-profit' : 'bg-loss/15 text-loss' })
+  }
+  if (typeof e.bookMult === 'number' && e.bookMult !== 1) {
+    chips.push({ text: `Book ×${e.bookMult}`, cls: e.bookMult > 1 ? 'bg-profit/15 text-profit' : 'bg-loss/15 text-loss' })
+  }
+  if (e.pending?.kind === 'deskReview') {
+    chips.push({ text: 'book on the line', cls: 'bg-gold/15 text-gold' })
   }
   return chips
 }

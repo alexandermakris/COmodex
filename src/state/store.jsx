@@ -18,7 +18,7 @@ import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs
 import { nextArcToFire } from '../engine/careerArcs.js'
 import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
 import { CITIES } from '../data/cities.js'
-import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS } from '../data/situationCards.js'
+import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS, buildDeskReviewCard } from '../data/situationCards.js'
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
 import { themeShockEvents } from '../engine/themeEvents.js'
 import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
@@ -186,6 +186,9 @@ export function newCareer(opts = {}) {
     fleet: generateFleet(seed + 7, dayIndex),
     pendingEvent: null,                  // event card waiting for player reaction
     todayCard: null,                     // active situation card
+    pendingDeskReview: null,             // held desk-review gamble, resolves vs the market
+    deskWatch: null,                     // { untilDay, bookBefore } while the book is cut
+    lastDeskReviewDay: null,             // cooldown so the desk review is rare, not daily
     todayBrief: null,
     daySummary: null,
     promotionPending: null,
@@ -642,7 +645,8 @@ function reducer(state, action) {
         daySummary: null,
         pricesAtDayStart,
         socialEventToday,
-        activeRumours
+        activeRumours,
+        ...resolveDeskReview(state)
       }
     }
 
@@ -660,6 +664,14 @@ function reducer(state, action) {
 
     case 'DRAW_CARD': {
       const cal = state.calendar || calendarFor(state.dayIndex)
+      // A real losing position on one of the desk's own commodities earns a
+      // high-stakes desk review — at most once every 8 days, and never while a
+      // held review is still pending. Everything else is the usual flavour pool.
+      if (!isWeekend(cal) && !state.pendingDeskReview
+          && (state.dayIndex - (state.lastDeskReviewDay ?? -99)) >= 8) {
+        const review = buildDeskReviewCard(state)
+        if (review) return { ...state, todayCard: review }
+      }
       const pool = isWeekend(cal) ? WEEKEND_CARDS : [
         ...CITY_CARDS[state.cityId],
         ...UNIVERSAL_CARDS,
@@ -701,7 +713,27 @@ function reducer(state, action) {
           charRels[cr.charId] = clamp((charRels[cr.charId] || 0) + (cr.delta || 0), -10, 10)
         }
       }
-      return { ...state, stats, energy, flags, journal, todayCard: null, intelHints, consequenceLog, characterRelationships: charRels }
+      // Material desk-decision effects — cash, book size, and the held-position
+      // gamble that resolves against the market a few days later.
+      let cash = state.cash
+      if (typeof effect.cash === 'number') cash += effect.cash
+      let bookSize = state.bookSize
+      if (typeof effect.bookMult === 'number') {
+        bookSize = Math.max(5000, Math.round((bookSize || 10000) * effect.bookMult))
+      }
+      let pendingDeskReview = state.pendingDeskReview || null
+      if (effect.pending?.kind === 'deskReview') {
+        const com = effect.pending.commodityId
+        pendingDeskReview = {
+          commodityId: com,
+          direction: effect.pending.direction,
+          refPrice: state.prices?.[com] ?? null,
+          resolveDay: state.dayIndex + (effect.pending.days || 3),
+          bookAtStake: bookSize,
+        }
+      }
+      const lastDeskReviewDay = effect.deskReview ? state.dayIndex : (state.lastDeskReviewDay ?? null)
+      return { ...state, stats, energy, flags, journal, todayCard: null, intelHints, consequenceLog, characterRelationships: charRels, cash, bookSize, pendingDeskReview, lastDeskReviewDay }
     }
 
     case 'OPEN_POSITION': {
@@ -3987,6 +4019,61 @@ function flashNarrative(pnl, pos) {
 }
 
 // ---- Helpers ----
+
+// A held desk-review gamble resolves against the real market three days on:
+// the position recovers → the MD raises your book and pays a bonus; it blows
+// through → you're put on watch and your book is cut for ten days. An expiring
+// watch restores the book. Returns a partial state patch (empty on a quiet day).
+function resolveDeskReview(state) {
+  const patch = {}
+  const dayIndex = state.dayIndex
+
+  if (state.deskWatch && dayIndex >= state.deskWatch.untilDay) {
+    patch.bookSize = Math.max(state.bookSize || 0, state.deskWatch.bookBefore || state.bookSize || 0)
+    patch.deskWatch = null
+    patch.journal = [...state.journal, { day: dayIndex, kind: 'deskReview', text: 'Ten days served; full book back, and nothing more said about it.' }]
+  }
+
+  const pr = state.pendingDeskReview
+  if (pr && dayIndex >= pr.resolveDay && pr.refPrice) {
+    const cur = state.prices?.[pr.commodityId]
+    if (cur) {
+      let bookSize = patch.bookSize ?? state.bookSize
+      let cash = state.cash
+      const flags = { ...(patch.flags || state.flags) }
+      const mdRel = { ...(flags.mdRel || {}) }
+      let journal = patch.journal || state.journal
+      const com = pr.commodityId
+      const raw = (cur - pr.refPrice) / pr.refPrice
+      const favour = pr.direction === 'short' ? -raw : raw   // +ve = position recovered
+      const usd = n => (Math.abs(n) >= 1000 ? `$${Math.round(n / 1000)}k` : `$${Math.round(n)}`)
+      if (favour >= 0.02) {
+        const bonus = Math.round((pr.bookAtStake || bookSize) * 0.5)
+        cash += bonus
+        bookSize = Math.round(bookSize * 1.4)
+        mdRel[state.cityId] = (mdRel[state.cityId] || 0) + 3
+        journal = [...journal, { day: dayIndex, kind: 'deskReview', text: `The ${com} book turned; the MD remembers the conversation differently now — limits up, ${usd(bonus)} in.` }]
+      } else if (favour <= -0.02) {
+        const bookBefore = bookSize
+        bookSize = Math.max(5000, Math.round(bookSize * 0.6))
+        mdRel[state.cityId] = (mdRel[state.cityId] || 0) - 3
+        patch.deskWatch = { untilDay: dayIndex + 10, bookBefore }
+        journal = [...journal, { day: dayIndex, kind: 'deskReview', text: `The ${com} position blew through; you're on watch — book cut, ten days to think about it.` }]
+      } else {
+        mdRel[state.cityId] = (mdRel[state.cityId] || 0) - 1
+        journal = [...journal, { day: dayIndex, kind: 'deskReview', text: `The ${com} book went nowhere, which isn't vindication — but the MD lets it go, this once.` }]
+      }
+      flags.mdRel = mdRel
+      patch.cash = cash
+      patch.bookSize = bookSize
+      patch.flags = flags
+      patch.journal = journal
+    }
+    patch.pendingDeskReview = null
+  }
+
+  return patch
+}
 
 export function currentPnL(state) {
   let pnl = 0

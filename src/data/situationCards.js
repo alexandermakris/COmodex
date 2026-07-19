@@ -11,6 +11,8 @@
 //   intel?: { commodity, direction, strength } // narrative hint for morning brief
 // }
 
+import { commodityPoolForFirm } from './firms.js'
+
 const card = (id, title, body, choices) => ({ id, title, body, choices })
 
 // Universal cards — can appear in any city
@@ -947,4 +949,69 @@ export function selectMarketAwareCard(state) {
   }
 
   return null
+}
+
+// The desk review. Unlike a flavour card, this only fires when the player is
+// actually holding a losing position on one of their desk's own commodities,
+// and every branch changes something they feel on the next trade — the book,
+// cash, or their standing with the MD. "Stand by it" schedules a real gamble:
+// resolved against the market three days later (see resolveDeskReview in the
+// store). Returns null when there's no losing desk position to review.
+export function buildDeskReviewCard(state) {
+  const pool = commodityPoolForFirm(state.firmId)
+  const positions = state.positions || []
+  let worst = null
+  let worstPnl = 0
+  for (const p of positions) {
+    if (p.type === 'spread' || p.type === 'option') continue
+    if (!pool.includes(p.commodityId)) continue
+    const cur = state.prices?.[p.commodityId]
+    if (!cur || !p.entryPrice) continue
+    const move = (cur - p.entryPrice) / p.entryPrice
+    const pnl = move * p.notional * (p.direction === 'long' ? 1 : -1)
+    if (pnl < worstPnl) { worstPnl = pnl; worst = { p, move } }
+  }
+  if (!worst) return null
+
+  const { p, move } = worst
+  const com = p.commodityId
+  const lossPct = (Math.abs(move) * 100).toFixed(1)
+  const lossUsd = Math.abs(Math.round(worstPnl))
+  const usd = n => (n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${Math.round(n)}`)
+
+  return {
+    id: 'desk_review',
+    deskReview: true,
+    title: 'The MD would like a word',
+    body: `The ${com} ${p.direction} is ${lossPct}% offside — ${usd(lossUsd)}, and it's his name on the Friday review. He wants the book clean by four, and he isn't asking. You've been through it again this morning and the trade still works.`,
+    choices: [
+      {
+        label: 'Run it — back your view',
+        effect: {
+          deskReview: true,
+          md: -1,
+          log: 'Held. Told him it turns.',
+          pending: { kind: 'deskReview', commodityId: com, direction: p.direction, days: 3 },
+        },
+      },
+      {
+        label: 'Take half off. Show willing.',
+        effect: {
+          deskReview: true,
+          bookMult: 0.9,
+          md: 1,
+          log: 'Cut half. Kept the view.',
+        },
+      },
+      {
+        label: 'Flatten it. His desk, his call.',
+        effect: {
+          deskReview: true,
+          md: 2,
+          flag: { key: 'foldedUnderPressure', value: 1 },
+          log: 'Flattened it. Not the hill.',
+        },
+      },
+    ],
+  }
 }

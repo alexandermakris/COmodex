@@ -231,7 +231,7 @@ function AuthedApp() {
       const join = params.get('join')
       if (join) {
         setPrefilledInvite(join)
-        setView('leagues')
+        setView('online-competitive')
         // Clean the URL so refreshing doesn't re-trigger
         const url = new URL(window.location.href)
         url.searchParams.delete('join')
@@ -423,7 +423,11 @@ function AuthedApp() {
   )
   if (view === 'online-competitive') return (
     <Suspense fallback={<LoadingScreen />}>
-      <OnlineCompetitiveMode onExit={exitToMenu} />
+      <OnlineCompetitiveMode
+        onExit={exitToMenu}
+        initialPhase={prefilledInvite ? 'join' : 'landing'}
+        initialInviteCode={prefilledInvite}
+      />
     </Suspense>
   )
   if (view === 'away') return (

@@ -42,14 +42,18 @@ function templateToCard(row) {
   }
 }
 
-export default function OnlineCompetitiveMode({ onExit }) {
+export default function OnlineCompetitiveMode({ onExit, initialPhase = 'landing', initialInviteCode = '' }) {
   const { user } = useAuth()
-  const [phase, setPhase] = useState('landing')
+  const [phase, setPhase] = useState(initialPhase)
   const [activeLeagueId, setActiveLeagueId] = useState(null)
   const [yourLeagues, setYourLeagues] = useState([])
   const [sponsored, setSponsored] = useState(MOCK_SPONSORED)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
+
+  useEffect(() => {
+    if (initialPhase === 'join') setPhase('join')
+  }, [initialPhase])
 
   // Fetch leagues whenever we return to the landing phase or the user changes.
   const refreshLeagues = useCallback(async () => {
@@ -122,6 +126,7 @@ export default function OnlineCompetitiveMode({ onExit }) {
       <JoinLeague
         onCancel={() => setPhase('landing')}
         onJoin={handleLeagueJoined}
+        initialCode={initialInviteCode}
       />
     )
   }

@@ -5,7 +5,7 @@
 // select on `leagues` where invite_code matches and the row's privacy
 // allows the requesting user to see it.
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
@@ -15,12 +15,17 @@ import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'
 
-export default function JoinLeague({ onCancel, onJoin }) {
-  const [code, setCode] = useState('')
+export default function JoinLeague({ onCancel, onJoin, initialCode = '' }) {
+  const [code, setCode] = useState(initialCode.toUpperCase().slice(0, 8))
   const [busy, setBusy] = useState(false)
   const [joining, setJoining] = useState(false)
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const normalized = initialCode.toUpperCase().slice(0, 8)
+    if (normalized) setCode(normalized)
+  }, [initialCode])
 
   async function handleLookup() {
     if (busy) return

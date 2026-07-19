@@ -56,6 +56,7 @@ import { rollCityArc, applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
 import { isModifierActive, bookSizeMultiplier } from '../engine/roguelite.js'
+import { settleOption } from '../engine/options.js'
 import { evaluateMissionCompletion } from '../engine/missions.js'
 import { STARTING_BONUSES } from '../engine/metaProgression.js'
 import { getEra, randomEraId } from '../data/eras.js'
@@ -758,12 +759,10 @@ function reducer(state, action) {
       if (pos.type === 'option') {
         // Options that are manually closed early get intrinsic value
         exitPrice = state.prices[pos.commodityId]
-        const sign = pos.optionKind === 'call' ? 1 : -1
-        const intrinsic = Math.max(0, (exitPrice - pos.strike) * sign)
-        const markValue = safeNum(intrinsic / pos.entryPrice * pos.notional * 5, 0)
-        pnl = safeNum(markValue - pos.premium, 0)
+        const settlement = settleOption(pos, exitPrice)
+        pnl = safeNum(settlement.pnl, 0)
         move = safeNum(pnl / pos.notional, 0)
-        const newCash = safeNum(state.cash + pnl, state.cash)
+        const newCash = safeNum(state.cash + settlement.payoff, state.cash)
         const closed = { ...pos, exitPrice, exitDay: state.dayIndex, pnl }
         const journal = [...state.journal, {
           day: state.dayIndex, kind: 'close',
@@ -1339,19 +1338,16 @@ function reducer(state, action) {
       }
 
       // F6: Options expiry — settle in-the-money or expire worthless
-      const OPTION_LEVERAGE = 5
       for (const pos of state.positions) {
         if (pos.type !== 'option') continue
         if (market.dayIndex >= pos.expiryDay) {
           const exitPrice = prices[pos.commodityId]
-          const sign = pos.optionKind === 'call' ? 1 : -1
-          const inMoney = (exitPrice - pos.strike) * sign > 0
-          const pnl = inMoney
-            ? (Math.abs(exitPrice - pos.strike) / pos.entryPrice) * pos.notional * OPTION_LEVERAGE - pos.premium
-            : -pos.premium  // already paid; net additional = 0 but record the loss
+          const settlement = settleOption(pos, exitPrice)
+          const inMoney = settlement.payoff > 0
+          const pnl = settlement.pnl
           const closedOpt = { ...pos, exitPrice, exitDay: market.dayIndex, pnl, autoClose: 'expiry' }
           postAutoPositions = postAutoPositions.filter(p => p.id !== pos.id)
-          postAutoCash += pnl   // premium was already deducted; this adds payoff or 0
+          postAutoCash += settlement.payoff
           postAutoJournal = [...postAutoJournal, {
             day: market.dayIndex, kind: 'option_expiry',
             text: `Option expired ${inMoney ? 'IN-THE-MONEY' : 'worthless'}: ${pos.optionKind.toUpperCase()} ${pos.commodityId} @ ${pos.strike.toFixed(2)} — P&L $${pnl.toFixed(0)}`

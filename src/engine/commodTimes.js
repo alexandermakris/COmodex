@@ -441,44 +441,249 @@ function sectionFor(src, commodity) {
   return 'Markets'
 }
 
+// Which way did this event actually cut for the article's commodity?
+// Prefers the fired event's real priceImpact sign — the same numbers that
+// moved the simulated market — falling back to variable-state reads for the
+// recurring scheduled releases, then 'neutral'. This is what lets a bank in
+// the {bull, bear, neutral} format print a headline that agrees with the
+// tape instead of contradicting it.
+function directionFor(src, event, commodity, v) {
+  const impact = event?.result?.priceImpact?.[commodity]
+  if (typeof impact === 'number' && Math.abs(impact) >= 0.005) {
+    return impact > 0 ? 'bull' : 'bear'
+  }
+  switch (src) {
+    case 'eia_weekly':       // negative = inventory draw = bullish crude
+      if (typeof v.eia === 'number') return v.eia <= -1 ? 'bull' : v.eia >= 1 ? 'bear' : 'neutral'
+      break
+    case 'opec_meeting':     // compliance vs the 85 mean
+      if (typeof v.opec === 'number') return v.opec >= 88 ? 'bull' : v.opec <= 79 ? 'bear' : 'neutral'
+      break
+    case 'china_pmi':
+    case 'asean_pmi':
+      if (typeof v.pmi === 'number') return v.pmi >= 51 ? 'bull' : v.pmi <= 49 ? 'bear' : 'neutral'
+      break
+    case 'blacksea_harvest': // disruption up or yields down = bullish wheat
+      if (typeof v.blackSea === 'number' && v.blackSea >= 3) return 'bull'
+      if (typeof v.harvest === 'number' && v.harvest <= -2) return 'bull'
+      if (typeof v.blackSea === 'number' && v.blackSea <= 1 && (v.harvest ?? 0) >= 1) return 'bear'
+      break
+    case 'fomc':
+    case 'fed_decision':
+    case 'boe_decision':     // falling real rates = bullish gold
+      if (typeof v.realRate === 'number') return v.realRate <= 0 ? 'bull' : v.realRate >= 2 ? 'bear' : 'neutral'
+      break
+    case 'us_cpi':
+    case 'bls_cpi':          // hot inflation = bullish gold
+      if (typeof v.inflation === 'number') return v.inflation >= 3 ? 'bull' : v.inflation <= 1.5 ? 'bear' : 'neutral'
+      break
+    case 'gas_storage_weekly': // storage below 5yr avg = tight = bullish gas
+      if (typeof v.storage === 'number') return v.storage <= -8 ? 'bull' : v.storage >= 8 ? 'bear' : 'neutral'
+      break
+  }
+  return 'neutral'
+}
+
+// Live number for a headline's {v} slot, per event source.
+function headlineValueFor(src, v) {
+  switch (src) {
+    case 'opec_meeting':     return v.opec?.toFixed(0)
+    case 'eia_weekly':       return v.eia?.toFixed(1)
+    case 'china_pmi':
+    case 'asean_pmi':        return v.pmi?.toFixed(1)
+    case 'blacksea_harvest': return v.blackSea?.toFixed(1)
+    case 'fomc':
+    case 'fed_decision':
+    case 'boe_decision':     return v.realRate?.toFixed(2)
+    case 'us_cpi':
+    case 'bls_cpi':          return v.inflation?.toFixed(1)
+    case 'gas_storage_weekly':
+      return typeof v.storage === 'number' ? Math.abs(v.storage).toFixed(0) : undefined
+    default:                 return undefined
+  }
+}
+
+// Pick from a bank. Banks come in two shapes: a flat array (legacy — picked
+// at random regardless of what happened) or {bull, bear, neutral} sets, where
+// the set matching the event's real direction is used. Headlines may carry a
+// single {v} slot for a live number; ones whose number isn't available are
+// filtered out rather than printed broken.
+function pickHeadline(pool, dir, src, v) {
+  let candidates = Array.isArray(pool)
+    ? pool
+    : (pool[dir] || pool.neutral || pool.bull || [])
+  const liveValue = headlineValueFor(src, v)
+  if (liveValue == null) candidates = candidates.filter(h => !h.includes('{v}'))
+  if (candidates.length === 0) candidates = Array.isArray(pool) ? pool : Object.values(pool).flat()
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)]
+  return liveValue != null ? chosen.replace('{v}', liveValue) : chosen
+}
+
 function headlineFor(src, event, commodity, v) {
-  const FED = [
-    'Fed holds; statement language shifts modestly hawkish',
-    'Powell leans into patience; real yields firm',
-    'FOMC meets, market pricing drifts',
-    'Dot plot moves an eighth; gold trades it like a quarter'
-  ]
+  const FED = {
+    bull: [
+      'Fed signals cuts ahead; gold takes the invitation',
+      "The statement drops one word; gold reads a whole paragraph into it",
+      'Bullion desks report a busier afternoon than the statement strictly warranted',
+      "Real yields slip; gold's patient longs finally get paid"
+    ],
+    bear: [
+      'Fed holds and talks tough; gold pays for the privilege',
+      'Higher for longer, repeated slowly; this time gold listens',
+      'Bars stay in the vault; at these rates the carry does the arguing',
+      'Gold length meets a dot plot with no mercy in it'
+    ],
+    neutral: [
+      'Fed delivers as expected; gold barely blinks',
+      "A statement drafted not to move markets, and for once it doesn't",
+      'No news for the vaults; the metal trades sideways on light volume',
+      'Priced, delivered, faded; gold closes where the futures said it would'
+    ]
+  }
+  const CPI = {
+    bull: [
+      'CPI prints {v}%, ahead of forecasts; gold does the arithmetic',
+      "Inflation runs hot; gold remembers what it's for",
+      'Coin dealers report a brisk morning; the print did the advertising',
+      "Real yields sag on the hot number; gold's longs add rather than argue"
+    ],
+    bear: [
+      'Inflation cools more than forecast; gold gives back the week',
+      'The disinflation trade works again; gold files a complaint no one reads',
+      'Bars head back to the vault shelf; the hedge is suddenly less urgent',
+      'A cool CPI, and the gold longs thin out by the close'
+    ],
+    neutral: [
+      'CPI lands on consensus; gold little changed',
+      'Core comes in as expected, which these days counts as news',
+      'Nothing in the print to move metal; the vaults stay quiet',
+      'An in-line CPI; rate bets hold, and gold holds with them'
+    ]
+  }
   const HEAD = {
     // --- scheduled ---
-    opec_meeting: [
-      'OPEC leaves quotas unchanged; market braces for extensions debate',
-      'Riyadh signals patience on cuts as compliance softens',
-      'Compliance slips to ' + (v.opec?.toFixed(0) || '??') + '%; traders reprice crude risk',
-      'Cartel communique says little; the barrels will say more'
-    ],
-    eia_weekly: [
-      'US crude inventories print above consensus',
-      'Refinery runs steady; gasoline draws offset distillate build',
-      'EIA data lands in line; product markets unmoved',
-      'Wednesday numbers surprise no one; the revisions might'
-    ],
+    opec_meeting: {
+      bull: [
+        'OPEC extends cuts through the quarter; crude takes the hint',
+        'Compliance prints at {v}%; the curve believes it this time',
+        'Fewer cargoes out of the Gulf; the loading programmes already show it',
+        'Funds added length ahead of the communique and, for once, were rewarded'
+      ],
+      bear: [
+        'OPEC loosens quotas; crude gives back the week',
+        'Everyone agrees to cut; nobody agrees to go first',
+        'More barrels on the water by Friday; the market counts them before the cartel does',
+        'Length built for an extension meets a communique that reads like a truce'
+      ],
+      neutral: [
+        'OPEC holds output steady; the decision is deferred to the next meeting',
+        'Vienna meets, confers and adjourns; crude does much the same',
+        'No change to quotas; the loading schedules were written last week anyway',
+        'Options priced for fireworks get a press release instead'
+      ]
+    },
+    eia_weekly: {
+      bull: [
+        'Crude stocks fall {v}m barrels; the draw was not in the forecasts',
+        'Cushing empties a little more; somewhere a bear revises a thesis',
+        'Refiners pull harder than expected; the tanks show it',
+        'A draw where the street saw a build; the shorts file out'
+      ],
+      bear: [
+        'Crude inventories build {v}m barrels; the front month wears it',
+        'The barrels came from somewhere; the market would like to know where they stop',
+        'Tanks fill along the Gulf Coast; imports did the damage',
+        'Length runs into a build; the tape does the rest'
+      ],
+      neutral: [
+        'Crude stocks broadly in line; crude ends where it began',
+        "Wednesday's number lands on consensus, a rarer event than it sounds",
+        "Nothing in the tanks the market didn't already know",
+        'An in-line print on modest volume; positioning untouched'
+      ]
+    },
+    gas_storage_weekly: {
+      bull: [
+        'Gas storage draw runs {v}% past the five-year norm; the front month notices',
+        'The cold did the work; the traders will take the credit',
+        'Salt caverns empty faster than scheduled; withdrawal season bites',
+        'Gas shorts meet a deep draw; the scramble is audible'
+      ],
+      bear: [
+        'Gas storage builds {v}% above the five-year norm; the front month takes it poorly',
+        'Mild weather, full caverns; gas rediscovers gravity',
+        'Injections run ahead of schedule; storage will be full before the cold arrives',
+        'Length built on a cold map melts with the forecast'
+      ],
+      neutral: [
+        'Gas storage in line with estimates; the front month shrugs',
+        "Thursday's number matches the survey; the weather models remain the only story",
+        'Caverns fill on schedule; nothing to see at the hub',
+        'An in-line report; gas positioning waits on the ten-day forecast'
+      ]
+    },
     fomc: FED,
     fed_decision: FED,
-    boe_decision: [
-      'Bank of England holds; sterling drifts, gold shrugs',
-      'Threadneedle Street splits three ways on the vote',
-      'BoE statement reads both ways; gilt desks pick the dovish one'
-    ],
-    china_pmi: [
-      'China PMI prints ' + (v.pmi?.toFixed(1) || '?') + '; industrials wobble',
-      'Factory gauge slips back below 50',
-      'PMI beats on output; new orders soft'
-    ],
-    blacksea_harvest: [
-      'Black Sea yield estimates land; wheat curve reprices quietly',
-      'Harvest report puts numbers on a season of rumours',
-      'Yield data from the Black Sea; importers recalculate cover'
-    ],
+    boe_decision: {
+      bull: [
+        'Bank of England cuts against consensus; gold obliges',
+        'Threadneedle Street blinks first; gold sends its regards',
+        'The busiest London fixing in weeks follows the MPC surprise',
+        'A dovish split on the committee; gold longs did not need asking twice'
+      ],
+      bear: [
+        'MPC hawks carry the vote; gold pays the bill',
+        "Threadneedle Street rediscovers inflation; gold wishes it hadn't",
+        'A quiet afternoon at the fixing; the metal has nowhere to go against a hawkish Bank',
+        'Gold length trimmed as the minutes read hawkish end to end'
+      ],
+      neutral: [
+        'Bank of England holds as expected; gold unbothered',
+        'The MPC votes to do nothing, unanimously; the market had assumed as much',
+        "No surprise from London; the vaults keep banker's hours",
+        'A hold fully priced; gold positioning closes the day untouched'
+      ]
+    },
+    china_pmi: {
+      bull: [
+        'China PMI prints {v}; copper takes it at face value',
+        'The factory gauge beats; copper decides to believe the survey this month',
+        'Orders firm in Shanghai; warehouse stocks start moving the right way',
+        'Copper shorts meet an expansion print; the squeeze is brief but instructive'
+      ],
+      bear: [
+        'China PMI slips below 50; copper wears it',
+        "Contraction again; copper is tired of being the world's economist",
+        'Shanghai warehouses fill; the import premium tells the same story',
+        'Funds cut copper length on the print; the exit is orderly, barely'
+      ],
+      neutral: [
+        'China PMI lands at consensus; copper unmoved',
+        'Fifty point nothing; a number designed to settle no arguments',
+        'Steady orders, steady stocks; the metal takes the day off',
+        'An in-line PMI leaves positioning exactly where it stood'
+      ]
+    },
+    blacksea_harvest: {
+      bull: [
+        'Black Sea yields disappoint; wheat firms on the estimates',
+        'Another dry week on the steppe; the crop scouts stop arguing',
+        'Fewer cargoes out of the Black Sea ports; buyers book early and pay up',
+        'Wheat shorts meet a shrinking crop estimate; the exit is crowded'
+      ],
+      bear: [
+        'Black Sea harvest comes in heavy; wheat gives ground',
+        'Good weather, big crop, no story; wheat trades accordingly',
+        'Cargoes queue at the export terminals; the wheat has to go somewhere',
+        'A record harvest meets a market positioned for trouble'
+      ],
+      neutral: [
+        'Black Sea crop conditions unchanged; wheat holds its range',
+        'The crop is fine, the weather is fine; the market waits for either to change',
+        'Ports load on schedule; nothing in the export line-up worth a headline',
+        'Wheat drifts; the grain desks find other things to argue about'
+      ]
+    },
 
     // --- shocks: energy ---
     pipeline_kz: [
@@ -772,16 +977,8 @@ function headlineFor(src, event, commodity, v) {
     ],
 
     // --- legacy aliases (historical scenarios, league shocks) ---
-    us_cpi: [
-      'US CPI surprises higher; commodities rally on inflation read',
-      'Hot inflation print lifts gold; real yield narrative shifts',
-      'CPI data complicates Fed path; traders adjust commodity positioning'
-    ],
-    bls_cpi: [
-      'US CPI surprises higher; commodities rally on inflation read',
-      'Inflation data lands softer than feared; gold gives up early gains',
-      'CPI lands close to consensus; the second decimal does the damage'
-    ],
+    us_cpi: CPI,
+    bls_cpi: CPI,
     hormuz_incident: [
       'Hormuz incident triggers oil risk premium; tankers divert',
       'Strait of Hormuz disruption: crude adds $3 risk premium overnight',
@@ -799,7 +996,7 @@ function headlineFor(src, event, commodity, v) {
     `${COMMODITIES[commodity]?.name || 'The complex'} reprices as ${event.label || 'fresh flow'} hits the tape`,
     `Desks mark ${COMMODITIES[commodity]?.name?.toLowerCase() || 'the book'} on ${event.label || 'unattributed flow'}`
   ]
-  return pool[Math.floor(Math.random() * pool.length)]
+  return pickHeadline(pool, directionFor(src, event, commodity, v), src, v)
 }
 
 function bodyFor(src, event, commodity, v, state) {
@@ -971,7 +1168,7 @@ function detectCommodity(event, state) {
     iran_sanctions: 'CRUDE', venezuela_sanction: 'CRUDE', refiner_maintenance: 'CRUDE',
     opec_plus_collapse: 'CRUDE', me_quake: 'CRUDE', dubai_opec_rumour: 'CRUDE',
     lng_aus: 'NATGAS', cold_snap: 'NATGAS', mild_winter: 'NATGAS', cyber_grid: 'NATGAS',
-    sing_lng_auction: 'NATGAS',
+    sing_lng_auction: 'NATGAS', gas_storage_weekly: 'NATGAS',
     black_sea: 'WHEAT', blacksea_harvest: 'WHEAT', harvest_shock: 'WHEAT', food_alert: 'WHEAT',
     ukraine_drought: 'WHEAT', argentina_tax: 'WHEAT', india_ban: 'WHEAT', locust_africa: 'WHEAT',
     russia_quota: 'WHEAT', us_bumper: 'WHEAT', black_swan_ags: 'WHEAT', ukraine_quake: 'WHEAT',

@@ -71,6 +71,23 @@ export const SCHEDULED_EVENTS = [
     }
   },
   {
+    id: 'gas_storage_weekly',
+    title: 'US EIA Weekly Gas Storage Report',
+    category: 'energy',
+    fires: s => s.calendar.dayOfWeek === 4, // Thu — the real report lands Thursday 10:30 ET
+    hint: (s) => s.variables.hdd > 4 ? 'Cold week — a deep draw is likely.' : 'Mild weather — expect a routine injection.',
+    headline: () => 'EIA Gas Storage Report',
+    why: "The EIA publishes natural gas storage levels every Thursday. Storage is the market's shock absorber: gas demand swings wildly with weather, and the level of inventories versus the five-year average tells traders how much cushion exists before a cold snap becomes a crisis. A bigger-than-expected draw (or smaller injection) is bullish because it means the cushion is thinning faster than forecast. Henry Hub futures react within seconds of the print.",
+    apply: (s, rng) => {
+      const expected = (s.variables.hdd || 0) * -0.4  // cold week -> storage draws down
+      const actual = expected + (rng() - 0.5) * 3
+      const surprise = actual - expected
+      const varDelta = { storage: surprise * 0.8 }
+      const priceImpact = { NATGAS: -surprise * 0.007 }
+      return { varDelta, priceImpact, log: `Gas storage ${actual >= 0 ? 'injection' : 'draw'}: ${Math.abs(actual).toFixed(1)} vs 5yr avg` }
+    }
+  },
+  {
     id: 'boe_decision',
     title: 'Bank of England Rate Decision',
     category: 'macro',

@@ -11,6 +11,11 @@ export const CORE_NAV = [
   { key: 'intel',      label: 'Intel' },
   { key: 'stats',      label: 'Career' },
   { key: 'objectives', label: 'Objectives'  },
+  // Scenarios (real historical events, ~7-day compressed replays) used to be
+  // buried in Deep mode's "World" dropdown — good, fully-built content
+  // nobody could find. Promoted to core nav so it's visible as soon as it
+  // unlocks (day 3+, see engine/unlocks.js).
+  { key: 'historical', label: 'Scenarios' },
 ]
 
 export const NAV_GROUPS = [
@@ -52,7 +57,6 @@ export const NAV_GROUPS = [
       { key: 'map',        label: 'World Map' },
       { key: 'city',       label: 'City' },
       { key: 'times',      label: 'CommodTimes' },
-      { key: 'historical', label: 'Scenarios' },
     ],
   },
   {

@@ -11,7 +11,7 @@
 //   intel?: { commodity, direction, strength } // narrative hint for morning brief
 // }
 
-import { commodityPoolForFirm } from './firms.js'
+import { deskPoolForFirm } from './firms.js'
 
 const card = (id, title, body, choices) => ({ id, title, body, choices })
 
@@ -958,7 +958,7 @@ export function selectMarketAwareCard(state) {
 // resolved against the market three days later (see resolveDeskReview in the
 // store). Returns null when there's no losing desk position to review.
 export function buildDeskReviewCard(state) {
-  const pool = commodityPoolForFirm(state.firmId)
+  const pool = deskPoolForFirm(state.firmId)
   const positions = state.positions || []
   let worst = null
   let worstPnl = 0

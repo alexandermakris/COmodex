@@ -119,3 +119,15 @@ button:focus-visible {
   outline: 2px solid #C8A84B;
   outline-offset: 2px;
 }
+
+/* Promotion ceremony — one-shot gold-foil sweep across the rank title. */
+@keyframes foilSweep {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.foil-sweep {
+  animation: foilSweep 2.2s ease-in-out 0.6s 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foil-sweep { animation: none; }
+}

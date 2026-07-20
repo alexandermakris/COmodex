@@ -4,8 +4,18 @@
 //
 // Consumed by:
 //   - src/state/store.jsx (newCareer applies startStats, startCash, startMdRel)
-//   - src/components/RunSetup.jsx (selector grid)
+//   - src/components/RunSetup.jsx (selector grid — shows emoji/name/tagline/
+//     description/stats only; specialAbility text is NOT rendered there, so
+//     an unwired ability below is unused content, not a broken promise)
 //   - src/engine/careerEventEngine.js can read eventAffinity to weight categories.
+//
+// specialAbility wiring status:
+//   instinct (Sixth Sense)  — WIRED: PEEK_TOMORROW reducer in store.jsx,
+//     triggered from the brief-phase desk plate in DailyLoop.jsx.
+//   analyst/networker/mercenary/quant — NOT wired. Well-specified, unused.
+//     Wire the same way as Sixth Sense before surfacing their mechanic text
+//     anywhere a player would see it — showing the promise without the
+//     mechanic recreates the exact bug Sixth Sense just fixed.
 
 export const ARCHETYPES = [
   {

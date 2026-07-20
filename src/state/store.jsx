@@ -106,7 +106,7 @@ function variableSupportedTrade(pos, stateBefore, stateAfter) {
 // ---- Initial state factory ----
 
 export function newCareer(opts = {}) {
-  const { name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId } = opts
+  const { name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId, demoMode } = opts
   const resolvedEra = getEra(eraId) ? eraId : randomEraId()
   // Roguelite: resolve archetype + modifiers + city (with safe fallbacks).
   const archetype = (() => {
@@ -159,6 +159,8 @@ export function newCareer(opts = {}) {
     salary: startRank.salary || 22_000,
     bookSize: effectiveBookSize,
     lastPromotionDay: dayIndex,
+    demoMode: !!demoMode,                // scripted run for filming — forces a day-7 promotion, never saves
+    demoPromotionFired: false,
     cityId: startCity,
     dayIndex,
     history,                             // {priceHistory, variablesHistory, eventMarkers}
@@ -186,6 +188,10 @@ export function newCareer(opts = {}) {
     fleet: generateFleet(seed + 7, dayIndex),
     pendingEvent: null,                  // event card waiting for player reaction
     todayCard: null,                     // active situation card
+    usedSixthSense: false,               // Instinct archetype ability — once per run
+    sixthSenseReveal: null,              // { commodityId, pct } — tomorrow's move, once revealed
+    situationCheckedDay: null,           // dayIndex we last resolved a DRAW_CARD check (vs "not checked yet")
+    lastSituationCardDay: null,          // cooldown so situation cards are occasional (~2x/week), not daily
     pendingDeskReview: null,             // held desk-review gamble, resolves vs the market
     deskWatch: null,                     // { untilDay, bookBefore } while the book is cut
     lastDeskReviewDay: null,             // cooldown so the desk review is rare, not daily
@@ -511,9 +517,14 @@ function reducer(state, action) {
             if (promoCheck.eligible) {
               const next = nextRankAfter(state.rank || 'intern')
               if (next) {
+                // Shape must match what PromotionScreen/CONFIRM_PROMOTION read:
+                // next.id, next.label, next.cityId. Cohort promotions don't
+                // relocate the player — city moves are a separate mechanic
+                // (headhunter offers / TransferMarket).
                 pendingPromotion = {
-                  rank: next.id,
-                  rankLabel: next.label,
+                  id: next.id,
+                  label: next.label,
+                  cityId: null,
                   cohortPosition: promoCheck.position,
                   reason: 'cohort_gate',
                 }
@@ -548,6 +559,17 @@ function reducer(state, action) {
           }
         } catch (e) {
           // Fail-soft — never crash daily tick
+        }
+      }
+      // Demo mode — force a promotion on day 7 regardless of the real cohort
+      // gate, so a scripted filming run always hits the ceremony beat. Fires
+      // once per run; the normal gate takes back over afterward.
+      let demoPromotionFired = state.demoPromotionFired || false
+      if (state.demoMode && !pendingPromotion && !demoPromotionFired && (state.daysPlayed || 0) >= 7) {
+        const next = nextRankAfter(state.rank || 'intern')
+        if (next) {
+          pendingPromotion = { id: next.id, label: next.label, cityId: null, cohortPosition: null, reason: 'demo' }
+          demoPromotionFired = true
         }
       }
       // Career 50 #5, #8 — weekly events: gossip + lunch + (rarely) night-out.
@@ -605,6 +627,7 @@ function reducer(state, action) {
         careerCohort: steppedCohort,
         pendingCohortReview,
         pendingPromotion,
+        demoPromotionFired,
         pendingManageOut,
         pendingPartnerRetirement,
         pendingGossip,
@@ -664,22 +687,31 @@ function reducer(state, action) {
 
     case 'DRAW_CARD': {
       const cal = state.calendar || calendarFor(state.dayIndex)
+      // situationCheckedDay marks that we've already resolved today's draw —
+      // set on every branch below so the calling effect never re-dispatches
+      // and the situation phase can tell "nothing due" from "not checked yet".
       // A real losing position on one of the desk's own commodities earns a
       // high-stakes desk review — at most once every 8 days, and never while a
       // held review is still pending. Everything else is the usual flavour pool.
       if (!isWeekend(cal) && !state.pendingDeskReview
           && (state.dayIndex - (state.lastDeskReviewDay ?? -99)) >= 8) {
         const review = buildDeskReviewCard(state)
-        if (review) return { ...state, todayCard: review }
+        if (review) return { ...state, todayCard: review, situationCheckedDay: state.dayIndex }
+      }
+      // Flavour situation cards are occasional, not daily — roughly twice a
+      // week. A minimum 3-day gap since the last one, then a coin flip.
+      const sinceLastCard = state.dayIndex - (state.lastSituationCardDay ?? -99)
+      const rng = mulberry32((state.seed + state.dayIndex) >>> 0)
+      if (sinceLastCard < 3 || rng() < 0.5) {
+        return { ...state, todayCard: null, situationCheckedDay: state.dayIndex }
       }
       const pool = isWeekend(cal) ? WEEKEND_CARDS : [
         ...CITY_CARDS[state.cityId],
         ...UNIVERSAL_CARDS,
         ...LIFE_TEXTURE_CARDS
       ]
-      const rng = mulberry32((state.seed + state.dayIndex) >>> 0)
       const card = pool[Math.floor(rng() * pool.length)]
-      return { ...state, todayCard: card }
+      return { ...state, todayCard: card, situationCheckedDay: state.dayIndex }
     }
 
     case 'RESOLVE_CARD': {
@@ -733,7 +765,27 @@ function reducer(state, action) {
         }
       }
       const lastDeskReviewDay = effect.deskReview ? state.dayIndex : (state.lastDeskReviewDay ?? null)
-      return { ...state, stats, energy, flags, journal, todayCard: null, intelHints, consequenceLog, characterRelationships: charRels, cash, bookSize, pendingDeskReview, lastDeskReviewDay }
+      // Any resolved situation card — desk review or flavour — resets the
+      // occasional-cadence gate so the next one waits its turn.
+      const lastSituationCardDay = state.dayIndex
+      return { ...state, stats, energy, flags, journal, todayCard: null, intelHints, consequenceLog, characterRelationships: charRels, cash, bookSize, pendingDeskReview, lastDeskReviewDay, lastSituationCardDay }
+    }
+
+    // Instinct archetype's Sixth Sense — once per run, reveal tomorrow's move
+    // on one commodity. Previews stepMarket with the exact seed STEP_MARKET
+    // will use for real tonight, so the reveal is a genuine prophecy, not a
+    // random guess: same state, same seed, same deterministic outcome.
+    case 'PEEK_TOMORROW': {
+      if (state.runState?.archetypeId !== 'instinct' || state.usedSixthSense) return state
+      const commodityId = action.commodityId
+      if (!commodityId || !(commodityId in state.prices)) return state
+      const rng = mulberry32((state.seed + state.dayIndex * 17) >>> 0)
+      const preview = stepMarket(state, rng)
+      return {
+        ...state,
+        usedSixthSense: true,
+        sixthSenseReveal: { commodityId, pct: preview.priceDeltas[commodityId] },
+      }
     }
 
     case 'OPEN_POSITION': {
@@ -2588,12 +2640,6 @@ function reducer(state, action) {
       return { ...state, daySummary: action.summary, eodReady: true }
     }
 
-    case 'SET_PROMOTION':
-      return { ...state, promotionPending: action.promotion }
-
-    case 'QUEUE_PROMOTION':
-      return { ...state, pendingPromotion: action.promotion }
-
     // Fire the MD-meeting cinematic from the pendingPromotion slot.
     case 'REVEAL_PROMOTION':
       return state.pendingPromotion
@@ -4157,6 +4203,7 @@ export function listSlots() {
  */
 export function persist(state) {
   if (state.slot == null) return
+  if (state.demoMode) return  // demo runs never touch localStorage
   const key = SAVE_PREFIX + state.slot
   try {
     localStorage.setItem(key, JSON.stringify(state))
@@ -4246,6 +4293,15 @@ function migrateCareer(c) {
   if (!('promotionPending' in c))        c.promotionPending = null
   if (!('todayBrief' in c))              c.todayBrief = null
   if (!('todayCard' in c))               c.todayCard = null
+  if (!('usedSixthSense' in c))          c.usedSixthSense = false
+  if (!('sixthSenseReveal' in c))        c.sixthSenseReveal = null
+  if (!('demoMode' in c))                c.demoMode = false
+  if (!('demoPromotionFired' in c))      c.demoPromotionFired = false
+  if (!('situationCheckedDay' in c))     c.situationCheckedDay = null
+  if (!('lastSituationCardDay' in c))    c.lastSituationCardDay = null
+  if (!('pendingDeskReview' in c))       c.pendingDeskReview = null
+  if (!('deskWatch' in c))               c.deskWatch = null
+  if (!('lastDeskReviewDay' in c))       c.lastDeskReviewDay = null
   if (!('daySummary' in c))              c.daySummary = null
   if (!('pendingEvent' in c))            c.pendingEvent = null
   if (!('tradeFlash' in c))              c.tradeFlash = null

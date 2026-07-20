@@ -7,8 +7,11 @@ import GlossaryText from './GlossaryText.jsx'
 import CareerEventCard from './CareerEventCard.jsx'
 import { selectDailyCareerEvent, applyCareerEventChoice, isLifeEvent } from '../engine/careerEventEngine.js'
 import { COMMODITIES } from '../engine/commodities.js'
+import { deskLabelForFirm, deskPoolForFirm, firmById } from '../data/firms.js'
+import { gold, status, surface, text as ink } from '../styles/tokens.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
-import { evaluateRank, nextRank, progressToNext } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
+import { cohortProgress } from '../engine/cohortPromotion.js'
 import { CITIES, CITY_ORDER } from '../data/cities.js'
 import { fmtUSD, fmtPct } from '../utils/format.js'
 import Markets from './Markets.jsx'
@@ -130,6 +133,7 @@ import AnnualReportScreen from './AnnualReportScreen.jsx'
 import TradeBuilderWizard from './TradeBuilderWizard.jsx'
 import GuidedTutorial from './GuidedTutorial.jsx'
 import DayTransition from './DayTransition.jsx'
+import EquitySparkline from './EquitySparkline.jsx'
 import BriefBreakdown from './BriefBreakdown.jsx'
 import FirstTradeWalkthrough from './FirstTradeWalkthrough.jsx'
 // Career bible Feature 2 — prologue cinematic that fires once on day 1.
@@ -263,15 +267,6 @@ function DeskIntelGroup({ demoted, children }) {
   )
 }
 
-const NEXT_RANK_REQUIREMENTS = {
-  intern:    { risk: 10, decision: 8,  knowledge: 12 },
-  graduate:  { risk: 25, decision: 22, knowledge: 35 },
-  analyst:   { risk: 40, decision: 40, knowledge: 60 },
-  junior:    { risk: 60, decision: 55, knowledge: 80 },
-  trader:    { risk: 80, decision: 75, knowledge: 100 },
-  senior:    { risk: 100, decision: 95, knowledge: 130 },
-}
-
 // Top-level error boundary — catches render errors in any child without blanking the screen
 class DailyLoopBoundary extends React.Component {
   constructor(p) { super(p); this.state = { err: null } }
@@ -316,6 +311,7 @@ export default function DailyLoop() {
 
 function DailyLoopInner() {
   const [archiveOpen, setArchiveOpen] = useState(false)
+  const [deepDeskOpen, setDeepDeskOpen] = useState(false)
   const { state, dispatch } = useStore()
   const [phase, setPhase] = useState(() => isMonday(state) ? 'weekly' : 'brief')
   const [eventQueue, setEventQueue] = useState([])
@@ -378,12 +374,22 @@ function DailyLoopInner() {
     }
   }, [state.calendar?.abs])
 
-  // Draw a card if missing (after brief acknowledged)
+  // Draw a card if today hasn't been checked yet. situationCheckedDay lets
+  // DRAW_CARD say "checked, nothing due" without this re-firing every render.
   useEffect(() => {
-    if (phase === 'situation' && !state.todayCard) {
+    if (phase === 'situation' && state.situationCheckedDay !== state.dayIndex) {
       dispatch({ type: 'DRAW_CARD' })
     }
-  }, [phase])
+  }, [phase, state.dayIndex])
+
+  // Situation cards are occasional, not daily — skip straight to the event
+  // phase on a quiet day, same pattern the event phase already uses to skip
+  // to trading when nothing's queued.
+  useEffect(() => {
+    if (phase === 'situation' && !state.todayCard && state.situationCheckedDay === state.dayIndex) {
+      setPhase('event')
+    }
+  }, [phase, state.todayCard, state.situationCheckedDay, state.dayIndex])
 
   // Detect regime changes and prompt onboarding card
   useEffect(() => {
@@ -434,11 +440,10 @@ function DailyLoopInner() {
     if (gains.length) setStatGains(gains)
   }, [state.stats])
 
-  // Signal becomes revealable after 3 seconds in the brief phase
+  // Signal is revealable immediately in the brief phase — no artificial wait.
   useEffect(() => {
     if (phase !== 'brief') { setSignalRevealed(false); setSignalRevealable(false); return }
-    const t = setTimeout(() => setSignalRevealable(true), 3000)
-    return () => clearTimeout(t)
+    setSignalRevealable(true)
   }, [phase])
 
   // Day-365 career-track offer — fires once when the player crosses two years
@@ -586,7 +591,7 @@ function DailyLoopInner() {
     setPrevPrices({ ...state.prices })
     // Show the animated day transition overlay first
     setTransitioning(true)
-    // The transition calls onComplete after 2 seconds, which then steps the market
+    // The transition calls onComplete after ~850ms, which then steps the market
   }
 
   const handleTransitionComplete = () => {
@@ -920,6 +925,39 @@ function DailyLoopInner() {
               className="card p-6 animate-dealIn">
               <div className="text-text-secondary text-micro uppercase tracking-wider">Morning Brief — {state.calendar?.label}</div>
               <div className="mt-2 text-h font-semibold">Desk Note</div>
+
+              {/* Desk plate — firm, desk name, and the commodities this desk trades */}
+              <div
+                className="mt-3 rounded-lg px-3 py-2.5 flex items-center gap-3 flex-wrap"
+                style={{ background: gold.faint, border: `1px solid ${gold.edge}` }}
+              >
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <span className="font-serif text-data font-semibold text-gold truncate">{firmById(state.firmId)?.shortName || 'Desk'}</span>
+                  <span className="text-micro text-text-secondary truncate">{deskLabelForFirm(state.firmId)}</span>
+                </div>
+                <div className="flex-1 min-w-0 h-px" style={{ background: gold.edge }} />
+                <div className="flex items-center gap-1 flex-wrap">
+                  {deskPoolForFirm(state.firmId).map(c => (
+                    <span key={c} className="text-[9px] mono uppercase tracking-wider text-gold px-1.5 py-0.5 rounded" style={{ background: 'rgba(200,168,75,0.14)' }}>{c}</span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Instinct archetype — Sixth Sense: once per run, peek tomorrow's move */}
+              {state.runState?.archetypeId === 'instinct' && !state.usedSixthSense && (
+                <button
+                  onClick={() => dispatch({ type: 'PEEK_TOMORROW', commodityId: deskPoolForFirm(state.firmId)[0] })}
+                  className="mt-2 w-full text-left px-3 py-2 rounded-lg border border-gold/30 hover:border-gold/60 transition-colors text-micro text-gold"
+                >
+                  ✦ Sixth Sense — peek tomorrow's move on {deskPoolForFirm(state.firmId)[0]}
+                </button>
+              )}
+              {state.sixthSenseReveal && (
+                <div className="mt-2 px-3 py-2 rounded-lg text-micro text-gold" style={{ background: gold.faint, border: `1px solid ${gold.edge}` }}>
+                  ✦ Sixth Sense: {state.sixthSenseReveal.commodityId} moves {state.sixthSenseReveal.pct >= 0 ? '▲' : '▼'} {Math.abs(state.sixthSenseReveal.pct * 100).toFixed(1)}% tomorrow
+                </div>
+              )}
+
               {(() => {
                 const { marketLine, catalystLine, bookLine } = parseBriefBullets(state.todayBrief.text, state)
                 return (
@@ -1108,7 +1146,7 @@ function DailyLoopInner() {
                 </div>
                 {showStopLossNudge && (
                   <div className="card p-4 border border-amber/30 mb-3 space-y-2">
-                    <div className="text-data font-semibold inline-flex items-center gap-1.5" style={{ color: '#F6AD55' }}>
+                    <div className="text-data font-semibold inline-flex items-center gap-1.5" style={{ color: status.warn }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
                       </svg>
@@ -1172,7 +1210,7 @@ function DailyLoopInner() {
             </div>
             <p className="text-micro text-text-secondary mb-2">A contact offered you non-public information on <span className="text-text-primary font-semibold">{state.insiderOfferPending.commodity}</span>. This carries compliance risk.</p>
             <div className="flex gap-2">
-              <button className="btn text-micro border-[#FC8181] text-[#FC8181]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
+              <button className="btn text-micro border-loss text-loss" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
               <button className="btn-primary text-micro" onClick={() => dispatch({ type: 'DECLINE_INSIDER' })}>Decline (+decision)</button>
             </div>
           </div>
@@ -1191,57 +1229,68 @@ function DailyLoopInner() {
         <DeskPulse />
         <DeskVoice />
 
-        {/* DISCOVERY — advanced tools, shown after early ranks */}
-        {!['intern','graduate'].includes(state.rank) && <>
-          <SuperCycleIndicator />
-          <ResearchNote />
-          <SentimentGauge />
-          <PositionSizingAdvisor />
-          <WeeklyChallenges />
-          <ColleagueTradeIdea />
-          <SyndicateTrade />
-          <EconomicSurpriseAlert />
-          <CommodityArcCard />
-          <NPCStoryCard />
-          <EconomicCycleMeter />
-          <FundamentalsPanel />
-          <RankObjectivesPanel />
-        </>}
+        {/* Deep desk — every advanced/discovery panel, collapsed by default.
+            Nothing here was deleted; it's one tap away instead of always on. */}
+        <button
+          onClick={() => setDeepDeskOpen(v => !v)}
+          className="card w-full px-3 py-2.5 flex items-center justify-between text-left hover:border-gold/40 transition-colors"
+        >
+          <span className="text-micro mono uppercase tracking-widest text-text-secondary">Deep desk</span>
+          <span className="text-micro mono text-text-secondary">{deepDeskOpen ? 'Fold' : 'Open'}</span>
+        </button>
+        {deepDeskOpen && <>
+          {/* DISCOVERY — advanced tools, shown after early ranks */}
+          {!['intern','graduate'].includes(state.rank) && <>
+            <SuperCycleIndicator />
+            <ResearchNote />
+            <SentimentGauge />
+            <PositionSizingAdvisor />
+            <WeeklyChallenges />
+            <ColleagueTradeIdea />
+            <SyndicateTrade />
+            <EconomicSurpriseAlert />
+            <CommodityArcCard />
+            <NPCStoryCard />
+            <EconomicCycleMeter />
+            <FundamentalsPanel />
+            <RankObjectivesPanel />
+          </>}
 
-        {/* SENIOR+ only */}
-        {['senior','vp','partner'].includes(state.rank) && <>
-          <SeasonalPatternPanel />
-          <WhatIfReplay />
-          <ForwardCurvePanel />
-          <FactionPanel />
-          <ClientPortfolioPanel />
-          <AnalystHiringPanel />
-          {state.juniorTrader && <ProtegeHub />}
-          <CohortPromotionStatus />
-          <RivalryArcCard />
-          <RankContentPanel />
-          <CityWorldPanel />
-          <TradeJournalWeeklyGrade />
-          <TradingExtras />
-          <MorningRoutine />
-          <CohortSocialPanel />
-          <FounderOffer />
-          <TransferOffers />
-          <CrossTrainingPanel />
-          <PartnerArcsPanel />
-          <CohortSidebar />
-          <TradingFloor />
-          <ResearchArm />
-          <SeasonLeaderboard />
-          <RivalLeaderboard />
-          <LegacyRival />
-          <AnnualDeskAwards />
-          <DeskCultureEvent />
-          <CityArcCard />
-          <PortfolioMandatePanel />
-          <TradingRulesPanel />
-          <MentorsNotebook />
-          <CrisisPlaybook />
+          {/* SENIOR+ only */}
+          {['senior','vp','partner'].includes(state.rank) && <>
+            <SeasonalPatternPanel />
+            <WhatIfReplay />
+            <ForwardCurvePanel />
+            <FactionPanel />
+            <ClientPortfolioPanel />
+            <AnalystHiringPanel />
+            {state.juniorTrader && <ProtegeHub />}
+            <CohortPromotionStatus />
+            <RivalryArcCard />
+            <RankContentPanel />
+            <CityWorldPanel />
+            <TradeJournalWeeklyGrade />
+            <TradingExtras />
+            <MorningRoutine />
+            <CohortSocialPanel />
+            <FounderOffer />
+            <TransferOffers />
+            <CrossTrainingPanel />
+            <PartnerArcsPanel />
+            <CohortSidebar />
+            <TradingFloor />
+            <ResearchArm />
+            <SeasonLeaderboard />
+            <RivalLeaderboard />
+            <LegacyRival />
+            <AnnualDeskAwards />
+            <DeskCultureEvent />
+            <CityArcCard />
+            <PortfolioMandatePanel />
+            <TradingRulesPanel />
+            <MentorsNotebook />
+            <CrisisPlaybook />
+          </>}
         </>}
 
         <LegacyPanel />
@@ -1264,7 +1313,7 @@ function DailyLoopInner() {
             </div>
             <p className="text-micro text-text-secondary mb-2">A contact offered you non-public information on <span className="text-text-primary font-semibold">{state.insiderOfferPending.commodity}</span>. This carries compliance risk.</p>
             <div className="flex gap-2">
-              <button className="btn text-micro border-[#FC8181] text-[#FC8181]" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
+              <button className="btn text-micro border-loss text-loss" onClick={() => dispatch({ type: 'ACCEPT_INSIDER' })}>Accept (risk)</button>
               <button className="btn-primary text-micro" onClick={() => dispatch({ type: 'DECLINE_INSIDER' })}>Decline (+decision)</button>
             </div>
           </div>
@@ -1304,7 +1353,7 @@ function DailyLoopInner() {
         className="fixed left-4 bottom-4 z-30 px-3 py-2 rounded-full text-[10px]"
         style={{
           background: 'rgba(13,18,32,0.85)',
-          color: '#E8C56B',
+          color: gold.warm,
           border: '1px solid rgba(200,168,75,0.45)',
           fontFamily: 'JetBrains Mono, monospace',
           letterSpacing: '0.08em',
@@ -1336,9 +1385,9 @@ function DailyLoopInner() {
             right: phase === 'trading' ? '50%' : 24,
             transform: phase === 'trading' ? 'translateX(50%)' : 'translateX(0)',
             background: phase === 'trading'
-              ? 'linear-gradient(135deg, #C8A84B 0%, #E8C56B 100%)'
+              ? `linear-gradient(135deg, ${gold.base} 0%, ${gold.warm} 100%)`
               : 'linear-gradient(135deg, rgba(200,168,75,0.85) 0%, rgba(232,197,107,0.85) 100%)',
-            color: '#0A0E1A',
+            color: surface.deep,
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: phase === 'trading' ? 13 : 11,
             letterSpacing: '0.08em',
@@ -1379,12 +1428,12 @@ function isMonday(state) {
 
 // ─── Fix 1: Phase instruction banner ─────────────────────────────────────────
 const PHASE_META = {
-  weekly:    { icon: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>, label: 'Monday Morning',   colour: '#C8A84B', instruction: 'Read your weekly report to see how last week went, then start the day.' },
+  weekly:    { icon: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>, label: 'Monday Morning',   colour: gold.base, instruction: 'Read your weekly report to see how last week went, then start the day.' },
   brief:     { icon: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></>, label: 'Morning Brief',    colour: '#4299E1', instruction: 'Read the market overview. When you\'re ready, tap "Open the day →".' },
-  situation: { icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, label: 'Desk Decision',    colour: '#F6AD55', instruction: 'Something needs your call. Read the scenario and pick a response to continue.' },
-  event:     { icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h6M7 13h6M16 9h1M16 13h1" /></>, label: 'Market Event',     colour: '#FC8181', instruction: 'A market event is unfolding. Review it and react — this affects your positions.' },
-  trading:   { icon: <path d="M3 17 9 11l4 4 8-8M21 7v5M21 7h-5" />, label: 'Trading Window',   colour: '#68D391', instruction: 'The market is open. Open or close positions below. Done? Tap "Close the trading window →".' },
-  eod:       { icon: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M10 21a2 2 0 0 0 4 0" /></>, label: 'End of Day',       colour: '#C8A84B', instruction: 'Review today\'s result, then close the day to advance to tomorrow.' },
+  situation: { icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, label: 'Desk Decision',    colour: status.warn, instruction: 'Something needs your call. Read the scenario and pick a response to continue.' },
+  event:     { icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h6M7 13h6M16 9h1M16 13h1" /></>, label: 'Market Event',     colour: status.loss, instruction: 'A market event is unfolding. Review it and react — this affects your positions.' },
+  trading:   { icon: <path d="M3 17 9 11l4 4 8-8M21 7v5M21 7h-5" />, label: 'Trading Window',   colour: status.profitHi, instruction: 'The market is open. Open or close positions below. Done? Tap "Close the trading window →".' },
+  eod:       { icon: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M10 21a2 2 0 0 0 4 0" /></>, label: 'End of Day',       colour: gold.base, instruction: 'Review today\'s result, then close the day to advance to tomorrow.' },
 }
 
 function PhaseInstructionBanner({ phase, hasPositions, state }) {
@@ -1417,45 +1466,22 @@ function PromotionProgressStrip({ state }) {
   // No promotion ladder in Leagues or Competitions — their progression
   // axis is the leaderboard, not an intern→partner climb.
   if (state.isCompetitionMode) return null
-  const rank = state.rank || 'intern'
-  const reqs = NEXT_RANK_REQUIREMENTS[rank]
-  if (!reqs) return null // already at top rank
-  const stats = state.stats || {}
-
-  const bars = [
-    { key: 'risk',      label: 'Risk',      icon: <path d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z" />, val: stats.risk || 0,      req: reqs.risk },
-    { key: 'decision',  label: 'Decision',  icon: <path d="M13 2 4 13h7l-2 9 9-11h-7z" />, val: stats.decision || 0,  req: reqs.decision },
-    { key: 'knowledge', label: 'Knowledge', icon: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h13" />, val: stats.knowledge || 0, req: reqs.knowledge },
-  ]
-
-  const allMet = bars.every(b => b.val >= b.req)
+  const progress = cohortProgress(state)
+  if (progress.blockedBy === 'terminal_rank') return null
+  const ready = progress.fraction >= 1
 
   return (
     <div className="mt-2 pt-2 border-t border-border/50">
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[9px] text-text-secondary uppercase tracking-wider mono">Next rank progress</span>
-        {allMet && <span className="text-[9px] text-green-400 mono font-semibold">READY FOR PROMOTION ✓</span>}
+        {ready && <span className="text-[9px] text-green-400 mono font-semibold">READY FOR PROMOTION ✓</span>}
       </div>
-      <div className="flex gap-3 flex-wrap">
-        {bars.map(b => {
-          const pct = Math.min(1, b.val / b.req)
-          const met = b.val >= b.req
-          return (
-            <div key={b.key} className="flex items-center gap-1.5 min-w-[80px]">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-text-secondary">{b.icon}</svg>
-              <div className="flex-1">
-                <div className="flex justify-between text-[9px] mb-0.5">
-                  <span className={met ? 'text-green-400' : 'text-text-secondary'}>{b.label}</span>
-                  <span className={met ? 'text-green-400 font-bold' : 'text-text-secondary'}>{b.val}/{b.req}</span>
-                </div>
-                <div className="h-1 rounded-full bg-bg-primary overflow-hidden">
-                  <div className={`h-full rounded-full transition-all ${met ? 'bg-green-500' : 'bg-gold'}`}
-                    style={{ width: `${pct * 100}%` }} />
-                </div>
-              </div>
-            </div>
-          )
-        })}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 h-1 rounded-full bg-bg-primary overflow-hidden">
+          <div className={`h-full rounded-full transition-all ${ready ? 'bg-green-500' : 'bg-gold'}`}
+            style={{ width: `${progress.fraction * 100}%` }} />
+        </div>
+        <span className={`text-[9px] mono ${ready ? 'text-green-400 font-semibold' : 'text-text-secondary'}`}>{progress.label}</span>
       </div>
     </div>
   )
@@ -1468,7 +1494,7 @@ function MobileEquityStrip() {
   const pnl = currentPnL(state)
   const openCount = state.positions?.length || 0
   const isCompMode = state.isCompetitionMode
-  const rank = isCompMode ? null : evaluateRank(state.stats)
+  const rank = isCompMode ? null : rankById(state.rank)
   const initialCash = state.initialCash || 50_000
   const returnPct = initialCash > 0 ? ((equity - initialCash) / initialCash) * 100 : 0
   return (
@@ -1543,9 +1569,9 @@ function MobileBriefPrices({ prices, history }) {
   const COMMODITIES_LIST = [
     { id: 'CRUDE',  symbol: 'WTI',  colour: '#E8A838' },
     { id: 'NATGAS', symbol: 'GAS',  colour: '#63B3ED' },
-    { id: 'GOLD',   symbol: 'GOLD', colour: '#C8A84B' },
-    { id: 'COPPER', symbol: 'CU',   colour: '#FC8181' },
-    { id: 'WHEAT',  symbol: 'WHT',  colour: '#68D391' },
+    { id: 'GOLD',   symbol: 'GOLD', colour: gold.base },
+    { id: 'COPPER', symbol: 'CU',   colour: status.loss },
+    { id: 'WHEAT',  symbol: 'WHT',  colour: status.profitHi },
   ]
   return (
     <div className="lg:hidden flex gap-3 overflow-x-auto scrollbar-hide py-1 px-1">
@@ -1745,13 +1771,13 @@ function categoriseCard(card) {
   const hasMacro    = t.includes('fed') || t.includes('opec') || t.includes('press') || t.includes('headline')
   const hasRisk     = t.includes('hedge') || t.includes('position') || t.includes('book')
   const hasSocial   = t.includes('coffee') || t.includes('gossip') || t.includes('friend') || t.includes('drink')
-  if (hasCompliance) return { label: 'Compliance Risk',  colour: '#FC8181' }
-  if (hasMentor)     return { label: 'Mentor Moment',    colour: '#C8A84B' }
+  if (hasCompliance) return { label: 'Compliance Risk',  colour: status.loss }
+  if (hasMentor)     return { label: 'Mentor Moment',    colour: gold.base }
   if (hasClient)     return { label: 'Client Desk',      colour: '#63B3ED' }
   if (hasMacro)      return { label: 'Macro Signal',     colour: '#B794F4' }
-  if (hasRisk)       return { label: 'Risk Call',        colour: '#F6AD55' }
+  if (hasRisk)       return { label: 'Risk Call',        colour: status.warn }
   if (hasSocial)     return { label: 'Floor Life',       colour: '#9AE6B4' }
-  if (id.startsWith('u_')) return { label: 'Desk Moment', colour: '#A0AEC0' }
+  if (id.startsWith('u_')) return { label: 'Desk Moment', colour: ink.muted }
   return { label: 'Situation', colour: '#A0AEC0' }
 }
 
@@ -1863,6 +1889,8 @@ function EODSummary({ onNext, onSkip }) {
         <Stat label="Open P&L" value={fmtUSD(open, { sign: true, decimals: 0 })} colour={open >= 0 ? 'text-profit' : 'text-loss'} />
       </div>
 
+      <EquitySparkline dailyPnLHistory={state.dailyPnLHistory} initialCash={state.initialCash} />
+
       {/* P&L Attribution — daily move per position */}
       {pnlAttribution.length > 0 && (
         <div className="mt-4 space-y-1">
@@ -1922,7 +1950,7 @@ function ActiveClientRequest() {
     (state.closedTrades || []).some(p => p.commodityId === req.commodity && p.direction === req.direction && p.exitDay >= req.issuedDay && p.pnl > 0)
   const expired = daysLeft <= 0
   return (
-    <div className="card p-3 border-l-4" style={{ borderLeftColor: c?.colour || '#C8A84B' }}>
+    <div className="card p-3 border-l-4" style={{ borderLeftColor: c?.colour || gold.base }}>
       <div className="text-micro mono uppercase tracking-wider text-text-secondary">Client Mandate</div>
       <div className="text-data font-semibold mt-0.5">{req.clientName}</div>
       <div className="text-micro text-text-secondary mt-1">
@@ -2015,29 +2043,55 @@ function PromotionScreen() {
         {stage === 'knock' && (
           <>
             <div className="text-text-secondary text-micro uppercase tracking-[0.3em]">End of day</div>
-            <div className="mt-4 text-h italic text-text-primary">“Five minutes before you head out.”</div>
-            <div className="mt-2 text-data text-text-secondary">— the MD's assistant, from the doorway</div>
+            <div className="mt-4 text-h italic text-text-primary">“Five minutes, when you're done. He asked nicely, which is worse.”</div>
+            <div className="mt-2 text-data text-text-secondary">— the MD's assistant, not waiting for an answer</div>
           </>
         )}
         {stage === 'meeting' && (
           <>
             <div className="text-text-secondary text-micro uppercase tracking-[0.3em]">{md?.firm || 'The MD\'s Office'}</div>
             <div className="mt-4 text-body text-text-primary leading-relaxed">
-              {md?.name || 'The MD'} gestures at the empty chair. The door clicks shut. “I'll be brief.”
+              “Shut the door.” {md?.name || 'The MD'} nods at the chair, eyes still on the close.
             </div>
-            <div className="mt-3 text-micro text-text-secondary italic">A pause longer than comfortable.</div>
+            <div className="mt-3 text-micro text-text-secondary italic">He turns his screen off. That's new.</div>
           </>
         )}
         {stage === 'offer' && (
           <>
-            <div className="text-text-secondary text-micro uppercase tracking-wider">Promotion</div>
-            <div className="text-cinema font-semibold text-gold mt-2 animate-pulseGold">{next.label}</div>
-            <div className="mt-3 text-body text-text-primary leading-relaxed">
-              “You've earned the size.{newCity ? ` Pack your bags — we need you in ${CITIES[newCity].name}.` : ' New book. Same discipline.'}”
-            </div>
-            <div className="mt-6">
+            <motion.div
+              initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+              className="text-text-secondary text-micro uppercase tracking-wider"
+            >
+              Promotion
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.72 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.15 }}
+              className="mt-2 animate-pulseGold rounded-lg inline-block px-2"
+            >
+              <span
+                className="text-cinema font-semibold bg-clip-text text-transparent foil-sweep"
+                style={{
+                  backgroundImage: 'linear-gradient(110deg, #8a6f2e 20%, #f6e6ad 40%, #fffdf5 50%, #f6e6ad 60%, #8a6f2e 80%)',
+                  backgroundSize: '250% 100%',
+                }}
+              >
+                {next.label}
+              </span>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.4 }}
+              className="mt-3 text-body text-text-primary leading-relaxed"
+            >
+              “Your name went upstairs last week. Nobody argued.{newCity ? ` The seat's in ${CITIES[newCity].name}. Go home and pack.` : ' Same seat. Your limits changed an hour ago.'}”
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.3 }}
+              className="mt-6"
+            >
               <button className="btn-primary" onClick={accept}>Accept the offer</button>
-            </div>
+            </motion.div>
           </>
         )}
       </motion.div>

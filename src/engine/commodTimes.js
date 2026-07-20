@@ -988,6 +988,242 @@ function headlineFor(src, event, commodity, v) {
       'New sanctions target crude exports; market prices in supply loss',
       'Sanctions regime tightens; compliance teams scramble on counterparty exposure',
       'Fresh designations land; the physical market pauses while legal reads'
+    ],
+
+    // --- expansion wave: energy ---
+    us_lng_terminal_fire: [
+      'Terminal fire leaves two billion cubic feet a day with nowhere to go',
+      'Henry Hub discovers what happens when the export door shuts',
+      'Europe counts the cargoes it was promised; Texas counts the ones it kept',
+      'One fire, two markets: US gas sinks while TTF firms'
+    ],
+    spr_release_ordered: [
+      'Caverns open on the Gulf Coast; the forward curve takes note',
+      'A million barrels a day, courtesy of the taxpayer',
+      'White House reaches for the emergency lever; OPEC reaches for its calculator',
+      'Release now, refill later: the market prices the first half'
+    ],
+    eu_storage_target_early: [
+      'Tanks full, ships queuing: Europe runs out of places to put it',
+      'The injection season ends early; so does the risk premium',
+      'Storage race won by October; TTF pays the price of victory',
+      'Full stores make cheap winters, or so the market now believes'
+    ],
+    asian_lng_diversion: [
+      'Cargoes booked for Rotterdam quietly file new coordinates',
+      'JKM outbids TTF and the tankers do the arithmetic',
+      'Europe learns the spot market has other suitors',
+      'The arb flips east; Continental buyers reach deeper'
+    ],
+    german_coal_restarts: [
+      'Lignite gets a curtain call; gas bulls file objections',
+      'The Energiewende pauses for breath, again',
+      'Reserve plants warm up; the switching channel does the rest',
+      'Cheaper power, dearer permits: Berlin takes the trade'
+    ],
+    ets_supply_tightening: [
+      'The reserve takes its cut; utilities take the hint',
+      'Fewer permits at auction, more hands in the air',
+      'Brussels tightens the cap and the screw in one motion',
+      'Coal does the maths on two-for-one emissions and loses'
+    ],
+    kazakh_uranium_cut: [
+      'No acid, no pounds: Astana trims the number',
+      'Forty per cent of world supply clears its throat',
+      'Utilities re-read their contract cover and dislike the answer',
+      'Spot uranium does what thin markets do'
+    ],
+    japan_reactor_restarts: [
+      'Reactors warm, cargo tenders cool',
+      'Japan switches fuels and two markets change lanes',
+      'The world\'s swing LNG buyer needs fewer boats',
+      'Uranium finds a customer it lost a decade ago'
+    ],
+    russia_diesel_ban: [
+      'A million barrels of diesel go home',
+      'Moscow keeps the middle of the barrel for itself',
+      'Cracks widen; hauliers wince',
+      'The distillate market loses a supplier and its composure'
+    ],
+    gasoline_demand_miss: [
+      'The great American road trip stays home',
+      'Cracks narrow as the tanks refuse to drain',
+      'Peak season arrives; the demand does not',
+      'Refiners built it; nobody came'
+    ],
+    distillate_stocks_low: [
+      'Winter approaches with the cupboard half-stocked',
+      'Distillate cover thins; December takes notes',
+      'The shoulder season forgot to build the buffer',
+      'Ten days of cover and a cold front on the map'
+    ],
+    french_nuclear_outages: [
+      'The fleet stays in dock; the Continent burns gas instead',
+      'France, exporter of electricity, imports it for now',
+      'Weld inspections in Normandy reprice Dutch gas',
+      'Every idle reactor is a gas-fired station somewhere else'
+    ],
+
+    // --- expansion wave: shipping ---
+    panama_draft_restrictions: [
+      'The canal runs on rainwater, and it has not rained',
+      'Fifty ships at anchor wait for a lake to refill',
+      'Gatun Lake sets freight rates now',
+      'The short cut gets longer'
+    ],
+    bosphorus_tanker_queue: [
+      'Ankara asks for one more document per hull',
+      'The world\'s most awkward waterway lives up to its name',
+      'Black Sea barrels learn patience off Istanbul',
+      'A strait seven hundred metres wide sets the price of wheat'
+    ],
+    malacca_piracy_surge: [
+      'Small boats, large premiums',
+      'The Phillips Channel narrows in more ways than one',
+      'Underwriters do the pricing the pirates cannot',
+      'Lombok enjoys unaccustomed popularity'
+    ],
+    shadow_fleet_crackdown: [
+      'Treasury names the ships; brokers reprice the rest',
+      'The shadow fleet loses a few more shadows',
+      'Ageing tankers discover the cost of designation',
+      'Compliance becomes the scarcest cargo afloat'
+    ],
+    tanker_newbuild_wave: [
+      'The ships ordered in the good times arrive in the other times',
+      'Yards deliver; rates duly surrender',
+      'A record quarter for hulls, a poor one for owners',
+      'The cobweb cycle completes another lap'
+    ],
+    port_congestion_unwinds: [
+      'The queues disperse and take the rates with them',
+      'Every cleared anchorage is a free ship',
+      'Congestion, the shipowner\'s silent friend, departs',
+      'Delivered premiums discover they were mostly waiting time'
+    ],
+
+    // --- expansion wave: metals ---
+    nickel_short_squeeze: [
+      'Nickel does in two sessions what it normally does in two years',
+      'Margin calls, not fundamentals, set the nickel price this morning',
+      'A large short meets a small exit; nickel goes vertical',
+      'The LME weighs its options as the nickel board clears'
+    ],
+    yunnan_smelter_cuts: [
+      'Yunnan reservoirs run low; aluminium pots go cold',
+      'Beijing rations power and the LME does the arithmetic',
+      'Smelter curtailments in the south-west; restart dates go quiet',
+      'Hydropower fails the smelters; aluminium adds the premium'
+    ],
+    lme_copper_stocks: [
+      'The sheds empty out; copper spreads do the talking',
+      'Cash copper commands a premium nobody wants to pay',
+      'Cancelled warrants pile up; the metal is leaving and not returning',
+      'Visible copper stocks approach two days of consumption'
+    ],
+    pgm_autocat_downgrade: [
+      'Every electric car sold is a catalyst never built',
+      'Palladium meets its structural problem again',
+      'Auto forecasts shift and the PGM complex reprices',
+      'The ratio trade stirs as palladium takes the harder hit'
+    ],
+    gold_etf_redemptions: [
+      'The opportunity cost of gold just went up again',
+      'ETF tonnage walks out the door; the bid softens',
+      'Real rates rise and bullion holders do the maths',
+      'Fund flows turn against gold; silver takes the beta'
+    ],
+    silver_solar_demand: [
+      'The panels want more silver than the mines produce',
+      'Solar forecasts climb and the silver deficit widens',
+      'Industrial demand takes the wheel from the monetary crowd',
+      'Byproduct supply meets structural demand; silver firms'
+    ],
+    lithium_contract_reset: [
+      'The cathode makers stop answering the phone at contract price',
+      'Spodumene auction disappoints; the term book follows it down',
+      'Lithium learns what spot means the hard way',
+      'Buyers walk deliveries and the miners blink first'
+    ],
+    cobalt_hydroxide_glut: [
+      'Byproduct supply does not read the demand forecasts',
+      'Cobalt payables sag under the weight of Congolese hydroxide',
+      'The diggers came back and the buyers did not',
+      'LFP eats the story; the DRC supplies the ending'
+    ],
+    china_property_default: [
+      'Another developer misses a coupon; the ore market pays for it',
+      'Steel margins go negative and the restocking bid vanishes',
+      'Port stockpiles rise; Chinese cranes do not',
+      'Iron ore votes on the property sector, and votes no'
+    ],
+    zinc_tc_collapse: [
+      'Treatment charges approach zero; someone is not getting fed',
+      'The smelters bid for concentrate and lose money doing it',
+      'Zinc\'s shortage starts upstream and works its way down',
+      'Spot TCs go negative; refined output goes with them'
+    ],
+
+    // --- expansion wave: ags & softs ---
+    cocoa_black_pod: [
+      'The rains keep falling and the pods keep rotting',
+      'Abidjan arrivals lag last year; the grinders start to fidget',
+      'Black pod does its quiet work in the Ivorian bush',
+      'Two countries grow the world\'s chocolate; both are wet'
+    ],
+    ivorian_arrivals_surge: [
+      'The trucks keep arriving at San Pedro; the bulls thin out',
+      'Main crop outruns the estimates; cocoa hands back the premium',
+      'Origin selling meets a long market; prices give way',
+      'Arrivals data does what the crop forecasts could not'
+    ],
+    brazil_ethanol_switch: [
+      'The cane is fine; it is simply becoming fuel',
+      'Ethanol pays the mills better and sugar pays the price',
+      'Centre-South mix shifts and the world balance tightens',
+      'Sugar discovers it competes with the petrol pump'
+    ],
+    india_sugar_release: [
+      'A circular from Delhi and the world balance loosens',
+      'The swing exporter swings; sugar shorts collect',
+      'Quota politics resolve in favour of the bears this season',
+      'Indian tonnage returns and the premium does not survive it'
+    ],
+    monsoon_deficit: [
+      'The rains are late and the ministry is watching',
+      'Reservoirs fall; the kharif sowing numbers follow',
+      'A dry June in the Deccan reprices two markets at once',
+      'Monsoon deficit widens; export policy becomes the trade'
+    ],
+    indo_palm_levy: [
+      'Jakarta reaches for the levy and the oils complex reprices',
+      'Palm flow throttled; soy oil takes the substitution bid',
+      'The biodiesel mandate gets paid for at the border',
+      'Export policy in Indonesia moves dinner prices everywhere'
+    ],
+    vietnam_robusta_drought: [
+      'Dak Lak reservoirs run low; robusta does not come cheap',
+      'The farmers hold their beans and the roasters hold their breath',
+      'Instant coffee gets less instant as Vietnamese supply tightens',
+      'A dry season in the highlands lifts the whole board'
+    ],
+    brazil_arabica_onyear: [
+      'The trees remember it is their year even if the bulls do not',
+      'Crop estimates climb again; certified stocks rebuild',
+      'Brazil\'s on-year arrives on schedule and on top of the market',
+      'The biennial cycle does what it always does to a long position'
+    ],
+    china_soy_cancellations: [
+      'The weekly export sales print a negative number',
+      'Cargoes washed out; the Gulf basis feels it first',
+      'Brazilian premiums widen — that is where the business went',
+      'Beijing shops elsewhere and Chicago marks it down'
+    ],
+    corn_pollination_heat: [
+      'Two weeks in July decide the crop; this is one of them',
+      'The models agree on heat and the pit agrees on higher',
+      'Warm nights in Iowa do quiet damage to the yield',
+      'The market trades the six-to-ten day like scripture'
     ]
   }
   const pool = HEAD[src] || [

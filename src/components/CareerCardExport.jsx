@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useStore } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
 
@@ -38,8 +38,23 @@ export default function CareerCardExport() {
   const timeline = (state.careerTimeline || []).filter(e => e.kind === 'promotion' || e.kind === 'firm_move').slice(-3)
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
-  const handleScreenshot = () => {
-    alert('Take a screenshot of the card below to share your career record!')
+  const [shareStatus, setShareStatus] = useState('')
+
+  const handleShare = async () => {
+    const text = `${rankLabel} at ${city?.name || 'a desk'} · ${fmtMoney(state.cash)} · ${winRate}% win rate on ${closedTrades.length} trades — COmodex`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'My COmodex career', text })
+        return
+      }
+      await navigator.clipboard.writeText(text)
+      setShareStatus('Copied to clipboard.')
+      setTimeout(() => setShareStatus(''), 2500)
+    } catch (e) {
+      if (e?.name === 'AbortError') return  // user cancelled the share sheet
+      setShareStatus('Could not share — try copying the card by hand.')
+      setTimeout(() => setShareStatus(''), 2500)
+    }
   }
 
   return (
@@ -52,13 +67,16 @@ export default function CareerCardExport() {
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-3 mb-8">
+      <div className="flex flex-col items-center gap-2 mb-8">
         <button
-          onClick={handleScreenshot}
+          onClick={handleShare}
           className="btn-primary"
         >
-          Screenshot &amp; Share
+          Share career record
         </button>
+        {shareStatus && (
+          <div className="text-micro text-text-secondary">{shareStatus}</div>
+        )}
       </div>
 
       {/* The Card — designed to be screenshot-worthy */}

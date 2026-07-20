@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 
 function formatCurrency(n) {
@@ -37,19 +37,22 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
     ? rank.charAt(0).toUpperCase() + rank.slice(1).replace(/_/g, ' ')
     : 'Trader'
 
+  const [shareStatus, setShareStatus] = useState('')
+
   const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'COmodex Trade',
-          text: `I just made ${formatCurrency(pnl)} on ${commodityName} (${formatPct(returnPct)}) in COmodex! 📈`,
-          url: 'https://comodex.app',
-        })
-      } catch {
-        // User cancelled or share failed
+    const text = `I just made ${formatCurrency(pnl)} on ${commodityName} (${formatPct(returnPct)}) in COmodex!`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'COmodex Trade', text, url: 'https://comodex.app' })
+        return
       }
-    } else {
-      alert('Screenshot this card to share!')
+      await navigator.clipboard.writeText(text)
+      setShareStatus('Copied to clipboard.')
+      setTimeout(() => setShareStatus(''), 2500)
+    } catch (e) {
+      if (e?.name === 'AbortError') return  // user cancelled the share sheet
+      setShareStatus('Could not share — try copying the card by hand.')
+      setTimeout(() => setShareStatus(''), 2500)
     }
   }
 
@@ -165,20 +168,24 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
         </div>
 
         {/* Action buttons */}
-        <div className="flex gap-3 mt-4">
-          <button
-            onClick={handleShare}
-            className="btn-primary flex-1 flex items-center justify-center gap-2"
-          >
-            <span>📸</span>
-            <span>Save image</span>
-          </button>
-          <button
-            onClick={onDismiss}
-            className="btn px-4"
-          >
-            Not now
-          </button>
+        <div className="flex flex-col gap-2 mt-4">
+          <div className="flex gap-3">
+            <button
+              onClick={handleShare}
+              className="btn-primary flex-1"
+            >
+              Share
+            </button>
+            <button
+              onClick={onDismiss}
+              className="btn px-4"
+            >
+              Not now
+            </button>
+          </div>
+          {shareStatus && (
+            <div className="text-center text-micro" style={{ color: '#A0AEC0' }}>{shareStatus}</div>
+          )}
         </div>
       </motion.div>
     </motion.div>

@@ -1,12 +1,13 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
-import { isStreakAlive } from '../engine/missions.js'
+import { isStreakAlive, AUTO_DETECTED_MISSION_IDS } from '../engine/missions.js'
 
 export default function DailyMission() {
   const { state, dispatch } = useStore()
   const mission = state.currentMission
   if (!mission) return null
+  const autoDetects = AUTO_DETECTED_MISSION_IDS.includes(mission.id)
 
   const streak = state.missionStreak || 0
   const best = state.bestMissionStreak || 0
@@ -37,7 +38,7 @@ export default function DailyMission() {
         <div className="text-data font-semibold mt-0.5">{mission.title}</div>
         <div className="text-data text-text-secondary text-sm">{mission.description}</div>
       </div>
-      {!mission.completed && (
+      {!mission.completed && !autoDetects && (
         <button
           onClick={() => {
             dispatch({ type: 'COMPLETE_MISSION' })
@@ -47,6 +48,11 @@ export default function DailyMission() {
         >
           Mark done
         </button>
+      )}
+      {!mission.completed && autoDetects && (
+        <div className="text-micro text-text-secondary flex-none self-center italic">
+          Detects automatically
+        </div>
       )}
     </motion.div>
   )

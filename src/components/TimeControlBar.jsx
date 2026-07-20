@@ -6,16 +6,17 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
-import { evaluateRank, nextRank, progressToNext } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
+import { cohortProgress, nextRankAfter } from '../engine/cohortPromotion.js'
 import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { calendarFor } from '../state/calendar.js'
 
 export default function TimeControlBar({ onNext, onJump, canAdvance, blockReason }) {
   const { state } = useStore()
   const cal = state.calendar || calendarFor(state.dayIndex)
-  const rank = evaluateRank(state.stats)
-  const prog = progressToNext(state.stats)
-  const nx = nextRank(state.stats)
+  const rank = rankById(state.rank)
+  const prog = cohortProgress(state)
+  const nx = nextRankAfter(state.rank)
   const cityName = CITIES[state.cityId]?.name || ''
 
   const [jumpOpen, setJumpOpen] = useState(false)
@@ -73,8 +74,8 @@ export default function TimeControlBar({ onNext, onJump, canAdvance, blockReason
             </AnimatePresence>
             <div className="hidden sm:flex items-center justify-center gap-1.5 mt-0.5">
               <span className="text-[10px] text-text-secondary mono truncate max-w-[90px]">{cityName} · {rank.label}</span>
-              <div className="w-16 h-1 rounded-full bg-bg-primary overflow-hidden flex-shrink-0">
-                <div className="h-full bg-gold rounded-full transition-all" style={{ width: `${prog * 100}%` }} />
+              <div className="w-16 h-1 rounded-full bg-bg-primary overflow-hidden flex-shrink-0" title={prog.label}>
+                <div className="h-full bg-gold rounded-full transition-all" style={{ width: `${prog.fraction * 100}%` }} />
               </div>
               {nx && <span className="text-[10px] text-text-secondary mono">→ {nx.label}</span>}
             </div>

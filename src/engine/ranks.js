@@ -96,29 +96,11 @@ export function evaluateRank(stats) {
   return current
 }
 
-export function nextRank(stats) {
-  const cur = evaluateRank(stats)
-  const idx = RANKS.findIndex(r => r.id === cur.id)
-  return RANKS[idx + 1] || null
-}
-
-// Progress fraction (0..1) toward the next rank.
-export function progressToNext(stats) {
-  const next = nextRank(stats)
-  if (!next) return 1
-  const components = ['ret', 'risk', 'decision', 'knowledge'].map(k => {
-    const cur = stats?.[k] ?? 0
-    const need = next.min[k]
-    if (need === 0) return 1
-    return Math.min(1, cur / need)
-  })
-  return components.reduce((s, x) => s + x, 0) / components.length
-}
 
 // Tenure status for the current rank.
 // Returns { daysInRank, status: 'early'|'eligible'|'at_risk'|'safe' }
 export function tenureStatus(state) {
-  const rank = evaluateRank(state?.stats)
+  const rank = rankById(state?.rank)
   const promotedDay = state?.lastPromotionDay ?? 0
   const daysInRank = (state?.dayIndex ?? 0) - promotedDay
   const t = rank.tenure || { min: Infinity, max: Infinity }

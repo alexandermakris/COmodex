@@ -1,6 +1,6 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
-import { nextRank } from '../engine/ranks.js'
+import { nextRankAfter } from '../engine/cohortPromotion.js'
 
 export default function RankObjectivesPanel() {
   const { state } = useStore()
@@ -11,14 +11,8 @@ export default function RankObjectivesPanel() {
   const doneCount = objectives.filter(o => o.done).length
   const totalCount = objectives.length
 
-  // Resolve next rank label from the rank id stored in rankObjectives
-  // nextRank expects a stats object but we already know the target rank label;
-  // look it up via the engine helper instead by passing a fake stats sentinel,
-  // or simply derive the label by calling nextRank with current state.stats.
-  // The panel's `rank` field IS the rank these objectives unlock for, so we
-  // find its label directly from RANKS via the nextRank utility output, or
-  // fall back to a capitalised version of the id.
-  const nextRankData = nextRank(state.stats)
+  // The panel's `rank` field is the rank these objectives unlock for.
+  const nextRankData = nextRankAfter(state.rank)
   const nextRankLabel = nextRankData?.label ?? (rank.charAt(0).toUpperCase() + rank.slice(1))
 
   const dayIndex = state.dayIndex ?? 0

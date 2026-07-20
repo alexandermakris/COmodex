@@ -17,7 +17,8 @@ import StatBars from './StatBars.jsx'
 import LongArcPanel from './LongArcPanel.jsx'
 // Career bible Feature 6 — Career Timeline Scrubber (horizontal, hover-preview).
 import CareerTimelineScrubber from './CareerTimelineScrubber.jsx'
-import { evaluateRank, nextRank } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
+import { cohortProgress, nextRankAfter } from '../engine/cohortPromotion.js'
 import PriceChart from './PriceChart.jsx'
 import { COMMODITY_LIST } from '../engine/commodities.js'
 import { CITIES } from '../data/cities.js'
@@ -67,8 +68,9 @@ function StatsPageBody() {
   const { state } = useStore()
   const stats    = state?.stats || {}
   const variables = state?.variables || {}
-  const rank = safe(() => evaluateRank(stats), { id: 'analyst', label: 'Analyst', maxPositions: 1, maxSizePct: 10, maxLeverage: 1, options: false })
-  const next = safe(() => nextRank(stats), null)
+  const rank = safe(() => rankById(state?.rank), { id: 'analyst', label: 'Analyst', maxPositions: 1, maxSizePct: 10, maxLeverage: 1, options: false })
+  const next = safe(() => nextRankAfter(state?.rank), null)
+  const progress = safe(() => cohortProgress(state), { fraction: 0, label: '—' })
 
   const city = CITIES[state?.cityId] || { name: '—', md: { firm: '—' } }
   const firm = FIRMS[state?.firmId] || null
@@ -226,10 +228,7 @@ function StatsPageBody() {
 
         {next && (
           <div className="text-data text-text-secondary">
-            Next: <span className="text-gold">{next.label}</span>
-            {next?.min && (
-              <> · need ret≥{next.min.ret ?? '—'} · risk≥{next.min.risk ?? '—'} · decision≥{next.min.decision ?? '—'} · knowledge≥{next.min.knowledge ?? '—'}</>
-            )}
+            Next: <span className="text-gold">{next.label}</span> · {progress.label}
           </div>
         )}
         <div className="text-data text-text-secondary">

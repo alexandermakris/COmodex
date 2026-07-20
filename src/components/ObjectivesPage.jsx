@@ -3,10 +3,11 @@
 
 import React from 'react'
 import { useStore } from '../state/store.jsx'
-import { evaluateRank, nextRank, RANKS, tenureStatus } from '../engine/ranks.js'
+import { rankById, RANKS, tenureStatus } from '../engine/ranks.js'
+import { checkCohortPromotion, COHORT_PROMOTION, nextRankAfter } from '../engine/cohortPromotion.js'
 import { FIRMS } from '../data/firms.js'
 import { CITIES } from '../data/cities.js'
-import { cohortLeaderboard } from '../engine/cohort.js'
+import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
 import { fmtUSD } from '../utils/format.js'
 import { cls } from '../styles/tokens.js'
 
@@ -31,55 +32,54 @@ export default function ObjectivesPage() {
 function ObjectivesBody() {
   const { state } = useStore()
   const stats = state?.stats || {}
-  const rank = safe(() => evaluateRank(stats), { id: 'intern', label: 'Summer Intern', tier: 0 })
-  const next = safe(() => nextRank(stats), null)
+  const rank = safe(() => rankById(state?.rank), { id: 'intern', label: 'Summer Intern', tier: 0 })
+  const next = safe(() => nextRankAfter(state?.rank), null)
   const tenure = safe(() => tenureStatus(state), { daysInRank: 0, status: 'early', label: '—' })
   const city = CITIES[state?.cityId] || { name: '—' }
   const firm = FIRMS[state?.firmId] || null
   const firmName = firm?.name || '—'
-  const cityId = state?.cityId || 'LONDON'
-  const mdRel = state?.flags?.mdRel?.[cityId] ?? 0
-  const compliance = (state?.flags?.complianceWarning ?? 0) < 1
   const daysInRank = tenure.daysInRank || 0
   const minTenure = next?.tenure?.min ?? 0
   const maxTenure = next?.tenure?.max ?? Infinity
 
   const isEarlyCareer = rank.id === 'intern' || rank.id === 'graduate'
-  const cohortRows = isEarlyCareer ? safe(() => cohortLeaderboard(state), []) : []
+  const cohortRows = isEarlyCareer ? safe(() => {
+    const ranked = rankedCareerCohort(state?.careerCohort)
+    const topScore = ranked[0]?.score || 0.0001
+    return ranked.map(r => ({
+      id: r.memberId, isYou: !!r.isPlayer, name: r.name,
+      score: Math.max(2, Math.min(100, (r.score / topScore) * 100)),
+      raw: r.score,
+    }))
+  }, []) : []
   const yourCohortRank = cohortRows.findIndex(r => r.isYou) + 1
 
-  const requirements = next ? [
+  // The real gate: engine/cohortPromotion.js — cohort position, tenure,
+  // consecutive quarters in band, then a seat opening. Stats don't determine
+  // promotion; this checklist used to show stat thresholds that didn't gate
+  // anything real. See checkCohortPromotion for the source of truth.
+  const cohortCheck = safe(() => checkCohortPromotion(state), { eligible: false })
+  const cohortCfg = next ? COHORT_PROMOTION[rank.id] : null
+  const requirements = (next && cohortCfg) ? [
     {
-      label: 'Return Score', current: stats.ret ?? 0, required: next.min?.ret ?? 0,
-      met: (stats.ret ?? 0) >= (next.min?.ret ?? 0), unit: 'pts'
+      label: `Cohort position (top ${cohortCfg.topN} needed)`, current: cohortCheck.position ?? '—', required: `Top ${cohortCfg.topN}`,
+      met: (cohortCheck.position ?? Infinity) <= cohortCfg.topN, unit: ''
     },
     {
-      label: 'Risk Score', current: stats.risk ?? 0, required: next.min?.risk ?? 0,
-      met: (stats.risk ?? 0) >= (next.min?.risk ?? 0), unit: 'pts'
+      label: 'Minimum tenure', current: daysInRank, required: cohortCfg.minTenureDays,
+      met: daysInRank >= cohortCfg.minTenureDays, unit: 'days'
     },
     {
-      label: 'Decision Quality', current: stats.decision ?? 0, required: next.min?.decision ?? 0,
-      met: (stats.decision ?? 0) >= (next.min?.decision ?? 0), unit: 'pts'
+      label: 'Quarters in band', current: state?.cohortQuartersInBand ?? 0, required: cohortCfg.consecutiveQuarters,
+      met: (state?.cohortQuartersInBand ?? 0) >= cohortCfg.consecutiveQuarters, unit: ''
     },
-    {
-      label: 'Knowledge', current: stats.knowledge ?? 0, required: next.min?.knowledge ?? 0,
-      met: (stats.knowledge ?? 0) >= (next.min?.knowledge ?? 0), unit: 'pts'
-    },
-    {
-      label: 'Minimum tenure', current: daysInRank, required: minTenure,
-      met: daysInRank >= minTenure, unit: 'days'
-    },
-    {
-      label: 'Clean record', current: compliance ? 'Clean' : 'Flagged', required: 'Clean',
-      met: compliance, unit: ''
-    },
-    {
-      label: 'MD standing', current: mdRel >= 0 ? 'Good' : 'Strained', required: 'Good',
-      met: mdRel >= 0, unit: ''
-    }
+    ...(cohortCfg.slotOpenPerYear != null ? [{
+      label: 'Seat open', current: state?.cohortSlotOpen ? 'Open' : 'Waiting', required: 'Open',
+      met: !!state?.cohortSlotOpen, unit: ''
+    }] : []),
   ] : []
 
-  const allMet = requirements.every(r => r.met)
+  const allMet = cohortCheck.eligible
 
   return (
     <div className="p-3 max-w-[1100px] mx-auto pb-24 space-y-3">

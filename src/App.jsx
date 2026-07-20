@@ -7,7 +7,6 @@ import { installErrorReporter, track } from './utils/analytics.js'
 // Meta F20 — wire global error reporter once.
 installErrorReporter()
 import { useAuth } from './state/authContext.jsx'
-import { evaluateRank, RANKS } from './engine/ranks.js'
 import { CITIES, CITY_ORDER } from './data/cities.js'
 import { evaluateAchievements } from './engine/achievements.js'
 import { maybeProduceSocietyArticle } from './engine/societyPage.js'
@@ -235,6 +234,34 @@ function AuthedApp() {
         // Clean the URL so refreshing doesn't re-trigger
         const url = new URL(window.location.href)
         url.searchParams.delete('join')
+        window.history.replaceState({}, '', url.toString())
+      }
+    } catch {}
+  }, [])
+
+  // Scripted filming run — ?demo=1 mints a fresh career flagged demoMode so
+  // it never saves, and forces a day-7 promotion in the store (see START_DAY)
+  // so the ceremony beat is guaranteed on a fixed camera take.
+  const startDemo = () => {
+    const c = newCareer({
+      name: profile?.name || 'Trader',
+      identity: 'disciplined',
+      slot: null,
+      seedId: 'baseline',
+      demoMode: true,
+    })
+    setCareer(c)
+    setView('game')
+  }
+
+  useEffect(() => {
+    if (!hasProfile()) return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('demo') === '1') {
+        startDemo()
+        const url = new URL(window.location.href)
+        url.searchParams.delete('demo')
         window.history.replaceState({}, '', url.toString())
       }
     } catch {}
@@ -485,17 +512,12 @@ function Game({ onExit }) {
     }
   }
 
-  // On every state change, check rank progression and city move.
-  // Promotion is not instant: we stage a pendingPromotion so the MD-meeting
-  // cinematic fires at end of day.
-  useEffect(() => {
-    const rank = evaluateRank(state.stats)
-    if (rank.id !== state.rank && !state.promotionPending && !state.pendingPromotion) {
-      const cityMap = { analyst: 'LONDON', junior: 'GENEVA', trader: 'SINGAPORE', senior: 'DUBAI', vp: 'HOUSTON' }
-      const nextCity = cityMap[rank.id] && cityMap[rank.id] !== state.cityId ? cityMap[rank.id] : null
-      dispatch({ type: 'QUEUE_PROMOTION', promotion: { id: rank.id, label: rank.label, cityId: nextCity, queuedDay: state.dayIndex } })
-    }
-  }, [state.stats.ret, state.stats.risk, state.stats.decision, state.stats.knowledge])
+  // Promotions fire from the cohort gate only (engine/cohortPromotion.js,
+  // checked in the START_DAY reducer) — that's the system with a real tenure
+  // requirement. A second stat-threshold trigger used to live here; it wrote
+  // a differently-shaped pendingPromotion object than PromotionScreen reads,
+  // could fire with zero tenure, and could skip multiple ranks in one jump.
+  // Removed rather than fixed — one promotion trigger, not two disagreeing ones.
 
   // Achievement evaluation — runs after trades close, days pass, rank changes, or streak updates.
   useEffect(() => {

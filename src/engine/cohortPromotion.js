@@ -104,3 +104,34 @@ export function nextRankAfter(rankId) {
   const idx = RANKS.findIndex(r => r.id === rankId)
   return RANKS[idx + 1] || null
 }
+
+// UI-facing promotion progress. Replaces the old stat-threshold progress bar
+// (which showed movement toward a gate that doesn't actually promote anyone)
+// with the real blocker from checkCohortPromotion — cohort position, tenure,
+// consecutive quarters, or an open slot. Returns { fraction, label, blockedBy }.
+export function cohortProgress(state) {
+  const rankId = state.rank || 'intern'
+  const cfg = COHORT_PROMOTION[rankId]
+  if (!cfg) return { fraction: 1, label: 'Top rank', blockedBy: 'terminal_rank' }
+  const check = checkCohortPromotion(state)
+  if (check.eligible) return { fraction: 1, label: 'Eligible for promotion', blockedBy: null }
+  switch (check.blockedBy) {
+    case 'no_cohort':
+    case 'not_in_cohort':
+      return { fraction: 0, label: 'Building your cohort standing', blockedBy: check.blockedBy }
+    case 'cohort_position':
+      return { fraction: 0.25, label: `#${check.position} of cohort — need top ${cfg.topN}`, blockedBy: 'cohort_position' }
+    case 'tenure': {
+      const frac = Math.min(1, (check.daysInRank || 0) / cfg.minTenureDays)
+      return { fraction: 0.3 + frac * 0.4, label: `${Math.max(0, cfg.minTenureDays - (check.daysInRank || 0))}d tenure remaining`, blockedBy: 'tenure' }
+    }
+    case 'consecutive_quarters': {
+      const frac = Math.min(1, (check.quartersInBand || 0) / cfg.consecutiveQuarters)
+      return { fraction: 0.5 + frac * 0.3, label: `${check.quartersInBand || 0}/${cfg.consecutiveQuarters} quarters in band`, blockedBy: 'consecutive_quarters' }
+    }
+    case 'waiting_for_slot':
+      return { fraction: 0.9, label: 'Top of cohort — waiting for a seat to open', blockedBy: 'waiting_for_slot' }
+    default:
+      return { fraction: 0.1, label: 'Building your cohort position', blockedBy: check.blockedBy || 'unknown' }
+  }
+}

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore, totalEquity } from '../state/store.jsx'
-import { evaluateRank, progressToNext, nextRank } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
+import { cohortProgress, nextRankAfter } from '../engine/cohortPromotion.js'
 import { CITIES } from '../data/cities.js'
 import { calendarFor } from '../state/calendar.js'
 
@@ -39,9 +40,9 @@ export default function WeeklyReckoning() {
   const equity = totalEquity(state)
   const weekPnL = equity - (state.weekStartEquity || equity)
   const weekPct = state.weekStartEquity > 0 ? weekPnL / state.weekStartEquity : 0
-  const rank = evaluateRank(state.stats)
-  const prog = progressToNext(state.stats)
-  const nx = nextRank(state.stats)
+  const rank = rankById(state.rank)
+  const prog = cohortProgress(state)
+  const nx = nextRankAfter(state.rank)
 
   // Determine thesis accuracy
   const thesis = state.weeklyThesis || ''
@@ -280,12 +281,12 @@ export default function WeeklyReckoning() {
                 <div className="h-1.5 rounded-full bg-[#0A0E1A] overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${prog * 100}%` }}
+                    animate={{ width: `${prog.fraction * 100}%` }}
                     transition={{ duration: 1, ease: 'easeOut' }}
                     className="h-full rounded-full bg-[#C8A84B]"
                   />
                 </div>
-                <div className="text-[10px] text-[#A0AEC0]/60 mt-1.5 font-mono">{Math.round(prog * 100)}% to next rank</div>
+                <div className="text-[10px] text-[#A0AEC0]/60 mt-1.5 font-mono">{prog.label}</div>
               </div>
 
               {/* Next week teaser */}

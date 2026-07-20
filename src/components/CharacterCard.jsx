@@ -6,7 +6,7 @@
 import React, { useMemo, useEffect, useRef } from 'react'
 import { useStore, currentPnL } from '../state/store.jsx'
 import { deriveMood, pickThought } from '../engine/consequences.js'
-import { evaluateRank } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
 
 const MOOD_TINT = {
   focused:    '#C8A84B',
@@ -28,7 +28,7 @@ const MOOD_LABEL = {
 
 export default function CharacterCard() {
   const { state, dispatch } = useStore()
-  const rank = evaluateRank(state.stats)
+  const rank = rankById(state.rank)
   const recentPnL = useMemo(() => {
     const window = (state.closedTrades || [])
       .filter(t => state.dayIndex - t.exitDay <= 7)

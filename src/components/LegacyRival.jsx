@@ -3,7 +3,7 @@
 
 import React from 'react'
 import { useStore } from '../state/store.jsx'
-import { evaluateRank } from '../engine/ranks.js'
+import { evaluateRank, rankById } from '../engine/ranks.js'
 import { fmtUSD } from '../utils/format.js'
 import { CITY_ORDER } from '../data/cities.js'
 
@@ -60,7 +60,7 @@ export default function LegacyRival() {
 
   // --- Player stats ---
   const playerStats = state.stats ?? { ret: 0, risk: 0, decision: 0, knowledge: 0 }
-  const playerRank  = evaluateRank(playerStats)
+  const playerRank  = rankById(state.rank)
   const playerEquity = state.cash ?? 0
 
   // --- Render helpers ---

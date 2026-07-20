@@ -1,5 +1,5 @@
 import { useStore, totalEquity } from '../state/store.jsx'
-import { evaluateRank } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
 import { fmtUSD, fmtPct } from '../utils/format.js'
 
 function computeSuggestedPct(rank, riskScore, energy, crisisMode) {
@@ -63,7 +63,7 @@ export default function PositionSizingAdvisor() {
     equity = state?.cash ?? 0
   }
 
-  const rank      = evaluateRank(state?.stats || {})
+  const rank      = rankById(state?.rank)
   const riskScore = state?.stats?.risk   ?? 0
   const energy    = state?.energy        ?? 100
   const crisis    = state?.crisisMode    ?? null

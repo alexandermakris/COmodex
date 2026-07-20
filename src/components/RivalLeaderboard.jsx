@@ -4,7 +4,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useStore, totalEquity } from '../state/store.jsx'
-import { evaluateRank } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
 import { fmtUSD, fmtPct } from '../utils/format.js'
 import { mulberry32 } from '../engine/prng.js'
 
@@ -58,7 +58,7 @@ export default function RivalLeaderboard() {
     playerEquity = totalEquity(state)
   } catch (_) {}
 
-  const playerRankLabel = evaluateRank(state.stats || {}).label
+  const playerRankLabel = rankById(state.rank).label
 
   // Build leaderboard entries
   const rivalEntries = activeRivals.map(rival => ({

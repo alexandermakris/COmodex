@@ -4,11 +4,20 @@
 
 import React from 'react'
 import { useStore } from '../state/store.jsx'
-import { cohortLeaderboard } from '../engine/cohort.js'
+import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
 
+// Reads state.careerCohort — the live, daily-stepped standings that actually
+// gate promotion (engine/cohortPromotion.js). The old engine/cohort.js /
+// state.cohort pair looked similar but was frozen at day-1 forever; this
+// widget silently showed stale rank for the life of a save.
 export default function CohortLeaderboard({ compact = false }) {
   const { state } = useStore()
-  const rows = cohortLeaderboard(state)
+  const ranked = rankedCareerCohort(state.careerCohort)
+  const topScore = ranked[0]?.score || 0.0001
+  const rows = ranked.map(r => ({
+    id: r.memberId, isYou: !!r.isPlayer, name: r.name,
+    score: Math.max(2, Math.min(100, (r.score / topScore) * 100)),
+  }))
   const isIntern = state.rank === 'intern'
   const isGrad = state.rank === 'graduate'
   if (!isIntern && !isGrad) return null  // only show during early career

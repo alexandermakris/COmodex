@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore, totalEquity } from '../state/store.jsx'
 import { extractSignal } from '../engine/brief.js'
 import { calendarFor } from '../state/calendar.js'
-import { evaluateRank } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
 import { CITIES } from '../data/cities.js'
 
 function parseBriefToHeadlines(text) {
@@ -26,7 +26,7 @@ export default function TheCall() {
   const { state, dispatch } = useStore()
   const signal = extractSignal(state)
   const cal = state.calendar || calendarFor(state.dayIndex)
-  const rank = evaluateRank(state.stats)
+  const rank = rankById(state.rank)
   const cityName = CITIES[state.cityId]?.name || 'London'
 
   const briefText = state.todayBrief?.text || ''

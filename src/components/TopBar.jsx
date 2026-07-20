@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
-import { evaluateRank, progressToNext, nextRank, tenureStatus } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
+import { cohortProgress, nextRankAfter } from '../engine/cohortPromotion.js'
 import { FIRMS } from '../data/firms.js'
 import { isMarketOpen, marketHoursForCity } from '../data/citiesV2.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
@@ -9,6 +10,7 @@ import { getUnlockedFeatures } from '../engine/unlocks.js'
 import { getEra } from '../data/eras.js'
 import { CORE_NAV, NAV_GROUPS } from '../data/careerNav.js'
 import { useCareerDepth } from '../utils/careerDepth.js'
+import { gold, status, text as ink } from '../styles/tokens.js'
 
 function MarketOpenBadge({ cityId }) {
   const [, setTick] = useState(0)
@@ -23,13 +25,13 @@ function MarketOpenBadge({ cityId }) {
     <span
       className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider flex items-center gap-1"
       style={{
-        color: open ? '#48BB78' : '#8899AA',
+        color: open ? status.profit : ink.faint,
         background: open ? 'rgba(72,187,120,0.10)' : 'rgba(160,174,192,0.10)',
         border: `1px solid ${open ? 'rgba(72,187,120,0.30)' : 'rgba(160,174,192,0.20)'}`,
       }}
       title={`${hours.open}–${hours.close} ${hours.tz}`}
     >
-      <span className="w-1 h-1 rounded-full" style={{ background: open ? '#48BB78' : '#5A6878' }} />
+      <span className="w-1 h-1 rounded-full" style={{ background: open ? status.profit : ink.ghost }} />
       {open ? 'Open' : 'Closed'}
     </span>
   )
@@ -39,9 +41,9 @@ export default function TopBar({ onNav, current, onExit }) {
   const { state } = useStore()
   const city = CITIES[state.cityId]
   const era = getEra(state.era)
-  const rank = evaluateRank(state.stats)
-  const next = nextRank(state.stats)
-  const prog = progressToNext(state.stats)
+  const rank = rankById(state.rank)
+  const next = nextRankAfter(state.rank)
+  const prog = cohortProgress(state)
   const pnl = currentPnL(state)
   const equity = totalEquity(state)
   const eRet = (equity - state.initialCash) / state.initialCash
@@ -76,7 +78,7 @@ export default function TopBar({ onNav, current, onExit }) {
       {onExit && (
         <button
           onClick={onExit}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-micro text-text-secondary hover:text-[#C8A84B] hover:bg-bg-primary transition-colors group"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-micro text-text-secondary hover:text-gold hover:bg-bg-primary transition-colors group"
           title="Back to main menu (auto-saved)"
         >
           <span className="group-hover:-translate-x-0.5 transition-transform inline-block">←</span>
@@ -104,7 +106,7 @@ export default function TopBar({ onNav, current, onExit }) {
 
       <div className="flex items-center gap-2">
         <div className="chip border-gold text-gold">{rank.label}</div>
-        <div className="w-24 stat-bar"><div className="h-full bg-gold" style={{ width: `${prog * 100}%` }} /></div>
+        <div className="w-24 stat-bar" title={prog.label}><div className="h-full bg-gold" style={{ width: `${prog.fraction * 100}%` }} /></div>
         {next && <div className="text-micro text-text-secondary">→ {next.label}</div>}
         {FIRMS[state.firmId] && (
           <div className="text-micro text-text-secondary hidden lg:flex items-center gap-1.5">
@@ -112,7 +114,7 @@ export default function TopBar({ onNav, current, onExit }) {
             {FIRMS[state.firmId].specialtyLabel && (
               <span
                 className="px-1.5 py-0.5 rounded-full text-[9px] uppercase tracking-wider"
-                style={{ color: '#C8A84B', background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.30)' }}
+                style={{ color: gold.base, background: 'rgba(200,168,75,0.10)', border: '1px solid rgba(200,168,75,0.30)' }}
                 title="Your desk's specialty"
               >
                 {FIRMS[state.firmId].specialtyLabel}
@@ -143,7 +145,7 @@ export default function TopBar({ onNav, current, onExit }) {
         {(state.personalWealth || 0) > 0 && (
           <div
             className="mt-1 text-[10px] tabular-nums"
-            style={{ color: '#E8C56B', fontFamily: 'JetBrains Mono, monospace' }}
+            style={{ color: gold.warm, fontFamily: 'JetBrains Mono, monospace' }}
             title="Accumulated bonus + life wealth (separate from book equity)"
           >
             <span className="uppercase tracking-wider text-[8px] opacity-70 mr-1">Wealth</span>{fmtUSD(state.personalWealth, { decimals: 0 })}

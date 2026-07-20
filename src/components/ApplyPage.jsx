@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { useStore } from '../state/store.jsx'
 import { FIRMS, FIRM_LIST, firmsInCity, canApplyToFirm } from '../data/firms.js'
 import { CITIES, CITY_ORDER } from '../data/cities.js'
-import { evaluateRank, playerPrestige } from '../engine/ranks.js'
+import { rankById, playerPrestige } from '../engine/ranks.js'
 import { fmtUSD } from '../utils/format.js'
 
 const COMMODITY_COLOURS = {
@@ -36,7 +36,7 @@ export default function ApplyPage() {
 
 function ApplyBody() {
   const { state, dispatch } = useStore()
-  const rankObj = evaluateRank(state?.stats || {})
+  const rankObj = rankById(state?.rank)
   const rankId = state?.rank || 'intern'
   const currentFirmId = state?.firmId
 

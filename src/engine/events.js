@@ -446,6 +446,24 @@ export const EXTREME_EVENTS = [
       priceImpact: { WHEAT: 0.07 },
       log: 'Agricultural pandemic'
     })
+  },
+  {
+    id: 'hormuz_seizure',
+    title: 'Strait of Hormuz tanker seizure',
+    category: 'extreme',
+    once: true,
+    weightFn: s => s.variables.geo > 5 ? 0.014 : 0.002,
+    headline: () => 'Tanker seized in the Strait of Hormuz',
+    why: "Roughly a fifth of the world's oil — and a similar share of globally traded LNG — passes through the Strait of Hormuz, a 21-mile chokepoint between Iran and Oman with no practical detour. A seizure or blockade there doesn't just threaten a cargo; it threatens the route itself, so insurers reprice war-risk cover on every hull transiting the Gulf within hours. Brent, priced off Gulf-origin barrels, jumps harder than WTI. Qatari LNG cargoes share the same chokepoint, so gas moves too. The premium usually fades faster than it spiked once the strait reopens or an escort convoy forms — traders who bought the initial panic are often selling into the retrace within two weeks.",
+    apply: () => ({
+      varDelta: { geo: +7, freight: +18 },
+      priceImpact: { CRUDE: 0.08, BRENT: 0.12, NATGAS: 0.05 },
+      cascade: [
+        { offset: 4, priceImpact: { BRENT: 0.03 }, log: 'War-risk insurance premiums spike further' },
+        { offset: 12, priceImpact: { BRENT: -0.05, CRUDE: -0.03 }, log: 'Escort convoys resume transit — premium partly unwinds' },
+      ],
+      log: 'Strait of Hormuz tanker seizure'
+    })
   }
 ]
 

@@ -1,7 +1,13 @@
 // SponsoredCompetitions — brand-backed featured contests with real prizes.
 //
-// Phase 2: reads MOCK_SPONSORED. Phase 3 swaps for a Supabase select on
-// `sponsored_templates` (or a materialized `leagues` row with sponsor set).
+// Card data: reads MOCK_SPONSORED, or a Supabase select on
+// `sponsored_templates` when that table has rows (see OnlineCompetitiveMode).
+//
+// Joining: "Join for free" calls onJoin(item), which the parent turns into
+// a real leagueApi.createLeague() call — a persisted Supabase league +
+// membership, same as CreateLeague.jsx. It is NOT yet a shared instance all
+// joiners of the same template land in together; see the comment on
+// handleSponsoredJoin in OnlineCompetitiveMode.jsx for what's missing there.
 //
 // Real-world sponsors (Bloomberg, IG, ICE, etc.) come via a separate
 // product/legal track. The UI shouldn't block on that — we ship the
@@ -30,7 +36,7 @@ function PrizeChip({ text, accent }) {
   )
 }
 
-function SponsoredCard({ item, i, onJoin }) {
+function SponsoredCard({ item, i, onJoin, isJoining, error }) {
   const accent = item.sponsor.accent
   const fillPct = Math.min(100, (item.members_joined / item.cap) * 100)
   return (
@@ -153,34 +159,33 @@ function SponsoredCard({ item, i, onJoin }) {
         </div>
 
         <motion.button
-          onClick={() => onJoin({
-            id: item.id,
-            name: item.name,
-            invite_code: null,
-            format: item.format,
-            duration_days: item.duration_days,
-            members: item.members_joined + 1,
-            sponsor: item.sponsor,
-            accent,
-          })}
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.97 }}
+          onClick={() => onJoin(item)}
+          disabled={isJoining}
+          whileHover={isJoining ? {} : { scale: 1.01 }}
+          whileTap={isJoining ? {} : { scale: 0.97 }}
           className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-semibold text-[15px] transition-all duration-200"
           style={{
             background: accent,
             color: '#fff',
             border: 'none',
             boxShadow: `0 8px 24px -6px ${accent}66`,
+            opacity: isJoining ? 0.7 : 1,
+            cursor: isJoining ? 'wait' : 'pointer',
           }}
         >
-          Join for free →
+          {isJoining ? 'Joining…' : 'Join for free →'}
         </motion.button>
+        {error && (
+          <p className="mt-3 text-[12px]" style={{ color: '#F87171' }}>
+            {error}
+          </p>
+        )}
       </div>
     </motion.div>
   )
 }
 
-export default function SponsoredCompetitions({ sponsored, onCancel, onJoin }) {
+export default function SponsoredCompetitions({ sponsored, onCancel, onJoin, joiningId = null, joinError = null }) {
   return (
     <div className={cls.page}>
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
@@ -233,7 +238,14 @@ export default function SponsoredCompetitions({ sponsored, onCancel, onJoin }) {
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {sponsored.map((item, i) => (
-            <SponsoredCard key={item.id} item={item} i={i} onJoin={onJoin} />
+            <SponsoredCard
+              key={item.id}
+              item={item}
+              i={i}
+              onJoin={onJoin}
+              isJoining={joiningId === item.id}
+              error={joinError?.id === item.id ? joinError.message : null}
+            />
           ))}
         </div>
 

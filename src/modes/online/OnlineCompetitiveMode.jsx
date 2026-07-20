@@ -20,12 +20,17 @@ import LeagueLegacyView from './LeagueLegacyView.jsx'
 import TopSocietiesView from './TopSocietiesView.jsx'
 import ExeterCupView from './ExeterCupView.jsx'
 import { MOCK_SPONSORED } from './mockData.js'
-import { listMyLeagues, listSponsored } from './leagueApi.js'
+import { listMyLeagues, listSponsored, createLeague } from './leagueApi.js'
 import { useAuth } from '../../state/authContext.jsx'
+import { ERAS } from '../../data/eras.js'
 
 // Map a sponsored_templates row into the shape <SponsoredCompetitions/>
 // expects (matching MOCK_SPONSORED). Phase 6-6 — templates carry the
 // scenario config + sponsor block; the UI flattens that here.
+//
+// Also keeps the raw league-creation fields (commodities/era/modifiers/
+// starting_cash) alongside the display fields — sponsoredJoinConfig()
+// below needs them to actually create a league from this template.
 function templateToCard(row) {
   const c = row.config || {}
   return {
@@ -39,6 +44,36 @@ function templateToCard(row) {
     starts_in_days: 0,
     members_joined: 0,
     cap: c.cap || 200,
+    commodities: c.commodities,
+    era_id: c.era,
+    modifier_ids: c.modifiers,
+    starting_cash: c.starting_cash,
+  }
+}
+
+// Turn a sponsored card (mock or DB-backed) into a real league config for
+// leagueApi.createLeague(). Sponsored templates don't always carry the
+// full league-creation shape (the MOCK_SPONSORED fallback in particular
+// only has display fields), so anything missing falls back to the same
+// defaults CreateLeague.jsx ships with.
+function sponsoredJoinConfig(item) {
+  return {
+    name: item.name,
+    invite_code: '',
+    format: item.format || 'standard',
+    duration_days: item.duration_days || 7,
+    commodities: item.commodities?.length ? item.commodities : ['CRUDE', 'BRENT', 'NATGAS', 'GOLD', 'COPPER'],
+    era_id: ERAS.some(e => e.id === item.era_id) ? item.era_id : ERAS[0].id,
+    modifier_ids: Array.isArray(item.modifier_ids) ? item.modifier_ids : [],
+    scoring: 'equity',
+    starting_cash: item.starting_cash || 50_000,
+    // Sponsored competitions are curated public contests, not friend
+    // groups — unlike the private-by-default CreateLeague flow.
+    privacy: 'public',
+    twists: { shocks: true, mvp: true, digest: false },
+    theme_id: 'wildcard',
+    blurb: item.blurb || '',
+    sponsor: item.sponsor || null,
   }
 }
 
@@ -50,6 +85,8 @@ export default function OnlineCompetitiveMode({ onExit, initialPhase = 'landing'
   const [sponsored, setSponsored] = useState(MOCK_SPONSORED)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
+  const [sponsoredJoiningId, setSponsoredJoiningId] = useState(null)
+  const [sponsoredJoinError, setSponsoredJoinError] = useState(null)
 
   useEffect(() => {
     if (initialPhase === 'join') setPhase('join')
@@ -102,6 +139,32 @@ export default function OnlineCompetitiveMode({ onExit, initialPhase = 'landing'
     setPhase('landing')
   }
 
+  // "Join for free" on a sponsored card used to just splice a client-side
+  // object into local state — no membership row, nothing that survived a
+  // refresh. This actually creates the league via the same RPC CreateLeague
+  // uses, so the player gets a real, persisted, playable Supabase league.
+  //
+  // What's still a stub: every join spins up the joiner's own private league
+  // instance from the template (privacy: 'public' so it's discoverable, but
+  // not a shared room). Sponsored competitions have `cadence` / `next_run_at`
+  // on sponsored_templates implying one shared live instance per run window
+  // that many players join together with a shared leaderboard — that
+  // materialization job doesn't exist yet. Building it is a backend task,
+  // not a component fix; tracked as a follow-up rather than done here.
+  async function handleSponsoredJoin(item) {
+    setSponsoredJoiningId(item.id)
+    setSponsoredJoinError(null)
+    try {
+      const created = await createLeague(sponsoredJoinConfig(item))
+      setYourLeagues(prev => [created, ...prev])
+      setPhase('landing')
+    } catch (e) {
+      setSponsoredJoinError({ id: item.id, message: e.message || 'Could not join this competition.' })
+    } finally {
+      setSponsoredJoiningId(null)
+    }
+  }
+
   if (phase === 'league' && activeLeagueId) {
     return (
       <LeagueGameView
@@ -135,7 +198,9 @@ export default function OnlineCompetitiveMode({ onExit, initialPhase = 'landing'
       <SponsoredCompetitions
         sponsored={sponsored}
         onCancel={() => setPhase('landing')}
-        onJoin={handleLeagueJoined}
+        onJoin={handleSponsoredJoin}
+        joiningId={sponsoredJoiningId}
+        joinError={sponsoredJoinError}
       />
     )
   }

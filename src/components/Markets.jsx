@@ -4,7 +4,7 @@ import { COMMODITY_LIST } from '../engine/commodities.js'
 import Sparkline from './Sparkline.jsx'
 import { fmtPct, fmtUSD } from '../utils/format.js'
 import TradeModal from './TradeModal.jsx'
-import { commodityPoolForFirm } from '../data/firms.js'
+import { deskPoolForFirm } from '../data/firms.js'
 
 // Plain-English one-liner for why a commodity is moving
 function getTodayContext(commodityId, variables, trend) {
@@ -47,7 +47,7 @@ export default function Markets({ compact = false }) {
   const { state } = useStore()
   const [trade, setTrade] = useState(null)
   // Career v2 — filter the Markets panel to your firm's pool.
-  const pool = useMemo(() => commodityPoolForFirm(state.firmId), [state.firmId])
+  const pool = useMemo(() => deskPoolForFirm(state.firmId), [state.firmId])
   const listed = useMemo(() => COMMODITY_LIST.filter(c => pool.includes(c.id)), [pool])
 
   if (compact) {

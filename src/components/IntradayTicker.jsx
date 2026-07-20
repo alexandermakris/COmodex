@@ -3,12 +3,12 @@ import { useStore } from '../state/store.jsx'
 import { COMMODITY_LIST, COMMODITIES } from '../engine/commodities.js'
 import { fmtUSD } from '../utils/format.js'
 import { mulberry32 } from '../engine/prng.js'
-import { commodityPoolForFirm } from '../data/firms.js'
+import { deskPoolForFirm } from '../data/firms.js'
 
 export default function IntradayTicker() {
   const { state } = useStore()
   // Career v2 — only tick commodities in the player's firm pool.
-  const pool = useMemo(() => commodityPoolForFirm(state.firmId), [state.firmId])
+  const pool = useMemo(() => deskPoolForFirm(state.firmId), [state.firmId])
   const listed = useMemo(() => COMMODITY_LIST.filter(c => pool.includes(c.id)), [pool])
 
   const [tickPrices, setTickPrices] = useState(() => ({ ...state.prices }))

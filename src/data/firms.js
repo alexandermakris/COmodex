@@ -352,3 +352,19 @@ export function commodityPoolForFirm(firmId, fallback = ['CRUDE', 'BRENT', 'GOLD
 export function specialtyLabelForFirm(firmId, fallback = 'Generalist') {
   return firmById(firmId)?.specialtyLabel || fallback
 }
+
+// The desk — a firm's `focus` (2-3 commodities) is the pool the player
+// actually trades day to day. `commodityPool` stays as the wider firm-level
+// set used by cross-training, headhunter offers, and other away-from-desk
+// surfaces. Falls back to the full commodityPool for any firm without a
+// focus, so nothing silently empties out.
+export function deskPoolForFirm(firmId, fallback = ['CRUDE', 'BRENT', 'GOLD', 'SILVER', 'COPPER', 'NATGAS']) {
+  const f = firmById(firmId)
+  if (f?.focus && f.focus.length > 0) return f.focus
+  return commodityPoolForFirm(firmId, fallback)
+}
+
+export function deskLabelForFirm(firmId, fallback = 'Trading Desk') {
+  const f = firmById(firmId)
+  return f?.specialtyLabel ? `${f.specialtyLabel} Desk` : fallback
+}

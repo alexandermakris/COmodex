@@ -1,7 +1,7 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
 import { COMMODITIES, COMMODITY_LIST } from '../engine/commodities.js'
-import { commodityPoolForFirm } from '../data/firms.js'
+import { deskPoolForFirm } from '../data/firms.js'
 import { fmtPct } from '../utils/format.js'
 
 // Normalise an array of numbers to 0–100 scale for sparkline heights
@@ -105,7 +105,7 @@ export default function CommodityHeatMap() {
   const positions = state.positions ?? []
 
   // Career v2 — heatmap shows only your firm's pool.
-  const pool = commodityPoolForFirm(state.firmId)
+  const pool = deskPoolForFirm(state.firmId)
   const tiles = COMMODITY_LIST.filter(c => pool.includes(c.id)).map((commodity) => {
     const id = commodity.id
 

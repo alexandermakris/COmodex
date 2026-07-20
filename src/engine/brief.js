@@ -3,7 +3,7 @@
 // consistent with what the simulation is doing.
 
 import { COMMODITIES } from './commodities.js'
-import { commodityPoolForFirm } from '../data/firms.js'
+import { deskPoolForFirm } from '../data/firms.js'
 import { briefConsequenceLine, activeConsequences } from './consequences.js'
 import { characterByRole, CHARACTERS } from '../data/characters.js'
 import { leaderboard } from './rivals.js'
@@ -67,7 +67,7 @@ export function generateBrief(state) {
   // Career v2 — derive pool from the player's firm; null means no filter
   // (older saves without firmId fall through unchanged).
   const pool = state.firmId
-    ? commodityPoolForFirm(state.firmId)
+    ? deskPoolForFirm(state.firmId)
     : null
   const inPool = (k) => !pool || pool.includes(k)
   const focus = (state.city.focus || ['CRUDE','GOLD']).filter(k => HEADLINES[k] && inPool(k))

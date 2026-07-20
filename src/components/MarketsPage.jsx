@@ -9,7 +9,7 @@ import PriceChart from './PriceChart.jsx'
 import Markets from './Markets.jsx'
 import Positions from './Positions.jsx'
 import { useStore } from '../state/store.jsx'
-import { commodityPoolForFirm } from '../data/firms.js'
+import { deskPoolForFirm } from '../data/firms.js'
 import { fmtUSD } from '../utils/format.js'
 import Sparkline from './Sparkline.jsx'
 import { gold, surface } from '../styles/tokens.js'
@@ -21,7 +21,7 @@ function CommodityChartList() {
 
   // Career v2 — show only commodities in your firm's pool. Older saves
   // without a firmId get the default 6-commodity pool.
-  const pool = commodityPoolForFirm(state.firmId)
+  const pool = deskPoolForFirm(state.firmId)
   const listed = COMMODITY_LIST.filter(c => pool.includes(c.id))
 
   const closedTrades = state.closedTrades || []
@@ -99,7 +99,7 @@ const MOBILE_PANES = [
 function MarketsPageBody() {
   const { state } = useStore()
   // Career v2 — Markets panel only shows your firm's pool.
-  const pool = commodityPoolForFirm(state.firmId)
+  const pool = deskPoolForFirm(state.firmId)
   const list = useMemo(() => (COMMODITY_LIST || []).filter(c => pool.includes(c.id)), [pool])
   const [pick, setPick] = useState(list[0]?.id)
   const [groupFilter, setGroupFilter] = useState('all')

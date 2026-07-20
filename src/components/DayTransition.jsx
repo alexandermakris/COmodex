@@ -11,9 +11,9 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
       setShowOpen(false)
       return
     }
-    // Show "MARKET OPEN" at 1200ms, fade out at 1600ms, call onComplete at 2000ms
-    const t1 = setTimeout(() => setShowOpen(true), 1200)
-    const t2 = setTimeout(onComplete, 2000)
+    // Show "MARKET OPEN" at 500ms, call onComplete at 850ms — a beat, not a wait.
+    const t1 = setTimeout(() => setShowOpen(true), 500)
+    const t2 = setTimeout(onComplete, 850)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
@@ -64,7 +64,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.25 }}
+            transition={{ delay: 0.15, duration: 0.2 }}
             className="text-3xl font-semibold text-white"
           >
             {date}
@@ -85,7 +85,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                   key={commodityId}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 + i * 0.08, duration: 0.2 }}
+                  transition={{ delay: 0.25 + i * 0.04, duration: 0.15 }}
                   className="flex flex-col items-center gap-0.5"
                 >
                   <span className="text-micro uppercase tracking-widest text-[#A0AEC0]">{symbol}</span>

@@ -13,7 +13,6 @@ import { rankById } from '../../engine/ranks.js'
 import { defaultFirmForCity } from '../../data/firms.js'
 import { mulberry32, gaussian } from '../../engine/prng.js'
 
-const COMPETITION_SLOT = 'competition-mode'
 const SAVE_PREFIX = 'commodex_comp_save_'
 const META_PREFIX = 'commodex_comp_meta_'
 
@@ -65,7 +64,14 @@ export function buildCompetitionCareer(scenario, playerName) {
 
   return {
     version: 2,
-    slot: COMPETITION_SLOT,
+    // Distinct per scenario so the generic auto-persist in StoreProvider
+    // (keyed on state.slot) doesn't collide runs together. Previously every
+    // scenario shared the literal 'competition-mode' slot, silently
+    // overwriting each other's autosave — harmless today only because
+    // nothing resumes from it, but real waste and a landmine for whenever
+    // resume is built. The purpose-built per-scenario save/load pair below
+    // (competitionSaveKey etc.) still exists for an explicit save flow.
+    slot: `competition-${scenario.id}`,
     seed,
     name: playerName || 'Competitor',
     university: 'COmodex Open',

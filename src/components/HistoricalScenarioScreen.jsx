@@ -8,8 +8,9 @@
 // Play: mirrors LeagueGameView's mounting pattern — a fresh career from
 // buildCompetitionCareer(scenario) wrapped in its own StoreProvider, with
 // CompetitionDesk rendered inside. The nested provider shadows the Career
-// store for everything under it, and persists under slot 'competition-mode'
-// (its own localStorage key) — the player's Career save is never touched.
+// store for everything under it, and persists under a slot unique to this
+// scenario (its own localStorage key, distinct per scenario) — the player's
+// Career save is never touched, and different scenarios no longer collide.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'

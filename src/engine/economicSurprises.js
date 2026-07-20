@@ -1,6 +1,15 @@
 // Economic Surprise System — scheduled data releases (CPI, NFP, GDP etc.)
 // that beat or miss consensus, triggering variable and price shocks.
 
+// varDelta keys matched to real variables (see engine/variables.js) and
+// priceImpact to real commodity ids (engine/commodities.js). Every entry
+// used to reference 'OIL' (real id: CRUDE) and phantom keys
+// (equity_risk/demand_shock/supply_shock) that don't exist anywhere in the
+// variable registry — see commodityArcs.js for the full failure mode this
+// causes. Some map onto an exact real variable already sitting there
+// unused: 'opec' is literally what the OPEC release describes; 'pmi's real
+// label is "Chinese Manufacturing PMI", matching both the PMI release and
+// china_trade; 'inflation' matches CPI directly.
 const RELEASES = [
   // { id, name, shortName, frequency (days), varImpact, priceImpact }
   {
@@ -8,8 +17,8 @@ const RELEASES = [
     name: 'US Non-Farm Payrolls',
     shortName: 'NFP',
     frequency: 28,          // roughly monthly
-    beatImpact:  { varDelta: { equity_risk: -2, demand_shock: 3 },  priceImpact: { OIL: 0.02, COPPER: 0.025 } },
-    missImpact:  { varDelta: { equity_risk:  4, demand_shock: -2 }, priceImpact: { GOLD: 0.03, OIL: -0.02 } },
+    beatImpact:  { varDelta: { risk: 2, indDemand: 3 },   priceImpact: { CRUDE: 0.02, COPPER: 0.025 } },
+    missImpact:  { varDelta: { risk: -4, indDemand: -2 }, priceImpact: { GOLD: 0.03, CRUDE: -0.02 } },
     beatLine:  'Payrolls smashed expectations, signalling robust economic momentum.',
     missLine:  'Jobs data badly missed. Recession fears are back on the desk.',
   },
@@ -18,8 +27,8 @@ const RELEASES = [
     name: 'US CPI Inflation',
     shortName: 'CPI',
     frequency: 28,
-    beatImpact:  { varDelta: { equity_risk: 3, geo: 1 },            priceImpact: { GOLD: 0.03, OIL: 0.015 } },
-    missImpact:  { varDelta: { equity_risk: -2 },                   priceImpact: { GOLD: -0.02, OIL: -0.01 } },
+    beatImpact:  { varDelta: { inflation: 3 },            priceImpact: { GOLD: 0.03, CRUDE: 0.015 } },
+    missImpact:  { varDelta: { inflation: -2 },           priceImpact: { GOLD: -0.02, CRUDE: -0.01 } },
     beatLine:  'Inflation came in hotter than forecast. Rate hike expectations surge.',
     missLine:  'CPI undershot. Markets are repricing rate-cut timelines sharply.',
   },
@@ -28,8 +37,8 @@ const RELEASES = [
     name: 'Global Manufacturing PMI',
     shortName: 'PMI',
     frequency: 21,
-    beatImpact:  { varDelta: { demand_shock: 4 },                   priceImpact: { COPPER: 0.03, OIL: 0.015 } },
-    missImpact:  { varDelta: { demand_shock: -4 },                  priceImpact: { COPPER: -0.03, OIL: -0.02 } },
+    beatImpact:  { varDelta: { pmi: 4 },                  priceImpact: { COPPER: 0.03, CRUDE: 0.015 } },
+    missImpact:  { varDelta: { pmi: -4 },                 priceImpact: { COPPER: -0.03, CRUDE: -0.02 } },
     beatLine:  'Manufacturing PMI surprised to the upside — global growth still has legs.',
     missLine:  'PMI contracted sharply. Industrial demand outlook is deteriorating.',
   },
@@ -38,8 +47,8 @@ const RELEASES = [
     name: 'GDP Growth Rate',
     shortName: 'GDP',
     frequency: 90,
-    beatImpact:  { varDelta: { demand_shock: 5, equity_risk: -3 },  priceImpact: { OIL: 0.02, COPPER: 0.03 } },
-    missImpact:  { varDelta: { demand_shock: -6, equity_risk: 5 },  priceImpact: { GOLD: 0.04, OIL: -0.03 } },
+    beatImpact:  { varDelta: { risk: 3, indDemand: 4 },   priceImpact: { CRUDE: 0.02, COPPER: 0.03 } },
+    missImpact:  { varDelta: { risk: -5, indDemand: -6 }, priceImpact: { GOLD: 0.04, CRUDE: -0.03 } },
     beatLine:  'GDP growth beat estimates handily. Risk assets are rallying hard.',
     missLine:  'GDP missed badly. Stagflation fears are dominating market chatter.',
   },
@@ -48,8 +57,8 @@ const RELEASES = [
     name: 'OPEC Production Decision',
     shortName: 'OPEC',
     frequency: 45,
-    beatImpact:  { varDelta: { supply_shock: -5 },                  priceImpact: { OIL: 0.06, NATGAS: 0.03 } },
-    missImpact:  { varDelta: { supply_shock: 5 },                   priceImpact: { OIL: -0.06, NATGAS: -0.02 } },
+    beatImpact:  { varDelta: { opec: 5 },                 priceImpact: { CRUDE: 0.06, NATGAS: 0.03 } },
+    missImpact:  { varDelta: { opec: -5 },                priceImpact: { CRUDE: -0.06, NATGAS: -0.02 } },
     beatLine:  'OPEC surprised with a deeper-than-expected production cut.',
     missLine:  'OPEC agreed a larger output increase than markets anticipated.',
   },
@@ -58,8 +67,8 @@ const RELEASES = [
     name: 'China Trade Balance',
     shortName: 'China Trade',
     frequency: 30,
-    beatImpact:  { varDelta: { demand_shock: 3 },                   priceImpact: { COPPER: 0.04, OIL: 0.02 } },
-    missImpact:  { varDelta: { demand_shock: -3 },                  priceImpact: { COPPER: -0.04, OIL: -0.015 } },
+    beatImpact:  { varDelta: { pmi: 3 },                  priceImpact: { COPPER: 0.04, CRUDE: 0.02 } },
+    missImpact:  { varDelta: { pmi: -3 },                 priceImpact: { COPPER: -0.04, CRUDE: -0.015 } },
     beatLine:  'Chinese exports surged past estimates — demand for industrial metals is heating up.',
     missLine:  'China trade data disappointed. Commodity demand outlook weakens.',
   },

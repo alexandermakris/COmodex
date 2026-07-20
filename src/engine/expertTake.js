@@ -3,15 +3,19 @@
  * Returns array of { commodity, symbol, bias, confidence, reasoning }
  */
 export function generateExpertTake(state) {
-  const v = state.marketVariables || {}
-  const opec = v.opecCompliance ?? 82
-  const eia = v.eiaInventoryChange ?? 0      // negative = draw (bullish crude)
-  const realRate = v.realRate ?? 0
-  const pmi = v.globalPMI ?? 50
-  const blackSea = v.blackSeaDisruption ?? 40
-  const storage = v.natgasStorage ?? 50      // % of seasonal norm
-  const freight = v.freightIndex ?? 100
-  const usdIndex = v.usdIndex ?? 100         // USD index: >104 = headwind for USD-denominated commodities
+  // state.marketVariables never existed — the real field is state.variables,
+  // with short keys (opec/eia/pmi/blackSea/storage/usd, not opecCompliance/
+  // eiaInventoryChange/globalPMI/blackSeaDisruption/natgasStorage/usdIndex).
+  // Every read here silently fell back to its default, forever, for every
+  // player — this "expert take" never actually reflected the market.
+  const v = state.variables || {}
+  const opec = v.opec ?? 85            // real range 60-100, mean 85
+  const eia = v.eia ?? 0               // real range -5..5 (m bbl), negative = draw (bullish crude)
+  const realRate = v.realRate ?? 1.2   // real range -2..4, mean 1.2
+  const pmi = v.pmi ?? 50              // real range 45-55, mean 50
+  const blackSea = v.blackSea ?? 1.5   // real range 0-10 (disruption index), mean 1.5
+  const storage = v.storage ?? 0       // real range -30..30 (% vs 5Y avg), mean 0
+  const usdIndex = v.usd ?? 100        // real range 90-115, mean 100; >104 = headwind for USD-denominated commodities
 
   const takes = []
 
@@ -76,19 +80,20 @@ export function generateExpertTake(state) {
       reasoning: `PMI at ${pmi} — contraction territory. Copper is the leading indicator of industrial slowdown.` })
   }
 
-  // WHEAT
-  if (blackSea > 65) {
+  // WHEAT — blackSea is a 0-10 disruption index (mean 1.5), not a percentage
+  if (blackSea > 4) {
     takes.push({ commodity: 'Wheat', symbol: 'ZW', bias: 'long', confidence: 'medium',
-      reasoning: `Black Sea disruption at ${blackSea}% — supply routes constrained. Wheat tends to spike on geopolitical risk.` })
+      reasoning: `Black Sea disruption index at ${blackSea.toFixed(1)} — well above the seasonal norm. Wheat tends to spike on geopolitical risk.` })
   }
 
-  // NATGAS — thresholds correct, leave unchanged
-  if (storage < 85) {
+  // NATGAS — storage is a +/-30 deviation from the 5-year average, not a
+  // 0-200 percent-of-norm figure
+  if (storage < -10) {
     takes.push({ commodity: 'Natural Gas', symbol: 'NG', bias: 'long', confidence: 'medium',
-      reasoning: `Storage at ${storage}% of seasonal norm — below average heading into demand season.` })
-  } else if (storage > 115) {
+      reasoning: `Storage running ${storage.toFixed(0)}% below the 5-year average heading into demand season.` })
+  } else if (storage > 10) {
     takes.push({ commodity: 'Natural Gas', symbol: 'NG', bias: 'short', confidence: 'low',
-      reasoning: `Storage at ${storage}% of seasonal norm — well-supplied, limits upside.` })
+      reasoning: `Storage running ${storage.toFixed(0)}% above the 5-year average — well-supplied, limits upside.` })
   }
 
   // Return top 3 most confident

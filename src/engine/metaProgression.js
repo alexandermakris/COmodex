@@ -18,16 +18,18 @@ const DEFAULT_META = {
 }
 
 // ---- Rank tier mapping (numeric weight for scoring + comparison) ----
+// Must match the real ladder order in engine/ranks.js RANKS exactly — this
+// used to list junior below analyst (backwards: junior is the higher rank)
+// and included 'director'/'md', two ids that don't exist in RANKS at all.
 const RANK_TIERS = {
   intern: 1,
-  junior: 2,
+  graduate: 2,
   analyst: 3,
-  trader: 4,
-  senior: 5,
-  vp: 6,
-  director: 7,
-  md: 8,
-  partner: 9
+  junior: 4,
+  trader: 5,
+  senior: 6,
+  vp: 7,
+  partner: 8
 }
 function rankTier(rankId) { return RANK_TIERS[rankId] || 1 }
 

@@ -375,14 +375,11 @@ export const ACHIEVEMENTS = [
   }),
 
   // ── career milestones ─────────────────────────────────────────────────────
-  ach({
-    id: 'first_promotion',
-    category: 'career',
-    title: 'Promoted',
-    desc: 'Earn your first promotion.',
-    icon: '⬆️',
-    check: s => ['graduate','analyst','junior','trader','senior','vp','partner'].includes(s.rank),
-  }),
+  // (a second 'first_promotion' used to live here — same id as the one under
+  // "career" above, so checkAchievements' already-unlocked check meant this
+  // one could never fire. Removed rather than re-keyed: both fired on the
+  // exact same real trigger, rank leaving 'intern', so they were the same
+  // achievement twice, not two distinct ones.)
   ach({
     id: 'made_senior',
     category: 'career',

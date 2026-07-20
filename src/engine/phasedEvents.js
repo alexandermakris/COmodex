@@ -114,7 +114,7 @@ export const PHASED_EVENTS = [
         day: 4,
         title: 'PMI Data Confirms Recovery',
         text: 'Manufacturing PMI jumps to 53.2. The stimulus is hitting faster than expected. Industrial metals extend their rally. Crude also benefits on stronger demand expectations.',
-        varDelta: { pmi: 2.5, indProd: 5, indDemand: 6 },
+        varDelta: { pmi: 2.5, infra: 5, indDemand: 6 },
         priceImpact: { COPPER: 0.015, CRUDE: 0.010 },
         log: 'China: PMI 53.2 — industrial demand surge confirmed'
       }

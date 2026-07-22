@@ -156,6 +156,37 @@ function JournalInsights({ state }) {
   )
 }
 
+function LossBook({ state }) {
+  const entries = (state.lossBook || []).slice().reverse().slice(0, 12)
+  if (entries.length === 0) return null
+  return (
+    <div className="card p-4">
+      <div className="text-text-secondary text-micro uppercase tracking-wider mb-1">Loss book</div>
+      <div className="text-data text-text-secondary mb-3">Your recorded autopsies. The tell is the driver that was already moving against each position.</div>
+      <div className="space-y-3">
+        {entries.map((a, i) => {
+          const c = COMMODITIES[a.believed?.commodityId]
+          return (
+            <div key={a.tradeId || i} className="border-b border-border pb-3 last:border-0 last:pb-0">
+              <div className="flex items-center justify-between">
+                <span className="text-data">
+                  <span className="mono text-gold text-micro mr-2">D{a.day}</span>
+                  <span style={{ color: c?.colour }}>{c?.symbol || a.believed?.commodityId}</span>
+                  <span className="text-micro uppercase text-text-secondary ml-1.5">{a.believed?.direction}</span>
+                </span>
+                <span className={`mono text-micro ${pnlColour(a.happened?.pnl)}`}>{fmtUSD(a.happened?.pnl, { sign: true, decimals: 0 })}</span>
+              </div>
+              {a.tell?.text && (
+                <div className="text-micro text-text-secondary italic mt-1.5">{a.tell.text}</div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export default function Journal() {
   const { state } = useStore()
   const trades = state.closedTrades.slice().reverse()
@@ -276,6 +307,8 @@ export default function Journal() {
           </table>
         </div>
       </div>
+
+      <LossBook state={state} />
 
       <div className="card p-4">
         <div className="text-text-secondary text-micro uppercase tracking-wider">Narrative log</div>

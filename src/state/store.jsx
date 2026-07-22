@@ -383,6 +383,7 @@ export function newCareer(opts = {}) {
     weekStartPrices: {},             // price snapshot at Monday open
     weekEvents: [],                  // events accumulated during auto-advance
     weekDayProgress: 0,              // how many days have auto-advanced this week (0-3)
+    lossBook: [],                    // recorded trade autopsies [{day, tradeId, believed, happened, tell}]
   }
 }
 
@@ -1024,6 +1025,12 @@ function reducer(state, action) {
           return streaks
         })(),
       }, action)
+    }
+    case 'RECORD_AUTOPSY': {
+      const { autopsy } = action
+      if (!autopsy) return state
+      const lossBook = [...(state.lossBook || []), autopsy].slice(-50)
+      return { ...state, lossBook }
     }
     case 'CLEAR_COHORT_CHATTER':
       return { ...state, cohortChatter: null }
@@ -4461,6 +4468,7 @@ function migrateCareer(c) {
   if (!('weekStartPrices' in c)) c.weekStartPrices = {}
   if (!('weekEvents'      in c)) c.weekEvents      = []
   if (!('weekDayProgress' in c)) c.weekDayProgress = 0
+  if (!('lossBook'        in c)) c.lossBook        = []
 
   // History object
   if (!c.history || !c.history.priceHistory) {

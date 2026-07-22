@@ -2490,7 +2490,12 @@ function reducer(state, action) {
       // Wellbeing: drifts to 60; energy-driven; decays if energy was already low before regen
       const wellDrift  = (60 - prevWell) * 0.02
       const wellEnergy = (state.energy - 50) * 0.05   // pre-regen energy
-      const wellbeing  = clamp(Math.round(prevWell + wellDrift + wellEnergy), 10, 95)
+      // Losing trading days erode wellbeing, scaled by the day's drawdown. The
+      // Mercenary archetype ("Cold Blooded") is detached — the loss-driven hit
+      // lands at half strength. dailyPnlToday is the day's mark-to-market P&L.
+      const lossPct    = dailyPnlToday < 0 ? (-dailyPnlToday / Math.max(1, postAutoCash)) : 0
+      const wellLoss   = Math.min(8, lossPct * 60) * (state.runState?.archetypeId === 'mercenary' ? 0.5 : 1)
+      const wellbeing  = clamp(Math.round(prevWell + wellDrift + wellEnergy - wellLoss), 10, 95)
 
       // ---- Cap unbounded arrays to prevent memory growth ----
       const cappedJournal = postAutoJournal.slice(-200)

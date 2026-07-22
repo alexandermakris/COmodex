@@ -25,7 +25,7 @@ import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
 import { generateFleet, rotateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { evaluateRank, nextRank, rankById } from '../engine/ranks.js'
-import { FIRMS, defaultFirmForCity } from '../data/firms.js'
+import { FIRMS, defaultFirmForCity, deskPoolForFirm } from '../data/firms.js'
 import { COMMODITIES, COMMODITY_LIST } from '../engine/commodities.js'
 import { cityCharacters } from '../data/characters.js'
 import { initialiseCohort, stepCohort } from '../engine/cohort.js'
@@ -200,6 +200,7 @@ export function newCareer(opts = {}) {
     promotionPending: null,
     eodReady: false,
     intelHints: [],                      // intel snippets to feed into morning brief
+    lastInsideTrackDay: null,            // networker "Inside Track": last colleague-tip day
     consequenceLog: negotiated ? [consequenceForNegotiation(dayIndex)] : [],
     lastConsequenceReferenceDay: null,   // last day the brief cited a consequence
     mood: 'focused',                     // current derived mood
@@ -647,7 +648,25 @@ function reducer(state, action) {
       const cal = calendarFor(state.dayIndex)
       const upcoming = upcomingScheduled(state.dayIndex)
       const enrichedCalendar = { ...cal, upcoming }
-      let intel = state.intelHints.slice(-3)
+      // Networker archetype ("Inside Track"): once every 5+ days a colleague
+      // slips you a directional tip on a commodity from your desk's pool.
+      // Deterministic on (seed, day) so replays are reproducible.
+      let intelHints = state.intelHints
+      let lastInsideTrackDay = state.lastInsideTrackDay
+      const daysSinceTip = lastInsideTrackDay == null ? Infinity : (state.dayIndex - lastInsideTrackDay)
+      if (state.runState?.archetypeId === 'networker' && daysSinceTip >= 5) {
+        try {
+          const pool = deskPoolForFirm(state.firmId)
+          if (pool.length > 0) {
+            const r = mulberry32((state.seed + state.dayIndex * 251) >>> 0)()
+            const cm = pool[Math.floor(r * pool.length) % pool.length]
+            const dir = r > 0.5 ? 'long' : 'short'
+            intelHints = [...intelHints, { day: state.dayIndex, commodity: cm, direction: dir, source: 'Inside Track', confidence: 'medium' }].slice(-12)
+            lastInsideTrackDay = state.dayIndex
+          }
+        } catch {}
+      }
+      let intel = intelHints.slice(-3)
       // Snapshot prices at start of day for P&L attribution
       const pricesAtDayStart = { ...state.prices }
       // Roll social event (~15% chance per day)
@@ -665,6 +684,8 @@ function reducer(state, action) {
         ...state,
         calendar: enrichedCalendar,
         todayBrief: { intel, generated: false },
+        intelHints,
+        lastInsideTrackDay,
         eodReady: false,
         daySummary: null,
         pricesAtDayStart,
@@ -4305,6 +4326,7 @@ function migrateCareer(c) {
   if (!('todayCard' in c))               c.todayCard = null
   if (!('usedSixthSense' in c))          c.usedSixthSense = false
   if (!('sixthSenseReveal' in c))        c.sixthSenseReveal = null
+  if (!('lastInsideTrackDay' in c))      c.lastInsideTrackDay = null
   if (!('demoMode' in c))                c.demoMode = false
   if (!('demoPromotionFired' in c))      c.demoPromotionFired = false
   if (!('situationCheckedDay' in c))     c.situationCheckedDay = null

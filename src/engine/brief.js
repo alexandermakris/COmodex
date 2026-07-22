@@ -552,6 +552,21 @@ export function generateBrief(state) {
     kept.forEach(l => lines.push(l))
   }
 
+  // Networker archetype ("Inside Track"): surface the freshest colleague tip
+  // (generated in the START_DAY reducer) as desk colour. Added after the cap
+  // so the once-a-week edge always lands in the brief.
+  try {
+    if (state.runState?.archetypeId === 'networker') {
+      const tip = [...(state.intelHints || [])].reverse()
+        .find(h => h.source === 'Inside Track' && (state.dayIndex - h.day) <= 5)
+      if (tip) {
+        const colleague2 = characterByRole(cityId, 'colleague')
+        const who = colleague2?.name || 'A colleague'
+        lines.push(`${who} caught you before the open: "Word on ${tip.commodity} is it's set to go ${tip.direction === 'long' ? 'higher' : 'lower'}. Do what you like with that."`)
+      }
+    }
+  } catch {}
+
   // Career v2 Batch B — cohort delta line. Once every 3 days, mentions
   // where the player sits in their firm's cohort.
   try {

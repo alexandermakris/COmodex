@@ -141,6 +141,8 @@ import WeeklyQuiz from './WeeklyQuiz.jsx'
 import EventDebrief from './EventDebrief.jsx'
 import RegimeOnboardingCard from './RegimeOnboardingCard.jsx'
 import ThesisGrader from './ThesisGrader.jsx'
+import TradeAutopsy from './TradeAutopsy.jsx'
+import { shouldAutopsy } from '../engine/autopsy.js'
 import DailyMission from './DailyMission.jsx'
 import CohortConsensus from './CohortConsensus.jsx'
 import { pickDailyMission } from '../engine/missions.js'
@@ -1110,6 +1112,13 @@ function DailyLoopInner() {
               <SessionQualityScore state={state} />
               {/* PWAInstallPrompt shown here (day 3+) so it doesn't stack with brief interruptions */}
               {daysPlayed >= 3 && <PWAInstallPrompt />}
+              {(() => {
+                const logged = new Set((state.lossBook || []).map(a => a.tradeId))
+                const worst = (state.closedTrades || [])
+                  .filter(t => t.exitDay === state.dayIndex && !logged.has(t.id) && shouldAutopsy(t, state))
+                  .reduce((a, b) => (!a || b.pnl < a.pnl ? b : a), null)
+                return worst ? <TradeAutopsy trade={worst} /> : null
+              })()}
               <ThesisGrader prevPrices={prevPrices} />
               <EODSummary onNext={finishDay} onSkip={() => jumpForward(3)} />
             </motion.div>

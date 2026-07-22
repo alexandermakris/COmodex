@@ -2716,7 +2716,9 @@ function reducer(state, action) {
       // Lives on state.commissionedResearch (the existing state.researchNotes
       // is used by an older weekly scoring system — keeping them separate
       // avoids data collision).
-      if ((state.energy || 0) < 8) return state
+      // Analyst archetype ("Deep Dive"): research actions cost 50% less energy.
+      const commissionCost = Math.round(8 * (state.runState?.archetypeId === 'analyst' ? 0.5 : 1))
+      if ((state.energy || 0) < commissionCost) return state
       const cid = action.commodityId
       if (!cid) return state
       const note = {
@@ -2728,7 +2730,7 @@ function reducer(state, action) {
       }
       return {
         ...state,
-        energy: state.energy - 8,
+        energy: state.energy - commissionCost,
         commissionedResearch: [...(state.commissionedResearch || []), note],
       }
     }
@@ -2924,7 +2926,8 @@ function reducer(state, action) {
     // F3: Research Action — spend energy to get early variable intel
     case 'RESEARCH_VARIABLE': {
       const { key } = action
-      const energyCost = 15
+      // Analyst archetype ("Deep Dive"): research actions cost 50% less energy.
+      const energyCost = Math.round(15 * (state.runState?.archetypeId === 'analyst' ? 0.5 : 1))
       if ((state.energy ?? 0) < energyCost) return state
       const value = state.variables[key] ?? 0
       const newHint = { key, value, day: state.dayIndex }

@@ -26,8 +26,11 @@ export default function ResearchPanel() {
   const [revealed, setRevealed] = useState({})    // key → hint string
   const [researching, setResearching] = useState(null)
 
+  // Analyst archetype ("Deep Dive"): research actions cost 50% less energy.
+  const cost = state.runState?.archetypeId === 'analyst' ? Math.round(ENERGY_COST / 2) : ENERGY_COST
+
   const doResearch = (variable) => {
-    if (state.energy < ENERGY_COST) return
+    if (state.energy < cost) return
     if (revealed[variable.key]) return
     setResearching(variable.key)
     dispatch({ type: 'RESEARCH_VARIABLE', key: variable.key })
@@ -39,14 +42,14 @@ export default function ResearchPanel() {
   }
 
   const alreadyResearched = (state.researchHints || []).map(h => h.key)
-  const canResearch = state.energy >= ENERGY_COST
+  const canResearch = state.energy >= cost
 
   return (
     <div className="card p-4">
       <div className="flex items-center justify-between mb-3">
         <div className="text-text-secondary text-micro uppercase tracking-wider">Research — Early Intel</div>
-        <div className={`mono text-micro ${state.energy < ENERGY_COST ? 'text-loss' : 'text-text-secondary'}`}>
-          {state.energy}% energy · costs {ENERGY_COST}
+        <div className={`mono text-micro ${state.energy < cost ? 'text-loss' : 'text-text-secondary'}`}>
+          {state.energy}% energy · costs {cost}
         </div>
       </div>
 
@@ -76,7 +79,7 @@ export default function ResearchPanel() {
                     disabled={!canResearch || isLoading}
                     className="text-micro mono px-2 py-0.5 rounded border border-border hover:border-gold disabled:opacity-40 transition-colors"
                   >
-                    {isLoading ? '...' : `−${ENERGY_COST}⚡`}
+                    {isLoading ? '...' : `−${cost}⚡`}
                   </button>
                 )}
               </div>

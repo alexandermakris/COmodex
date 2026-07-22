@@ -129,6 +129,7 @@ import AnnualReportScreen from './AnnualReportScreen.jsx'
 import TradeBuilderWizard from './TradeBuilderWizard.jsx'
 import GuidedTutorial from './GuidedTutorial.jsx'
 import DayTransition from './DayTransition.jsx'
+import SquawkBox from './SquawkBox.jsx'
 import BriefBreakdown from './BriefBreakdown.jsx'
 import FirstTradeWalkthrough from './FirstTradeWalkthrough.jsx'
 // Career bible Feature 2 — prologue cinematic that fires once on day 1.
@@ -724,6 +725,7 @@ function DailyLoopInner() {
       prevPrices={prevPrices}
       onComplete={handleTransitionComplete}
     />
+    <SquawkBox />
     {showDayClose && dayCloseData && (
       <DayCloseSummary data={dayCloseData} onDismiss={() => setShowDayClose(false)} />
     )}

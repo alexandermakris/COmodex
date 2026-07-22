@@ -1,5 +1,5 @@
 // EconomicCycleMeter — sidebar card showing a simulated macro economic cycle
-// position derived from a slow sine wave on dayIndex, adjusted by equity_risk.
+// position derived from a slow sine wave on dayIndex, adjusted by risk sentiment.
 // No dispatch needed — purely derived display.
 
 import React from 'react'
@@ -72,7 +72,11 @@ export default function EconomicCycleMeter() {
 
   const dayIndex   = state.dayIndex   ?? 365
   const variables  = state.variables  ?? {}
-  const equityRisk = variables.equity_risk ?? 0.5
+  // engine/variables.js has no `equity_risk`; derive the risk adjustment from the
+  // real `risk` sentiment variable (-100..100, risk-on positive) inverted to a
+  // 0..1 fear scale — same phantom-key remap applied in economicSurprises.js.
+  const riskSentiment = variables.risk ?? 0
+  const equityRisk = Math.max(0, Math.min(1, (100 - riskSentiment) / 200))
 
   const cyclePct = computeCyclePct(dayIndex, equityRisk)
   const phase    = getPhase(cyclePct)

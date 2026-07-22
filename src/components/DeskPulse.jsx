@@ -55,7 +55,11 @@ function computeScore(state) {
   const last7pnl = (state.dailyPnLHistory || []).slice(-7).reduce((s, d) => s + d.pnl, 0)
   const equityBase = Math.max(1, state.cash || 50000)
   const weekReturn = last7pnl / equityBase
-  const equityRisk = state.variables?.equity_risk ?? 0.5
+  // engine/variables.js has no `equity_risk`; the desk's fear input derives from
+  // the real `risk` sentiment variable (-100..100, risk-on positive) inverted to
+  // a 0..1 fear scale — same phantom-key remap applied in economicSurprises.js.
+  const riskSentiment = state.variables?.risk ?? 0
+  const equityRisk = Math.max(0, Math.min(1, (100 - riskSentiment) / 200))
   const mdRel = Object.values(state.flags?.mdRel || {}).reduce((s, v) => s + v, 0)
   let score = 50 + (weekReturn * 200) + ((0.5 - equityRisk) * 20) + (mdRel * 2)
   return Math.max(5, Math.min(95, Math.round(score)))

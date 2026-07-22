@@ -1,72 +1,29 @@
-// Shared Career navigation config — one source of truth for the desktop
-// TopBar and the mobile BottomNav so they never drift apart.
+// Single source of truth for Career-mode top-level navigation.
+// Consumed by TopBar.jsx (desktop) and BottomNav.jsx (mobile). The ~30
+// legacy sub-routes now live inside four tabbed hubs (Weekly, Me, World,
+// Guide) — see App.jsx's Game route switch. This consolidation replaces
+// the earlier Simple/Deep depth model: with 11 destinations, complexity
+// management moved inside the hubs. Unlock gating lives in engine/unlocks.js.
 //
-// CORE_NAV is always visible (Simple mode = a clean, fun, low-friction bar).
-// NAV_GROUPS hold the deeper tools, shown only in Deep mode and organised
-// into labelled sections instead of one endless list.
+// Scenarios ('historical') stays a standalone core destination on purpose —
+// real historical events, fully built, previously buried and unfindable.
 
-export const CORE_NAV = [
+export const CAREER_NAV = [
   { key: 'day',        label: 'Day' },
   { key: 'markets',    label: 'Markets' },
   { key: 'intel',      label: 'Intel' },
-  { key: 'stats',      label: 'Career' },
-  { key: 'objectives', label: 'Objectives'  },
-  // Scenarios (real historical events, ~7-day compressed replays) used to be
-  // buried in Deep mode's "World" dropdown — good, fully-built content
-  // nobody could find. Promoted to core nav so it's visible as soon as it
-  // unlocks (day 3+, see engine/unlocks.js).
+  { key: 'stats',      label: 'Stats' },
+  { key: 'weekly',     label: 'Weekly' },
+  { key: 'me',         label: 'Me' },
   { key: 'historical', label: 'Scenarios' },
+  { key: 'journal',    label: 'Journal' },
+  { key: 'times',      label: 'CommodTimes' },
+  { key: 'map',        label: 'World' },
+  { key: 'guide',      label: 'Guide' },
 ]
 
-export const NAV_GROUPS = [
-  {
-    label: 'Desk & People',
-    items: [
-      { key: 'md',         label: 'MD' },
-      { key: 'mentor',     label: 'Mentor' },
-      { key: 'skills',     label: 'My Skills' },
-      { key: 'psychology', label: 'Psychology' },
-      { key: 'focus',      label: 'Weekly Focus' },
-      { key: 'apply',      label: 'Apply' },
-    ],
-  },
-  {
-    label: 'Analysis',
-    items: [
-      { key: 'correlations', label: 'Correlations' },
-      { key: 'heatmap',      label: 'Heat Map' },
-      { key: 'timeline',     label: 'Timeline' },
-      { key: 'benchmark',    label: 'Benchmark' },
-      { key: 'mastery',      label: 'Mastery' },
-    ],
-  },
-  {
-    label: 'Records',
-    items: [
-      { key: 'journal',       label: 'Journal' },
-      { key: 'archive',       label: 'Trades' },
-      { key: 'reports',       label: 'Reports' },
-      { key: 'annual-letter', label: 'Annual Letter' },
-      { key: 'career-card',   label: 'Career Card' },
-      { key: 'achievements',  label: 'Achievements' },
-    ],
-  },
-  {
-    label: 'World',
-    items: [
-      { key: 'map',        label: 'World Map' },
-      { key: 'city',       label: 'City' },
-      { key: 'times',      label: 'CommodTimes' },
-    ],
-  },
-  {
-    label: 'Learn',
-    items: [
-      { key: 'glossary',  label: 'Glossary' },
-      { key: 'guide',     label: 'Career Guide' },
-      { key: 'classroom', label: 'Classroom' },
-    ],
-  },
-]
+// Desktop TopBar shows these inline; the remainder collapse into the ⋯ menu.
+export const TOP_PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'me', 'weekly']
 
-export const CORE_KEYS = CORE_NAV.map((i) => i.key)
+// Mobile BottomNav shows these as fixed tabs; the remainder live in the More sheet.
+export const BOTTOM_PRIMARY_KEYS = ['day', 'markets', 'intel', 'me']

@@ -8,8 +8,7 @@ import { isMarketOpen, marketHoursForCity } from '../data/citiesV2.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
 import { getEra } from '../data/eras.js'
-import { CORE_NAV, NAV_GROUPS } from '../data/careerNav.js'
-import { useCareerDepth } from '../utils/careerDepth.js'
+import { CAREER_NAV, TOP_PRIMARY_KEYS } from '../data/careerNav.js'
 import { gold, status, text as ink } from '../styles/tokens.js'
 
 function MarketOpenBadge({ cityId }) {
@@ -48,12 +47,10 @@ export default function TopBar({ onNav, current, onExit }) {
   const equity = totalEquity(state)
   const eRet = (equity - state.initialCash) / state.initialCash
 
-  const [depth, toggleDepth] = useCareerDepth()
   const unlocked = getUnlockedFeatures(state)
-  const coreItems = CORE_NAV.filter(item => unlocked.has(item.key))
-  const groups = NAV_GROUPS
-    .map(g => ({ ...g, items: g.items.filter(item => unlocked.has(item.key)) }))
-    .filter(g => g.items.length > 0)
+  const visibleNav = CAREER_NAV.filter(item => unlocked.has(item.key))
+  const primaryItems = visibleNav.filter(item => TOP_PRIMARY_KEYS.includes(item.key))
+  const secondaryItems = visibleNav.filter(item => !TOP_PRIMARY_KEYS.includes(item.key))
 
   const [moreOpen, setMoreOpen] = useState(false)
   const moreRef = useRef(null)
@@ -154,55 +151,34 @@ export default function TopBar({ onNav, current, onExit }) {
       </div>
 
       <div className="flex gap-1 items-center">
-        {coreItems.map(({ key, label }) => (
+        {primaryItems.map(({ key, label }) => (
           <button key={key} onClick={() => onNav(key)}
             className={`px-3 py-1 rounded-md text-data ${current === key ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary'}`}>
             {label}
           </button>
         ))}
 
-        {/* Deep mode: full toolset, organised into labelled groups. */}
-        {depth === 'deep' && groups.length > 0 && (
+        {secondaryItems.length > 0 && (
           <div className="relative" ref={moreRef}>
             <button
               onClick={() => setMoreOpen(o => !o)}
-              className={`px-3 py-1 rounded-md text-data flex items-center gap-1 ${moreOpen ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary'}`}
-              title="All tools"
+              className={`px-3 py-1 rounded-md text-data ${moreOpen ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary'}`}
+              title="More navigation"
             >
-              Tools <span className="text-[9px]">▾</span>
+              &middot;&middot;&middot;
             </button>
             {moreOpen && (
-              <div className="absolute right-0 top-full mt-1 z-[200] bg-bg-secondary border border-border rounded-lg shadow-xl p-2 grid grid-cols-2 gap-x-3 gap-y-1 min-w-[320px]">
-                {groups.map(group => (
-                  <div key={group.label} className="flex flex-col gap-0.5">
-                    <div className="text-[10px] uppercase tracking-wider text-text-secondary/70 px-3 pt-1.5 pb-0.5">{group.label}</div>
-                    {group.items.map(({ key, label }) => (
-                      <button key={key} onClick={() => { onNav(key); setMoreOpen(false) }}
-                        className={`px-3 py-1.5 rounded-md text-data text-left ${current === key ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary hover:bg-bg-primary'}`}>
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+              <div className="absolute right-0 top-full mt-1 z-[200] bg-bg-secondary border border-border rounded-lg shadow-xl p-2 flex flex-col gap-0.5 min-w-[160px]">
+                {secondaryItems.map(({ key, label }) => (
+                  <button key={key} onClick={() => { onNav(key); setMoreOpen(false) }}
+                    className={`px-3 py-1.5 rounded-md text-data text-left ${current === key ? 'bg-gold text-bg-primary' : 'text-text-secondary hover:text-text-primary hover:bg-bg-primary'}`}>
+                    {label}
+                  </button>
                 ))}
               </div>
             )}
           </div>
         )}
-
-        {/* Simple ⇄ Deep — complexity is opt-in. Segmented control. */}
-        <div className="ml-2 flex items-center rounded-full border border-border overflow-hidden text-micro"
-          title="Simple keeps just the essentials. Deep shows every tool.">
-          {['simple', 'deep'].map(mode => (
-            <button key={mode}
-              onClick={() => { if (depth !== mode) toggleDepth(); setMoreOpen(false) }}
-              className={`px-3 py-1 capitalize transition-colors ${
-                depth === mode
-                  ? 'bg-gold text-bg-primary font-semibold'
-                  : 'text-text-secondary hover:text-text-primary'}`}>
-              {mode}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   )

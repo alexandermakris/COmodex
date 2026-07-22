@@ -2,19 +2,20 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
-import { CORE_NAV, NAV_GROUPS } from '../data/careerNav.js'
-import { useCareerDepth } from '../utils/careerDepth.js'
+import { CAREER_NAV, BOTTOM_PRIMARY_KEYS } from '../data/careerNav.js'
 import NavIcon from './shared/NavIcon.jsx'
 
-const PRIMARY_TABS = [
-  { key: 'day',     icon: 'day',     label: 'Desk'    },
-  { key: 'markets', icon: 'markets', label: 'Markets' },
-  { key: 'intel',   icon: 'intel',   label: 'Intel'   },
-  { key: 'stats',   icon: 'career',  label: 'Career'  },
-  { key: 'more',    icon: 'more',    label: 'More'    },
-]
+// NavIcon has a fixed vocabulary; 'me' reuses the person glyph ('career').
+const TAB_ICONS = { day: 'day', markets: 'markets', intel: 'intel', me: 'career' }
 
-const PRIMARY_TAB_KEYS = new Set(PRIMARY_TABS.filter(t => t.key !== 'more').map(t => t.key))
+const PRIMARY_TAB_KEYS = new Set(BOTTOM_PRIMARY_KEYS)
+const PRIMARY_TABS = [
+  ...BOTTOM_PRIMARY_KEYS.map(key => {
+    const item = CAREER_NAV.find(n => n.key === key)
+    return { key, icon: TAB_ICONS[key], label: item.label }
+  }),
+  { key: 'more', icon: 'more', label: 'More' },
+]
 
 function NavList({ items, current, onPick }) {
   return (
@@ -39,13 +40,10 @@ function NavList({ items, current, onPick }) {
 export default function BottomNav({ current, onNav, onExit }) {
   const [showMore, setShowMore] = useState(false)
   const { state } = useStore()
-  const [depth, toggleDepth] = useCareerDepth()
   const unlocked = getUnlockedFeatures(state)
 
-  const essentials = CORE_NAV.filter(i => !PRIMARY_TAB_KEYS.has(i.key) && unlocked.has(i.key))
-  const groups = NAV_GROUPS
-    .map(g => ({ ...g, items: g.items.filter(i => unlocked.has(i.key)) }))
-    .filter(g => g.items.length > 0)
+  // Everything not pinned as a primary tab lives in the More sheet (unlock-gated).
+  const moreItems = CAREER_NAV.filter(item => unlocked.has(item.key) && !PRIMARY_TAB_KEYS.has(item.key))
 
   const handleTab = (key) => {
     if (key === 'more') {
@@ -84,16 +82,7 @@ export default function BottomNav({ current, onNav, onExit }) {
             >
               <div className="w-9 h-1 bg-[#2D3748] rounded-full mx-auto mb-5" />
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="text-ui font-semibold text-[#F7FAFC]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>More</div>
-                  <button
-                    onClick={toggleDepth}
-                    className="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-[0.14em] border border-[#2D3748] text-[#A0AEC0] hover:text-[#C8A84B] hover:border-[#C8A84B] transition-colors"
-                    title={depth === 'deep' ? 'Show just the essentials' : 'Show every tool'}
-                  >
-                    {depth === 'deep' ? 'Simple' : 'Deep'}
-                  </button>
-                </div>
+                <div className="text-ui font-semibold text-[#F7FAFC]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>More</div>
                 {onExit && (
                   <button
                     onClick={() => { setShowMore(false); onExit() }}
@@ -103,31 +92,7 @@ export default function BottomNav({ current, onNav, onExit }) {
                   </button>
                 )}
               </div>
-
-              <div className="flex flex-col gap-5">
-                {essentials.length > 0 && (
-                  <div>
-                    <div className="text-[10px] uppercase tracking-[0.16em] text-[#5A6878] px-1 pb-1.5">Essentials</div>
-                    <NavList items={essentials} current={current} onPick={handleMore} />
-                  </div>
-                )}
-
-                {depth === 'deep' ? (
-                  groups.map(group => (
-                    <div key={group.label}>
-                      <div className="text-[10px] uppercase tracking-[0.16em] text-[#5A6878] px-1 pb-1.5">{group.label}</div>
-                      <NavList items={group.items} current={current} onPick={handleMore} />
-                    </div>
-                  ))
-                ) : (
-                  <button
-                    onClick={toggleDepth}
-                    className="w-full py-3 rounded-xl border border-dashed border-[#2D3748] text-[#A0AEC0] hover:text-[#C8A84B] hover:border-[#C8A84B] transition-colors text-data"
-                  >
-                    Switch to Deep for the full toolset &rarr;
-                  </button>
-                )}
-              </div>
+              <NavList items={moreItems} current={current} onPick={handleMore} />
             </motion.div>
           </>
         )}

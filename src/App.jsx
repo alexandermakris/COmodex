@@ -35,34 +35,18 @@ const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.js
 const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
 const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
 const MarketsPage = lazy(() => import('./components/MarketsPage.jsx'))
-const WorldMap = lazy(() => import('./components/WorldMap.jsx'))
-const CityMap = lazy(() => import('./components/CityMap.jsx'))
 const Journal = lazy(() => import('./components/Journal.jsx'))
 const StatsPage = lazy(() => import('./components/StatsPage.jsx'))
 const CommodTimes = lazy(() => import('./components/CommodTimes.jsx'))
-const WeeklyReportsArchive = lazy(() => import('./components/WeeklyReportsArchive.jsx'))
-const ObjectivesPage = lazy(() => import('./components/ObjectivesPage.jsx'))
-const ApplyPage = lazy(() => import('./components/ApplyPage.jsx'))
 const RetirementScreen = lazy(() => import('./components/RetirementScreen.jsx'))
-const TradeArchive = lazy(() => import('./components/TradeArchive.jsx'))
 const IntelDashboard = lazy(() => import('./components/IntelDashboard.jsx'))
-const GlossaryPanel = lazy(() => import('./components/GlossaryPanel.jsx'))
-const CareerGuide = lazy(() => import('./components/CareerGuide.jsx'))
-const PsychologyPanel = lazy(() => import('./components/PsychologyPanel.jsx'))
 const HistoricalScenarioScreen = lazy(() => import('./components/HistoricalScenarioScreen.jsx'))
-const MDWeeklyConversation = lazy(() => import('./components/MDWeeklyConversation.jsx'))
-const WeeklyFocus = lazy(() => import('./components/WeeklyFocus.jsx'))
-const SkillsPanel = lazy(() => import('./components/SkillsPanel.jsx'))
-const CareerCardExport = lazy(() => import('./components/CareerCardExport.jsx'))
-const CommodityMastery = lazy(() => import('./components/CommodityMastery.jsx'))
-const CorrelationMatrix = lazy(() => import('./components/CorrelationMatrix.jsx'))
-const PortfolioHeatMap = lazy(() => import('./components/PortfolioHeatMap.jsx'))
-const AnnualTradingLetter = lazy(() => import('./components/AnnualTradingLetter.jsx'))
-const AchievementPanel = lazy(() => import('./components/AchievementPanel.jsx'))
-const ClassroomMode = lazy(() => import('./components/ClassroomMode.jsx'))
-const PortfolioTimeline = lazy(() => import('./components/PortfolioTimeline.jsx'))
-const BenchmarkTracker = lazy(() => import('./components/BenchmarkTracker.jsx'))
-const MentorLetter = lazy(() => import('./components/MentorLetter.jsx'))
+// Career navigation hubs — each hosts several former top-level routes as tabs.
+// Old route keys are preserved by routing them into the owning hub (below).
+const WeeklyHub = lazy(() => import('./components/WeeklyHub.jsx'))
+const MeHub = lazy(() => import('./components/MeHub.jsx'))
+const WorldHub = lazy(() => import('./components/WorldHub.jsx'))
+const GuideHub = lazy(() => import('./components/GuideHub.jsx'))
 const BankruptcyScreen = lazy(() => import('./components/BankruptcyScreen.jsx'))
 const PromotionCeremony = lazy(() => import('./components/PromotionCeremony.jsx'))
 const ShareableMoment = lazy(() => import('./components/ShareableMoment.jsx'))
@@ -493,6 +477,15 @@ function AuthedApp() {
   )
 }
 
+// Route keys owned by each tabbed hub. The hub key itself plus every legacy
+// sub-route it now hosts — so old deep-links (setRoute('skills'), etc.) still
+// resolve, opening the hub on the matching tab.
+const WEEKLY_ROUTES = ['weekly', 'reports', 'focus', 'md', 'mentor', 'classroom']
+const ME_ROUTES = ['me', 'skills', 'mastery', 'psychology', 'objectives', 'achievements',
+  'apply', 'archive', 'timeline', 'benchmark', 'correlations', 'heatmap', 'career-card', 'annual-letter']
+const WORLD_ROUTES = ['map', 'city']
+const GUIDE_ROUTES = ['guide', 'glossary']
+
 function Game({ onExit }) {
   const { state, dispatch } = useStore()
   const [route, setRoute] = useState('day')
@@ -601,33 +594,18 @@ function Game({ onExit }) {
       <Suspense fallback={<LoadingScreen />}>
         {route === 'day' && <DailyLoop />}
         {route === 'markets' && <MarketsPage />}
-        {route === 'city' && <CityMap />}
-        {route === 'map' && <WorldMap />}
-        {route === 'times' && <CommodTimes onClose={() => setRoute('day')} />}
-        {route === 'reports' && <WeeklyReportsArchive />}
-        {route === 'journal' && <Journal />}
-        {route === 'stats' && <StatsPage />}
-        {route === 'objectives' && <ObjectivesPage />}
-        {route === 'apply' && <ApplyPage />}
-        {route === 'archive' && <TradeArchive />}
         {route === 'intel' && <IntelDashboard fullPage />}
-        {route === 'glossary' && <GlossaryPanel />}
-        {route === 'guide' && <CareerGuide />}
-        {route === 'skills' && <SkillsPanel />}
-        {route === 'career-card' && <CareerCardExport />}
-        {route === 'psychology' && <PsychologyPanel />}
+        {route === 'stats' && <StatsPage />}
         {route === 'historical' && <HistoricalScenarioScreen />}
-        {route === 'md' && <MDWeeklyConversation />}
-        {route === 'focus' && <WeeklyFocus />}
-        {route === 'mastery' && <CommodityMastery />}
-        {route === 'correlations' && <CorrelationMatrix />}
-        {route === 'heatmap' && <PortfolioHeatMap />}
-        {route === 'annual-letter' && <AnnualTradingLetter />}
-        {route === 'achievements' && <AchievementPanel />}
-        {route === 'classroom' && <ClassroomMode />}
-        {route === 'timeline' && <PortfolioTimeline />}
-        {route === 'benchmark' && <BenchmarkTracker />}
-        {route === 'mentor' && <MentorLetter />}
+        {route === 'journal' && <Journal />}
+        {route === 'times' && <CommodTimes onClose={() => setRoute('day')} />}
+
+        {/* Tabbed hubs — old route keys route into the owning hub's tab. */}
+        {WEEKLY_ROUTES.includes(route) && <WeeklyHub route={route} />}
+        {ME_ROUTES.includes(route) && <MeHub route={route} onExit={() => setRoute('day')} />}
+        {WORLD_ROUTES.includes(route) && <WorldHub route={route} />}
+        {GUIDE_ROUTES.includes(route) && <GuideHub route={route} />}
+
         {state.bankrupt && <BankruptcyScreen onContinue={() => {}} onRestart={onExit} />}
       </Suspense>
       <div className="px-3 pb-20 lg:pb-3 text-right">

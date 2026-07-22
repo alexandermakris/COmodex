@@ -3,6 +3,7 @@
 // consistent with what the simulation is doing.
 
 import { COMMODITIES } from './commodities.js'
+import { VARIABLES } from './variables.js'
 import { deskPoolForFirm } from '../data/firms.js'
 import { briefConsequenceLine, activeConsequences } from './consequences.js'
 import { characterByRole, CHARACTERS } from '../data/characters.js'
@@ -551,6 +552,25 @@ export function generateBrief(state) {
     lines.length = 0
     kept.forEach(l => lines.push(l))
   }
+
+  // Quant archetype ("Algorithm"): one extra data point per day — a real
+  // variable reading pulled straight off the terminal. Deterministic on
+  // (seed, day) so the reading is stable within a day and rotates across days.
+  try {
+    if (state.runState?.archetypeId === 'quant') {
+      const keys = Object.keys(VARIABLES)
+      const key = keys[(state.dayIndex + (state.seed || 0)) % keys.length]
+      const spec = VARIABLES[key]
+      const val = v[key]
+      if (spec && typeof val === 'number') {
+        const dev = val - spec.mean
+        const posture = Math.abs(dev) < spec.vol
+          ? 'right at its mean'
+          : `${Math.abs(dev).toFixed(1)} ${dev > 0 ? 'above' : 'below'} mean`
+        lines.push(`Algo read — ${spec.label}: ${val.toFixed(2)} (${posture}).`)
+      }
+    }
+  } catch {}
 
   // Networker archetype ("Inside Track"): surface the freshest colleague tip
   // (generated in the START_DAY reducer) as desk colour. Added after the cap

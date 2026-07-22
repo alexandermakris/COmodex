@@ -9,13 +9,17 @@
 //     an unwired ability below is unused content, not a broken promise)
 //   - src/engine/careerEventEngine.js can read eventAffinity to weight categories.
 //
-// specialAbility wiring status:
-//   instinct (Sixth Sense)  — WIRED: PEEK_TOMORROW reducer in store.jsx,
-//     triggered from the brief-phase desk plate in DailyLoop.jsx.
-//   analyst/networker/mercenary/quant — NOT wired. Well-specified, unused.
-//     Wire the same way as Sixth Sense before surfacing their mechanic text
-//     anywhere a player would see it — showing the promise without the
-//     mechanic recreates the exact bug Sixth Sense just fixed.
+// specialAbility wiring status — all five WIRED:
+//   instinct  "Sixth Sense"  — PEEK_TOMORROW reducer in store.jsx, triggered
+//     from the brief-phase desk plate in DailyLoop.jsx.
+//   analyst   "Deep Dive"    — RESEARCH_VARIABLE / COMMISSION_RESEARCH halve
+//     energy cost for analysts (store.jsx + ResearchPanel).
+//   networker "Inside Track" — START_DAY pushes a tip on a desk-pool commodity
+//     into intelHints every 5+ days; surfaced in the morning brief (brief.js).
+//   mercenary "Cold Blooded" — STEP_MARKET's loss-driven wellbeing hit lands
+//     at half strength for mercenaries.
+//   quant     "Algorithm"    — brief.js appends one extra real variable
+//     reading per day to the morning brief.
 
 export const ARCHETYPES = [
   {

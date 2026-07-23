@@ -152,7 +152,7 @@ export default function MainMenu({
             fontWeight: 500,
           }}
         >
-          Exeter CTS · Commodity trading
+          Commodity trading
         </div>
       </motion.div>
 

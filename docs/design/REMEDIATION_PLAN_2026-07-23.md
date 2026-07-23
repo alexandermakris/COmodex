@@ -203,7 +203,17 @@ missing `updated_at` triggers. **Effort:** SQL only, ~1 hour. *(Wave 6, same mig
 
 ## S8 · Give multiplayer the good market + honest correlations
 
-**Status: not started.**
+**Status: PARTIAL — 2 of 3 pieces shipped 2026-07-23.**
+- Seeded event rolls (part of point 1): done, `baccaf9`. The deeper "move the event
+  roll into STEP_MARKET so Leagues/Competitions see it too" half of point 1 is
+  explicitly NOT done — tracing the code showed Career applies scheduled/shock
+  events via a separate APPLY_EVENT dispatch *before* STEP_MARKET runs each day,
+  so a naive move would double-apply events for Career. Needs a dedicated design
+  pass restructuring DailyLoop's event-card sequencing (the same after-the-fact
+  pattern S2 used for geopolitical crises), not a quick fix. Flagged, not rushed.
+- Factor-model shocks + correlation matrix (point 2): done, `05fe16e`. Independently
+  re-verified by re-deriving the formula in a standalone simulation before merging.
+- Maintenance margin + real rank caps (point 3): done, `dac3421`.
 
 **Problem (A2-H2/M2):** scheduled/shock/extreme events are Career-only; no cross-commodity
 co-movement; Career event rolls unseeded.
@@ -268,7 +278,7 @@ single context, 1.07MB entry chunk.
 |---|---|---|---|---|
 | **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel) | All P0. No schema, no server. | ~1 worker-day each | **DONE** — `9231c66`, `54bbd65`, `8a0df33` |
 | **6 — Money** | W15 migration 007 (S6+S7 — the two bug-fix pieces; **S5's schema/finalize function deferred**, see below) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week | **Partial** — S6+S7 done (`9e59554`, migration 007). S5 (finalize function, migration 008, realtime slimming) not started — blocked on your product-call confirmation. |
-| **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week | Not started |
+| **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week | **Partial** — seeding (`baccaf9`), factor model (`05fe16e`), margin+caps (`dac3421`) done. Full "Leagues sees the event layer" deferred, see S8. |
 | **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | Not started |
 
 Wave 5 is complete. Note the migration split from the original plan: S6+S7 (pure bug fixes, no product

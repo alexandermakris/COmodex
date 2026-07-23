@@ -1191,7 +1191,7 @@ function DailyLoopInner() {
               {(() => {
                 const logged = new Set((state.lossBook || []).map(a => a.tradeId))
                 const worst = (state.closedTrades || [])
-                  .filter(t => t.exitDay === state.dayIndex && !logged.has(t.id) && shouldAutopsy(t, state))
+                  .filter(t => t.exitDay === state.dayIndex && !logged.has(t.id) && shouldAutopsy(t, totalEquity(state)))
                   .reduce((a, b) => (!a || b.pnl < a.pnl ? b : a), null)
                 return worst ? <TradeAutopsy trade={worst} /> : null
               })()}

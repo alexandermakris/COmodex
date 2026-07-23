@@ -2060,7 +2060,7 @@ function reducer(state, action) {
         if (legRng < 0.005) {
           const LEGACY_TEMPLATES = [
             { commodity: 'GOLD', direction: 'long', tradeName: 'The Golden Summit', narrative: "The desk has been building toward this for two years. The macro is aligned, the positioning is clean, and the window is open. This is the trade that defines your book — and your name." },
-            { commodity: 'OIL', direction: 'short', tradeName: 'The Black Swan Short', narrative: "Everyone is long. Everyone is wrong. You've seen the data, run the models, heard the whispers from Houston. The crowded trade is about to unwind — and you can be on the right side of it." },
+            { commodity: 'CRUDE', direction: 'short', tradeName: 'The Black Swan Short', narrative: "Everyone is long. Everyone is wrong. You've seen the data, run the models, heard the whispers from Houston. The crowded trade is about to unwind — and you can be on the right side of it." },
             { commodity: 'COPPER', direction: 'long', tradeName: 'The Green Metal Play', narrative: "Fifteen years of under-investment, a decade of demand growth, and one commodity sitting at the crossroads of it all. This isn't a trade. It's a thesis that's been waiting for the right moment." },
           ]
           const t = LEGACY_TEMPLATES[Math.floor(legRng * 30) % LEGACY_TEMPLATES.length]
@@ -2251,7 +2251,23 @@ function reducer(state, action) {
           const rolledCrisis = rollGeopoliticalCrisis(geoRng, {
             ...state, completedGeopoliticalCrises: newCompletedGeopoliticalCrises, dayIndex: market.dayIndex
           })
-          if (rolledCrisis) newGeopoliticalCrisis = rolledCrisis
+          if (rolledCrisis) {
+            newGeopoliticalCrisis = rolledCrisis
+            // The crisis breaks the day it's rolled — shock the tape now so the
+            // card price is the post-shock aftermath the player actually trades.
+            if (typeof rolledCrisis.priceImpact === 'number') {
+              if (prices[rolledCrisis.commodity] != null) {
+                prices[rolledCrisis.commodity] = +(prices[rolledCrisis.commodity] * (1 + rolledCrisis.priceImpact)).toFixed(4)
+              }
+              if (rolledCrisis.secondaryComm && prices[rolledCrisis.secondaryComm] != null) {
+                prices[rolledCrisis.secondaryComm] = +(prices[rolledCrisis.secondaryComm] * (1 + 0.4 * rolledCrisis.priceImpact)).toFixed(4)
+              }
+            }
+            if (rolledCrisis.varDelta) {
+              for (const [k, v] of Object.entries(rolledCrisis.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
+            }
+            newEventLog.push({ day: market.dayIndex, source: 'geopolitical', label: rolledCrisis.headline })
+          }
         } catch {}
       }
 

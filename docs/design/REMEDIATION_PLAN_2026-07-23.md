@@ -244,7 +244,17 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
 **Status: PARTIAL — 4 of 6 steps shipped 2026-07-23, step 3 (the reducer
-extraction) started and staged across multiple increments — 7 phases
+extraction) nearly complete — 17 phases extracted across 11 waves,
+STEP_MARKET down from ~1,474 to ~410 lines. Driven since phase 8 by
+docs/design/STEP_MARKET_PHASE_MAP.md (an exhaustively verified block
+map: 32 blocks, two accumulator chains, four in-place mutators, all
+graded and sequenced). ONE extraction remains: the chain-A
+consolidated pass (planBonusStats chain — achievement check, edge
+decay, demotion arc, weekly challenges + weekly forecast scoring,
+rule streak, Market Remembers), deliberately parked until the
+parallel hot-take session clears the conflict zone it borders. The
+array-cap tail is intentionally retained inline (see the map). Earlier
+per-phase notes below — 7 phases
 done, STEP_MARKET down from ~1,474 to ~1,007 lines. Revised estimate:
 ~10-12 phases total, not the original ~5-6 — see the phase-4 note below.**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving

@@ -101,7 +101,10 @@ in-place mutator.
 5. **RED mutators one at a time:** 13, 22, 25, 26 (proven pass-and-mutate
    contract).
 6. **Chain-B pivot:** 16 (postAutoCash in/out).
-7. **Last:** 32.
+7. **Last:** 32 — RESOLVED 2026-07-23: intentionally retained inline. The
+   cap block is four .slice() calls that are the return-object prep,
+   positionally pinned after every newEventLog mutator; a phase function
+   there adds indirection for zero insulation.
 
 ## Cross-block couplings (watch list)
 

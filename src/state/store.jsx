@@ -6,6 +6,7 @@ import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
 import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
 import { stepPositionAutoManagementPhase } from '../engine/dayStep/positionStep.js'
+import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
@@ -26,7 +27,7 @@ import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shock
 import { themeShockEvents } from '../engine/themeEvents.js'
 import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
-import { generateFleet, rotateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
+import { generateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { rankById } from '../engine/ranks.js'
 import { FIRMS, defaultFirmForCity, deskPoolForFirm } from '../data/firms.js'
 import { COMMODITIES, COMMODITY_LIST } from '../engine/commodities.js'
@@ -38,12 +39,11 @@ import {
   consequenceForNegotiation,
   consequenceForRankUp
 } from '../engine/consequences.js'
-import { initialiseRivals, stepRivals, leaderboard } from '../engine/rivals.js'
+import { initialiseRivals, leaderboard } from '../engine/rivals.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
-import { rollAmbient } from '../engine/ambient.js'
-import { articleFromEvent, weeklyMarketsArticle, careerArticle, generateAmbientArticle, bloombergMomentArticle } from '../engine/commodTimes.js'
-import { pickLegacyTrader, buildLegacyArticle, buildLegacyColleagueIdea, buildLegacyHeadhunterOffer } from '../engine/legacyTraders.js'
+import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
+import { pickLegacyTrader, buildLegacyColleagueIdea, buildLegacyHeadhunterOffer } from '../engine/legacyTraders.js'
 import { rollClientRequest } from '../data/clientRequests.js'
 import { rollPhasedEvent, phasedEventComplete } from '../engine/phasedEvents.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
@@ -1262,115 +1262,10 @@ export function reducer(state, action) {
       // check further down needs it and it's cheap/pure to recompute from state.
       const _modIds = state.runState?.modifierIds || []
 
-      // Refresh fleet
-      const fleet = rotateFleet(state.fleet, market.dayIndex, state.seed)
-
-      // Step rivals with the post-step world snapshot
-      const postStepState = { ...state, prices, variables, history, dayIndex: market.dayIndex }
-      let rivals = stepRivals(state.rivals || [], postStepState)
-
-      // Marcus Webb rival — inject once and keep stable; tracks 10-15% ahead of player
-      const playerPnL = state.cash - state.initialCash
-      let newMarcusWebbId = state.marcusWebbId
-      const marcusExists = rivals.some(r => r.id === newMarcusWebbId || r.name === 'Marcus Webb')
-      if (!marcusExists) {
-        // Inject Marcus Webb for the first time
-        const mwId = 'marcus_webb'
-        newMarcusWebbId = mwId
-        const marcusStartCash = state.initialCash + Math.max(0, playerPnL) * 1.12
-        rivals = [
-          ...rivals,
-          {
-            id: mwId,
-            name: 'Marcus Webb',
-            firm: 'Crestline Commodities',
-            style: 'contrarian',
-            skill: 0.62,
-            personality: 'contrarian',
-            startCash: state.initialCash,
-            cash: marcusStartCash,
-            pnlToday: 0,
-            pnlSeries: [],
-            streak: 0,
-            lastNote: null,
-          }
-        ]
-      } else {
-        // Update Marcus Webb's cash to track 10-15% better than player PnL
-        rivals = rivals.map(r => {
-          if (r.id !== newMarcusWebbId && r.name !== 'Marcus Webb') return r
-          const mwPnL = playerPnL * (1.10 + (((state.seed + market.dayIndex) & 0xf) / 0xf) * 0.05)
-          const targetCash = state.initialCash + Math.max(0, mwPnL)
-          // Drift toward target smoothly rather than snapping
-          const newCash = r.cash + (targetCash - r.cash) * 0.08
-          const pnlSeries = [...(r.pnlSeries || []), newCash - r.startCash].slice(-90)
-          return { ...r, cash: newCash, pnlToday: newCash - r.cash, pnlSeries }
-        })
-      }
-
-      // Step cohort leaderboard
-      const cohort = stepCohort(state.cohort || [], postStepState)
-
-      // Track how long player has been at desk bottom (FIX 5)
-      let newDaysAtDeskBottom = state.daysAtDeskBottom || 0
-      try {
-        const board = leaderboard({ ...postStepState, rivals })
-        const playerPos = board.findIndex(r => r.isYou)
-        const isBottom = playerPos === board.length - 1 && board.length > 1
-        if (isBottom) {
-          newDaysAtDeskBottom = newDaysAtDeskBottom + 1
-          if (newDaysAtDeskBottom === 5) {
-            // MD relationship penalty after 5 days at bottom
-            flags.mdRel = { ...(flags.mdRel || {}) }
-            const cid = state.cityId || 'LONDON'
-            flags.mdRel[cid] = Math.max(-10, (flags.mdRel[cid] || 0) - 2)
-          }
-        } else {
-          newDaysAtDeskBottom = 0
-        }
-      } catch {}
-
-      // Roll ambient city flavour
-      const newAmbient = rollAmbient(postStepState)
-      const ambientCityEvents = [...(state.ambientCityEvents || []), ...newAmbient]
-      // Keep last ~60 days of ambient
-      if (ambientCityEvents.length > 180) ambientCityEvents.splice(0, ambientCityEvents.length - 180)
-
-      // CommodTimes: publish a weekly markets summary on Sunday (dayOfWeek 0)
-      // Also publish an ambient context article every 3 days to fill the paper.
-      let commodTimesLog = state.commodTimesLog || []
-      const advancedCal = calendarFor(market.dayIndex)
-      if (advancedCal.dayOfWeek === 0) {
-        const weekly = weeklyMarketsArticle(postStepState)
-        commodTimesLog = [...commodTimesLog, weekly]
-      }
-      if (market.dayIndex % 3 === 0) {
-        const ambient = generateAmbientArticle(postStepState)
-        commodTimesLog = [...commodTimesLog, ambient]
-      }
-      // Legacy trader mention — occasional CommodTimes Careers piece referencing
-      // a previously retired or bankrupted trader from this device's roster.
-      // Rolls ~every 12 days when there's at least one legacy on file.
-      if (market.dayIndex % 12 === 7) {
-        const legacy = pickLegacyTrader(state.name, market.dayIndex)
-        if (legacy) {
-          const legacyArticle = buildLegacyArticle(legacy, market.dayIndex)
-          if (legacyArticle) commodTimesLog = [...commodTimesLog, legacyArticle]
-        }
-      }
-      // Career bible Feature 21 — The Bloomberg Moment.
-      // Once a year, if the player has a notable trade, CommodTimes runs a
-      // profile piece on them. Self-gated inside bloombergMomentArticle()
-      // via lastBloombergMomentDay; we record the firing day here.
-      let bloombergFired = false
-      try {
-        const moment = bloombergMomentArticle(postStepState)
-        if (moment) {
-          commodTimesLog = [...commodTimesLog, moment]
-          bloombergFired = true
-        }
-      } catch {}
-      if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
+      // Fleet, rivals (incl. Marcus Webb), cohort, desk-bottom tracking,
+      // ambient city flavour, CommodTimes news log
+      const { fleet, rivals, newMarcusWebbId, cohort, newDaysAtDeskBottom, ambientCityEvents, commodTimesLog, bloombergFired } =
+        stepWorldPhase(state, { prices, variables, history, flags, dayIndex: market.dayIndex })
 
       // F7/F6/F8: auto-close stop-loss/take-profit, option expiry, margin calls
       const autoManaged = stepPositionAutoManagementPhase(state, prices, market.dayIndex)

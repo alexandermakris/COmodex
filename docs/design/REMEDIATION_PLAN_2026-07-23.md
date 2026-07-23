@@ -244,7 +244,7 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
 **Status: PARTIAL — 4 of 6 steps shipped 2026-07-23, step 3 (the reducer
-extraction) started and staged across multiple increments — 6 phases
+extraction) started and staged across multiple increments — 7 phases
 done, STEP_MARKET down from ~1,474 to ~1,007 lines. Revised estimate:
 ~10-12 phases total, not the original ~5-6 — see the phase-4 note below.**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
@@ -351,6 +351,17 @@ done, STEP_MARKET down from ~1,474 to ~1,007 lines. Revised estimate:
   returned names are ever reassigned downstream (only read), which is
   what actually matters for a safe `const` destructure. 21/21 green
   first try.
+  Phase 7 done, `28f17ca`: daily P&L tracking, the equity curve, and
+  the monthly check-in into `engine/dayStep/dayCloseStep.js` — first
+  phase drafted by a worker subagent with the operator verifying. The
+  trading-plan-bonus block was deliberately left in place (a parallel
+  session is fixing the hotTakeKnowledgeBonus ordering bug in that
+  region; extracting it now would guarantee a conflict).
+  Also this wave, a verified negative on the S9-step-2 follow-up: an
+  audit of all ~140 useStore() call sites found ZERO dispatch-only
+  components — every dispatcher also reads state in render, so the
+  useDispatch() migration is a dead end as a mechanical pass. Re-render
+  wins require a selector hook (design work, still open).
 - Step 6: done, `35dee36` + `1352e3b`. Deleted 31 genuinely-dead reducer cases
   (confirmed via multi-line dispatch-site regex + a search for indirect
   `dispatch(x.action)` patterns, which caught 3 false positives — `CRISIS_ADD`/

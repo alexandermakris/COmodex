@@ -14,6 +14,8 @@ import { stepDayCloseAccountingPhase } from '../engine/dayStep/dayCloseStep.js'
 import { stepWeeklyTrackersPhase } from '../engine/dayStep/weeklyTrackersStep.js'
 import { stepStoryPhase } from '../engine/dayStep/storyStep.js'
 import { stepSocialPhase } from '../engine/dayStep/socialStep.js'
+import { stepProgressionPhase } from '../engine/dayStep/progressionStep.js'
+import { stepJuniorAnalystsPhase, stepDeskCulturePhase } from '../engine/dayStep/deskLifeStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
@@ -59,7 +61,7 @@ import { getDueRelease, scoreRelease, buildSurpriseEvent } from '../engine/econo
 import { rollNewArc, advanceArc } from '../engine/commodityArcs.js'
 import { applyNPCChoice } from '../data/npcStories.js'
 import { rollGeopoliticalCrisis } from '../engine/geopoliticalEvents.js'
-import { rollCityArc, applyCityArcChoice } from '../data/cityArcs.js'
+import { applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
 import { isModifierActive, bookSizeMultiplier } from '../engine/roguelite.js'
@@ -1556,99 +1558,10 @@ export function reducer(state, action) {
         if (drawdown >= 0.25) newChallengeFailed = true
       }
 
-      // ---- Block 13: City arc trigger ----
-      let newActiveCityArc = state.activeCityArc
-      let newCompletedCityArcs = state.completedCityArcs || []
-      try {
-        if (!newActiveCityArc || newActiveCityArc.resolved) {
-          const arcTemplate = rollCityArc({ ...state, completedCityArcs: newCompletedCityArcs })
-          if (arcTemplate && state.daysPlayed > 10) {
-            newActiveCityArc = {
-              ...arcTemplate,
-              currentChapter: 0,
-              totalChapters: arcTemplate.chapters.length,
-              chapter: arcTemplate.chapters[0],
-              resolved: false,
-            }
-          }
-        }
-      } catch {}
+      const { newActiveCityArc, newCompletedCityArcs, newRankObjectives } =
+        stepProgressionPhase(state, { dayIndex: market.dayIndex, postAutoClosed })
 
-      // ---- Block 13: Rank objectives generation ----
-      let newRankObjectives = state.rankObjectives
-      // Guard: only run every 7 days to avoid performance impact on each step
-      if (newRankObjectives && newRankObjectives.rank !== state.rank) newRankObjectives = null
-      try {
-        if (!newRankObjectives && state.rank !== 'partner') {
-          const RANK_OBJECTIVES = {
-            intern:    [{ id: 'thesis_trades', text: 'Close 3 thesis-backed trades', type: 'thesis_count', target: 3 }, { id: 'win_rate', text: 'Achieve 50%+ win rate', type: 'win_rate', target: 50 }, { id: 'no_breach', text: 'Zero MD limit breaches', type: 'no_breach', target: 0 }],
-            graduate:  [{ id: 'thesis_trades', text: 'Close 5 thesis-backed trades', type: 'thesis_count', target: 5 }, { id: 'win_rate', text: 'Achieve 52%+ win rate', type: 'win_rate', target: 52 }, { id: 'hold_days', text: 'Hold a position for 5+ days', type: 'hold_days', target: 5 }],
-            analyst:   [{ id: 'thesis_trades', text: 'Close 8 thesis-backed trades', type: 'thesis_count', target: 8 }, { id: 'win_rate', text: 'Achieve 55%+ win rate', type: 'win_rate', target: 55 }, { id: 'no_breach', text: 'Zero MD limit breaches this period', type: 'no_breach', target: 0 }],
-            junior:    [{ id: 'thesis_trades', text: 'Close 10 thesis-backed trades', type: 'thesis_count', target: 10 }, { id: 'win_rate', text: 'Achieve 57%+ win rate', type: 'win_rate', target: 57 }, { id: 'spread_trade', text: 'Open at least one spread position', type: 'spread_count', target: 1 }],
-            trader:    [{ id: 'thesis_trades', text: 'Close 12 thesis-backed trades', type: 'thesis_count', target: 12 }, { id: 'win_rate', text: 'Achieve 58%+ win rate', type: 'win_rate', target: 58 }, { id: 'no_breach', text: 'Zero MD limit breaches this period', type: 'no_breach', target: 0 }],
-            senior:    [{ id: 'thesis_trades', text: 'Close 15 thesis-backed trades', type: 'thesis_count', target: 15 }, { id: 'win_rate', text: 'Achieve 60%+ win rate', type: 'win_rate', target: 60 }, { id: 'hire_analyst', text: 'Hire a junior analyst', type: 'hire_analyst', target: 1 }],
-            vp:        [{ id: 'thesis_trades', text: 'Close 20 thesis-backed trades', type: 'thesis_count', target: 20 }, { id: 'win_rate', text: 'Achieve 62%+ win rate', type: 'win_rate', target: 62 }, { id: 'city_arc', text: 'Complete a city story arc', type: 'city_arc', target: 1 }],
-          }
-          const objs = RANK_OBJECTIVES[state.rank]
-          if (objs) {
-            const ct = state.closedTrades || []
-            const wins = ct.filter(t => t.pnl > 0).length
-            const winRatePct = ct.length > 0 ? Math.round(wins / ct.length * 100) : 0
-            const thesisCount = ct.filter(t => t.reasoning && t.reasoning.length >= 20).length
-            const holdDaysMax = ct.reduce((m, t) => Math.max(m, (t.exitDay || state.dayIndex) - (t.openedDay || state.dayIndex)), 0)
-            const spreadCount = ct.filter(t => t.type === 'spread').length
-            newRankObjectives = {
-              rank: state.rank,
-              deadlineDay: state.dayIndex + 90,
-              objectives: objs.map(o => {
-                let current = 0
-                if (o.type === 'thesis_count')  current = thesisCount
-                if (o.type === 'win_rate')       current = winRatePct
-                if (o.type === 'hold_days')      current = holdDaysMax
-                if (o.type === 'spread_count')   current = spreadCount
-                if (o.type === 'no_breach')      current = state.mdBreachCount || 0
-                if (o.type === 'hire_analyst')   current = (state.juniorAnalysts || []).length
-                if (o.type === 'city_arc')       current = (state.completedCityArcs || []).length
-                const done = o.type === 'no_breach' ? current === 0 : current >= o.target
-                return { ...o, current, done }
-              }),
-              promotionUnlocked: false,
-            }
-          }
-        }
-        // Update rank objectives progress each day
-        if (newRankObjectives && newRankObjectives.rank === state.rank) {
-          const ct = postAutoClosed
-          const wins = ct.filter(t => t.pnl > 0).length
-          const winRatePct = ct.length > 0 ? Math.round(wins / ct.length * 100) : 0
-          const thesisCount = ct.filter(t => t.reasoning && t.reasoning.length >= 20).length
-          const holdDaysMax = ct.reduce((m, t) => Math.max(m, (t.exitDay || market.dayIndex) - (t.openedDay || market.dayIndex)), 0)
-          const spreadCount = ct.filter(t => t.type === 'spread').length
-          const updatedObjs = newRankObjectives.objectives.map(o => {
-            let current = o.current
-            if (o.type === 'thesis_count')  current = thesisCount
-            if (o.type === 'win_rate')       current = winRatePct
-            if (o.type === 'hold_days')      current = holdDaysMax
-            if (o.type === 'spread_count')   current = spreadCount
-            if (o.type === 'no_breach')      current = state.mdBreachCount || 0
-            if (o.type === 'hire_analyst')   current = (state.juniorAnalysts || []).length
-            if (o.type === 'city_arc')       current = (newCompletedCityArcs || []).length
-            const done = o.type === 'no_breach' ? current === 0 : current >= o.target
-            return { ...o, current, done }
-          })
-          const promotionUnlocked = updatedObjs.every(o => o.done)
-          newRankObjectives = { ...newRankObjectives, objectives: updatedObjs, promotionUnlocked }
-        }
-      } catch {}
-
-      // ---- Block 13: Junior analyst task completion ----
-      let newJuniorAnalysts = (state.juniorAnalysts || []).map(a => {
-        if (!a.currentTask || a.currentTask.completed) return a
-        if (market.dayIndex >= a.currentTask.completesDay) {
-          return { ...a, currentTask: { ...a.currentTask, completed: true } }
-        }
-        return a
-      })
+      const { newJuniorAnalysts } = stepJuniorAnalystsPhase(state, market.dayIndex)
 
       // ---- Block 13: Client portfolio live return update ----
       // Compute equity once for all portfolio calculations
@@ -1714,33 +1627,7 @@ export function reducer(state, action) {
         } catch {}
       }
 
-      // ---- Block 12: Desk culture events (~1/25 days) ----
-      let newDeskCultureEvent = state.deskCultureEvent
-      if (!newDeskCultureEvent && state.daysPlayed > 5) {
-        const cultRng = mulberry32((state.seed + market.dayIndex * 263) >>> 0)()
-        if (cultRng < 0.04) {
-          const CULTURE_EVENTS = [
-            { id: 'client_dinner', type: 'client_dinner', title: 'Client Dinner — Meridian Capital',
-              description: 'A key institutional client has invited the team. Attendance means a late evening but strengthens the relationship.',
-              timeLabel: 'Evening', reward: { mdRel: 2, social: 5 }, cost: { energy: -15 }, declineNote: 'Politely decline — it is optional.' },
-            { id: 'charity_day', type: 'charity_day', title: 'Desk Charity Trading Day',
-              description: 'The desk is running a charity trading competition. All proceeds go to a nominated cause. Light the P&L on fire, for good.',
-              timeLabel: 'Morning', reward: { social: 8, decision: 1 }, cost: { energy: -5 }, declineNote: 'Skip this one.' },
-            { id: 'away_day', type: 'away_day', title: 'Firm Away Day — Strategy Session',
-              description: 'The MD wants the team offsite for a day. Part brainstorm, part team building. Attendance is technically optional.',
-              timeLabel: 'All Day', reward: { mdRel: 3, social: 6, knowledge: 1 }, cost: { energy: -20 }, declineNote: 'Send apologies.' },
-            { id: 'desk_drinks', type: 'desk_drinks', title: 'End-of-Quarter Desk Drinks',
-              description: 'A solid quarter deserves a quiet drink. The team is gathering at a bar two blocks away.',
-              timeLabel: 'Evening', reward: { social: 4, mdRel: 1 }, cost: { energy: -10 }, declineNote: 'Head home early.' },
-          ]
-          const ev = CULTURE_EVENTS[Math.floor(cultRng * 100) % CULTURE_EVENTS.length]
-          newDeskCultureEvent = { ...ev, dayIndex: market.dayIndex }
-        }
-      }
-      // Expire culture event after 1 day
-      if (newDeskCultureEvent && market.dayIndex > newDeskCultureEvent.dayIndex + 1) {
-        newDeskCultureEvent = null
-      }
+      const { newDeskCultureEvent } = stepDeskCulturePhase(state, market.dayIndex)
 
       // ---- Block 12: Annual Report (day 365*N mark) ----
       let newAnnualReport = state.annualReport

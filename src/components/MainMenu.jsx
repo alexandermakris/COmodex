@@ -152,7 +152,7 @@ export default function MainMenu({
             fontWeight: 500,
           }}
         >
-          Commodity trading
+          Raw materials · refined
         </div>
       </motion.div>
 

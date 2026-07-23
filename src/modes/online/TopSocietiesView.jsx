@@ -2,7 +2,7 @@
 //
 // Inter-society competition. v1 ships with a seeded board (six UK
 // university societies) until real cross-society aggregation lands.
-// Even with mock numbers the screen creates the narrative: "Exeter is
+// Even with mock numbers the screen creates the narrative: "your society is
 // 2nd — beating Cambridge by 40 points, chasing LSE by 80".
 //
 // v2: replace SEED with a Supabase RPC that aggregates each member's
@@ -16,7 +16,7 @@ import {
 
 const SEED = [
   { id: 'lse',       name: 'LSE Investments',           short: 'LSE',       points: 8240, members: 142, accent: '#E8C56B' },
-  { id: 'exeter',    name: 'Exeter Commodity Trading',  short: 'Exeter',    points: 8160, members: 88,  accent: '#C8A84B', you: true },
+  { id: 'yours',     name: 'Your Trading Society',      short: 'Yours',     points: 8160, members: 88,  accent: '#C8A84B', you: true },
   { id: 'cambridge', name: 'Cambridge Finance',         short: 'Cambridge', points: 8120, members: 96,  accent: '#A0AEC0' },
   { id: 'imperial',  name: 'Imperial Quant Fund',       short: 'Imperial',  points: 7980, members: 71,  accent: '#63B3ED' },
   { id: 'oxford',    name: 'Oxford Investment Society', short: 'Oxford',    points: 7820, members: 102, accent: '#A78BFA' },
@@ -152,14 +152,14 @@ export default function TopSocietiesView({ onExit }) {
               letterSpacing: '-0.02em',
             }}
           >
-            Exeter vs everyone.
+            Your society vs everyone.
           </h1>
           <p className="max-w-xl mt-3" style={{ color: ink.body, fontSize: 15, lineHeight: 1.55 }}>
             Every league win, every daily contest finish, every Cup placement — pooled by society. The varsity match nobody asked for and everyone needs.
           </p>
           {ahead && (
             <div className="mt-4 text-[12px]" style={{ color: ink.faint, fontFamily: type_.mono }}>
-              Exeter is #{you} — chasing {ahead.short} by {fmtPoints(ahead.points - sorted[you - 1].points)} pts
+              You're #{you} — chasing {ahead.short} by {fmtPoints(ahead.points - sorted[you - 1].points)} pts
               {behind && <> · holding off {behind.short} by {fmtPoints(sorted[you - 1].points - behind.points)} pts</>}
             </div>
           )}

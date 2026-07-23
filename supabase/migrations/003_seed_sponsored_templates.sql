@@ -4,7 +4,7 @@
 --
 -- WHAT THIS FILE IS:
 --   Inserts the first three "Featured" competitions (the v1 curator is the
---   Exeter CTS Committee — the realest possible sponsor at launch). Real
+--   the house itself as first sponsor at launch). Real
 --   corporate brands come post-v1.1 via a separate legal/partnerships track.
 --
 -- HOW TO RUN IT:
@@ -24,14 +24,14 @@ values
   (
     '00000000-0000-0000-0000-00000000c151',
     jsonb_build_object(
-      'name',       'Exeter CTS Committee',
-      'logo_text',  'CTS',
+      'name',       'COmodex House',
+      'logo_text',  'CMX',
       'accent',     '#C8A84B'
     ),
     jsonb_build_object(
       'slug',           'exeter-cts-society-sunday',
-      'name',           'Exeter CTS · Society Sunday',
-      'blurb',          'Open to every member of the Exeter Commodity Trading Society. Trade through Sunday — top 3 get the next term''s society dues covered.',
+      'name',           'House Sunday',
+      'blurb',          'Open table, one day. Trade through Sunday — top 3 take the podium and a season of bragging rights.',
       'prize',          'Term dues covered · top 3',
       'format',         'standard',
       'duration_days', 1,
@@ -47,15 +47,15 @@ values
   (
     '00000000-0000-0000-0000-00000000c152',
     jsonb_build_object(
-      'name',       'Exeter CTS Committee',
-      'logo_text',  'CTS',
+      'name',       'COmodex House',
+      'logo_text',  'CMX',
       'accent',     '#C8A84B'
     ),
     jsonb_build_object(
       'slug',           'exeter-cup-volatility-week',
-      'name',           'Exeter Cup · Volatility Week',
+      'name',           'Bullion Cup · Volatility Week',
       'blurb',          'The annual society week-long contest. Survive volatility, ride the prints. Winner gets their name on the cup and on the committee''s LinkedIn.',
-      'prize',          'Exeter Cup + committee LinkedIn post',
+      'prize',          'The Bullion Cup',
       'format',         'lms',
       'duration_days', 7,
       'starting_cash', 50000,
@@ -70,13 +70,13 @@ values
   (
     '00000000-0000-0000-0000-00000000c153',
     jsonb_build_object(
-      'name',       'Exeter CTS Committee',
-      'logo_text',  'CTS',
+      'name',       'COmodex House',
+      'logo_text',  'CMX',
       'accent',     '#C8A84B'
     ),
     jsonb_build_object(
       'slug',           'exeter-cts-speedrun-friday',
-      'name',           'Exeter CTS · Speedrun Friday',
+      'name',           'Speedrun Friday',
       'blurb',          'Race from $50k to $100k in one trading day. Fastest committee-verified trader gets featured in the society newsletter.',
       'prize',          'Newsletter feature · 200+ readers',
       'format',         'speedrun',

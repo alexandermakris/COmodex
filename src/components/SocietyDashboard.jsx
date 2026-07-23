@@ -1,5 +1,5 @@
 // SocietyDashboard.jsx — Meta F14: Society dashboard
-// Per-society page. v1 surfaces Exeter (or whichever uni the user
+// Per-society page. v1 surfaces whichever uni the user
 // detects to). Shows total members, current league standings,
 // trader of the month, event calendar, officer-curated feature.
 
@@ -14,7 +14,7 @@ const SEEDED_EVENTS = [
   { date: 'Tue 21 May', label: 'Society Sunday wrap-up · Career hub' },
   { date: 'Thu 23 May', label: 'Quant workshop · the trading floor' },
   { date: 'Sun 26 May', label: 'Society Sunday — featured contest' },
-  { date: 'Fri 31 May', label: 'Exeter Cup quarter-final · semifinals seed' },
+  { date: 'Fri 31 May', label: 'Bullion Cup quarter-final · semifinals seed' },
 ]
 
 const TRADER_OF_MONTH = {

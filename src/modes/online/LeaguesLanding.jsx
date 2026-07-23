@@ -503,7 +503,7 @@ export default function LeaguesLanding({
           <SponsoredPreview sponsored={sponsored} onOpen={onSponsored} />
         </section>
 
-        {/* F8 + F23 + F6 — Hall of Fame + Top Societies + Exeter Cup tiles */}
+        {/* F8 + F23 + F6 — Hall of Fame + Top Societies + Bullion Cup tiles */}
         {(onLegacy || onSocieties || onCup) && (
           <section className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4">
             {onLegacy && (
@@ -558,13 +558,13 @@ export default function LeaguesLanding({
                     fontFamily: type_.mono,
                   }}
                 >
-                  🏆 Exeter Cup
+                  🏆 Bullion Cup
                 </div>
                 <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 19, marginBottom: 4 }}>
                   The year has a shape.
                 </div>
                 <div style={{ color: ink.body, fontSize: 13 }}>
-                  Society-wide knockout. February to May. One champion, on the trophy.
+                  Platform-wide knockout. February to May. One champion, on the trophy.
                 </div>
               </button>
             )}
@@ -592,7 +592,7 @@ export default function LeaguesLanding({
                   🏛️ Top Societies
                 </div>
                 <div style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 19, marginBottom: 4 }}>
-                  Exeter vs everyone.
+                  Your society vs everyone.
                 </div>
                 <div style={{ color: ink.body, fontSize: 13 }}>
                   Every member's play counts toward your society's standing. The varsity match nobody asked for.

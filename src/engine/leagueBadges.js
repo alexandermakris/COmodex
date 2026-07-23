@@ -42,8 +42,8 @@ export const BADGES = [
   { id: 'speed_demon',     cat: 'story',   icon: '🏎️', name: 'Speed demon',       hint: 'Hit $100k in a Speedrun before noon' },
 
   // Society
-  { id: 'exeter_cup_2026', cat: 'society', icon: '🎖️', name: 'Exeter Cup 2026',   hint: 'Champion of the 2026 Exeter Cup' },
-  { id: 'exeter_finalist', cat: 'society', icon: '🎗️', name: 'Exeter finalist',   hint: 'Top-3 in any Exeter Cup' },
+  { id: 'exeter_cup_2026', cat: 'society', icon: '🎖️', name: 'Bullion Cup 2026',  hint: 'Champion of the 2026 Bullion Cup' },
+  { id: 'exeter_finalist', cat: 'society', icon: '🎗️', name: 'Cup finalist',      hint: 'Top-3 in any Bullion Cup' },
   { id: 'society_curator', cat: 'society', icon: '🏛️', name: 'Society curator',   hint: 'Curate a Featured competition' },
   { id: 'top_society',     cat: 'society', icon: '🌟', name: 'Top society',       hint: 'Be in the top society on the annual board' },
 

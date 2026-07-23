@@ -149,7 +149,7 @@ export default function AuthScreen() {
             textTransform: 'uppercase',
           }}
         >
-          Exeter CTS · Commodity Trading Terminal
+          Raw Materials · Refined
         </div>
       </div>
 
@@ -479,17 +479,6 @@ export default function AuthScreen() {
           }}
         >
           Single-player. No public leaderboard. Saves stay on this device.
-        </div>
-        <div
-          style={{
-            color: ink.ghost,
-            fontFamily: type_.mono,
-            fontSize: 10,
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-          }}
-        >
-          A product of the Exeter Commodity Trading Society.
         </div>
       </div>
     </div>

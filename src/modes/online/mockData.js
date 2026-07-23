@@ -41,18 +41,17 @@ export const MOCK_YOUR_LEAGUES = [
 ]
 
 // Phase 6-7 — "Featured" competitions (renamed from Sponsored). First
-// curator is the Exeter CTS society committee — the realest possible
-// sponsor. Real corporate brands (Bloomberg, IG, ICE) are a v1.1
-// conversation per the architect plan: they read as a credibility tax
-// when shipped without a real relationship.
+// curator is the house itself. Real corporate brands (Bloomberg, IG,
+// ICE) are a v1.1 conversation per the architect plan: they read as a
+// credibility tax when shipped without a real relationship.
 export const MOCK_SPONSORED = [
   {
-    id: 'featured-exeter-cts-001',
-    name: 'Exeter CTS · Society Sunday',
-    sponsor: { name: 'Exeter CTS Committee', logo_text: 'CTS', accent: '#C8A84B' },
+    id: 'featured-house-001',
+    name: 'House Sunday',
+    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#C8A84B' },
     blurb:
-      'Open to every member of the Exeter Commodity Trading Society. Trade through Sunday — top 3 get the next term\'s society dues covered.',
-    prize: 'Term dues covered · top 3',
+      'Open table, one day. Trade through Sunday — top 3 take the podium and a season of bragging rights.',
+    prize: 'Podium finish · top 3',
     format: 'standard',
     duration_days: 1,
     starts_in_days: 4,
@@ -60,12 +59,12 @@ export const MOCK_SPONSORED = [
     cap: 200,
   },
   {
-    id: 'featured-exeter-cts-002',
-    name: 'Exeter Cup · Volatility Week',
-    sponsor: { name: 'Exeter CTS Committee', logo_text: 'CTS', accent: '#C8A84B' },
+    id: 'featured-house-002',
+    name: 'Bullion Cup · Volatility Week',
+    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#C8A84B' },
     blurb:
-      'The annual society week-long contest. Survive volatility, ride the prints. Winner gets their name on the cup and on the committee\'s LinkedIn.',
-    prize: 'Exeter Cup + committee LinkedIn post',
+      'The annual week-long contest. Survive volatility, ride the prints. Winner gets their name engraved on the cup.',
+    prize: 'The Bullion Cup',
     format: 'lms',
     duration_days: 7,
     starts_in_days: 11,
@@ -73,12 +72,12 @@ export const MOCK_SPONSORED = [
     cap: 200,
   },
   {
-    id: 'featured-exeter-cts-003',
-    name: 'Exeter CTS · Speedrun Friday',
-    sponsor: { name: 'Exeter CTS Committee', logo_text: 'CTS', accent: '#C8A84B' },
+    id: 'featured-house-003',
+    name: 'Speedrun Friday',
+    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#C8A84B' },
     blurb:
-      'Race from $50k to $100k in one trading day. Fastest committee-verified trader gets featured in the society newsletter.',
-    prize: 'Newsletter feature · 200+ readers',
+      'Race from $50k to $100k in one trading day. Fastest verified trader takes the crown.',
+    prize: 'Speedrun crown',
     format: 'speedrun',
     duration_days: 1,
     starts_in_days: 2,

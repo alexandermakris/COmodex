@@ -16,15 +16,41 @@ import { rankedCohort } from './careerCohort.js'
 // quarters, slot-opening rate. Steepens as you climb.
 //
 // Floor on min tenure is in game-days (~252 trading days per year).
+// Retuned 2026-07-23 (remediation plan S1): the original floors made the
+// first Trader promotion an ~18-engaged-hour grind. Front-loaded so the
+// curve rewards early sessions and still stretches meaningfully by Partner.
 export const COHORT_PROMOTION = {
-  intern:    { topN: 4, ofN: 5, minTenureDays:  60,  consecutiveQuarters: 1,  slotOpenPerYear: null },  // null = unlimited slots
-  graduate:  { topN: 4, ofN: 6, minTenureDays: 252,  consecutiveQuarters: 2,  slotOpenPerYear: null },
-  analyst:   { topN: 3, ofN: 6, minTenureDays: 378,  consecutiveQuarters: 3,  slotOpenPerYear: null },
-  junior:    { topN: 2, ofN: 6, minTenureDays: 504,  consecutiveQuarters: 4,  slotOpenPerYear: 1.5 },   // slots from here up
-  trader:    { topN: 2, ofN: 6, minTenureDays: 756,  consecutiveQuarters: 5,  slotOpenPerYear: 1.0 },
-  senior:    { topN: 1, ofN: 4, minTenureDays: 1008, consecutiveQuarters: 6,  slotOpenPerYear: 0.7 },
-  vp:        { topN: 1, ofN: 5, minTenureDays: 1260, consecutiveQuarters: 8,  slotOpenPerYear: 0.5 },
+  intern:    { topN: 4, ofN: 5, minTenureDays:  15,  consecutiveQuarters: 1,  slotOpenPerYear: null },  // null = unlimited slots
+  graduate:  { topN: 4, ofN: 6, minTenureDays:  60,  consecutiveQuarters: 2,  slotOpenPerYear: null },
+  analyst:   { topN: 3, ofN: 6, minTenureDays: 130,  consecutiveQuarters: 3,  slotOpenPerYear: null },
+  junior:    { topN: 2, ofN: 6, minTenureDays: 220,  consecutiveQuarters: 4,  slotOpenPerYear: 1.5 },   // slots from here up
+  trader:    { topN: 2, ofN: 6, minTenureDays: 400,  consecutiveQuarters: 5,  slotOpenPerYear: 1.0 },
+  senior:    { topN: 1, ofN: 4, minTenureDays: 650,  consecutiveQuarters: 6,  slotOpenPerYear: 0.7 },
+  vp:        { topN: 1, ofN: 5, minTenureDays: 950,  consecutiveQuarters: 8,  slotOpenPerYear: 0.5 },
   partner:   null,                                                                                       // terminal
+}
+
+// Fraction of a rank's tenure floor that must be logged, on top of clearing
+// every rank objective, before the objectives accelerant below guarantees
+// the next review. Keeps "promotion review available" honest without
+// letting a same-day objectives sweep skip tenure entirely.
+const OBJECTIVES_TENURE_FRACTION = 0.5
+
+// True once the player has cleared every objective for their CURRENT rank
+// (state.rankObjectives, generated in store.jsx) and has logged at least
+// half that rank's tenure floor. This is the single source of truth for
+// both the real promotion gate (checkCohortPromotion) and the UI banner
+// that announces it (promotionReviewGuaranteed) — so the two can never
+// disagree.
+function objectivesAccelerantReady(state) {
+  const rankId = state.rank || 'intern'
+  const cfg = COHORT_PROMOTION[rankId]
+  if (!cfg) return false
+  const ro = state.rankObjectives
+  if (!ro || ro.rank !== rankId || !ro.promotionUnlocked) return false
+  const lastPromo = state.lastPromotionDay || 0
+  const daysInRank = (state.dayIndex || 0) - lastPromo
+  return daysInRank >= cfg.minTenureDays * OBJECTIVES_TENURE_FRACTION
 }
 
 // Per-rank manage-out config. Bottom 20% for N consecutive quarters.
@@ -45,6 +71,17 @@ export function checkCohortPromotion(state) {
   const rankId = state.rank || 'intern'
   const cfg = COHORT_PROMOTION[rankId]
   if (!cfg) return { eligible: false, blockedBy: 'terminal_rank' }
+
+  // Objectives accelerant (remediation S1) — clearing every rank objective
+  // plus logging half the tenure floor guarantees the next review, skipping
+  // cohort position, consecutive-quarters, and the slot-open roll entirely.
+  // This is what makes "promotion review available" true.
+  if (objectivesAccelerantReady(state)) {
+    const lastPromo = state.lastPromotionDay || 0
+    const daysInRank = (state.dayIndex || 0) - lastPromo
+    return { eligible: true, daysInRank, reason: 'objectives' }
+  }
+
   const cohort = state.careerCohort
   if (!cohort) return { eligible: false, blockedBy: 'no_cohort' }
   const ranked = rankedCohort(cohort)
@@ -97,6 +134,23 @@ export function checkManageOut(state) {
   if (cohortQuartersAtBottom >= cfg.quartersAtBottom)     return { atRisk: true, severity: 'pip',   quartersAtBottom: cohortQuartersAtBottom }
   if (cohortQuartersAtBottom >= cfg.quartersAtBottom - 2) return { atRisk: true, severity: 'talked', quartersAtBottom: cohortQuartersAtBottom }
   return { atRisk: true, severity: 'safe', quartersAtBottom: cohortQuartersAtBottom }
+}
+
+// UI-facing twin of the objectives-accelerant check in checkCohortPromotion.
+// The "promotion review available" banner (RankObjectivesPanel) must only
+// show when a review really would promote the player — this is the single
+// source of truth both places read, so they can't drift apart.
+export function promotionReviewGuaranteed(state) {
+  return objectivesAccelerantReady(state)
+}
+
+// The exact tenure-days threshold a rank's objectives accelerant requires.
+// Exported so UI copy (ObjectivesPage) can explain the requirement without
+// hand-computing the 50% fraction independently of the gate.
+export function objectivesAccelerantThreshold(rankId) {
+  const cfg = COHORT_PROMOTION[rankId]
+  if (!cfg) return null
+  return Math.ceil(cfg.minTenureDays * OBJECTIVES_TENURE_FRACTION)
 }
 
 // Compute the next rank after the current one.

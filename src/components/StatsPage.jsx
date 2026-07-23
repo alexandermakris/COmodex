@@ -219,10 +219,10 @@ function StatsPageBody() {
             colour={tenure.status === 'at_risk' ? 'text-loss' : tenure.status === 'eligible' ? 'text-profit' : ''} />
         </div>
 
-        {rank.promotionObjective && (
+        {rank.deskExpectations && (
           <div className="p-2 rounded bg-bg-secondary border border-border">
-            <div className="text-micro text-text-secondary uppercase tracking-wider">Promotion objective</div>
-            <div className="text-data text-text-primary mt-1">{rank.promotionObjective}</div>
+            <div className="text-micro text-text-secondary uppercase tracking-wider">Desk expectations</div>
+            <div className="text-data text-text-primary mt-1">{rank.deskExpectations}</div>
           </div>
         )}
 

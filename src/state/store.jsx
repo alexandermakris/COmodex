@@ -528,7 +528,7 @@ function reducer(state, action) {
                   label: next.label,
                   cityId: null,
                   cohortPosition: promoCheck.position,
-                  reason: 'cohort_gate',
+                  reason: promoCheck.reason || 'cohort_gate',
                 }
                 // Consume the slot
                 cohortSlotOpen = false

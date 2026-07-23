@@ -2,10 +2,16 @@
 // Trader → Senior Trader → VP / Desk Lead → Partner.
 //
 // Each rank defines: stat thresholds, trading unlocks, tenure windows (in
-// game-days), salary bands, promotion objectives, and retention minimums.
-// The player is promoted when they are eligible (min tenure met + objectives
-// hit). They are at risk when max tenure expires without meeting either
-// promotion or retention goals.
+// game-days), salary bands, desk expectations, and retention minimums.
+//
+// `min` below is NOT a promotion gate — it's read only by evaluateRank(),
+// which exists purely to caption NPC rivals (see LegacyRival.jsx) by their
+// synthetic stats. The player's real promotion gate is cohort-relative and
+// lives in engine/cohortPromotion.js (checkCohortPromotion). `deskExpectations`
+// is flavor text describing what the rank culturally expects — it does not
+// gate anything; don't phrase it as a numeric requirement (remediation S1 —
+// the old copy here read as a second, contradictory promotion meter next to
+// the real cohort checklist on ObjectivesPage).
 
 export const RANKS = [
   {
@@ -14,7 +20,7 @@ export const RANKS = [
     maxPositions: 1, maxSizePct: 5, maxLeverage: 1, options: false,
     salary: 22_000, bookSize: 10_000,
     tenure: { min: 3, max: 25 },  // ~1 month
-    promotionObjective: 'Finish internship. Show curiosity and avoid major mistakes.',
+    deskExpectations: 'Finish internship. Show curiosity and avoid major mistakes.',
     retentionObjective: 'Complete the month without compliance flags.'
   },
   {
@@ -23,7 +29,7 @@ export const RANKS = [
     maxPositions: 1, maxSizePct: 8, maxLeverage: 1, options: false,
     salary: 35_000, bookSize: 25_000,
     tenure: { min: 7, max: 400 },  // ~1-2 years
-    promotionObjective: 'Top-3 cohort finish. Decision quality ≥55. Clean compliance.',
+    deskExpectations: 'Prove you can hold a book without hand-holding. The desk is watching who finishes near the top.',
     retentionObjective: 'Stay above bottom tier. No severe compliance issues.'
   },
   {
@@ -32,7 +38,7 @@ export const RANKS = [
     maxPositions: 1, maxSizePct: 10, maxLeverage: 1, options: false,
     salary: 52_000, bookSize: 50_000,
     tenure: { min: 14, max: 800 },
-    promotionObjective: 'Return ≥15. Risk ≥60. Decision ≥55. Knowledge ≥100.',
+    deskExpectations: 'Build real conviction — the reasoning behind the trade should matter as much as the P&L.',
     retentionObjective: 'Return ≥5. No catastrophic losses.'
   },
   {
@@ -41,7 +47,7 @@ export const RANKS = [
     maxPositions: 2, maxSizePct: 20, maxLeverage: 1, options: false,
     salary: 78_000, bookSize: 150_000,
     tenure: { min: 30, max: 1000 },
-    promotionObjective: 'Return ≥30. Risk ≥65. Decision ≥62. Knowledge ≥180.',
+    deskExpectations: 'Handle size. Handle pressure. Start acting like the seat is yours.',
     retentionObjective: 'Return ≥20. Maintain risk discipline.'
   },
   {
@@ -50,7 +56,7 @@ export const RANKS = [
     maxPositions: 3, maxSizePct: 30, maxLeverage: 1.5, options: false,
     salary: 120_000, bookSize: 500_000,
     tenure: { min: 60, max: 1200 },
-    promotionObjective: 'Return ≥50. Risk ≥70. Decision ≥68. Knowledge ≥280.',
+    deskExpectations: 'Run your own book with real discipline — no more looking over your shoulder.',
     retentionObjective: 'Return ≥35. Consistent quarterly performance.'
   },
   {
@@ -59,7 +65,7 @@ export const RANKS = [
     maxPositions: 4, maxSizePct: 40, maxLeverage: 2, options: true,
     salary: 200_000, bookSize: 2_000_000,
     tenure: { min: 90, max: 1400 },
-    promotionObjective: 'Return ≥75. Risk ≥74. Decision ≥74. Knowledge ≥400.',
+    deskExpectations: 'Mentor the desk below you. Numbers alone do not make partner.',
     retentionObjective: 'Return ≥55. No large drawdowns.'
   },
   {
@@ -68,7 +74,7 @@ export const RANKS = [
     maxPositions: 5, maxSizePct: 50, maxLeverage: 5, options: true,
     salary: 350_000, bookSize: 5_000_000,
     tenure: { min: 120, max: 1600 },
-    promotionObjective: 'Return ≥110. Risk ≥78. Decision ≥80. Knowledge ≥550.',
+    deskExpectations: 'Own the desk culture and its P&L. The firm is deciding if you are one of them.',
     retentionObjective: 'Return ≥80. Desk performance above benchmark.'
   },
   {
@@ -77,7 +83,7 @@ export const RANKS = [
     maxPositions: 6, maxSizePct: 60, maxLeverage: 5, options: true,
     salary: 750_000, bookSize: 20_000_000,
     tenure: { min: Infinity, max: Infinity },  // no cap
-    promotionObjective: 'Legacy. You have arrived.',
+    deskExpectations: 'Legacy. You have arrived.',
     retentionObjective: 'Maintain firm standards.'
   }
 ]

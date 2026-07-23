@@ -4,7 +4,7 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
 import { rankById, RANKS, tenureStatus } from '../engine/ranks.js'
-import { checkCohortPromotion, COHORT_PROMOTION, nextRankAfter } from '../engine/cohortPromotion.js'
+import { checkCohortPromotion, COHORT_PROMOTION, nextRankAfter, objectivesAccelerantThreshold } from '../engine/cohortPromotion.js'
 import { FIRMS } from '../data/firms.js'
 import { CITIES } from '../data/cities.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
@@ -54,13 +54,21 @@ function ObjectivesBody() {
   }, []) : []
   const yourCohortRank = cohortRows.findIndex(r => r.isYou) + 1
 
-  // The real gate: engine/cohortPromotion.js — cohort position, tenure,
-  // consecutive quarters in band, then a seat opening. Stats don't determine
-  // promotion; this checklist used to show stat thresholds that didn't gate
-  // anything real. See checkCohortPromotion for the source of truth.
+  // The real gate: engine/cohortPromotion.js — either cohort position,
+  // tenure, consecutive quarters in band, and a seat opening; OR the
+  // objectives accelerant (every rank objective cleared + half the tenure
+  // floor logged), which bypasses all four of those. Stats don't determine
+  // promotion. See checkCohortPromotion for the source of truth — both
+  // paths below read its `eligible`/`reason` fields rather than
+  // re-deriving eligibility here.
   const cohortCheck = safe(() => checkCohortPromotion(state), { eligible: false })
   const cohortCfg = next ? COHORT_PROMOTION[rank.id] : null
-  const requirements = (next && cohortCfg) ? [
+  // True when the player qualified via completed objectives + accelerated
+  // tenure — in that case cohort position/quarters/slot never blocked them,
+  // so the checklist below must not present those as still-pending.
+  const viaObjectives = cohortCheck.eligible && cohortCheck.reason === 'objectives'
+  const accelerantThreshold = cohortCfg ? objectivesAccelerantThreshold(rank.id) : null
+  const requirements = (next && cohortCfg && !viaObjectives) ? [
     {
       label: `Cohort position (top ${cohortCfg.topN} needed)`, current: cohortCheck.position ?? '—', required: `Top ${cohortCfg.topN}`,
       met: (cohortCheck.position ?? Infinity) <= cohortCfg.topN, unit: ''
@@ -108,11 +116,13 @@ function ObjectivesBody() {
         </div>
       </div>
 
-      {/* Current objective */}
-      {rank.promotionObjective && (
+      {/* Desk expectations — flavor text, not a promotion gate. The real
+          checklist is the "Promotion checklist" card below, sourced from
+          checkCohortPromotion. */}
+      {rank.deskExpectations && (
         <div className="card p-4 border-l-4 border-gold">
-          <div className="text-text-secondary text-micro uppercase tracking-wider">Current Objective</div>
-          <div className="text-body text-text-primary mt-2 leading-relaxed">{rank.promotionObjective}</div>
+          <div className="text-text-secondary text-micro uppercase tracking-wider">Desk Expectations</div>
+          <div className="text-body text-text-primary mt-2 leading-relaxed">{rank.deskExpectations}</div>
           {rank.retentionObjective && (
             <div className="text-data text-text-secondary mt-2 italic">{rank.retentionObjective}</div>
           )}
@@ -126,31 +136,48 @@ function ObjectivesBody() {
             <div className="text-text-secondary text-micro uppercase tracking-wider">
               Promotion to {next.label}
             </div>
-            <div className="text-micro text-text-secondary">
-              {requirements.filter(r => r.met).length}/{requirements.length} met
-            </div>
-          </div>
-          <div className="space-y-2">
-            {requirements.map((req, i) => (
-              <div key={i} className={`flex items-center justify-between px-3 py-2 rounded-lg border ${req.met ? 'border-profit/30 bg-profit/5' : 'border-border bg-bg-secondary'}`}>
-                <div className="flex items-center gap-2">
-                  <span className={`text-sm ${req.met ? 'text-profit' : 'text-loss'}`}>
-                    {req.met ? '✓' : '✗'}
-                  </span>
-                  <span className="text-data">{req.label}</span>
-                </div>
-                <div className="flex items-center gap-3 text-data mono">
-                  <span className={req.met ? 'text-profit' : 'text-text-primary'}>
-                    {typeof req.current === 'number' ? Number(req.current).toFixed(0) : req.current}
-                    {req.unit && req.unit !== '' ? ` ${req.unit}` : ''}
-                  </span>
-                  {typeof req.required === 'number' && (
-                    <span className="text-text-secondary">/ {Number(req.required).toFixed(0)}{req.unit ? ` ${req.unit}` : ''}</span>
-                  )}
-                </div>
+            {!viaObjectives && (
+              <div className="text-micro text-text-secondary">
+                {requirements.filter(r => r.met).length}/{requirements.length} met
               </div>
-            ))}
+            )}
           </div>
+          {viaObjectives ? (
+            <div className="px-3 py-2.5 rounded-lg border border-profit/30 bg-profit/5">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="text-profit text-sm">✓</span>
+                <span className="text-data text-profit font-medium">Qualified through objectives</span>
+              </div>
+              <div className="text-micro text-text-secondary leading-relaxed">
+                Every objective for {rank.label} is complete, and you've logged{' '}
+                {cohortCheck.daysInRank ?? daysInRank}{accelerantThreshold != null ? ` of ${accelerantThreshold}` : ''} days
+                toward the accelerated tenure requirement. Cohort position, consecutive
+                quarters, and seat availability do not apply — the next review promotes you.
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {requirements.map((req, i) => (
+                <div key={i} className={`flex items-center justify-between px-3 py-2 rounded-lg border ${req.met ? 'border-profit/30 bg-profit/5' : 'border-border bg-bg-secondary'}`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-sm ${req.met ? 'text-profit' : 'text-loss'}`}>
+                      {req.met ? '✓' : '✗'}
+                    </span>
+                    <span className="text-data">{req.label}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-data mono">
+                    <span className={req.met ? 'text-profit' : 'text-text-primary'}>
+                      {typeof req.current === 'number' ? Number(req.current).toFixed(0) : req.current}
+                      {req.unit && req.unit !== '' ? ` ${req.unit}` : ''}
+                    </span>
+                    {typeof req.required === 'number' && (
+                      <span className="text-text-secondary">/ {Number(req.required).toFixed(0)}{req.unit ? ` ${req.unit}` : ''}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="card p-4">
@@ -160,8 +187,17 @@ function ObjectivesBody() {
         </div>
       )}
 
-      {/* Retention risk */}
-      {tenure.status === 'at_risk' ? (
+      {/* Retention risk — moot once a guaranteed promotion is queued via
+          objectives, so don't threaten the seat in that state even if the
+          old tenure window (a separate, flavor-only clock) has lapsed. */}
+      {viaObjectives ? (
+        <div className="card p-4 border-l-4 border-profit">
+          <div className="text-profit text-micro uppercase tracking-wider">Retention</div>
+          <div className="text-data text-text-primary mt-1">
+            Not a factor — your next review is a guaranteed promotion.
+          </div>
+        </div>
+      ) : tenure.status === 'at_risk' ? (
         <div className="card p-4 border-l-4 border-loss">
           <div className="text-loss text-micro uppercase tracking-wider">Retention risk</div>
           <div className="text-body text-text-primary mt-2">
@@ -202,7 +238,9 @@ function ObjectivesBody() {
             ))}
           </div>
           <div className="mt-2 text-micro text-text-secondary">
-            Top three in the cohort get the accelerated offer. Everyone else gets a handshake.
+            {viaObjectives
+              ? "You've qualified through objectives — cohort position no longer decides your next promotion."
+              : 'Top three in the cohort get the accelerated offer. Everyone else gets a handshake.'}
           </div>
         </div>
       )}
@@ -212,7 +250,7 @@ function ObjectivesBody() {
         <div className="card p-4">
           <div className="text-text-secondary text-micro uppercase tracking-wider">Path to {next.label}</div>
           <div className="text-body text-text-primary mt-2 leading-relaxed">
-            {next.promotionObjective || `Four scores up, MD onside, record clean. That is the route to ${next.label}.`}
+            {next.deskExpectations || `Clear the checklist above and hold your position. That is the route to ${next.label}.`}
           </div>
           <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-2 text-micro">
             <InfoChip label="Salary" value={`${fmtUSD(next.salary ?? 0, { decimals: 0 })} base`} />

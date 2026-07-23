@@ -1,6 +1,6 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
-import { nextRankAfter } from '../engine/cohortPromotion.js'
+import { nextRankAfter, promotionReviewGuaranteed } from '../engine/cohortPromotion.js'
 
 export default function RankObjectivesPanel() {
   const { state } = useStore()
@@ -8,6 +8,10 @@ export default function RankObjectivesPanel() {
   if (!state.rankObjectives) return null
 
   const { rank, deadlineDay, objectives, promotionUnlocked } = state.rankObjectives
+  // Objectives-complete alone doesn't guarantee a promotion — tenure has to
+  // clear the accelerant threshold too (engine/cohortPromotion.js). Gate the
+  // banner on the real check so "review available" is never a false promise.
+  const reviewGuaranteed = promotionReviewGuaranteed(state)
   const doneCount = objectives.filter(o => o.done).length
   const totalCount = objectives.length
 
@@ -85,7 +89,7 @@ export default function RankObjectivesPanel() {
       )}
 
       {/* All-done banner */}
-      {promotionUnlocked && (
+      {reviewGuaranteed && (
         <div className="flex items-center gap-2 px-3 py-2 rounded bg-profit/10 border border-profit/30">
           <span className="chip text-profit text-micro font-semibold">
             Objectives complete — promotion review available

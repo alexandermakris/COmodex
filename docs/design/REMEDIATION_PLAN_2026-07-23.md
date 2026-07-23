@@ -243,7 +243,7 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
-**Status: PARTIAL — 3 of 6 steps shipped 2026-07-23.**
+**Status: PARTIAL — 4 of 6 steps shipped 2026-07-23 (step 6 fully done, step 3 remains).**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
   a real blocker first — store.jsx is JSX, Node can't import it natively — via
   Vite's ssrLoadModule rather than the extraction the plan originally implied,
@@ -263,10 +263,25 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
   golden master now exists specifically to make this safe; do it next, one
   phase extraction at a time, golden-master green after each, per the plan's
   own "strict order" guidance.
-- Step 6 (delete ~34 dead reducer cases, dead equityHistory field, fix the
-  broken careerPoints key, namespace competition_meta) — NOT started. Requires
-  careful cross-file zero-dispatch verification per case before deleting;
-  genuinely time-consuming to do safely, not rushed into this session.
+- Step 6: done, `35dee36` + `1352e3b`. Deleted 31 genuinely-dead reducer cases
+  (confirmed via multi-line dispatch-site regex + a search for indirect
+  `dispatch(x.action)` patterns, which caught 3 false positives — `CRISIS_ADD`/
+  `CRISIS_HEDGE`/`CRISIS_REDUCE_BOOK` — that a naive grep would have flagged as
+  dead). Wired `equityHistory` in STEP_MARKET (was declared/backfilled but
+  never pushed to — `CompetitionGameView`'s scorecard sparkline had been
+  rendering empty since it was wired in). Fixed `traderTier.js`'s
+  `readCareerSlots()` reading a `commodex_career_slot_N` key no save path
+  writes (`careerPoints()` always returned 0). Namespaced `competition_meta`
+  → `commodex_competition_meta`. Verified via `node --test` (21/21) plus a
+  one-off script confirming `CompetitionGameView`'s exact equityCurve
+  expression now returns real values.
+  **New finding, not fixed (flagged as a follow-up task):**
+  `traderTier.js` and `cohortAlumni.js` both separately read a
+  `commodex_competition_meta_v1` key with fields `wins`/`top10` that
+  `competitionMeta.js` never wrote even pre-rename (it writes `won`/
+  `top10pct` under a different key) — Trader Tier's competition-points
+  bucket and the cohort "won all three modes" badge are silently always
+  zero/false. Needs a shape reconciliation across 3 files, not a one-liner.
 
 **Problem (A4):** 4,683-line store, 1,400-line STEP_MARKET, 1 test, persist-on-every-dispatch,
 single context, 1.07MB entry chunk.
@@ -287,7 +302,7 @@ single context, 1.07MB entry chunk.
 6. **Deletions:** the ~34 dead reducer cases, dead `equityHistory` (or wire it: push
    `{day, equity}` on day close — the scorecard sparkline wants it; prefer wiring, it's 3 lines),
    fix `careerPoints` key (`commodex_career_slot_` → `commodex_save_`), namespace
-   `competition_meta`.
+   `competition_meta`. **Done** — see step 6 status above.
 
 **Acceptance:** CI runs a suite that would actually fail on a P&L regression; entry chunk
 < 600KB; no dispatch serializes state more than ~3×/second. **Effort:** the long pole; staged.
@@ -302,7 +317,7 @@ single context, 1.07MB entry chunk.
 | **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel) | All P0. No schema, no server. | ~1 worker-day each | **DONE** — `9231c66`, `54bbd65`, `8a0df33` |
 | **6 — Money** | W15 migration 007 (S6+S7 — the two bug-fix pieces; **S5's schema/finalize function deferred**, see below) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week | **Partial** — S6+S7 done (`9e59554`, migration 007). S5 (finalize function, migration 008, realtime slimming) not started — blocked on your product-call confirmation. |
 | **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week | **Partial** — seeding (`baccaf9`), factor model (`05fe16e`), margin+caps (`dac3421`) done. Full "Leagues sees the event layer" deferred, see S8. |
-| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | **Partial** — W21 (`509f372`) and W22 (`2fdc42c`, `1abca62`) done. W23 (the reducer extraction) and the dead-code deletion step not started — see S9. |
+| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | **Partial** — W21 (`509f372`), W22 (`2fdc42c`, `1abca62`), and the dead-code/dead-field deletion step (`35dee36`, `1352e3b`) done. W23 (the reducer extraction) is the only remaining piece — see S9. |
 
 Wave 5 is complete. Note the migration split from the original plan: S6+S7 (pure bug fixes, no product
 dependency) shipped as migration **007**; S5's tables (`competition_results`, `prize_claims`) and its

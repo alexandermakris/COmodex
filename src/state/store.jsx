@@ -19,6 +19,7 @@ import { stepJuniorAnalystsPhase, stepDeskCulturePhase } from '../engine/dayStep
 import { stepMdLimitPhase, stepFoundedFirmPhase } from '../engine/dayStep/complianceStep.js'
 import { stepChallengeDrawdownPhase, stepClientPortfolioPhase, stepAnnualReportPhase } from '../engine/dayStep/portfolioHealthStep.js'
 import { stepPersonalMetricsPhase } from '../engine/dayStep/personalMetricsStep.js'
+import { stepCommodityArcPhase, stepGeopoliticalCrisisPhase, stepWeatherPhase, stepEconomicSurprisePhase } from '../engine/dayStep/worldEventsStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
@@ -58,11 +59,7 @@ import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
 import { checkAchievements } from '../engine/achievements.js'
 import { rollRumours } from '../data/rumours.js'
-import { rollWeatherEvent } from '../engine/weatherEvents.js'
-import { getDueRelease, scoreRelease, buildSurpriseEvent } from '../engine/economicSurprises.js'
-import { rollNewArc, advanceArc } from '../engine/commodityArcs.js'
 import { applyNPCChoice } from '../data/npcStories.js'
-import { rollGeopoliticalCrisis } from '../engine/geopoliticalEvents.js'
 import { applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
@@ -1448,24 +1445,8 @@ export function reducer(state, action) {
       const { newFoundedFirm } = stepFoundedFirmPhase(state, postAutoCash)
 
       // ---- Block 10: Commodity arc progression ----
-      const arcRng = mulberry32((state.seed + market.dayIndex * 241) >>> 0)
-      let newActiveArc = state.activeArc
-      let newCompletedArcs = state.completedArcs || []
-      try {
-        if (newActiveArc?.active) {
-          const arcResult = advanceArc(newActiveArc, market.dayIndex)
-          if (arcResult) {
-            if (arcResult.varDelta) for (const [k, v] of Object.entries(arcResult.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-            if (arcResult.priceImpact) for (const [k, v] of Object.entries(arcResult.priceImpact)) { if (prices[k] != null) prices[k] = +(prices[k] * (1 + v)).toFixed(4) }
-            newActiveArc = arcResult.arc
-            newEventLog.push({ day: market.dayIndex, source: 'arc', label: arcResult.log })
-            if (arcResult.completed) newCompletedArcs = [...newCompletedArcs, arcResult.arcId]
-          }
-        } else {
-          const rolled = rollNewArc(arcRng, { ...state, completedArcs: newCompletedArcs })
-          if (rolled) newActiveArc = rolled
-        }
-      } catch {}
+      const { newActiveArc, newCompletedArcs } =
+        stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // NPC story trigger, macro regime transition detection
       const { newActiveNPCStory, newCompletedNPCStories, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
@@ -1539,39 +1520,8 @@ export function reducer(state, action) {
         stepClientPortfolioPhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
 
       // ---- Block 12: Geopolitical crisis ----
-      const geoRng = mulberry32((state.seed + market.dayIndex * 331) >>> 0)
-      let newGeopoliticalCrisis = state.geopoliticalCrisis
-      let newCompletedGeopoliticalCrises = state.completedGeopoliticalCrises || []
-      // Expire resolved crises (window expired or no longer pending)
-      if (newGeopoliticalCrisis && market.dayIndex > newGeopoliticalCrisis.dayIndex + newGeopoliticalCrisis.windowDays) {
-        newCompletedGeopoliticalCrises = [...newCompletedGeopoliticalCrises, newGeopoliticalCrisis.id]
-        newGeopoliticalCrisis = null
-      }
-      // Roll for new crisis if none active
-      if (!newGeopoliticalCrisis) {
-        try {
-          const rolledCrisis = rollGeopoliticalCrisis(geoRng, {
-            ...state, completedGeopoliticalCrises: newCompletedGeopoliticalCrises, dayIndex: market.dayIndex
-          })
-          if (rolledCrisis) {
-            newGeopoliticalCrisis = rolledCrisis
-            // The crisis breaks the day it's rolled — shock the tape now so the
-            // card price is the post-shock aftermath the player actually trades.
-            if (typeof rolledCrisis.priceImpact === 'number') {
-              if (prices[rolledCrisis.commodity] != null) {
-                prices[rolledCrisis.commodity] = +(prices[rolledCrisis.commodity] * (1 + rolledCrisis.priceImpact)).toFixed(4)
-              }
-              if (rolledCrisis.secondaryComm && prices[rolledCrisis.secondaryComm] != null) {
-                prices[rolledCrisis.secondaryComm] = +(prices[rolledCrisis.secondaryComm] * (1 + 0.4 * rolledCrisis.priceImpact)).toFixed(4)
-              }
-            }
-            if (rolledCrisis.varDelta) {
-              for (const [k, v] of Object.entries(rolledCrisis.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-            }
-            newEventLog.push({ day: market.dayIndex, source: 'geopolitical', label: rolledCrisis.headline })
-          }
-        } catch {}
-      }
+      const { newGeopoliticalCrisis, newCompletedGeopoliticalCrises } =
+        stepGeopoliticalCrisisPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       const { newDeskCultureEvent } = stepDeskCulturePhase(state, market.dayIndex)
 
@@ -1580,44 +1530,12 @@ export function reducer(state, action) {
         stepAnnualReportPhase(state, { prices, postAutoCash, postAutoPositions, yearNow, yearPrev })
 
       // ---- Weather events ----
-      let newLastWeatherEvent = state.lastWeatherEvent
-      try {
-        const weatherRng = mulberry32((state.seed + market.dayIndex * 211) >>> 0)
-        const weatherEvent = rollWeatherEvent(weatherRng, market.dayIndex)
-        if (weatherEvent) {
-          if (weatherEvent.varDelta) {
-            for (const [k, v] of Object.entries(weatherEvent.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-          }
-          if (weatherEvent.priceImpact) {
-            for (const [k, v] of Object.entries(weatherEvent.priceImpact)) {
-              if (prices[k] != null) prices[k] = +(prices[k] * (1 + v)).toFixed(4)
-            }
-          }
-          newLastWeatherEvent = { ...weatherEvent, dayIndex: market.dayIndex }
-          newEventLog.push({ day: market.dayIndex, source: 'weather', label: weatherEvent.title })
-        }
-      } catch {}
+      const { newLastWeatherEvent } =
+        stepWeatherPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // ---- Economic surprises ----
-      let newLastEconomicSurprise = state.lastEconomicSurprise
-      try {
-        const surpriseRng = mulberry32((state.seed + market.dayIndex * 179) >>> 0)
-        const dueRelease = getDueRelease(market.dayIndex, state.seed)
-        if (dueRelease) {
-          const scored = scoreRelease(dueRelease, surpriseRng)
-          const surprise = buildSurpriseEvent(scored, market.dayIndex)
-          if (surprise.varDelta) {
-            for (const [k, v] of Object.entries(surprise.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-          }
-          if (surprise.priceImpact) {
-            for (const [k, v] of Object.entries(surprise.priceImpact)) {
-              if (prices[k] != null) prices[k] = +(prices[k] * (1 + v)).toFixed(4)
-            }
-          }
-          newLastEconomicSurprise = { ...surprise, dayIndex: market.dayIndex }
-          newEventLog.push({ day: market.dayIndex, source: 'data_release', label: surprise.title })
-        }
-      } catch {}
+      const { newLastEconomicSurprise } =
+        stepEconomicSurprisePhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // Year-end bonus, colleague trade idea, desk syndicate trade
       const { newYearEndBonus, newColleagueIdea, newSyndicateTrade } =

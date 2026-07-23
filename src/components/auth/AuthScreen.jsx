@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../../state/authContext.jsx'
+import AboutSociety from '../shared/AboutSociety.jsx'
 import {
   gold, surface, text as ink, status as st, type as type_,
 } from '../../styles/tokens.js'
@@ -75,6 +76,7 @@ export default function AuthScreen() {
   const [err, setErr] = useState('')
   const [magicSentTo, setMagicSentTo] = useState('')
   const [resetSentTo, setResetSentTo] = useState('')
+  const [aboutOpen, setAboutOpen] = useState(false)
 
   const switchTab = (id) => {
     if (busy) return
@@ -481,6 +483,7 @@ export default function AuthScreen() {
           Single-player. No public leaderboard. Saves stay on this device.
         </div>
         <div
+          className="flex items-center justify-center gap-2"
           style={{
             color: ink.ghost,
             fontFamily: type_.mono,
@@ -489,9 +492,21 @@ export default function AuthScreen() {
             textTransform: 'uppercase',
           }}
         >
-          A product of the Exeter Commodity Trading Society.
+          <span>A product of the Exeter Commodity Trading Society.</span>
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            className="transition-colors"
+            style={{ color: gold.warm }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = gold.bright)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = gold.warm)}
+          >
+            Who we are →
+          </button>
         </div>
       </div>
+
+      <AboutSociety open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   )
 }

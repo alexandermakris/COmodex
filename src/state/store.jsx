@@ -9,6 +9,7 @@ import { stepPositionAutoManagementPhase } from '../engine/dayStep/positionStep.
 import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
 import { stepRiskPhase } from '../engine/dayStep/riskStep.js'
 import { stepCareerFeaturesPhase } from '../engine/dayStep/careerFeaturesStep.js'
+import { stepDailyRhythmPhase } from '../engine/dayStep/dailyRhythmStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
@@ -46,7 +47,6 @@ import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
 import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
 import { pickLegacyTrader, buildLegacyColleagueIdea } from '../engine/legacyTraders.js'
-import { rollClientRequest } from '../data/clientRequests.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
 import { checkAchievements } from '../engine/achievements.js'
 import { rollRumours } from '../data/rumours.js'
@@ -1288,62 +1288,9 @@ export function reducer(state, action) {
       const { newActivePhasedEvent, newCommissionedResearch, newJuniorTrader } =
         stepCareerFeaturesPhase(state, prices, market.dayIndex)
 
-      // F6: Client request roll (~every 15 days)
-      let newClientRequest = state.clientRequest
-      if (!newClientRequest) {
-        try {
-          const rolled = rollClientRequest({ ...state, dayIndex: market.dayIndex })
-          if (rolled) newClientRequest = rolled
-        } catch {}
-      }
-      // Expire client request past deadline
-      if (newClientRequest && market.dayIndex > newClientRequest.deadline) {
-        newClientRequest = null
-      }
-
-      // F9: Annual performance review trigger — fires once per in-game year
-      const yearNow  = Math.floor(market.dayIndex / 365)
-      const yearPrev = Math.floor(state.dayIndex / 365)
-      const annualReviewPending = state.annualReviewPending || null
-      let newAnnualReview = annualReviewPending
-      if (yearNow > yearPrev && state.daysPlayed > 30 && !annualReviewPending) {
-        const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-        newAnnualReview = {
-          yearNumber: yearNow,
-          startEquity: state.initialCash,
-          equity,
-          ret: (equity - state.initialCash) / state.initialCash,
-          stats: { ...state.stats },
-          rank: state.rank,
-          salary: state.salary
-        }
-      }
-
-      // Energy regeneration overnight
-      const energyRaw = Math.min(100, state.energy + 12)
-      // F3: Burnout tracking — consecutive days below 20% energy
-      const newLowEnergyDays = state.energy < 20 ? (state.lowEnergyDays || 0) + 1 : 0
-      let newSabbatical = state.sabbatical
-      const energy = newSabbatical ? 100 : energyRaw  // during sabbatical, energy is full
-      if (!newSabbatical && newLowEnergyDays >= 5 && state.daysPlayed > 10) {
-        newSabbatical = {
-          startDay: market.dayIndex,
-          wellbeingBonus: 8,
-          focusBonus: 10
-        }
-      }
-      // End sabbatical after 4 days
-      if (newSabbatical && (market.dayIndex - newSabbatical.startDay) >= 4) {
-        newSabbatical = { ...newSabbatical, ready: true }
-      }
-
-      // F5: Regulatory investigation arc — trigger if complianceWarning >= 3 and not already active
-      let newRegulatoryArc = state.regulatoryArc
-      if (!newRegulatoryArc && (flags.complianceWarning || 0) >= 3 && state.daysPlayed > 20) {
-        newRegulatoryArc = { startDay: market.dayIndex, choices: [], resolved: false }
-      }
-
-      const daysPlayed = state.daysPlayed + 1
+      // F6 client request, F9 annual review trigger, F3 energy/burnout/sabbatical, F5 regulatory arc trigger
+      const { newClientRequest, yearNow, yearPrev, annualReviewPending, newAnnualReview, energyRaw, newLowEnergyDays, newSabbatical, energy, newRegulatoryArc, daysPlayed } =
+        stepDailyRhythmPhase(state, { prices, postAutoCash, postAutoPositions, flags, dayIndex: market.dayIndex })
 
       // ---- Daily P&L tracking (for calendar heatmap) ----
       let dailyPnlToday = 0

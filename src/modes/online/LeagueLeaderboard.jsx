@@ -11,10 +11,9 @@ import {
 import { FORMAT_LABEL } from '../competitions/scenarios/index.js'
 import { listOtherLeaguesForMember } from './leagueApi.js'
 
-function MemberRow({ member, i, isMe, inverse, blind, leagueId, commissionerId, deputyId }) {
+function MemberRow({ member, i, isMe, inverse, blind, initial, leagueId, commissionerId, deputyId }) {
   const isCommissioner = member.user_id && member.user_id === commissionerId
   const isDeputy = member.user_id && member.user_id === deputyId
-  const initial = 50_000
   const hideForBlind = blind && !isMe
   const pnl = member.equity - initial
   const pnlGood = inverse ? pnl < 0 : pnl >= 0
@@ -196,6 +195,7 @@ function MemberRow({ member, i, isMe, inverse, blind, leagueId, commissionerId, 
 
 export default function LeagueLeaderboard({ members, loaded, league, meId }) {
   const inverse = league.format === 'inverse-week'
+  const initial = league?.config?.starting_cash || 50_000
   // F20: Blind league — sort by display_name so position numbers don't
   // leak the ranking. Members still see their own equity (handled in row).
   const blind = !!(league?.config?.twists?.blind || league?.blind)
@@ -276,6 +276,7 @@ export default function LeagueLeaderboard({ members, loaded, league, meId }) {
                   isMe={m.user_id === meId}
                   inverse={inverse}
                   blind={blind}
+                  initial={initial}
                   leagueId={league.id}
                   commissionerId={league.created_by}
                   deputyId={league.config?.deputy_user_id}

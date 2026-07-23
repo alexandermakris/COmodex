@@ -60,6 +60,9 @@ export default function JoinLeague({ onCancel, onJoin, initialCode = '' }) {
   }
 
   const era = preview && (ERAS.find(e => e.id === preview.era_id) || null)
+  // OSM model: once a live league's start moment has passed, its roster is
+  // locked. The server rejects the join too — this just spares the round-trip.
+  const started = !!(preview && preview.status === 'live' && preview.start_at && new Date(preview.start_at) <= new Date())
 
   return (
     <div className={cls.page}>
@@ -214,15 +217,27 @@ export default function JoinLeague({ onCancel, onJoin, initialCode = '' }) {
                 )}
               </div>
 
+              {started && (
+                <div
+                  className="rounded-xl px-4 py-3 mb-4 text-[13px]"
+                  style={{
+                    background: 'rgba(252,129,129,0.10)',
+                    border: '1px solid rgba(252,129,129,0.35)',
+                    color: '#FEB2B2',
+                  }}
+                >
+                  This league has already started — its roster is locked.
+                </div>
+              )}
               <motion.button
                 onClick={handleJoin}
-                disabled={joining}
-                whileHover={joining ? {} : { scale: 1.01 }}
-                whileTap={joining ? {} : { scale: 0.97 }}
+                disabled={joining || started}
+                whileHover={joining || started ? {} : { scale: 1.01 }}
+                whileTap={joining || started ? {} : { scale: 0.97 }}
                 className={cls.ctaPrimary + ' w-full'}
                 style={{ fontSize: 16, paddingTop: 16, paddingBottom: 16 }}
               >
-                {joining ? 'Joining…' : 'Join this league'}
+                {started ? 'Roster locked' : joining ? 'Joining…' : 'Join this league'}
               </motion.button>
             </motion.div>
           )}

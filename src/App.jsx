@@ -32,6 +32,8 @@ const TycoonMode = lazy(() => import('./modes/tycoon/TycoonMode.jsx'))
 // docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
 // wires Supabase persistence.
 const OnlineCompetitiveMode = lazy(() => import('./modes/online/OnlineCompetitiveMode.jsx'))
+// Competitions — open short-form themed contests. Top-level mode (BACKLOG 7).
+const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
 const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
 const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
@@ -197,6 +199,17 @@ function AuthedApp() {
   const [pendingCareer, setPendingCareer] = useState(null)
   const [prefilledInvite, setPrefilledInvite] = useState(null)
   const [pendingRunConfig, setPendingRunConfig] = useState(null)
+  // Set when a surface (e.g. the historical-scenarios screen) deep-links into
+  // a specific competition. null → the Competitions landing.
+  const [pendingCompetitionId, setPendingCompetitionId] = useState(null)
+
+  // Leave the current career and open Competitions, optionally on a specific
+  // contest. The career auto-saves via its store slot before we navigate away.
+  const launchCompetition = (scenarioId = null) => {
+    setCareer(null)
+    setPendingCompetitionId(scenarioId)
+    setView('competitions')
+  }
 
   // Called by PlayerProfileSetup once the player completes the builder
   const finishProfileSetup = (newProfile) => {
@@ -293,7 +306,7 @@ function AuthedApp() {
   // helper is idempotent within a calendar day, so calling repeatedly is
   // safe — it only advances on the first call of a new local day.
   useEffect(() => {
-    if (view === 'menu' || view === 'game' || view === 'tycoon' || view === 'online-competitive') {
+    if (view === 'menu' || view === 'game' || view === 'tycoon' || view === 'online-competitive' || view === 'competitions') {
       const result = pingStreak()
       if (result.advanced) {
         // Lazy-import to avoid pulling sound module into the auth-only path.
@@ -355,9 +368,9 @@ function AuthedApp() {
       <MainMenu
         profile={profile}
         onEditProfile={() => setView('profile-setup')}
-        onTycoon={() => setView('tycoon')}
         onCareerHub={() => setView('career-hub')}
-        onOnlineCompetitive={() => setView('online-competitive')}
+        onLeagues={() => setView('online-competitive')}
+        onCompetitions={() => launchCompetition(null)}
         onDaily={() => setView('daily')}
         onProfile={() => setView('profile')}
         onMail={() => setView('mail')}
@@ -409,6 +422,14 @@ function AuthedApp() {
       <OnlineCompetitiveMode onExit={exitToMenu} />
     </Suspense>
   )
+  if (view === 'competitions') return (
+    <Suspense fallback={<LoadingScreen />}>
+      <CompetitionsMode
+        onExit={() => { setPendingCompetitionId(null); exitToMenu() }}
+        initialScenarioId={pendingCompetitionId}
+      />
+    </Suspense>
+  )
   if (view === 'away') return (
     <Suspense fallback={<LoadingScreen />}>
       <WhileYouWereAway
@@ -420,7 +441,7 @@ function AuthedApp() {
   )
   if (view === 'game' && career) return (
     <StoreProvider initial={career}>
-      <Game onExit={exitToMenu} />
+      <Game onExit={exitToMenu} onLaunchCompetition={launchCompetition} />
       {/* Career Feature 1: name-capture after the player's first trade closes.
           Self-gates via state.firstTradeNamed / state.closedTrades.length, so
           mounting it on every game render is safe — it stays hidden for
@@ -433,7 +454,7 @@ function AuthedApp() {
   return null
 }
 
-function Game({ onExit }) {
+function Game({ onExit, onLaunchCompetition }) {
   const { state, dispatch } = useStore()
   const [route, setRoute] = useState('day')
   const [shareableTrade, setShareableTrade] = useState(null)
@@ -561,7 +582,7 @@ function Game({ onExit }) {
         {route === 'skills' && <SkillsPanel />}
         {route === 'career-card' && <CareerCardExport />}
         {route === 'psychology' && <PsychologyPanel />}
-        {route === 'historical' && <HistoricalScenarioScreen />}
+        {route === 'historical' && <HistoricalScenarioScreen onLaunchCompetition={onLaunchCompetition} />}
         {route === 'md' && <MDWeeklyConversation />}
         {route === 'focus' && <WeeklyFocus />}
         {route === 'mastery' && <CommodityMastery />}

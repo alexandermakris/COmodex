@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react'
 import { HISTORICAL_SCENARIOS } from '../data/historicalScenarios.js'
+import { SCENARIOS } from '../modes/competitions/scenarios/index.js'
 
 const DIFFICULTY_STYLE = {
   Medium: { badge: 'border-green-600 text-profit', dot: '#48BB78' },
@@ -10,7 +11,14 @@ const DIFFICULTY_STYLE = {
   Extreme: { badge: 'border-red-500 text-loss', dot: '#FC8181' }
 }
 
-export default function HistoricalScenarioScreen() {
+// Some historical events ship as playable Time Travel competitions. Map the
+// source event id → the competition scenario so a card can launch its twin.
+const COMPETITION_TWIN = SCENARIOS.reduce((map, s) => {
+  if (s.historicalSourceId) map[s.historicalSourceId] = s.id
+  return map
+}, {})
+
+export default function HistoricalScenarioScreen({ onLaunchCompetition }) {
   return (
     <div className="p-4 md:p-6 max-w-6xl mx-auto space-y-6">
       {/* Header */}
@@ -29,21 +37,22 @@ export default function HistoricalScenarioScreen() {
       {/* Scenario cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {HISTORICAL_SCENARIOS.map(scenario => (
-          <ScenarioCard key={scenario.id} scenario={scenario} />
+          <ScenarioCard key={scenario.id} scenario={scenario} onLaunchCompetition={onLaunchCompetition} />
         ))}
       </div>
     </div>
   )
 }
 
-function ScenarioCard({ scenario }) {
+function ScenarioCard({ scenario, onLaunchCompetition }) {
   const [showOutcome, setShowOutcome] = useState(false)
   const diffStyle = DIFFICULTY_STYLE[scenario.difficulty] ?? DIFFICULTY_STYLE.Medium
+  const twinId = COMPETITION_TWIN[scenario.id] || null
 
+  // Playable events launch their Time Travel competition; the rest open the
+  // Competitions landing so the card is never a dead end.
   const handleStart = () => {
-    alert(
-      'Historical scenarios are launching soon. In the meantime, use the Market Scenario selection in the New Career screen for seeded market conditions.'
-    )
+    onLaunchCompetition?.(twinId)
   }
 
   return (
@@ -83,7 +92,7 @@ function ScenarioCard({ scenario }) {
 
       {/* CTA */}
       <button onClick={handleStart} className="btn-primary w-full">
-        Start Scenario →
+        {twinId ? 'Play as competition →' : 'Browse competitions →'}
       </button>
 
       {/* Expandable outcome */}

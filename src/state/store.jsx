@@ -448,9 +448,6 @@ function withMissionAutoCheck(nextState, action) {
 // rendering React — see test/helpers/loadStore.mjs.
 export function reducer(state, action) {
   switch (action.type) {
-    case 'LOAD':
-      return action.state
-
     case 'START_DAY': {
       // Career v2 — lazily init + step the cohort every day so the sidebar
       // shows fresh per-day equity. Step uses a small market-correlated
@@ -1206,9 +1203,6 @@ export function reducer(state, action) {
     case 'CLEAR_TRADE_FLASH':
       return { ...state, tradeFlash: null }
 
-    case 'DISMISS_FIRING_WARNING':
-      return { ...state, pendingFiring: null }
-
     case 'APPLY_EVENT': {
       // immediate application of an event.apply() result
       const { result, source } = action
@@ -1253,12 +1247,6 @@ export function reducer(state, action) {
       }
       return { ...state, variables, prices, eventLog, pendingCascades, fleet, pendingEvent: null, commodTimesLog }
     }
-
-    case 'DISMISS_EVENT':
-      return { ...state, pendingEvent: null }
-
-    case 'QUEUE_EVENT':
-      return { ...state, pendingEvent: action.event }
 
     case 'STEP_MARKET': {
       try {
@@ -2799,9 +2787,6 @@ export function reducer(state, action) {
       }
     }
 
-    case 'SET_CITY':
-      return { ...state, cityId: action.cityId }
-
     case 'MARK_CINEMATIC_SEEN':
       // Career bible Feature 2 — the day-one prologue cinematic only fires
       // once per save. Sticky flag set when the player closes it.
@@ -2944,15 +2929,6 @@ export function reducer(state, action) {
     case 'CONSUME_EXTREME':
       return { ...state, consumedShockIds: [...state.consumedShockIds, action.id] }
 
-    case 'PUSH_COMMOD_TIMES_ARTICLE': {
-      const log = [...(state.commodTimesLog || []), action.article]
-      if (log.length > 500) log.splice(0, log.length - 500)
-      return { ...state, commodTimesLog: log }
-    }
-
-    case 'UPDATE_FLEET':
-      return { ...state, fleet: action.fleet }
-
     case 'ADD_TIMELINE':
       return { ...state, careerTimeline: [...(state.careerTimeline || []), action.entry] }
 
@@ -2998,20 +2974,6 @@ export function reducer(state, action) {
 
     case 'MARK_TUTORIAL_SEEN':
       return { ...state, tutorialSeen: { ...(state.tutorialSeen || {}), [action.id]: true } }
-
-    case 'SHIFT_RELATIONSHIP': {
-      // { charId, delta, memory? }
-      const rels = { ...(state.characterRelationships || {}) }
-      rels[action.charId] = clamp((rels[action.charId] || 0) + action.delta, -10, 10)
-      const mem = { ...(state.characterMemory || {}) }
-      if (action.memory) {
-        const arr = [...(mem[action.charId] || [])]
-        arr.push({ day: state.dayIndex, text: action.memory })
-        if (arr.length > 10) arr.shift()
-        mem[action.charId] = arr
-      }
-      return { ...state, characterRelationships: rels, characterMemory: mem }
-    }
 
     case 'SET_MOOD': {
       if (action.mood === state.mood) return state
@@ -3152,9 +3114,6 @@ export function reducer(state, action) {
         : state.consumedShockIds
       return { ...state, variables, prices, eventLog, consumedShockIds }
     }
-
-    case 'CLEAR_PHASED_EVENT':
-      return { ...state, activePhasedEvent: null }
 
     // Career track — chosen at day 365 from CareerTrackScreen
     case 'OFFER_CAREER_TRACK': {
@@ -3314,12 +3273,6 @@ export function reducer(state, action) {
     }
 
     // Macro thesis bonus — applied when a large trade closes and thesis was correct
-    case 'APPLY_THESIS_BONUS': {
-      const stats = { ...state.stats, decision: (state.stats.decision || 0) + action.bonus }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'thesis', text: `Thesis verified — decision +${action.bonus}` }]
-      return { ...state, stats, journal }
-    }
-
     // Career event consequences — stat/cash/energy deltas from narrative event choices
     case 'APPLY_CAREER_EVENT': {
       const {
@@ -3395,9 +3348,6 @@ export function reducer(state, action) {
         juniorCoachDays: [...(state.juniorCoachDays || []), state.dayIndex]
       }
     }
-
-    case 'TOUCH':
-      return { ...state, lastPlayed: Date.now() }
 
     // Block 9: New reducers
     case 'PARTIAL_CLOSE_POSITION': {
@@ -3495,14 +3445,6 @@ export function reducer(state, action) {
     case 'DISMISS_PARTNER_RETIREMENT': {
       return { ...state, pendingPartnerRetirement: null }
     }
-    case 'ADVANCE_LP_ARC': {
-      // payload: { lpId, nextStage, sentimentDelta }
-      const { lpId, nextStage, sentimentDelta } = action
-      return advanceLpArc(state, lpId, nextStage, sentimentDelta || 0)
-    }
-    case 'DECLINE_FOUNDER_OFFER': {
-      return { ...state, founderOfferDeclinedAt: state.dayIndex }
-    }
     case 'START_CROSS_TRAINING': {
       const existing = state.crossTrained || []
       if (existing.some(c => c.commodityId === action.commodityId)) return state
@@ -3565,12 +3507,6 @@ export function reducer(state, action) {
     }
     case 'DELETE_TRADING_RULE':
       return { ...state, tradingRules: (state.tradingRules || []).filter(r => r.id !== action.id) }
-
-    case 'LOG_RULE_VIOLATION': {
-      const entry = { ruleId: action.ruleId, dayIndex: state.dayIndex, text: action.text }
-      const stats = { ...state.stats, decision: Math.max(0, (state.stats.decision || 0) - 1) }
-      return { ...state, ruleViolations: [...(state.ruleViolations || []).slice(-50), entry], ruleStreak: 0, stats }
-    }
 
     // Block 8: Crisis playbook actions
     case 'CRISIS_REDUCE_BOOK': {
@@ -3683,27 +3619,7 @@ export function reducer(state, action) {
     case 'DISMISS_SYNDICATE':
       return { ...state, syndicateTrade: null }
 
-    case 'ACCEPT_PORTFOLIO_MANDATE': {
-      const equity = state.cash + currentPnL(state)
-      const mandate = {
-        clientName: action.clientName || 'Thornfield Capital',
-        targetReturnPct: action.targetReturnPct || 0.15,
-        maxDrawdownPct: action.maxDrawdownPct || 0.08,
-        deadline: state.dayIndex + (action.durationDays || 90),
-        startEquity: equity,
-        startDay: state.dayIndex,
-        status: 'active',
-      }
-      return { ...state, portfolioMandate: mandate }
-    }
-
-    case 'DISMISS_PORTFOLIO_MANDATE':
-      return { ...state, portfolioMandate: null }
-
     // ---- Block 13 reducers ----
-
-    case 'SET_CHALLENGE_MODE':
-      return { ...state, challengeMode: !!action.enabled }
 
     case 'DISMISS_CHALLENGE_FAILED':
       return { ...state, challengeFailed: false }
@@ -3902,25 +3818,10 @@ export function reducer(state, action) {
       return { ...state, legacyTradeResult: null, careerTimeline: timeline }
     }
 
-    case 'COMPLETE_FIRM_MISSION': {
-      if ((state.completedFirmMissions || []).includes(action.missionId)) return state
-      const completedFirmMissions = [...(state.completedFirmMissions || []), action.missionId]
-      let stats = { ...state.stats }
-      if (action.stat && action.amount) stats[action.stat] = (stats[action.stat] || 0) + action.amount
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'mission', text: `Firm mission complete: ${action.missionText || action.missionId}` }]
-      return { ...state, completedFirmMissions, stats, journal }
-    }
-
-    case 'SET_DIFFICULTY':
-      return { ...state, difficultyMode: action.mode }
-    case 'ADVANCE_TUTORIAL_DAY':
-      return { ...state, tutorialProgress: { ...state.tutorialProgress, day: (state.tutorialProgress?.day || 1) + 1, completedDays: [...(state.tutorialProgress?.completedDays || []), state.tutorialProgress?.day || 1] } }
     case 'DISMISS_TUTORIAL':
       return { ...state, tutorialProgress: { ...(state.tutorialProgress || {}), dismissed: true } }
     case 'SET_WEEKLY_FOCUS':
       return { ...state, weeklyFocus: action.focus }
-    case 'CLEAR_WEEKLY_FOCUS':
-      return { ...state, weeklyFocus: null }
     case 'LOG_MD_CONVERSATION':
       return { ...state, mdConversationLog: [...(state.mdConversationLog || []).slice(-9), action.entry] }
     case 'MARK_FIRST_TRADE_DONE':
@@ -3929,28 +3830,6 @@ export function reducer(state, action) {
       return { ...state, marketQuestionLog: [...(state.marketQuestionLog || []).slice(-29), action.entry] }
     case 'MARK_PWA_PROMPT_SHOWN':
       return { ...state, pwaPromptShown: true }
-    case 'SET_DAY_CLOSE_DATA':
-      return { ...state, dayCloseData: action.data }
-
-    case 'UPDATE_STREAK': {
-      const result = action.result // 'win' | 'loss' | 'flat'
-      const prev = state.streakData || { current: 0, longest: 0, lastResult: null }
-      let current = result === prev.lastResult ? prev.current + 1 : 1
-      if (result === 'flat') current = 0
-      return {
-        ...state,
-        streakData: {
-          current,
-          longest: Math.max(current, prev.longest || 0),
-          lastResult: result
-        }
-      }
-    }
-    case 'UPDATE_COMMODITY_MASTERY': {
-      const prev = state.commodityMastery || {}
-      const cur = Math.min(100, (prev[action.commodityId] || 0) + (action.amount || 1))
-      return { ...state, commodityMastery: { ...prev, [action.commodityId]: cur } }
-    }
     case 'SET_LAST_QUIZ_WEEK':
       return { ...state, lastQuizWeek: action.week }
 
@@ -3997,25 +3876,6 @@ export function reducer(state, action) {
       }
     }
 
-    case 'BANKRUPT': {
-      // Roguelite: bankruptcy ends the run.
-      const runState = state.runState && !state.runState.runEnded
-        ? { ...state.runState, runEnded: Date.now(), runEndReason: 'bankrupt' }
-        : state.runState
-      return {
-        ...state,
-        bankrupt: true,
-        positions: [],  // force close all positions
-        equity: Math.max(100, state.cash),  // floor at $100 so they can still trade
-        cash: Math.max(100, state.cash),
-        runState,
-        runEnded: true,
-      }
-    }
-
-    case 'SET_NEAR_BANKRUPTCY':
-      return { ...state, nearBankruptcy: action.value }
-
     case 'START_COMEBACK_ARC': {
       // Career bible Feature 24 — Bankruptcy as story, not fail state.
       // Player chose to play through the bankruptcy as a 30-day comeback
@@ -4049,9 +3909,6 @@ export function reducer(state, action) {
       }
     }
 
-    case 'END_COMEBACK_ARC':
-      return { ...state, comebackArc: null }
-
     case 'START_STORYLINE': {
       const { storylineId, commodityId, startDay } = action
       return {
@@ -4074,10 +3931,6 @@ export function reducer(state, action) {
       }
     }
 
-    case 'SET_MARCUS_WEBB_ID': {
-      return { ...state, marcusWebbId: action.id }
-    }
-
     case 'SET_FEATURE_INTRO_SEEN': {
       const already = state.seenFeatureIntros || []
       if (already.includes(action.feature)) return state
@@ -4085,41 +3938,6 @@ export function reducer(state, action) {
     }
 
     // ---- Roguelite run lifecycle ----
-    case 'END_RUN': {
-      // Idempotent: if already ended, no-op.
-      if (state?.runState?.runEnded) return state
-      const reason = action.reason || 'quit'
-      const runState = {
-        ...(state.runState || {}),
-        runEnded: Date.now(),
-        runEndReason: reason
-      }
-      return { ...state, runState, runEnded: true }
-    }
-
-    case 'START_NEW_RUN': {
-      // Build a fresh career via newCareerWithSeed, preserving slot.
-      const cfg = action.config || {}
-      const fresh = newCareerWithSeed({
-        name: cfg.name || state.name || 'Trader',
-        university: cfg.university || state.university || 'LSE',
-        identity: cfg.identity || state.identity || 'disciplined',
-        slot: state.slot,
-        negotiated: false,
-        seedId: cfg.seedId || 'baseline',
-        archetypeId: cfg.archetypeId,
-        modifierIds: cfg.modifierIds || [],
-        cityId: cfg.cityId,
-        startingBonusIds: cfg.startingBonusIds || []
-      })
-      return fresh
-    }
-
-    case 'APPLY_RUN_MODIFIER_HOOK': {
-      // Diagnostic / extension point — currently a no-op pass-through.
-      return state
-    }
-
     default:
       return state
   }

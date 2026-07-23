@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { StoreProvider, useStore, totalEquity } from '../../state/store.jsx'
 import CompetitionDesk from './CompetitionDesk.jsx'
+import CompetitionScorecard from './CompetitionScorecard.jsx'
 import { fmtUSD } from '../../utils/format.js'
 import { FORMAT_LABEL } from './scenarios/index.js'
 import {
@@ -200,6 +201,7 @@ function LeaderboardRail({ scenario, dayInComp, playerName }) {
 function CompetitionEnd({ scenario, playerName, eliminated, onExit, onReplay }) {
   const { state } = useStore()
   const equity = totalEquity(state)
+  const [showScorecard, setShowScorecard] = useState(false)
   const dayInComp = Math.max(0, (state.dayIndex || 0) - COMPETITION_START_DAY)
   const board = competitionLeaderboard(scenario, equity, Math.max(1, dayInComp), playerName)
   const me = board.find(r => r.isPlayer)
@@ -274,6 +276,11 @@ function CompetitionEnd({ scenario, playerName, eliminated, onExit, onReplay }) 
         )}
 
         <div className="flex flex-col gap-2.5">
+          {!eliminated && (
+            <button onClick={() => setShowScorecard(true)} className={cls.ctaPrimary + ' w-full'}>
+              Claim your scorecard →
+            </button>
+          )}
           <button onClick={onReplay} className={cls.ctaSecondary + ' w-full'}>
             Trade it again
           </button>
@@ -282,6 +289,28 @@ function CompetitionEnd({ scenario, playerName, eliminated, onExit, onReplay }) 
           </button>
         </div>
       </motion.div>
+
+      {showScorecard && (
+        <CompetitionScorecard
+          playerName={playerName}
+          competitionName={scenario.title}
+          sponsorName={scenario.sponsor?.name || null}
+          formatLabel={FORMAT_LABEL[scenario.format] || scenario.format}
+          finalRank={position}
+          totalEntrants={total}
+          finalEquity={equity}
+          startingCash={state.initialCash || 50_000}
+          equityCurve={(state.equityHistory || []).map(h => h.equity)}
+          biggestTrade={(() => {
+            const closed = state.closedTrades || []
+            if (!closed.length) return null
+            const t = closed.reduce((a, b) => (Math.abs(b.pnl || 0) > Math.abs(a.pnl || 0) ? b : a))
+            return { commodity: t.commodityId || (t.legA ? `${t.legA}/${t.legB}` : '—'), side: t.direction || 'long', pnl: t.pnl || 0 }
+          })()}
+          dateISO={new Date().toISOString()}
+          onClose={() => setShowScorecard(false)}
+        />
+      )}
     </div>
   )
 }

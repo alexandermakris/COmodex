@@ -56,6 +56,8 @@ const AuthScreen = lazy(() => import('./components/auth/AuthScreen.jsx'))
 // Career bible Feature 1 — 90-Second First Trade. Modal that asks for the
 // player's real name after the first trade closes (default name was "Trader").
 const FirstTimeNameModal = lazy(() => import('./components/FirstTimeNameModal.jsx'))
+// BACKLOG item 10 — on-rails guided tour overlay for demo careers.
+const DemoTour = lazy(() => import('./components/DemoTour.jsx'))
 const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
 // Career bible Feature 3 (toast form) — MD live reactions on trade close.
 const MDLiveToast = lazy(() => import('./components/MDLiveToast.jsx'))
@@ -405,6 +407,7 @@ function AuthedApp() {
         onRecap={() => setView('recap')}
         onSociety={() => setView('society')}
         onHallOfFame={() => setView('hall-of-fame')}
+        onGuidedTour={startDemo}
       />
     </Suspense>
   )
@@ -474,6 +477,9 @@ function AuthedApp() {
           returning players. */}
       <Suspense fallback={null}>
         <FirstTimeNameModal />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DemoTour onExit={exitToMenu} />
       </Suspense>
     </StoreProvider>
   )

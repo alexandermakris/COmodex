@@ -110,6 +110,7 @@ export default function MainMenu({
   onSociety,
   onHallOfFame,
   onDaily,
+  onGuidedTour,
 }) {
   const { user, signOut } = useAuth()
   const compLifetime = loadLifetimeMeta()
@@ -261,6 +262,7 @@ export default function MainMenu({
       {/* Meta surface links */}
       {(onProfile || onMail || onWrapped || onRecap || onSociety || onHallOfFame || onDaily) && (
         <div className="mt-12 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+          {onGuidedTour && <SurfaceLink onClick={onGuidedTour} label="Guided tour" />}
           {onDaily && <SurfaceLink onClick={onDaily} label="Today" />}
           {onProfile && <SurfaceLink onClick={onProfile} label="Profile" />}
           {onSociety && <SurfaceLink onClick={onSociety} label="Society" />}

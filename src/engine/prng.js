@@ -40,3 +40,7 @@ export function weightedPick(rng, items, weightFn) {
 
 // Clamp
 export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
+
+// Guard against NaN/Infinity leaking into state (e.g. from a division by a
+// price that rolled to zero).
+export const safeNum = (n, fallback = 0) => (isFinite(n) && !isNaN(n) ? n : fallback)

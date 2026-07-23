@@ -4,6 +4,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
+import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
@@ -1253,61 +1254,11 @@ export function reducer(state, action) {
       let hotTakeKnowledgeBonus = 0  // declared early to avoid TDZ — computed below near hot-take scoring
       // advance one day: compute next prices/vars, fire scheduled events,
       // roll for shock events, age cascades, refresh fleet, advance day index.
-      const rng = mulberry32((state.seed + state.dayIndex * 17) >>> 0)
-      const market = stepMarket(state, rng)
-      // Apply pending cascades that trigger today (after step)
-      let variables = market.variables
-      let prices = market.prices
-      // Validate all prices from stepMarket to ensure no NaN/Infinity enters state
-      for (const [id, p] of Object.entries(prices)) {
-        prices[id] = safeNum(p, state.prices?.[id] || 100)
-      }
-      // Roguelite modifier hooks ------------------------------------------------
+      const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history } = stepPricesPhase(state)
+      const market = { dayIndex }
+      // Read again here (also computed inside stepPricesPhase) — the colleague-idea
+      // check further down needs it and it's cheap/pure to recompute from state.
       const _modIds = state.runState?.modifierIds || []
-      // Bear Market — small downward drift each step (~ -0.25%).
-      if (_modIds.includes('bear_market')) {
-        for (const id of Object.keys(prices)) {
-          prices[id] = safeNum(prices[id] * 0.9975, prices[id])
-        }
-      }
-      // Fast Markets — amplify deviation from previous price by 2x volatility.
-      if (_modIds.includes('fast_markets')) {
-        for (const id of Object.keys(prices)) {
-          const prev = state.prices?.[id]
-          if (typeof prev === 'number' && prev > 0) {
-            const delta = prices[id] - prev
-            prices[id] = safeNum(prev + delta * 2, prices[id])
-          }
-        }
-      }
-      const newEventLog = [...state.eventLog]
-      const newPendingCascades = []
-      for (const c of state.pendingCascades) {
-        if (c.triggerDay === state.dayIndex + 1) {
-          if (c.varDelta) {
-            for (const k of Object.keys(c.varDelta)) variables[k] = clamp((variables[k] || 0) + c.varDelta[k], -200, 999)
-          }
-          if (c.priceImpact) {
-            for (const k of Object.keys(c.priceImpact)) prices[k] = safeNum(+(prices[k] * (1 + c.priceImpact[k])).toFixed(4), prices[k] || 100)
-          }
-          if (c.log) newEventLog.push({ day: state.dayIndex + 1, source: 'cascade', label: c.log })
-        } else {
-          newPendingCascades.push(c)
-        }
-      }
-      // Track geopolitical elevation flag
-      const flags = { ...state.flags }
-      flags.geoElevatedDays = variables.geo > 6 ? (flags.geoElevatedDays || 0) + 1 : 0
-
-      // Update price history
-      const priceHistory = { ...state.history.priceHistory }
-      for (const c of COMMODITY_LIST) {
-        priceHistory[c.id] = [...priceHistory[c.id], { day: market.dayIndex, price: prices[c.id], volume: 600000 + Math.floor(Math.random()*1500000) }]
-        if (priceHistory[c.id].length > 730) priceHistory[c.id] = priceHistory[c.id].slice(-730)
-      }
-      const variablesHistory = [...state.history.variablesHistory, variables]
-      if (variablesHistory.length > 730) variablesHistory.splice(0, variablesHistory.length - 730)
-      const history = { ...state.history, priceHistory, variablesHistory }
 
       // Refresh fleet
       const fleet = rotateFleet(state.fleet, market.dayIndex, state.seed)

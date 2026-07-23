@@ -5,6 +5,7 @@ import React, { createContext, useContext, useEffect, useMemo, useReducer } from
 import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
 import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
+import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
@@ -3995,45 +3996,7 @@ function resolveDeskReview(state) {
   return patch
 }
 
-export function currentPnL(state) {
-  let pnl = 0
-  for (const p of state.positions) {
-    if (p.type === 'spread') {
-      // Spread: Long legA, Short legB — same notional per leg
-      const curA = state.prices[p.legA]
-      const curB = state.prices[p.legB]
-      if (curA && p.entryPriceA) pnl += ((curA - p.entryPriceA) / p.entryPriceA) * p.notional
-      if (curB && p.entryPriceB) pnl -= ((curB - p.entryPriceB) / p.entryPriceB) * p.notional
-    } else if (p.type === 'option') {
-      // Options: intrinsic value estimate (simplified mark-to-market)
-      const cur = state.prices[p.commodityId]
-      if (cur && p.entryPrice) {
-        const sign = p.optionKind === 'call' ? 1 : -1
-        const intrinsic = Math.max(0, (cur - p.strike) * sign)
-        const markValue = intrinsic / p.entryPrice * p.notional * 5  // LEVERAGE_FACTOR = 5
-        pnl += markValue - p.premium  // net of premium already paid
-      }
-    } else {
-      const cur = state.prices[p.commodityId]
-      if (cur && p.entryPrice) {
-        const move = (cur - p.entryPrice) / p.entryPrice
-        pnl += move * p.notional * (p.direction === 'long' ? 1 : -1)
-      }
-    }
-  }
-  return pnl
-}
-
-export function totalEquity(state) {
-  // currentPnL marks options net of premium (trade-relative P&L), but cash
-  // already paid the premium at open — adding the two would double-count it.
-  // Add open premiums back so an option's equity contribution is its value.
-  let openPremiums = 0
-  for (const p of state.positions) {
-    if (p.type === 'option') openPremiums += p.premium || 0
-  }
-  return state.cash + currentPnL(state) + openPremiums
-}
+export { currentPnL, totalEquity }
 
 // Retrospective: did the variable cited in reasoning actually move the predicted way?
 function variableRetrospective(state, pos) {

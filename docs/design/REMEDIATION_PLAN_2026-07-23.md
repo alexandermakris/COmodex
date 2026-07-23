@@ -244,7 +244,7 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
 **Status: PARTIAL — 4 of 6 steps shipped 2026-07-23, step 3 (the reducer
-extraction) started and staged across multiple increments — 2 of ~5-6
+extraction) started and staged across multiple increments — 3 of ~5-6
 phases done.**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
   a real blocker first — store.jsx is JSX, Node can't import it natively — via
@@ -311,6 +311,17 @@ phases done.**
   built inside the original block on every SL/TP close, is never read
   anywhere — genuinely dead code, confirmed via the same grep.
   21/21 tests green, golden master byte-for-byte, browser-verified.
+  Phase 3 done, `f8bee47`: the world/news phase (fleet rotation, rival AI
+  incl. the scripted Marcus Webb rival, cohort leaderboard, desk-bottom
+  MD-relationship tracking, ambient city flavour, CommodTimes news log)
+  extracted into `engine/dayStep/worldStep.js`. First phase to pass all
+  21 tests on the first attempt — both prior lessons (whole-case grep
+  including compound assignment, checking every downstream reference
+  before assuming self-containment) were applied up front instead of
+  found by a failure. `flags` is passed in and mutated in place rather
+  than cloned, since the outer binding must keep pointing at the same
+  object later code still touches. 7 now-fully-unused imports removed
+  from store.jsx as a result.
 - Step 6: done, `35dee36` + `1352e3b`. Deleted 31 genuinely-dead reducer cases
   (confirmed via multi-line dispatch-site regex + a search for indirect
   `dispatch(x.action)` patterns, which caught 3 false positives — `CRISIS_ADD`/

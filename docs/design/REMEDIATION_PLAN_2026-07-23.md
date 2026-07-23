@@ -244,8 +244,8 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
 **Status: PARTIAL — 4 of 6 steps shipped 2026-07-23, step 3 (the reducer
-extraction) started and staged across multiple increments — 5 phases
-done, STEP_MARKET down from ~1,474 to ~1,059 lines. Revised estimate:
+extraction) started and staged across multiple increments — 6 phases
+done, STEP_MARKET down from ~1,474 to ~1,007 lines. Revised estimate:
 ~10-12 phases total, not the original ~5-6 — see the phase-4 note below.**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
   a real blocker first — store.jsx is JSX, Node can't import it natively — via
@@ -343,6 +343,14 @@ done, STEP_MARKET down from ~1,474 to ~1,059 lines. Revised estimate:
   multi-day phased events (F2), Research Arm note resolution, Junior
   Trader's own trading (F7) — grouped into
   `engine/dayStep/careerFeaturesStep.js`. 21/21 green first try.
+  Phase 6 done, `6c88a1d`: client-request roll (F6), the once-a-year
+  performance review trigger (F9), energy/burnout/sabbatical tracking
+  (F3), and the regulatory-arc trigger (F5) into
+  `engine/dayStep/dailyRhythmStep.js`. Highest downstream fan-out yet
+  (`energy`/`daysPlayed` each read 17× later) — verified none of the 11
+  returned names are ever reassigned downstream (only read), which is
+  what actually matters for a safe `const` destructure. 21/21 green
+  first try.
 - Step 6: done, `35dee36` + `1352e3b`. Deleted 31 genuinely-dead reducer cases
   (confirmed via multi-line dispatch-site regex + a search for indirect
   `dispatch(x.action)` patterns, which caught 3 false positives — `CRISIS_ADD`/

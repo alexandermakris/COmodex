@@ -11,6 +11,9 @@ import { stepRiskPhase } from '../engine/dayStep/riskStep.js'
 import { stepCareerFeaturesPhase } from '../engine/dayStep/careerFeaturesStep.js'
 import { stepDailyRhythmPhase } from '../engine/dayStep/dailyRhythmStep.js'
 import { stepDayCloseAccountingPhase } from '../engine/dayStep/dayCloseStep.js'
+import { stepWeeklyTrackersPhase } from '../engine/dayStep/weeklyTrackersStep.js'
+import { stepStoryPhase } from '../engine/dayStep/storyStep.js'
+import { stepSocialPhase } from '../engine/dayStep/socialStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
@@ -47,7 +50,6 @@ import { initialiseRivals, leaderboard } from '../engine/rivals.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
 import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
-import { pickLegacyTrader, buildLegacyColleagueIdea } from '../engine/legacyTraders.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
 import { checkAchievements } from '../engine/achievements.js'
 import { rollRumours } from '../data/rumours.js'
@@ -55,7 +57,7 @@ import { checkLimitBreach } from '../engine/mdLimits.js'
 import { rollWeatherEvent } from '../engine/weatherEvents.js'
 import { getDueRelease, scoreRelease, buildSurpriseEvent } from '../engine/economicSurprises.js'
 import { rollNewArc, advanceArc } from '../engine/commodityArcs.js'
-import { rollNPCStory, applyNPCChoice } from '../data/npcStories.js'
+import { applyNPCChoice } from '../data/npcStories.js'
 import { rollGeopoliticalCrisis } from '../engine/geopoliticalEvents.js'
 import { rollCityArc, applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
@@ -1260,9 +1262,6 @@ export function reducer(state, action) {
       // roll for shock events, age cascades, refresh fleet, advance day index.
       const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history } = stepPricesPhase(state)
       const market = { dayIndex }
-      // Read again here (also computed inside stepPricesPhase) — the colleague-idea
-      // check further down needs it and it's cheap/pure to recompute from state.
-      const _modIds = state.runState?.modifierIds || []
 
       // Fleet, rivals (incl. Marcus Webb), cohort, desk-bottom tracking,
       // ambient city flavour, CommodTimes news log
@@ -1399,66 +1398,9 @@ export function reducer(state, action) {
       // planBonusStats already computed above, fold in rule streak bonus
       planBonusStats = ruleStreakStats
 
-      // ---- Block 9: Price alert checking ----
-      const newPriceAlerts = (state.priceAlerts || []).map(alert => {
-        if (alert.triggered) return alert
-        const currentPrice = prices[alert.commodity]
-        if (!currentPrice) return alert
-        const hit = alert.direction === 'above' ? currentPrice >= alert.targetPrice : currentPrice <= alert.targetPrice
-        return hit ? { ...alert, triggered: true, triggeredDay: market.dayIndex } : alert
-      })
-
-      // ---- Block 9: Research note scoring ----
-      const rNoteWeekIndex = Math.floor(market.dayIndex / 7)
-      const rNotePrevWeek = Math.floor(state.dayIndex / 7)
-      let newResearchNotes = state.researchNotes || []
-      if (rNoteWeekIndex > rNotePrevWeek) {
-        newResearchNotes = newResearchNotes.map(n => {
-          if (n.scoredDay || n.weekIndex !== rNotePrevWeek) return n
-          const currentPrice = prices[n.commodity] ?? n.priceAtSubmit
-          const moved = (currentPrice - n.priceAtSubmit) / n.priceAtSubmit
-          // Research notes don't have explicit direction — infer from positive/negative wording is hard
-          // Instead: score as 'informed' if price moved >1% either way (market moved = relevant note)
-          const correct = Math.abs(moved) > 0.01
-          return { ...n, scoredDay: market.dayIndex, correct, actual: +(moved * 100).toFixed(2) }
-        })
-      }
-
-      // ---- Block 9: Quarterly review trigger (every 90 days) ----
-      let newQuarterlyReview = state.quarterlyReview
-      const lastQR = state.lastQuarterlyReviewDay || 0
-      if (!newQuarterlyReview && (market.dayIndex - lastQR) >= 90 && state.daysPlayed > 30) {
-        const ct = state.closedTrades || []
-        const withThesis = ct.filter(t => t.thesis && t.thesis.length >= 10).length
-        const thesisPct = ct.length > 0 ? Math.round(withThesis / ct.length * 100) : 0
-        const holds = ct.map(t => (t.exitDay || state.dayIndex) - (t.openedDay || state.dayIndex)).filter(h => h > 0)
-        const avgHoldDays = holds.length > 0 ? holds.reduce((s, h) => s + h, 0) / holds.length : 3
-        const rankBenchmarks = { intern: 2, analyst: 3, analyst_ii: 4, analyst_iii: 5, junior: 3, trader: 4, senior: 5, vp: 6, partner: 7 }
-        const holdBenchmark = rankBenchmarks[state.rank] || 3
-        const wins = ct.filter(t => t.pnl > 0).length
-        const winRate = ct.length > 0 ? wins / ct.length : 0.5
-        const sharpePct = Math.round(Math.min(100, winRate * 100 * 1.2))
-        newQuarterlyReview = {
-          dayIndex: market.dayIndex,
-          metrics: { sharpePct, thesisPct, avgHoldDays: +avgHoldDays.toFixed(1), holdBenchmark, pnlVsDesk: (winRate - 0.5) * 20 }
-        }
-      }
-
-      // ---- Block 9: Insider information offer (rare, ~1/45 days, only if not already pending) ----
-      let newInsiderOffer = state.insiderOfferPending
-      if (!newInsiderOffer && state.daysPlayed > 20) {
-        const insiderRng = mulberry32((state.seed + market.dayIndex * 97) >>> 0)()
-        if (insiderRng < 0.022) {
-          const commodities = ['CRUDE', 'NATGAS', 'GOLD', 'COPPER', 'WHEAT']
-          const cm = commodities[Math.floor(insiderRng * 50) % commodities.length]
-          const dir = insiderRng > 0.5 ? 'long' : 'short'
-          newInsiderOffer = { commodity: cm, direction: dir, day: market.dayIndex }
-        }
-      }
-      // Clear stale insider offer (24 hours = 1 day)
-      if (newInsiderOffer && market.dayIndex > newInsiderOffer.day + 1) {
-        newInsiderOffer = null
-      }
+      // Price alerts, research note scoring, quarterly review trigger, insider offer roll
+      const { newPriceAlerts, newResearchNotes, newQuarterlyReview, newInsiderOffer } =
+        stepWeeklyTrackersPhase(state, { prices, dayIndex: market.dayIndex })
 
       // ---- Block 4: Hot take scoring ----
       let newHotTakeHistory = state.hotTakeHistory || []
@@ -1548,61 +1490,9 @@ export function reducer(state, action) {
         }
       } catch {}
 
-      // ---- Block 10: NPC story trigger (once per rank unlock) ----
-      let newActiveNPCStory = state.activeNPCStory
-      let newCompletedNPCStories = state.completedNPCStories || []
-      try {
-        if (!newActiveNPCStory || newActiveNPCStory.resolved) {
-          const story = rollNPCStory({ ...state, completedNPCStories: newCompletedNPCStories })
-          if (story && state.daysPlayed > 5) {
-            const firstChapter = story.chapters[0]
-            newActiveNPCStory = {
-              ...story,
-              currentChapter: 0,
-              totalChapters: story.chapters.length,
-              chapter: firstChapter,
-              resolved: false,
-            }
-          }
-        }
-      } catch {}
-
-      // ---- Block 10: Regime transition detection ----
-      // Derive current regime label from variables (simplified: equity_risk + geo + supply_shock)
-      const regimeScore = ((variables.equity_risk ?? 50) - 50) + ((variables.geo ?? 5) - 5) * 2 + ((variables.supply_shock ?? 0))
-      const newRegimeLabel = regimeScore > 15 ? 'Crisis / Bear Market'
-        : regimeScore > 5  ? 'Risk-Off Market'
-        : regimeScore < -15 ? 'Bull Run'
-        : regimeScore < -5  ? 'Risk-On Market'
-        : 'Neutral Market'
-      let newPendingRegimeTransition = state.pendingRegimeTransition
-      const lastLabel = state.lastRegimeLabel
-      if (lastLabel && lastLabel !== newRegimeLabel && !newPendingRegimeTransition) {
-        const goingUp = regimeScore < (state.lastRegimeScore ?? 0)
-        const direction = goingUp ? 'up' : newRegimeLabel.includes('Neutral') ? 'lateral' : 'down'
-        const HEADLINES = {
-          'Bull Run': "Risk assets are surging — the desk is long and loud.",
-          'Risk-On Market': "Sentiment has turned. Buyers are in control.",
-          'Neutral Market': "The market has found its equilibrium. Tread carefully.",
-          'Risk-Off Market': "The mood has shifted. Caution is taking over.",
-          'Crisis / Bear Market': "The floor has dropped. This is the moment that defines careers.",
-        }
-        const IMPLICATIONS = {
-          'Bull Run': "Momentum is your friend. Trend-following works here. Watch for crowded trades.",
-          'Risk-On Market': "Add risk selectively. Industrial commodities tend to outperform.",
-          'Neutral Market': "Mean reversion setups work well. Avoid big directional bets.",
-          'Risk-Off Market': "Reduce exposure. Gold and defensive commodities are your friends.",
-          'Crisis / Bear Market': "Capital preservation is the priority. Size down. Watch for reversals.",
-        }
-        newPendingRegimeTransition = {
-          from: lastLabel, to: newRegimeLabel, direction,
-          headline: HEADLINES[newRegimeLabel] ?? 'The market regime has shifted.',
-          implication: IMPLICATIONS[newRegimeLabel] ?? 'Reassess your positioning.',
-          dayIndex: market.dayIndex,
-        }
-      }
-      const lastRegimeLabel = newRegimeLabel
-      const lastRegimeScore = regimeScore
+      // NPC story trigger, macro regime transition detection
+      const { newActiveNPCStory, newCompletedNPCStories, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
+        stepStoryPhase(state, { variables, dayIndex: market.dayIndex })
 
       // ---- Block 10: Legacy trade offer (Partner rank, 5+ years) ----
       let newLegacyTradeOffer = state.legacyTradeOffer
@@ -1926,92 +1816,9 @@ export function reducer(state, action) {
         }
       } catch {}
 
-      // ---- Year-end bonus ----
-      let newYearEndBonus = state.yearEndBonus
-      if (!newYearEndBonus && yearNow > yearPrev && state.daysPlayed > 60) {
-        const retScore = state.stats?.ret ?? 0
-        const mult = retScore >= 75 ? 2.0 : retScore >= 50 ? 1.5 : retScore >= 30 ? 1.2 : retScore >= 10 ? 0.9 : 0.5
-        const grade = mult >= 2.0 ? 'Exceptional' : mult >= 1.5 ? 'Strong' : mult >= 1.0 ? 'Meets Expectations' : 'Below'
-        const salary = state.salary || 22000
-        const bonusAmount = Math.round(salary * mult / 1000) * 1000
-        const MSG = {
-          Exceptional: `An exceptional year. Your returns put you at the top of the desk. The bonus reflects that — and so does the MD's confidence. Don't make us regret it.`,
-          Strong: `A strong year. You showed discipline and delivered. The desk is pleased. Come back next year with the same approach and we'll build something here.`,
-          'Meets Expectations': `A solid year. You met the bar. The work was there, the process was clean. There's more upside if you push harder on conviction and sizing.`,
-          Below: `Below where we needed to be. The bonus reflects that. I want to see a clear plan for next year — what changes, and why this year won't repeat.`,
-        }
-        newYearEndBonus = { yearNumber: yearNow, bonusAmount, multiplier: mult, grade, message: MSG[grade], salary }
-      }
-
-      // ---- Colleague trade idea ----
-      let newColleagueIdea = state.colleagueIdea
-      // Clear expired ideas
-      if (newColleagueIdea && market.dayIndex > newColleagueIdea.day + 1) newColleagueIdea = null
-      // Roll for new idea ~1/20 days
-      if (!newColleagueIdea && state.daysPlayed > 10 && !_modIds.includes('solo_desk')) {
-        const ideaRng = mulberry32((state.seed + market.dayIndex * 103) >>> 0)()
-        // ~1 in 4 colleague ideas come from a legacy trader (when roster non-empty).
-        if (ideaRng < 0.013) {
-          const legacy = pickLegacyTrader(state.name, market.dayIndex)
-          if (legacy) {
-            newColleagueIdea = buildLegacyColleagueIdea(legacy, market.dayIndex,
-              COMMODITY_LIST[Math.floor(ideaRng * 1000) % COMMODITY_LIST.length].id)
-          }
-        }
-        if (!newColleagueIdea && ideaRng < 0.05) {
-          const COLLEAGUES = ['Marcus Webb', 'Elena Kovac', 'James Okonkwo', 'Sofia Reyes', 'Priya Nair']
-          const commodities = COMMODITY_LIST.map(c => c.id)
-          const cm = commodities[Math.floor(ideaRng * 100) % commodities.length]
-          const dir = ideaRng > 0.5 ? 'long' : 'short'
-          const REASONS = [
-            `I've been watching the technicals. There's a clear setup forming and volume is confirming.`,
-            `Supply data out of the region looks soft. I think the market is underpricing the risk.`,
-            `Seasonal pattern here is very consistent. We're right in the window.`,
-            `Flow from the buy side has been one-way. Something is going on that isn't in the news yet.`,
-            `The carry looks good and the trend is intact. Low conviction, but worth a position.`,
-          ]
-          newColleagueIdea = {
-            charName: COLLEAGUES[Math.floor(ideaRng * 71) % COLLEAGUES.length],
-            commodity: cm,
-            direction: dir,
-            reasoning: REASONS[Math.floor(ideaRng * 57) % REASONS.length],
-            confidence: 45 + Math.floor(ideaRng * 45),
-            sizePct: 5,
-            day: market.dayIndex,
-          }
-        }
-      }
-
-      // ---- Desk syndicate trade ----
-      let newSyndicateTrade = state.syndicateTrade
-      // Clear expired syndicates
-      if (newSyndicateTrade && market.dayIndex > newSyndicateTrade.deadline) newSyndicateTrade = null
-      // Roll for new syndicate ~1/30 days, only at junior+ rank
-      if (!newSyndicateTrade && !['intern', 'graduate', 'analyst'].includes(state.rank) && state.daysPlayed > 30) {
-        const syndRng = mulberry32((state.seed + market.dayIndex * 157) >>> 0)()
-        if (syndRng < 0.033) {
-          const commodities = COMMODITY_LIST.map(c => c.id)
-          const cm = commodities[Math.floor(syndRng * 91) % commodities.length]
-          const dir = syndRng > 0.5 ? 'long' : 'short'
-          const PROPOSERS = ['Elena Kovac', 'James Okonkwo', 'Marcus Webb', 'Theo Barker']
-          const REASONS = [
-            `We're seeing coordinated flow across three accounts. The desk wants exposure before it moves.`,
-            `Intel from the Geneva desk is pointing one way. This is a high-conviction call.`,
-            `The macro setup is clean. We're putting together a book position and want you in.`,
-            `Positioning data shows the street is offside. We're fading the consensus here.`,
-          ]
-          newSyndicateTrade = {
-            commodity: cm,
-            direction: dir,
-            proposedBy: PROPOSERS[Math.floor(syndRng * 61) % PROPOSERS.length],
-            reasoning: REASONS[Math.floor(syndRng * 43) % REASONS.length],
-            poolSize: 200000 + Math.floor(syndRng * 800000),
-            yourContribution: 5,
-            deadline: market.dayIndex + 3,
-            joined: state.syndicateTrade?.joined ?? false,
-          }
-        }
-      }
+      // Year-end bonus, colleague trade idea, desk syndicate trade
+      const { newYearEndBonus, newColleagueIdea, newSyndicateTrade } =
+        stepSocialPhase(state, { dayIndex: market.dayIndex, yearNow, yearPrev })
 
       // ---- Market Remembers — crowded-trade memory ----
       // Track how many times each commodity has been traded; most-traded gets an adverse nudge

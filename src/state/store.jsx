@@ -16,6 +16,9 @@ import { stepStoryPhase } from '../engine/dayStep/storyStep.js'
 import { stepSocialPhase } from '../engine/dayStep/socialStep.js'
 import { stepProgressionPhase } from '../engine/dayStep/progressionStep.js'
 import { stepJuniorAnalystsPhase, stepDeskCulturePhase } from '../engine/dayStep/deskLifeStep.js'
+import { stepMdLimitPhase, stepFoundedFirmPhase } from '../engine/dayStep/complianceStep.js'
+import { stepChallengeDrawdownPhase, stepClientPortfolioPhase, stepAnnualReportPhase } from '../engine/dayStep/portfolioHealthStep.js'
+import { stepPersonalMetricsPhase } from '../engine/dayStep/personalMetricsStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
@@ -55,7 +58,6 @@ import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
 import { checkAchievements } from '../engine/achievements.js'
 import { rollRumours } from '../data/rumours.js'
-import { checkLimitBreach } from '../engine/mdLimits.js'
 import { rollWeatherEvent } from '../engine/weatherEvents.js'
 import { getDueRelease, scoreRelease, buildSurpriseEvent } from '../engine/economicSurprises.js'
 import { rollNewArc, advanceArc } from '../engine/commodityArcs.js'
@@ -1439,38 +1441,11 @@ export function reducer(state, action) {
       }
 
       // ---- Block 4: MD limit check ----
-      const partialStateForLimits = { ...state, prices, positions: postAutoPositions, cash: postAutoCash }
-      const breach = (() => { try { return checkLimitBreach(partialStateForLimits) } catch { return null } })()
-      let newMdLimitBreach = state.mdLimitBreach
-      let newMdSuspension = state.mdSuspension
-      let newMdBreachCount = state.mdBreachCount || 0
-      let newMdLastBreachDay = state.mdLastBreachDay
-      // Reset breach count if more than 7 days since last breach
-      if (newMdLastBreachDay && market.dayIndex - newMdLastBreachDay > 7) {
-        newMdBreachCount = 0
-      }
-      if (breach) {
-        newMdBreachCount = newMdBreachCount + 1
-        newMdLastBreachDay = market.dayIndex
-        newMdLimitBreach = { ...breach, breachDay: market.dayIndex, breachCount: newMdBreachCount }
-        // 2 breaches in a week → 1-day suspension
-        if (newMdBreachCount >= 2 && !newMdSuspension) {
-          newMdSuspension = { startDay: market.dayIndex, endDay: market.dayIndex + 1 }
-        }
-      } else {
-        newMdLimitBreach = null
-        // End suspension if past endDay
-        if (newMdSuspension && market.dayIndex > newMdSuspension.endDay) {
-          newMdSuspension = null
-        }
-      }
+      const { newMdLimitBreach, newMdSuspension, newMdBreachCount, newMdLastBreachDay } =
+        stepMdLimitPhase(state, { prices, postAutoPositions, postAutoCash, dayIndex: market.dayIndex })
 
       // ---- Founded firm — update age ----
-      let newFoundedFirm = state.foundedFirm
-      if (newFoundedFirm) {
-        const firmReturn = (postAutoCash - state.initialCash) / Math.max(1, state.initialCash)
-        newFoundedFirm = { ...newFoundedFirm, ageDays: (newFoundedFirm.ageDays || 0) + 1, returnPct: firmReturn }
-      }
+      const { newFoundedFirm } = stepFoundedFirmPhase(state, postAutoCash)
 
       // ---- Block 10: Commodity arc progression ----
       const arcRng = mulberry32((state.seed + market.dayIndex * 241) >>> 0)
@@ -1551,12 +1526,8 @@ export function reducer(state, action) {
       }
 
       // ---- Block 13: Challenge mode drawdown check ----
-      let newChallengeFailed = state.challengeFailed
-      if (state.challengeMode && !newChallengeFailed) {
-        const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-        const drawdown = (state.peakEquity - equity) / Math.max(1, state.peakEquity)
-        if (drawdown >= 0.25) newChallengeFailed = true
-      }
+      const { newChallengeFailed } =
+        stepChallengeDrawdownPhase(state, { prices, postAutoCash, postAutoPositions })
 
       const { newActiveCityArc, newCompletedCityArcs, newRankObjectives } =
         stepProgressionPhase(state, { dayIndex: market.dayIndex, postAutoClosed })
@@ -1564,33 +1535,8 @@ export function reducer(state, action) {
       const { newJuniorAnalysts } = stepJuniorAnalystsPhase(state, market.dayIndex)
 
       // ---- Block 13: Client portfolio live return update ----
-      // Compute equity once for all portfolio calculations
-      const portfolioEquity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-      let newClientPortfolios = (state.clientPortfolios || []).map(p => {
-        if (p.status !== 'active') return p
-        const currentReturnPct = (portfolioEquity - p.startEquity) / Math.max(1, p.startEquity)
-        const currentDrawdownPct = Math.max(0, (p.peakEquity || p.startEquity) - portfolioEquity) / Math.max(1, p.peakEquity || p.startEquity)
-        const newPeak = Math.max(p.peakEquity || p.startEquity, portfolioEquity)
-        let status = p.status
-        if (currentDrawdownPct > p.maxDrawdownPct) status = 'breached'
-        if (market.dayIndex > p.deadlineDay) status = currentReturnPct >= p.targetReturnPct ? 'met' : 'expired'
-        return { ...p, currentReturnPct, currentDrawdownPct, peakEquity: newPeak, status }
-      })
-      // Roll for new client portfolio offer (~1/60 days at junior+)
-      let newPendingClientPortfolio = state.pendingClientPortfolio
-      const cpRankOk = ['junior','trader','senior','vp','partner'].includes(state.rank)
-      if (!newPendingClientPortfolio && cpRankOk && newClientPortfolios.filter(p=>p.status==='active').length < 3) {
-        const cpRng = mulberry32((state.seed + market.dayIndex * 443) >>> 0)()
-        if (cpRng < 0.017) {
-          const CLIENTS = [
-            { id: `pension_${market.dayIndex}`, clientName: 'Meridian Pension Fund', type: 'conservative', targetReturnPct: 0.06, maxDrawdownPct: 0.04, allocation: 0.10 },
-            { id: `family_${market.dayIndex}`,  clientName: 'Hargreaves Family Office', type: 'balanced',   targetReturnPct: 0.10, maxDrawdownPct: 0.08, allocation: 0.15 },
-            { id: `macro_${market.dayIndex}`,   clientName: 'Apex Macro Fund', type: 'aggressive', targetReturnPct: 0.18, maxDrawdownPct: 0.15, allocation: 0.20 },
-          ]
-          const c = CLIENTS[Math.floor(cpRng * 30) % CLIENTS.length]
-          newPendingClientPortfolio = { ...c, startDay: market.dayIndex, deadlineDay: market.dayIndex + 120, startEquity: portfolioEquity, peakEquity: portfolioEquity, currentReturnPct: 0, currentDrawdownPct: 0, status: 'active' }
-        }
-      }
+      const { newClientPortfolios, newPendingClientPortfolio } =
+        stepClientPortfolioPhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
 
       // ---- Block 12: Geopolitical crisis ----
       const geoRng = mulberry32((state.seed + market.dayIndex * 331) >>> 0)
@@ -1630,38 +1576,8 @@ export function reducer(state, action) {
       const { newDeskCultureEvent } = stepDeskCulturePhase(state, market.dayIndex)
 
       // ---- Block 12: Annual Report (day 365*N mark) ----
-      let newAnnualReport = state.annualReport
-      if (!newAnnualReport && yearNow > yearPrev && state.daysPlayed > 60) {
-        const ct = state.closedTrades || []
-        const wins = ct.filter(t => t.pnl > 0).length
-        const winRate = ct.length > 0 ? wins / ct.length : 0
-        const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-        const startEquity = state.initialCash || 50000
-        const totalReturn = (equity - startEquity) / Math.max(1, startEquity)
-        const graded = ct.filter(t => t.grade)
-        const gradeDist = { A: 0, B: 0, C: 0, D: 0 }
-        for (const t of graded) { if (gradeDist[t.grade] !== undefined) gradeDist[t.grade]++ }
-        const sorted = [...ct].sort((a, b) => (b.pnl || 0) - (a.pnl || 0))
-        const best = sorted[0]
-        const worst = sorted[sorted.length - 1]
-        const freqMap = {}
-        for (const t of ct) freqMap[t.commodityId] = (freqMap[t.commodityId] || 0) + 1
-        const topCommodity = Object.entries(freqMap).sort((a, b) => b[1] - a[1])[0]?.[0] || 'CRUDE'
-        newAnnualReport = {
-          yearNumber: yearNow,
-          startEquity,
-          endEquity: equity,
-          totalReturn,
-          totalTrades: ct.length,
-          winRate,
-          bestTrade: best ? { commodity: best.commodityId, pnl: best.pnl, direction: best.direction } : null,
-          worstTrade: worst ? { commodity: worst.commodityId, pnl: worst.pnl, direction: worst.direction } : null,
-          gradeDistribution: gradeDist,
-          careerPath: state.careerPath || 'general',
-          rank: state.rank,
-          topCommodity,
-        }
-      }
+      const { newAnnualReport } =
+        stepAnnualReportPhase(state, { prices, postAutoCash, postAutoPositions, yearNow, yearPrev })
 
       // ---- Weather events ----
       let newLastWeatherEvent = state.lastWeatherEvent
@@ -1725,40 +1641,8 @@ export function reducer(state, action) {
       }
 
       // ---- Personal metrics soft evolution ----
-      // Each metric drifts toward its baseline; external factors push it around.
-      const prevSat    = state.careerSatisfaction ?? 50
-      const prevFocus  = state.workFocus          ?? 60
-      const prevSocial = state.socialCapital      ?? 50
-      const prevWell   = state.wellbeing          ?? 60
-
-      // Satisfaction: drifts to 50; higher energy = higher sat; compliance warnings drag it down
-      const satBaseline = state.identity === 'ambitious' ? 55 : 50
-      const satDrift  = (satBaseline - prevSat) * 0.018
-      const satEnergy = (state.energy - 50) * 0.04
-      const satComp   = -(flags.complianceWarning || 0) * 0.4
-      const careerSatisfaction = clamp(Math.round(prevSat + satDrift + satEnergy + satComp), 10, 95)
-
-      // Focus: drifts to 60; closely tracks energy
-      const focusDrift  = (60 - prevFocus) * 0.025
-      const focusEnergy = (energy - 50) * 0.07
-      const workFocus   = clamp(Math.round(prevFocus + focusDrift + focusEnergy), 10, 95)
-
-      // Social capital: drifts to 45 (rel builder baseline: 50); net char relationships push it
-      const socialBaseline = state.identity === 'relationship' ? 55 : 45
-      const netRel     = Object.values(state.characterRelationships || {}).reduce((s, v) => s + (v || 0), 0)
-      const socialDrift = (socialBaseline - prevSocial) * 0.018
-      const socialRel  = netRel * 0.08
-      const socialCapital = clamp(Math.round(prevSocial + socialDrift + socialRel), 10, 95)
-
-      // Wellbeing: drifts to 60; energy-driven; decays if energy was already low before regen
-      const wellDrift  = (60 - prevWell) * 0.02
-      const wellEnergy = (state.energy - 50) * 0.05   // pre-regen energy
-      // Losing trading days erode wellbeing, scaled by the day's drawdown. The
-      // Mercenary archetype ("Cold Blooded") is detached — the loss-driven hit
-      // lands at half strength. dailyPnlToday is the day's mark-to-market P&L.
-      const lossPct    = dailyPnlToday < 0 ? (-dailyPnlToday / Math.max(1, postAutoCash)) : 0
-      const wellLoss   = Math.min(8, lossPct * 60) * (state.runState?.archetypeId === 'mercenary' ? 0.5 : 1)
-      const wellbeing  = clamp(Math.round(prevWell + wellDrift + wellEnergy - wellLoss), 10, 95)
+      const { careerSatisfaction, workFocus, socialCapital, wellbeing } =
+        stepPersonalMetricsPhase(state, { energy, flags, dailyPnlToday, postAutoCash })
 
       // ---- Cap unbounded arrays to prevent memory growth ----
       const cappedJournal = postAutoJournal.slice(-200)

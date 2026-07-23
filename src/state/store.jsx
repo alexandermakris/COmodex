@@ -1768,6 +1768,12 @@ export function reducer(state, action) {
       }
       const dailyPnLHistory = [...(state.dailyPnLHistory || []), { dayIndex: market.dayIndex, pnl: dailyPnlToday }].slice(-365)
 
+      // Equity curve for scorecards/sparklines (was declared and backfilled but
+      // never populated — CompetitionGameView's equityCurve prop read this and
+      // silently rendered empty since it was wired in).
+      const dayEndEquity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
+      const equityHistory = [...(state.equityHistory || []), { day: market.dayIndex, equity: dayEndEquity }].slice(-365)
+
       // ---- Trading plan bonus — reward a meaningful pre-market plan ----
       let planBonusStats = { ...state.stats }
       if (state.tradingPlan?.dayIndex === state.dayIndex && (state.tradingPlan?.text?.length || 0) >= 30) {
@@ -2614,6 +2620,7 @@ export function reducer(state, action) {
         regulatoryArc: newRegulatoryArc,
         // Block 3: new features
         dailyPnLHistory,
+        equityHistory,
         achievements: newAchievements,
         stats: planBonusStats,
         monthlyCheckIn: newMonthlyCheckIn,

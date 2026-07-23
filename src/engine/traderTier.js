@@ -45,11 +45,16 @@ const RANK_POINTS = {
   trader: 55, senior: 90, vp: 130, partner: 175,
 }
 
+// Mirrors store.jsx's SAVE_PREFIX ('commodex_save_') and MAX_CAREER_SLOTS
+// (10) as local constants rather than importing them, to avoid the
+// circular dependency this file's header comment already calls out.
+// Previously read a key ('commodex_career_slot_N') that no save path ever
+// writes, so careerPoints() always returned 0.
 function readCareerSlots() {
   const slots = []
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 10; i++) {
     try {
-      const raw = localStorage.getItem(`commodex_career_slot_${i}`)
+      const raw = localStorage.getItem(`commodex_save_${i}`)
       if (raw) slots.push(JSON.parse(raw))
     } catch {}
   }

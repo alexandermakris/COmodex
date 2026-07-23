@@ -7,7 +7,7 @@
 // from the main menu via "Edit profile" if we add that affordance.
 
 import React from 'react'
-import CharacterCreation from './quicklife/CharacterCreation.jsx'
+import CharacterCreation from './CharacterCreation.jsx'
 import { saveProfile } from '../state/playerProfile.js'
 
 export default function PlayerProfileSetup({ onComplete, onBack }) {

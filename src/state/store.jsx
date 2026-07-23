@@ -2379,7 +2379,7 @@ function reducer(state, action) {
       // Clear expired ideas
       if (newColleagueIdea && market.dayIndex > newColleagueIdea.day + 1) newColleagueIdea = null
       // Roll for new idea ~1/20 days
-      if (!newColleagueIdea && state.daysPlayed > 10) {
+      if (!newColleagueIdea && state.daysPlayed > 10 && !_modIds.includes('solo_desk')) {
         const ideaRng = mulberry32((state.seed + market.dayIndex * 103) >>> 0)()
         // ~1 in 4 colleague ideas come from a legacy trader (when roster non-empty).
         if (ideaRng < 0.013) {

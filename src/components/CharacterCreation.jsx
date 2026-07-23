@@ -20,7 +20,7 @@ import CharacterAvatar, {
   SHIRT_COLOURS,
   TIE_OPTIONS,
   WATCH_OPTIONS,
-} from '../shared/CharacterAvatar.jsx'
+} from './shared/CharacterAvatar.jsx'
 
 // ============================================================
 // COmodex — Quick Life: Character Builder

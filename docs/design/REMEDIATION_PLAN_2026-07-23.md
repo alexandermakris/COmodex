@@ -259,7 +259,14 @@ done, STEP_MARKET down from ~1,474 to ~1,007 lines. Revised estimate:
   wins require incremental migration or a selector hook, both still open.
 - Step 2b (bundle): done, `1abca62`. Entry chunk 1.07MB -> 816KB via vendor
   chunking (framer-motion, recharts). The react/react-dom split didn't take
-  effect as configured — flagged, not chased further.
+  effect as configured — flagged, then FIXED in `ba88d81`: the object-form
+  manualChunks never claimed react/jsx-runtime, so React was absorbed into
+  vendor-motion and vendor-react shipped as a 73-byte stub. Function-form
+  matching with framer/recharts checked first fixed it — vendor-react is now
+  a real 142KB chunk, vendor-charts dropped 541->426KB (d3-* correctly
+  attributed), verified by booting the guided demo on the production bundle
+  via "vite preview" (manualChunks doesn't affect dev builds, so the dev
+  server proves nothing here).
 - Step 3 (extract STEP_MARKET phases into engine/dayStep/*.js) — STARTED,
   phase 1 of ~5-6 done, `4c60f20`: the market-advance phase (RNG seed,
   `stepMarket` call, price validation, roguelite modifier hooks, cascade

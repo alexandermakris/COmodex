@@ -43,13 +43,13 @@ The always-current scorecard. Re-truthed after every merge that touches a mode.
 
 | Promise (brochure / PRODUCT.md)        | Status today                              | Gap to close                                                                                                                  |
 |----------------------------------------|-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| **Career mode**                        | Surface shipped, simulation layer leaky   | Roguelite modifiers unwired; archetype abilities unwired; daily missions don't auto-detect; HistoricalScenarioScreen stub; 30+ sub-routes overwhelm; dual promotion system contradicts; Trader gate is 504 days for one menu item. |
+| **Career mode**                        | **Simulation layer honest as of wave 4**  | All 6 modifiers + 5 abilities wired; missions auto-detect; scenarios playable; nav cut to 11 destinations; single promotion system. Remaining: Trader-tier reward bundle (item 17). |
 | **Leagues (OSM-style)**                | **OSM ritual shipped 2026-07-23** (item 3, migration 006 pending prod apply) | Lobby status + host Start Season + roster lock + 4w/8w/12w/academic-year + leaderboard baseline all landed. Remaining: apply migration 006 to prod; six v2 features (chat, draft, mid-season trade, shared portfolio, Cup brackets, society scores) still localStorage despite migration 004 schema being live. |
 | **Competitions**                       | **Reachable 2026-07-23** (item 7)         | Three-door MainMenu (Tycoon door gone). Nine scenarios one-tap-joinable from CompetitionsLanding; sponsored cards launch real local runs. Remaining: server-backed membership/leaderboards for sponsored contests. |
-| **Sponsor scorecard** *(load-bearing for sponsorship pitch)* | **Does not exist anywhere** | No PDF export, no shareable URL, no sponsor signoff flow, no `final_rankings` / `prize_claims` / `sponsor_payouts` tables. |
+| **Sponsor scorecard** *(load-bearing for sponsorship pitch)* | **Client-side v1 shipped 2026-07-23** | Claimable card at competition end: PNG download + print-PDF. Still missing: server-signed rankings, claim tokens, shareable URL — blocked on launch infra (item 4). |
 | **Exeter Cup**                         | Schema exists, no UX                      | `cup_brackets` table created in migration 004 but unused. No bracket UI, no final ceremony, no admin flow to seed brackets, no winner declaration. |
 | ~~Exeter CTS society identity~~        | **Obsolete 2026-07-23**                   | Operator decision: standalone product, own minimal identity. Exeter branding swept out in 77c6105. |
-| ~~Tycoon mode~~                        | **Cut from scope** 2026-06-18             | Scheduled for deletion this month. Code lives at `src/modes/tycoon/` + `src/engine/firmEngine.js` until removed. |
+| ~~Tycoon mode~~                        | **Deleted 2026-07-23**                    | Archived at `_archive/tycoon-2026-07-23/` for one release cycle, then gone. |
 
 ---
 
@@ -780,6 +780,12 @@ Real improvements that don't earn September. Revisit in October.
 
 Historical record. Date-stamped on merge.
 
+- **2026-07-23 — wave 4** — Item 8 (reachability sweep: 4 dead engine
+  files deleted, quicklife dissolved, Solo Desk wired — all 6 modifiers
+  live), item 10 (DemoTour overlay + visible Guided-tour entry), item 12
+  (Tycoon deleted, archived one cycle; Triple Crown re-based on a
+  competition win), and item 6 v1 (client-side claimable competition
+  scorecard; server-signed rankings deferred behind item 4).
 - **2026-07-23 — wave 3** — Item 3 (Leagues OSM: lobby/start/durations/
   baseline, migration 006 authored), item 7 (Competitions top-level door,
   9 scenarios + sponsored cards playable), debrand to standalone identity

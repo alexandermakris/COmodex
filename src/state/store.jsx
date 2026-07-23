@@ -813,8 +813,24 @@ function reducer(state, action) {
     case 'OPEN_POSITION': {
       // payload: { commodityId, direction, sizePct, leverage, reasoning, stopLoss?, takeProfit?, thesis? }
       const { commodityId, direction, sizePct, leverage, reasoning, stopLoss, takeProfit, thesis } = action.payload
+      // Rank caps (defense-in-depth). TradeModal already clamps the sliders and
+      // gates submit on the position count, but a modified/racy client could
+      // exceed the desk's limits — so enforce them here at the reducer.
+      const rank = rankById(state.rank)
+      // Position-count cap: hard reject (no-op the dispatch).
+      if (rank && state.positions.length >= rank.maxPositions) return state
+      // Size/leverage caps: clamp (don't reject) so a slightly-stale slider
+      // right after a rank change is capped rather than hard-failing.
+      const effSizePct  = rank ? Math.min(sizePct, rank.maxSizePct)   : sizePct
+      const effLeverage = rank ? Math.min(leverage, rank.maxLeverage) : leverage
       const equity = state.cash + currentPnL(state)
-      const notional = (equity * (sizePct/100)) * leverage
+      // bookSize is a hard ceiling on any single position: the live per-state
+      // book (rank progression × firm bookMult × quarterly reviews, and halved
+      // by the Tight Book run modifier) rather than the raw rank default, so the
+      // book figure actually bites and run modifiers keep their teeth.
+      const bookCap = typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize
+      let notional = (equity * (effSizePct/100)) * effLeverage
+      if (bookCap != null) notional = Math.min(notional, bookCap)
       const entryPrice = state.prices[commodityId]
       const qty = notional / entryPrice
       const finalReasoning = reasoning?.trim() || 'No written reasoning provided.'
@@ -822,7 +838,7 @@ function reducer(state, action) {
       const stopsDisabled = isModifierActive(state, 'no_stop_loss')
       const pos = {
         id: `pos-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
-        commodityId, direction, sizePct, leverage,
+        commodityId, direction, sizePct: effSizePct, leverage: effLeverage,
         entryPrice, qty, notional, reasoning: finalReasoning,
         openedDay: state.dayIndex,
         recordedVars: { ...state.variables },
@@ -836,7 +852,7 @@ function reducer(state, action) {
       const statsWithBonus = reasoningBonus > 0
         ? { ...state.stats, knowledge: (state.stats.knowledge || 0) + reasoningBonus }
         : state.stats
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${sizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
+      const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${effSizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
       return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }, action)
     }
 
@@ -1465,6 +1481,52 @@ function reducer(state, action) {
             text: `Option expired ${inMoney ? 'IN-THE-MONEY' : 'worthless'}: ${pos.optionKind.toUpperCase()} ${pos.commodityId} @ ${pos.strike.toFixed(2)} — P&L $${pnl.toFixed(0)}`
           }]
           postAutoClosed = [...postAutoClosed, closedOpt]
+        }
+      }
+
+      // F8: Maintenance margin — a margin call force-liquidates the largest
+      // losing position(s) when marked-to-market equity falls below 15% of
+      // gross notional exposure. Closing a position only converts unrealized
+      // P&L to realized (equity is conserved) while removing its notional, so
+      // liquidating losers deleverages the book back above the maintenance
+      // line. Spreads/options are counted in gross exposure but are NOT
+      // force-closed here: their settlement shapes (leg pairs; premium/expiry
+      // with a leverage factor) don't fit this close-at-current-price path, so
+      // force-closing them via this simple mechanism could misprice the exit.
+      // Only standard long/short legs are liquidated.
+      if (postAutoPositions.length > 0) {
+        const MAINT_MARGIN = 0.15
+        // Reuse currentPnL's per-type P&L math by marking a single position.
+        const posPnl = (pos) => currentPnL({ prices, positions: [pos] })
+        const grossOf = (list) => list.reduce((s, p) => s + Math.abs(p.notional || 0), 0)
+        while (postAutoPositions.length > 0) {
+          const gross = grossOf(postAutoPositions)
+          if (gross <= 0) break
+          const equityNow = postAutoCash + currentPnL({ prices, positions: postAutoPositions })
+          if (equityNow >= MAINT_MARGIN * gross) break
+          const liquidatable = postAutoPositions.filter(p => p.type !== 'spread' && p.type !== 'option')
+          if (liquidatable.length === 0) break
+          let worst = liquidatable[0]
+          let worstPnl = posPnl(worst)
+          for (const p of liquidatable) {
+            const ppnl = posPnl(p)
+            if (ppnl < worstPnl) { worstPnl = ppnl; worst = p }
+          }
+          const curPrice = prices[worst.commodityId]
+          const pnl = worstPnl
+          postAutoPositions = postAutoPositions.filter(p => p.id !== worst.id)
+          postAutoCash += pnl
+          postAutoJournal = [...postAutoJournal, {
+            day: market.dayIndex,
+            kind: 'auto_close',
+            text: `Auto-closed ${worst.commodityId} ${worst.direction} via MARGIN CALL @ ${curPrice.toFixed(2)} — P&L $${pnl.toFixed(2)}`
+          }]
+          postAutoClosed = [...postAutoClosed, {
+            ...worst, exitPrice: curPrice, exitDay: market.dayIndex, pnl,
+            autoClose: 'margin_call',
+            retrospective: null
+          }]
+          postAutoConsequences = [...postAutoConsequences, consequenceForTradeClose({ ...worst, pnl, id: worst.id }, market.dayIndex)]
         }
       }
 

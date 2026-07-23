@@ -1,0 +1,273 @@
+# Remediation Plan — answering the Expert Report
+
+**Date:** 2026-07-23 · **Answers:** `docs/reviews/EXPERT_REPORT_2026-07-23.md` (audited at `d5461ac`)
+**Author:** orchestrator synthesis. Each solution below is a builder-ready design: problem →
+proposed mechanism → where it lands → acceptance → effort. Sequenced into four build waves at the
+end, with the human-blocked items called out separately.
+
+**Governing principle (from the report):** *if the player can see it, it must be mechanically
+true.* Every P0 design below either makes a promise real or removes the promise. Nothing ships a
+new promise without its mechanic.
+
+---
+
+## S1 · Make the promotion meter honest — by making it REAL, not by deleting it
+
+**Problem (A1-C2/C1):** two visible meters gate nothing; the real gate is a hidden tenure clock
+(504 days to Trader ≈ 18 engaged hours) plus a random slot roll.
+
+**Design — objectives become an accelerant, tenure floors drop:**
+1. **Retune tenure floors** (`cohortPromotion.js:19-28`) so the curve front-loads:
+
+   | Rank | today | proposed | engaged time to reach |
+   |---|---|---|---|
+   | Graduate | 60 | **15** | first session |
+   | Analyst | 252 | **60** | ~1.5 h |
+   | Junior | 378 | **130** | ~3 h |
+   | Trader | 504 | **220** | ~5–6 h (was 18 h) |
+   | Senior | 756 | **400** | ~10 h |
+   | VP | 1008 | **650** | ~16 h |
+   | Partner | 1260 | **950** | ~25–30 h (aspirational, reachable) |
+
+2. **Wire `rankObjectives` as a real accelerator:** when all objectives for the current rank are
+   complete AND tenure ≥ 50% of the floor, the next 60-day review is a **guaranteed** promotion
+   (skip the slot roll). The existing "promotion review available" banner becomes true as written.
+   Implementation: one check inside `checkCohortPromotion` reading
+   `state.rankObjectives.promotionUnlocked`; delete nothing.
+3. **Delete the third (stat-threshold) surface** fed by `ranks.js:11-82` promotion fields — or
+   relabel to "desk expectations" with no meter. The two remaining surfaces (objectives, cohort
+   review) are then both mechanically real.
+
+**Acceptance:** a new player who completes intern objectives is promoted at the first review
+(~day 15–20, session one). No visible meter exists that doesn't gate anything.
+**Effort:** small — constants + ~15 reducer lines + copy. *(Wave 5)*
+
+---
+
+## S2 · Wire geopolitical crises into the tape
+
+**Problem (A2-C1, verified):** all 8 crises define `priceImpact` that is never applied.
+
+**Design:** in `STEP_MARKET`, at the point the crisis is rolled (`store.jsx:2251`), mirror the
+weather/surprise application blocks (`store.jsx:2329-33`):
+- `prices[crisis.commodity] ×= (1 + crisis.priceImpact)`;
+  `prices[crisis.secondaryComm] ×= (1 + 0.4 × crisis.priceImpact)` (guard `!= null` like arcs do).
+- Push a supporting `varDelta` by crisis type (OPEC→`opec`, war/strait→`geo`, weather-adjacent→
+  as authored) so the shock persists through the variable system instead of being a one-day blip.
+- Log to `eventLog` + journal so the CommodTimes headline engine can pick it up.
+- `GEOPOLITICAL_POSITION` then opens at the *post-shock* price — the player is trading the
+  aftermath/continuation, which is the honest framing; update the card copy to say so
+  ("The move has started. Position for what comes next.").
+
+**Acceptance:** firing "Hormuz closure" moves CRUDE +8% that day and elevates `geo` for days
+after; the crisis card price matches the tape. **Effort:** ~20 lines + copy. *(Wave 5)*
+
+---
+
+## S3 · Reprice the options desk
+
+**Problem (A2-C2):** flat 3% premium vs volatilities varying 5× → gas straddles are a money pump,
+gold options a trap.
+
+**Design:** make premium volatility-proportional, calibrated to be *slightly* house-favored:
+```
+sigma5   = c.vol × 0.65 × √EXPIRY_DAYS          // engine's actual 5-day σ
+premium  = notional × max(0.012, 1.15 × E[payoff-rate])
+         ≈ notional × max(0.012, 1.15 × 5 × 0.4 × sigma5)   // closed-form approx is fine
+```
+Practically: `PREMIUM_PCT(c) ≈ clamp(2.3 × c.vol × 0.65 × √5, 0.012, 0.10)` — CRUDE lands ≈2.9%
+(near today's 3%), GOLD ≈1.2%, TTF_GAS ≈6.5%. Keep strikes and `LEVERAGE_FACTOR` as-is (they're
+fine once premium scales). Show the premium % on the ticket so the pricing is legible.
+
+**Acceptance:** straddle EV ≤ 0 on every commodity (add a tiny script/test iterating the
+commodity table); options remain attractive as *directional conviction* tools.
+**Effort:** one formula in `OptionsModal.jsx` + a guard test. *(Wave 5)*
+
+---
+
+## S4 · Fix the front door (invite, copy, booth)
+
+**Problem (A5-C1/C2/H1/H2):** magic-link auth strips `?join=`; no guest path for the booth; the
+auth screen mis-sells; Leagues page titled "Online competitive".
+
+**Design:**
+1. **Invite survives auth:** in `main.jsx`/`App.jsx` before any auth gating:
+   `if (params.join) localStorage.setItem('commodex_pending_invite', code)`. The post-auth invite
+   effect reads URL **or** that key, then clears it. Auto-run the lookup when a code is prefilled
+   (`JoinLeague.jsx:30-43`) so the invitee's only tap is "Join".
+2. **Booth/guest demo:** AuthScreen gains a quiet "Watch how it plays — try the guided demo"
+   link → renders the demoMode career + DemoTour behind a local guest flag, **no Supabase
+   session**. Guest can *only* run the demo; every other surface CTA routes to sign-up ("Keep
+   your career — create an account"). `?booth=1` additionally bypasses `isBrandNewUser()` and
+   auto-resets on exit, fixing the shared-iPad leak (A5-M1).
+3. **Copy re-truth:** AuthScreen footer → "One career. Real leagues. Your first trade in 90
+   seconds." (drop "Single-player"); soften "does not run for guests" (now false anyway);
+   `LeaguesLanding` H1 + `JoinLeague` back-link → "Leagues".
+4. **Demo reaches its climax:** when the DemoTour completes (day 1), show "Fast-forward to your
+   first review →" which montages days 2–6 (auto-`STEP_MARKET`, ~700ms/day, skippable) into the
+   forced day-7 ceremony. Booth visitors see the gold-foil beat inside 5 minutes (A5-H4).
+
+**Acceptance:** new-user magic-link invite lands in the right league with one tap; a walk-up
+reaches the promotion ceremony with zero sign-up; no copy contradicts the product.
+**Effort:** small-medium, all client. *(Wave 5)*
+
+---
+
+## S5 · Prize integrity — the architecture call
+
+**Problem (A3-C1/C2):** competitions are fully local (bots + localStorage + forgeable "Certified"
+card); league equity is client-asserted. The sponsorship artefact has no authority anywhere.
+
+**Key insight:** a *self-paced* competition on a *deterministic seed* can never be cheat-proof —
+a player who finishes once knows the whole path and can replay perfectly. No amount of signing
+fixes hindsight. Therefore:
+
+**Design — two-tier competitions:**
+- **Practice tier (the 9 local scenarios, today's build):** stays exactly as is — self-paced,
+  bots, instant. The scorecard label changes from "Certified result / Authorised" to
+  **"Practice result · self-paced"** (relabel now, Wave 5 — removes the misrepresentation).
+- **Prize tier (sponsored drops):** run on **league infrastructure**, which already has the right
+  shape — server rows, RLS, roster locks, date-locked ticks (`ticksBetween(start_at, now)`), one
+  seed revealed to everyone on the same wall clock. A sponsored competition = a league row with
+  `format: scenario-id`, `privacy: open`, fixed `start_at`/`duration_days ≈ 7`, fresh $50k. The
+  existing `LeagueGameView` scenario overlay (`isCompetitionMode`) already renders it. Because
+  price days unlock in real time for all entrants simultaneously, hindsight replay is impossible
+  by construction — determinism becomes a *fairness* feature instead of a cheat vector.
+- **Server-computed standings (migration 007 + one Edge Function):**
+  - `competition_results(league_id, user_id, equity_final numeric, computed_at, rank int)` +
+    `prize_claims(id, result_id, claim_token uuid, issued_at, verified_at)` — RLS read-own,
+    **no client write grants at all**.
+  - `finalize_competition(league_id)` Edge Function, runnable after `end_at`: for each member it
+    **recomputes equity server-side** — regenerate the price path from the league seed using the
+    same pure engine code (`engine/prices.js` has no React imports; bundle it into the function),
+    then mark each member's saved positions/closed trades against *server* prices. Client-saved
+    equity is never trusted for standings; a save whose trades reference prices that don't match
+    the server path is flagged and excluded.
+  - Winners' scorecards render from `competition_results` + `claim_token`, and the card gains a
+    verify line: `comodex.app/verify/<token>` (a public read-only page querying `prize_claims`).
+    *This* tier may say "Certified".
+- **League equity hardening (same function, same math):** `finalize_competition` generalizes to
+  `finalize_league` — final standings for ordinary leagues are server-recomputed the same way.
+  Live in-season leaderboards keep client equity (cosmetic, bounded by the 50× trigger) with a
+  small "provisional" label; finals are authoritative.
+
+**Acceptance:** a sponsored contest's final ranking is derived entirely from server-generated
+prices + member trade records; a devtools equity write changes nothing final; a scorecard QR/URL
+verifies against the database. **Effort:** medium — migration 007, one Edge Function reusing pure
+engine modules, LeagueLobby copy for the open-roster case. Depends on human items H1-H3 below.
+*(Wave 6)*
+
+---
+
+## S6 · Stop the league data loss
+
+**Problem (A3-H1):** debounced last-write-wins saves; no unload flush.
+
+**Design:** migration 007 adds `revision int not null default 0` to `league_members`.
+`saveMyLeagueState` sends `{state, equity, revision: r+1}` guarded by `.eq('revision', r)`; on 0
+rows updated → re-fetch, rebase (server state wins, replay pending local day if newer), retry
+once. Add `pagehide`/`visibilitychange` flush that fires the pending debounce synchronously via
+`navigator.sendBeacon`-style best effort (supabase-js call in `keepalive` fetch). Also cap saved
+`history`/`prices` (last 120 days) to kill the >1MB blob (A3 scale finding).
+
+**Acceptance:** two tabs trading concurrently converge without silent trade loss; closing the tab
+mid-day persists the day. **Effort:** small migration + ~40 client lines. *(Wave 6)*
+
+---
+
+## S7 · Harden the social (004) tables before their UIs ship
+
+**Problem (A3-H2):** client-authored `author_name`, `target_id`, `partner_b`; missing `WITH CHECK`.
+
+**Design (inside migration 007):** chat inserts go through an RPC that derives `author_name` from
+the caller's `league_members` row (client column write revoked); `trade_update_target` gains
+`WITH CHECK` restricted to `status` transitions by the named counterparty; `shared_portfolios`
+insert policy requires both parties to be league members and `partner_b <> partner_a`; add the
+missing `updated_at` triggers. **Effort:** SQL only, ~1 hour. *(Wave 6, same migration)*
+
+---
+
+## S8 · Give multiplayer the good market + honest correlations
+
+**Problem (A2-H2/M2):** scheduled/shock/extreme events are Career-only; no cross-commodity
+co-movement; Career event rolls unseeded.
+
+**Design:**
+1. **Move the event roll into `STEP_MARKET`** behind a seeded RNG
+   (`mulberry32(seed ^ dayIndex × 2654435761)`): scheduled events by calendar, shock/extreme by
+   seeded weight roll. `DailyLoop`'s event *phase* stays as the Career presentation layer (it
+   reads what the reducer rolled instead of rolling itself); Leagues/Competitions get the same
+   world-events through the shared path automatically — and identically for every member of a
+   seed (fairness). Kill the `Math.random` call sites (`store.jsx:4652,4680`, `DailyLoop.jsx:560`).
+2. **Factor-model shocks** (`prices.js:105`): three complex factors + one market factor,
+   `shock_i = (β_cx·z_complex + β_m·z_mkt + √(1−β²)·ε_i) × vol × 0.65` with a small
+   `COMPLEX = {energy:…, metals:…, ags:…}` beta map; twin pairs (CRUDE/BRENT, WHEAT/WHEAT_KS,
+   GOLD/SILVER) get β ≈ 0.92. Then **regenerate `CorrelationMatrix`'s taught values from the
+   betas** so the education matches the engine.
+3. **Maintenance margin:** EOD check `equity < 0.15 × grossNotional` → force-close from the
+   largest losing position until clear, journal "MARGIN CALL", MD reaction hook. Also enforce
+   `rank.maxSizePct/maxLeverage/maxPositions` inside `OPEN_POSITION` and size off `bookSize`
+   (A1-H4/H5) — one clamp block, and the rank fantasy becomes real.
+
+**Acceptance:** same seed → identical event sequence across clients; WTI/Brent realized ρ ≥ 0.9;
+a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effort:** medium.
+*(Wave 7)*
+
+---
+
+## S9 · Engineering foundation — tests first, then carve the reducer
+
+**Problem (A4):** 4,683-line store, 1,400-line STEP_MARKET, 1 test, persist-on-every-dispatch,
+single context, 1.07MB entry chunk.
+
+**Design (strict order — tests before refactor):**
+1. **Golden-master harness first:** `test/goldenMaster.test.js` — run `newCareer({seedId})` +
+   200 seeded days of scripted actions, snapshot the final state JSON. This pins current behavior
+   before anything moves.
+2. **The five targeted tests** from the report (migration round-trip, STEP_MARKET invariants,
+   open/close P&L, totalEquity across instruments, cap enforcement).
+3. **Extract STEP_MARKET phases** into `engine/dayStep/*.js` pure functions (prices → events →
+   arcs → wellbeing → cohort → briefs), one per PR, golden-master green after each.
+4. **Persist:** trailing 300ms debounce + flush on day-boundary actions and `pagehide` (make the
+   existing comment true); **context:** split `StateContext`/`DispatchContext` now (one-hour
+   change, kills the worst re-render class), selector hook later if profiling demands.
+5. **Bundle:** `manualChunks: {vendor-react, vendor-motion, vendor-charts}` + lazy-load recharts
+   surfaces; engine stays eager (it *is* the game).
+6. **Deletions:** the ~34 dead reducer cases, dead `equityHistory` (or wire it: push
+   `{day, equity}` on day close — the scorecard sparkline wants it; prefer wiring, it's 3 lines),
+   fix `careerPoints` key (`commodex_career_slot_` → `commodex_save_`), namespace
+   `competition_meta`.
+
+**Acceptance:** CI runs a suite that would actually fail on a P&L regression; entry chunk
+< 600KB; no dispatch serializes state more than ~3×/second. **Effort:** the long pole; staged.
+*(Wave 8, runs alongside everything)*
+
+---
+
+## Build waves (worker-parallel, orchestrator-merged)
+
+| Wave | Workers | Contents | Effort |
+|---|---|---|---|
+| **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel from S5) | All P0. No schema, no server. | ~1 worker-day each |
+| **6 — Money** | W15 migration 007 (S5 schema + S6 + S7) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week |
+| **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week |
+| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed |
+
+Wave 5 has zero dependencies and can start immediately. Wave 6 blocks on the human items below.
+Waves 7/8 are independent of 6 and can interleave.
+
+## Human-blocked items (operator to-do)
+
+1. **Supabase Pro upgrade** + apply migrations 006 (already authored) then 007 — Wave 6 gate.
+2. **Deploy the finalize Edge Function** (needs Supabase CLI auth) — Wave 6 gate.
+3. **Domain + pinned auth redirect allowlist** (closes A3-M1) — before any real users.
+4. **Product call:** confirm the two-tier competition model in S5 (practice = self-paced local;
+   prizes = date-locked open leagues). Everything in Wave 6 builds on this call.
+
+## What this plan deliberately does NOT do
+
+- No store rewrite before tests exist (S9 order is load-bearing).
+- No anti-cheat for the *practice* tier — labeled honestly instead (hindsight-proofing a
+  self-paced deterministic game is impossible; we relocate the stakes, not the fun).
+- No new visible features anywhere until Wave 5 lands — the report's core lesson is that the
+  product's problem is unkept promises, not missing ones.

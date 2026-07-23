@@ -56,7 +56,7 @@ export default function FirstTimeNameModal() {
     if (clean.length < 2) return
     setConfirming(true)
     // Save the name in two places: the engine state (for the run) and the
-    // cross-mode player profile (so League/Tycoon also see this name).
+    // cross-mode player profile (so Leagues/Competitions also see this name).
     dispatch({ type: 'SET_TRADER_NAME', name: clean })
     try {
       updateProfile({ name: clean })

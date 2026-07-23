@@ -11,7 +11,7 @@ const STEPS = [
   { day: 4, eyebrow: 'Day 4', title: 'The journal.',         body: 'Track what you traded and why. The mentor reads it later.' },
   { day: 5, eyebrow: 'Day 5', title: 'A second commodity.',  body: 'Spread your conviction. Two commodities means two stories.' },
   { day: 6, eyebrow: 'Day 6', title: 'The daily mission.',   body: 'Each day has one optional mission. Hit it for the streak bonus.' },
-  { day: 7, eyebrow: 'Day 7', title: 'Graduation.',          body: 'You\'ve seen the loop. Pick your next mode: Online, Tycoon, or stay in Career.' },
+  { day: 7, eyebrow: 'Day 7', title: 'Graduation.',          body: 'You\'ve seen the loop. Pick your next mode: Leagues, Competitions, or stay in Career.' },
 ]
 
 function readSeen() {

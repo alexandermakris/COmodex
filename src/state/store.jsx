@@ -3419,25 +3419,6 @@ function reducer(state, action) {
       const { lpId, nextStage, sentimentDelta } = action
       return advanceLpArc(state, lpId, nextStage, sentimentDelta || 0)
     }
-    case 'ACCEPT_FOUNDER_OFFER': {
-      // Bridge to Tycoon mode. v1 implementation: stash a `pendingTycoonHandoff`
-      // on state that App.jsx can listen for and transition the player into
-      // Tycoon. The seed payload carries founder identity + LPs + AUM.
-      return {
-        ...state,
-        pendingTycoonHandoff: {
-          fromCareerSlot: state.slot,
-          founderName: state.name,
-          firmName: `${(state.name || 'Founder').split(' ').pop() || 'New'} Capital`,
-          startingAum: (state.personalWealth || 0) + 9_000_000,
-          fromCity: state.cityId,
-        },
-        careerTimeline: [
-          ...(state.careerTimeline || []),
-          { day: state.dayIndex, kind: 'founder', text: 'Founded your own firm. Career mode paused.' },
-        ],
-      }
-    }
     case 'DECLINE_FOUNDER_OFFER': {
       return { ...state, founderOfferDeclinedAt: state.dayIndex }
     }

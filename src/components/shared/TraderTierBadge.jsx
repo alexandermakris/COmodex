@@ -26,7 +26,7 @@ export default function TraderTierBadge({ size = 'md', showProgress = true }) {
     <div
       className="inline-flex flex-col gap-1 px-3 py-2 rounded-xl border"
       style={{ borderColor: `${current.accent}55`, background: `${current.accent}0d` }}
-      title={`Career ${breakdown.career} · Tycoon ${breakdown.tycoon} · Leagues ${breakdown.leagues} · Competitions ${breakdown.competitions}`}
+      title={`Career ${breakdown.career} · Leagues ${breakdown.leagues} · Competitions ${breakdown.competitions}`}
     >
       <div className="flex items-center gap-2">
         <span

@@ -1,6 +1,6 @@
 // Trader Tier — a single lifetime cosmetic rank that aggregates the player's
 // achievements across all four modes. Replaces the per-league/per-competition
-// rank ladder that was dropped in P1, and gives Career retirements + Tycoon
+// rank ladder that was dropped in P1, and gives Career retirements +
 // AUM peaks + League wins + Competition placements a single visible payoff.
 
 const TIERS = [
@@ -69,23 +69,6 @@ export function careerPoints() {
   return pts
 }
 
-// Tycoon — 1 point per $5m of AUM peak across all firms ever played.
-function readTycoonFirm() {
-  try {
-    const raw = localStorage.getItem('commodex_firm_v1')
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
-
-export function tycoonPoints() {
-  const firm = readTycoonFirm()
-  if (!firm) return 0
-  const peak = firm.peakAum || firm.aum || 0
-  return Math.floor(peak / 5_000_000)
-}
-
 // Leagues — 50 points per league win, 20 per top-3 finish.
 function readLeagues() {
   try {
@@ -124,7 +107,7 @@ export function competitionPoints() {
 // ─── Aggregate ────────────────────────────────────────────────────────────
 
 export function totalPoints() {
-  return careerPoints() + tycoonPoints() + leaguePoints() + competitionPoints()
+  return careerPoints() + leaguePoints() + competitionPoints()
 }
 
 // Convenience — the full picture for UI rendering.
@@ -133,7 +116,6 @@ export function getTraderTier() {
   const progress = tierProgress(points)
   const breakdown = {
     career: careerPoints(),
-    tycoon: tycoonPoints(),
     leagues: leaguePoints(),
     competitions: competitionPoints(),
   }

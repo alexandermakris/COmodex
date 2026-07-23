@@ -1,7 +1,7 @@
 // dailyStreak.js — Meta-3: the cross-mode "daily ritual" streak.
 //
 // One streak that survives across every mode. Pings on any mode open
-// (Career, Tycoon, Online), advances by 1 if the user shows up on a
+// (Career, Leagues, Competitions), advances by 1 if the user shows up on a
 // new calendar day, resets to 1 if they skip a day.
 //
 // Stored separately from playerProfile so a profile reset doesn't

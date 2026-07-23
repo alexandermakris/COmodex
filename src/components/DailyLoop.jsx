@@ -109,7 +109,6 @@ import TransferOffers from './TransferOffers.jsx'
 import PartnerArcsPanel from './PartnerArcsPanel.jsx'
 import ManageOutCinematic from './ManageOutCinematic.jsx'
 import PartnerRetirementCinematic from './PartnerRetirementCinematic.jsx'
-import FounderOffer from './FounderOffer.jsx'
 import CrossTrainingPanel from './CrossTrainingPanel.jsx'
 import CohortChatToast from './CohortChatToast.jsx'
 import CohortSocialPanel from './CohortSocialPanel.jsx'
@@ -1284,7 +1283,6 @@ function DailyLoopInner() {
             <TradingExtras />
             <MorningRoutine />
             <CohortSocialPanel />
-            <FounderOffer />
             <TransferOffers />
             <CrossTrainingPanel />
             <PartnerArcsPanel />

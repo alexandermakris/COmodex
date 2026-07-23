@@ -26,7 +26,6 @@ const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
 // Their functionality now lives in src/modes/online/OnlineCompetitiveMode.jsx.
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
-const TycoonMode = lazy(() => import('./modes/tycoon/TycoonMode.jsx'))
 // Online Competitive Mode — merger of Leagues + Competitions. See
 // docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
 // wires Supabase persistence.
@@ -179,7 +178,7 @@ function makeFirstTimeCareer() {
 }
 
 function AuthedApp() {
-  // Top-level routing: profile-setup | menu | onboarding | run-setup | game | leagues | tycoon | away
+  // Top-level routing: profile-setup | menu | onboarding | run-setup | game | leagues | away
   // Brand-new players bypass profile-setup + menu entirely (Feature 1).
   // Returning players with a profile go straight to the menu.
   const [profile, setProfile] = useState(() => loadProfile())
@@ -334,7 +333,7 @@ function AuthedApp() {
   // helper is idempotent within a calendar day, so calling repeatedly is
   // safe — it only advances on the first call of a new local day.
   useEffect(() => {
-    if (view === 'menu' || view === 'game' || view === 'tycoon' || view === 'online-competitive' || view === 'competitions') {
+    if (view === 'menu' || view === 'game' || view === 'online-competitive' || view === 'competitions') {
       const result = pingStreak()
       if (result.advanced) {
         // Lazy-import to avoid pulling sound module into the auth-only path.
@@ -440,11 +439,6 @@ function AuthedApp() {
   // Online Phase 6-8 cleanup. Anyone with a saved 'leagues' or
   // 'competitions' view state hits the catch-all `return null` and
   // a refresh sends them to the menu.
-  if (view === 'tycoon') return (
-    <Suspense fallback={<LoadingScreen />}>
-      <TycoonMode profile={profile} onExit={exitToMenu} />
-    </Suspense>
-  )
   if (view === 'online-competitive') return (
     <Suspense fallback={<LoadingScreen />}>
       <OnlineCompetitiveMode

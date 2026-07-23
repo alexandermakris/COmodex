@@ -112,7 +112,7 @@ function ModeDoor({ title, blurb, accent, onClick, delay }) {
 
 export default function DailyRitual({
   profile, onPlayContest, onAllModes, onProfile,
-  onCareer, onTycoon, onOnline, onSociety, onHallOfFame, onWrapped,
+  onCareer, onOnline, onSociety, onHallOfFame, onWrapped,
 }) {
   const streak = useMemo(() => getStreak(), [])
   const contest = useMemo(() => getTodayContest(), [])
@@ -261,15 +261,6 @@ export default function DailyRitual({
                 accent={gold.base}
                 onClick={onCareer}
                 delay={0.15}
-              />
-            )}
-            {onTycoon && (
-              <ModeDoor
-                title="Run a firm"
-                blurb="Build a commodity desk. Hire traders. Watch the money tick."
-                accent="#9F7AEA"
-                onClick={onTycoon}
-                delay={0.2}
               />
             )}
             {onOnline && (

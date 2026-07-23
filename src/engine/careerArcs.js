@@ -1,6 +1,6 @@
 // careerArcs.js — Career 50 Tier 6: multi-year narrative arcs.
 //
-// Four arcs ported from the Tycoon side + adapted for Career:
+// Four arcs ported from the retired firm-management prototype:
 //   #34 First Scandal Arc — year 3+, junior cohort member implicated
 //   #35 Whistleblower Arc — Senior+, must decide investigate/dismiss/escalate
 //   #36 Recession Arc — every 5-7 years, market crash + layoff vote

@@ -168,12 +168,12 @@ export default function CareerArchivePage({ onExit }) {
           {tab === 'crown' && (
             <div className="flex flex-col gap-2">
               <div className="text-[13px] mb-2" style={{ color: '#CBD5E0' }}>
-                The Triple Crown — Career Partner + Online league win + Tycoon firm built.
+                The Triple Crown — Career Partner + a league win + a competition win.
               </div>
               {[
                 { label: 'Career: made Partner', ok: tripleCrown.isPartner },
-                { label: 'Online: won a league', ok: tripleCrown.onlineWin },
-                { label: 'Tycoon: built a firm', ok: tripleCrown.tycoonBuilt },
+                { label: 'Leagues: won a league', ok: tripleCrown.onlineWin },
+                { label: 'Competitions: won a contest', ok: tripleCrown.competitionWin },
               ].map((row, i) => (
                 <div key={i} className="px-3 py-2 rounded flex items-center justify-between" style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid #2D3748' }}>
                   <span style={{ color: '#F7FAFC' }}>{row.label}</span>

@@ -104,10 +104,11 @@ export function hasTripleCrown(state) {
     const legacy = JSON.parse(localStorage.getItem('commodex_league_legacy_v1') || '[]')
     onlineWin = legacy.some(l => l.standings?.[0]?.user_id === state.userId)
   } catch {}
-  // Tycoon firm built (handoff payload exists or firm save exists)
-  let tycoonBuilt = false
+  // Competition win (competitions meta tracks lifetime wins)
+  let competitionWin = false
   try {
-    tycoonBuilt = !!localStorage.getItem('commodex_firm_v1')
+    const meta = JSON.parse(localStorage.getItem('commodex_competition_meta_v1') || '{}')
+    competitionWin = (meta.wins || 0) > 0
   } catch {}
-  return { isPartner, onlineWin, tycoonBuilt, allThree: isPartner && onlineWin && tycoonBuilt }
+  return { isPartner, onlineWin, competitionWin, allThree: isPartner && onlineWin && competitionWin }
 }

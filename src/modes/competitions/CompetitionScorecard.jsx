@@ -165,7 +165,7 @@ export default function CompetitionScorecard({
 
               <div>
                 <div style={{ fontSize: type.micro, color: text.faint }} className="uppercase tracking-[0.2em]">
-                  Certified result
+                  Practice result
                 </div>
                 <div
                   className="mt-1 font-serif leading-[1.05]"
@@ -229,7 +229,7 @@ export default function CompetitionScorecard({
               <div className="flex items-end justify-between border-t pt-4" style={{ borderColor: surface.border }}>
                 <div>
                   <div className="font-serif italic" style={{ fontSize: type.body, color: text.body, fontFamily: type.serif }}>
-                    Authorised — {sponsorName || 'COmodex House'}
+                    Self-paced · {sponsorName || 'COmodex House'}
                   </div>
                   <div style={{ fontSize: type.micro, color: text.faint }} className="mt-0.5">
                     {formatDate(dateISO)}
@@ -417,7 +417,7 @@ async function renderScorecardCanvas({
     ctx.beginPath(); ctx.moveTo(M, fy); ctx.lineTo(W - M, fy); ctx.stroke()
     ctx.fillStyle = text.body
     ctx.font = 'italic 400 30px "Playfair Display", Georgia, serif'
-    ctx.fillText(`Authorised — ${sponsorName || 'COmodex House'}`, M, fy + 44)
+    ctx.fillText(`Self-paced · ${sponsorName || 'COmodex House'}`, M, fy + 44)
     ctx.fillStyle = text.faint
     ctx.font = '400 20px Inter, sans-serif'
     ctx.fillText(formatDate(dateISO), M, fy + 78)

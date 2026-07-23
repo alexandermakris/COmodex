@@ -7,6 +7,37 @@ import { gaussian, mulberry32, clamp } from './prng.js'
 
 export const HISTORY_DAYS = 365
 
+// Cross-commodity co-movement via a factor model. Each day's shock is a mix of a
+// single market-wide factor, one factor per complex/group, and a commodity-specific
+// idiosyncratic draw. Betas are chosen so the composite stays a unit-variance normal
+// (preserving the existing `c.vol` calibration) while correlating same-group members.
+const FACTOR_GROUPS = ['energy', 'metals', 'grains', 'softs']
+const BETA_MARKET = 0.15
+const BETA_GROUP = 0.35
+// Twin/near-fungible contracts must co-move like the same instrument. These override
+// the generic group beta so realized correlation of the pair lands ~0.9.
+const HIGH_BETA_IDS = { CRUDE: 0.94, BRENT: 0.94, WHEAT: 0.94, WHEAT_KS: 0.94, GOLD: 0.94, SILVER: 0.94 }
+
+// Draw the shared factors for one day. Order is fixed (market, then groups in
+// FACTOR_GROUPS order) so the rng stream stays deterministic.
+function drawDailyFactors(rng) {
+  const zMarket = gaussian(rng)
+  const zGroup = {}
+  for (const g of FACTOR_GROUPS) zGroup[g] = gaussian(rng)
+  return { zMarket, zGroup }
+}
+
+// Combine the shared factors with a per-commodity idiosyncratic draw into a shock.
+// The three weights (betaMarket, betaGroup, wIdio) form a unit vector, so the result
+// has the same variance as a single standard normal — matching the old shock scale.
+function factorShock(c, factors, rng) {
+  const betaGroup = HIGH_BETA_IDS[c.id] ?? BETA_GROUP
+  const idio = gaussian(rng)
+  const wIdio = Math.sqrt(Math.max(0, 1 - BETA_MARKET * BETA_MARKET - betaGroup * betaGroup))
+  const z = BETA_MARKET * factors.zMarket + betaGroup * factors.zGroup[c.group] + wIdio * idio
+  return z * c.vol * 0.65
+}
+
 // Produce a compiled daily drift from current variables and current price vs base.
 function driftForCommodity(id, price, vars) {
   const c = COMMODITIES[id]
@@ -75,9 +106,10 @@ export function generateHistory(seed) {
     vars = stepVariables(vars, rng, d)
     variablesHistory.push(vars)
 
+    const factors = drawDailyFactors(rng)
     for (const c of COMMODITY_LIST) {
       const mu = driftForCommodity(c.id, prices[c.id], vars) + seasonal(c.id, d)
-      const shock = gaussian(rng) * c.vol * 0.65
+      const shock = factorShock(c, factors, rng)
       let next = prices[c.id] * Math.exp(mu + shock)
       // Scripted price impacts
       if (fire && fire.impact && fire.impact[c.id]) next *= (1 + fire.impact[c.id])
@@ -99,10 +131,11 @@ export function stepMarket(state, rng) {
   const vars = stepVariables(state.variables, rng, dayIndex)
   const nextPrices = {}
   const priceDeltas = {}
+  const factors = drawDailyFactors(rng)
   for (const c of COMMODITY_LIST) {
     const prev = state.prices[c.id]
     const mu = driftForCommodity(c.id, prev, vars) + seasonal(c.id, dayIndex)
-    const shock = gaussian(rng) * c.vol * 0.65
+    const shock = factorShock(c, factors, rng)
     let next = prev * Math.exp(mu + shock)
     next = Math.max(next, c.base * 0.4)
     next = Math.min(next, c.base * 2.5)

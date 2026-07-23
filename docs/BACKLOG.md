@@ -48,7 +48,7 @@ The always-current scorecard. Re-truthed after every merge that touches a mode.
 | **Competitions**                       | Engine built, mode unreachable from menu  | No top-level door. Nine hand-authored scenarios orphaned from runtime. `HistoricalScenarioScreen.jsx` Start button alerts "launching soon." Sponsored cards exist but join path routes through CreateLeague flow, not a one-tap fresh-$50k onramp. |
 | **Sponsor scorecard** *(load-bearing for sponsorship pitch)* | **Does not exist anywhere** | No PDF export, no shareable URL, no sponsor signoff flow, no `final_rankings` / `prize_claims` / `sponsor_payouts` tables. |
 | **Exeter Cup**                         | Schema exists, no UX                      | `cup_brackets` table created in migration 004 but unused. No bracket UI, no final ceremony, no admin flow to seed brackets, no winner declaration. |
-| **Exeter CTS society identity**        | Invisible in-product                      | "Exeter Commodity Trading Society" appears nowhere in audited UI copy. Product reads as generic neutral sim. The one defensible competitive wedge is unsurfaced. |
+| ~~Exeter CTS society identity~~        | **Obsolete 2026-07-23**                   | Operator decision: standalone product, own minimal identity. Exeter branding swept out in 77c6105. |
 | ~~Tycoon mode~~                        | **Cut from scope** 2026-06-18             | Scheduled for deletion this month. Code lives at `src/modes/tycoon/` + `src/engine/firmEngine.js` until removed. |
 
 ---
@@ -548,7 +548,12 @@ are collapsed.
 
 ---
 
-### 15. Surface the Exeter CTS identity in copy
+### 15. ~~Surface the Exeter CTS identity in copy~~ — OBSOLETE 2026-07-23
+
+**Operator decision 2026-07-23: COmodex is a standalone product.** Exeter
+branding was swept OUT of UI copy (commit 77c6105): the cup is now the
+Bullion Cup, featured contests are house-curated, the wordmark caption is
+"Raw Materials · Refined". Do not implement anything below.
 
 **Why.** "The Exeter Commodity Trading Society" appears nowhere in audited UI
 copy. The single defensible competitive wedge is invisible. Hours of work,

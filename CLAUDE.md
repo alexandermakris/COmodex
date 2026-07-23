@@ -1,7 +1,10 @@
 # CLAUDE.md
 
 You are working on **COmodex** — a React/Vite commodity trading simulation
-built for the Exeter Commodity Trading Society. This file is auto-loaded
+a standalone product with its own minimal identity ("Raw Materials ·
+Refined"). Formerly an Exeter CTS society artefact — debranded on
+2026-07-23 by operator decision; do NOT reintroduce Exeter branding in
+UI copy. This file is auto-loaded
 into every Claude Code session in this repo. Read it before you start
 touching code.
 
@@ -25,7 +28,7 @@ TL;DR:
 - **Leagues** — multiplayer, long-form (OSM-style). Invite-only private
   leagues with host-defined seasons (4w / 8w / 12w / academic year).
   Each league has its own market, its own roster locked at start, its
-  own leaderboard. The Exeter CTS league lives here.
+  own leaderboard. University societies can host their leagues here.
 - **Competitions** — multiplayer, short-form. Open to all platform
   users, fresh $50k sandbox, fixed ~7-day duration. Themed contests +
   sponsored drops. The artefact that drives sponsorship.

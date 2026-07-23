@@ -120,7 +120,12 @@ product for a four-mode model.
 
 ---
 
-### 2. Resolve the `src/modes/leagues/` vs `src/modes/online/` folder split
+### 2. ~~Resolve the `src/modes/leagues/` vs `src/modes/online/` folder split~~ — DONE 2026-07-23
+
+Option (a) executed: `git mv src/modes/online src/modes/leagues` (26 files),
+two import references updated (`App.jsx` lazy import, `CompetitionsLanding.jsx`
+mockData import), `CLAUDE.md` re-truthed. Build + 21 tests clean, app boots.
+Original brief kept below for the record.
 
 **Why now.** `CLAUDE.md` says Leagues lives at `src/modes/leagues/`. The folder
 doesn't exist. The actual folder is `src/modes/online/` (27 files). Every agent

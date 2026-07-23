@@ -9,7 +9,7 @@ import { motion } from 'framer-motion'
 import { SCENARIOS, FORMAT_LABEL, FORMAT_TAG_COLOR } from './scenarios/index.js'
 import { loadCompetitionCareer, loadCompetitionMeta } from './competitionState.js'
 import { COMMODITIES } from '../../engine/commodities.js'
-import { MOCK_SPONSORED } from '../online/mockData.js'
+import { MOCK_SPONSORED } from '../leagues/mockData.js'
 import {
   gold, surface, text as ink, type as type_, cls, motion as mo,
 } from '../../styles/tokens.js'

@@ -23,13 +23,13 @@ import TopBar from './components/TopBar.jsx'
 const MainMenu = lazy(() => import('./components/MainMenu.jsx'))
 const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
 // LeaguesMode + CompetitionsMode were deleted in Online Phase 6-8 cleanup.
-// Their functionality now lives in src/modes/online/OnlineCompetitiveMode.jsx.
+// Their functionality now lives in src/modes/leagues/OnlineCompetitiveMode.jsx.
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
 // Online Competitive Mode — merger of Leagues + Competitions. See
 // docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
 // wires Supabase persistence.
-const OnlineCompetitiveMode = lazy(() => import('./modes/online/OnlineCompetitiveMode.jsx'))
+const OnlineCompetitiveMode = lazy(() => import('./modes/leagues/OnlineCompetitiveMode.jsx'))
 // Competitions — open short-form themed contests. Top-level mode (BACKLOG 7).
 const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))

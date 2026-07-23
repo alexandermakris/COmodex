@@ -243,7 +243,9 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
-**Status: PARTIAL — 4 of 6 steps shipped 2026-07-23 (step 6 fully done, step 3 remains).**
+**Status: PARTIAL — 4 of 6 steps shipped 2026-07-23, step 3 (the reducer
+extraction) started and staged across multiple increments — 1 of ~5-6
+phases done.**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
   a real blocker first — store.jsx is JSX, Node can't import it natively — via
   Vite's ssrLoadModule rather than the extraction the plan originally implied,
@@ -257,12 +259,33 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 - Step 2b (bundle): done, `1abca62`. Entry chunk 1.07MB -> 816KB via vendor
   chunking (framer-motion, recharts). The react/react-dom split didn't take
   effect as configured — flagged, not chased further.
-- Step 3 (extract STEP_MARKET phases into engine/dayStep/*.js) — NOT started.
-  This is the highest-risk, highest-value remaining piece — real multi-session
-  surgery on the single largest function in the codebase (~1,400 lines). The
-  golden master now exists specifically to make this safe; do it next, one
-  phase extraction at a time, golden-master green after each, per the plan's
-  own "strict order" guidance.
+- Step 3 (extract STEP_MARKET phases into engine/dayStep/*.js) — STARTED,
+  phase 1 of ~5-6 done, `4c60f20`: the market-advance phase (RNG seed,
+  `stepMarket` call, price validation, roguelite modifier hooks, cascade
+  application, `geoElevatedDays` flag, price/variables history) extracted
+  into a pure `engine/dayStep/priceStep.js`. Golden master matched
+  byte-for-byte after the fix below — no behavior change.
+  Also exported `safeNum` from `engine/prng.js` (alongside the existing
+  `clamp`) so the phase file doesn't import from `state/store.jsx` (would
+  be a state→engine→state circular dependency); `store.jsx`'s own local
+  `safeNum`/`clamp` were left untouched for their other ~60 call sites.
+  **Caught by the golden master on the first attempt:** a second, unrelated
+  reference to `_modIds` (a colleague-idea gate later in the case body) was
+  outside the extracted block and broke silently — swallowed by
+  STEP_MARKET's own try/catch, which froze the day's step and produced a
+  wildly different 200-day trajectory. Bisected by logging day-by-day
+  prices against the pre-extraction code until the exact divergence day
+  surfaced the `ReferenceError`. Fixed by recomputing `_modIds` again in
+  the outer reducer body (cheap, pure, one line) rather than threading it
+  through the phase function's return contract for an unrelated concern.
+  This is exactly the failure mode the golden master exists to catch —
+  worth remembering for the remaining phases: **grep the *entire* case body
+  for every name declared in an extracted block before assuming its scope
+  is self-contained**, not just the immediately-surrounding lines.
+  Remaining phases (events, arcs, wellbeing, cohort, briefs) are left for
+  future increments, per the plan's own staged approach — do NOT attempt
+  the rest in one sitting; this single ~60-line phase already surfaced a
+  real bug despite looking self-contained.
 - Step 6: done, `35dee36` + `1352e3b`. Deleted 31 genuinely-dead reducer cases
   (confirmed via multi-line dispatch-site regex + a search for indirect
   `dispatch(x.action)` patterns, which caught 3 false positives — `CRISIS_ADD`/
@@ -317,7 +340,7 @@ single context, 1.07MB entry chunk.
 | **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel) | All P0. No schema, no server. | ~1 worker-day each | **DONE** — `9231c66`, `54bbd65`, `8a0df33` |
 | **6 — Money** | W15 migration 007 (S6+S7 — the two bug-fix pieces; **S5's schema/finalize function deferred**, see below) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week | **Partial** — S6+S7 done (`9e59554`, migration 007). S5 (finalize function, migration 008, realtime slimming) not started — blocked on your product-call confirmation. |
 | **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week | **Partial** — seeding (`baccaf9`), factor model (`05fe16e`), margin+caps (`dac3421`) done. Full "Leagues sees the event layer" deferred, see S8. |
-| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | **Partial** — W21 (`509f372`), W22 (`2fdc42c`, `1abca62`), and the dead-code/dead-field deletion step (`35dee36`, `1352e3b`) done. W23 (the reducer extraction) is the only remaining piece — see S9. |
+| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | **Partial** — W21 (`509f372`), W22 (`2fdc42c`, `1abca62`), and the dead-code/dead-field deletion step (`35dee36`, `1352e3b`) done. W23 (the reducer extraction) started — phase 1 of ~5-6 (`4c60f20`); remaining phases continue in future increments — see S9. |
 
 Wave 5 is complete. Note the migration split from the original plan: S6+S7 (pure bug fixes, no product
 dependency) shipped as migration **007**; S5's tables (`competition_results`, `prize_claims`) and its

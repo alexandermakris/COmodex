@@ -4644,6 +4644,7 @@ export function deleteSlot(slot) {
 // ---- Context ----
 
 const StoreContext = createContext(null)
+const DispatchContext = createContext(null)
 
 export function StoreProvider({ initial, middleware, children }) {
   const [state, dispatch] = useReducer(reducer, initial)
@@ -4706,17 +4707,61 @@ export function StoreProvider({ initial, middleware, children }) {
     }
   }, [middleware])
 
-  // Persist after every state change (lightweight throttle via the dayIndex)
+  // Persist after every state change, debounced — but flush immediately on a
+  // day-boundary change (dayIndex advancing) so a day's outcome is never
+  // lost to a coalesced write, and on pagehide so closing the tab mid-debounce
+  // doesn't drop the last few seconds of trading. Previously ran persist()
+  // — a full-state JSON.stringify — synchronously on every single dispatch
+  // (click, hover-driven state, etc.) despite a comment claiming a throttle
+  // that didn't exist.
+  const persistTimerRef = React.useRef(null)
+  const lastPersistedDayRef = React.useRef(state?.dayIndex)
   useEffect(() => {
-    if (state && state.slot != null) persist(state)
+    if (!state || state.slot == null) return
+    if (state.dayIndex !== lastPersistedDayRef.current) {
+      lastPersistedDayRef.current = state.dayIndex
+      persist(state)
+      return
+    }
+    persistTimerRef.current = setTimeout(() => persist(stateRef.current), 300)
+    return () => clearTimeout(persistTimerRef.current)
   }, [state])
 
+  useEffect(() => {
+    const flush = () => {
+      if (stateRef.current && stateRef.current.slot != null) persist(stateRef.current)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [])
+
   const value = useMemo(() => ({ state, dispatch: wrappedDispatch }), [state, wrappedDispatch])
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+  return (
+    <DispatchContext.Provider value={wrappedDispatch}>
+      <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+    </DispatchContext.Provider>
+  )
 }
 
 export function useStore() {
   return useContext(StoreContext)
+}
+
+// Dispatch-only context, split out from StoreContext so a component that
+// only fires actions (never reads state in its own render) can subscribe to
+// this instead of useStore() and skip re-rendering on every state change.
+// wrappedDispatch is stable (memoized on [middleware], which essentially
+// never changes), so this context's value never changes identity — a
+// consumer of ONLY useDispatch() re-renders zero times after mount.
+//
+// This is groundwork, not a re-render fix by itself: useStore() still reads
+// StoreContext (which changes every dispatch) because nearly every existing
+// consumer needs `state`, not just `dispatch`. The win applies as components
+// are individually migrated to useDispatch() where they genuinely don't need
+// state in their own render — a selector hook (useStore(selector)) is the
+// next step if profiling shows this still isn't enough (remediation S9).
+export function useDispatch() {
+  return useContext(DispatchContext)
 }
 
 // ---- Day orchestration ----

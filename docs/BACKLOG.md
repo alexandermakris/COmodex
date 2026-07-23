@@ -780,6 +780,19 @@ Real improvements that don't earn September. Revisit in October.
 
 Historical record. Date-stamped on merge.
 
+- **2026-07-23 — remediation wave 5** — Expert-report response
+  (`docs/reviews/EXPERT_REPORT_2026-07-23.md`,
+  `docs/design/REMEDIATION_PLAN_2026-07-23.md`): honest promotion gate on
+  its own branch (`fix/promotion-truth` @ `54bbd65`, not yet merged —
+  objectives now guarantee promotion once tenure clears half the floor,
+  bypassing cohort position/quarters/slot; tenure floors front-loaded;
+  the contradictory stat-threshold copy removed); geopolitical crises now
+  actually move prices and options are vol-priced instead of a flat-fee
+  money pump (`9231c66`); the front door no longer drops league invites
+  across the magic-link redirect and gained a real no-account guest demo
+  path (`8a0df33`); league saves are revision-guarded against last-write-
+  wins data loss and the v2 social tables are hardened against identity
+  spoofing (`9e59554`, migration 007 — authored, not applied to any DB).
 - **2026-07-23 — wave 4** — Item 8 (reachability sweep: 4 dead engine
   files deleted, quicklife dissolved, Solo Desk wired — all 6 modifiers
   live), item 10 (DemoTour overlay + visible Guided-tour entry), item 12

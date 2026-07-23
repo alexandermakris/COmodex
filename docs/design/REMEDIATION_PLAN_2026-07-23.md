@@ -13,6 +13,8 @@ new promise without its mechanic.
 
 ## S1 · Make the promotion meter honest — by making it REAL, not by deleting it
 
+**Status: SHIPPED 2026-07-23** — `fix/promotion-truth` branch, commit `54bbd65`. Objectives accelerant + retuned tenure floors + ObjectivesPage honest branching. Not yet merged into `feat/fable-completion`.
+
 **Problem (A1-C2/C1):** two visible meters gate nothing; the real gate is a hidden tenure clock
 (504 days to Trader ≈ 18 engaged hours) plus a random slot roll.
 
@@ -46,6 +48,8 @@ new promise without its mechanic.
 
 ## S2 · Wire geopolitical crises into the tape
 
+**Status: SHIPPED 2026-07-23** — commit `9231c66`.
+
 **Problem (A2-C1, verified):** all 8 crises define `priceImpact` that is never applied.
 
 **Design:** in `STEP_MARKET`, at the point the crisis is rolled (`store.jsx:2251`), mirror the
@@ -65,6 +69,8 @@ after; the crisis card price matches the tape. **Effort:** ~20 lines + copy. *(W
 ---
 
 ## S3 · Reprice the options desk
+
+**Status: SHIPPED 2026-07-23** — commit `9231c66`. Independently verified: EV negative across the full commodity range, including at the 10% cap.
 
 **Problem (A2-C2):** flat 3% premium vs volatilities varying 5× → gas straddles are a money pump,
 gold options a trap.
@@ -86,6 +92,8 @@ commodity table); options remain attractive as *directional conviction* tools.
 ---
 
 ## S4 · Fix the front door (invite, copy, booth)
+
+**Status: SHIPPED 2026-07-23** — commit `8a0df33`. Guest demo bypass verified end-to-end in-browser. One implementation bug caught and fixed live: `demoMode` was recomputed from a mutable URL on every render, so `AuthedApp`'s own query-cleanup effect flipped it back to false a moment after mount, unmounting the demo mid-flight — fixed with a lazy one-time `useState` capture.
 
 **Problem (A5-C1/C2/H1/H2):** magic-link auth strips `?join=`; no guest path for the booth; the
 auth screen mis-sells; Leagues page titled "Online competitive".
@@ -114,6 +122,8 @@ reaches the promotion ceremony with zero sign-up; no copy contradicts the produc
 ---
 
 ## S5 · Prize integrity — the architecture call
+
+**Status: DEFERRED — awaiting your product-call confirmation** (see Human-blocked items). Not started.
 
 **Problem (A3-C1/C2):** competitions are fully local (bots + localStorage + forgeable "Certified"
 card); league equity is client-asserted. The sponsorship artefact has no authority anywhere.
@@ -161,6 +171,8 @@ engine modules, LeagueLobby copy for the open-roster case. Depends on human item
 
 ## S6 · Stop the league data loss
 
+**Status: SHIPPED 2026-07-23** — commit `9e59554`, migration `007_league_save_integrity.sql` (authored, not yet applied to any database).
+
 **Problem (A3-H1):** debounced last-write-wins saves; no unload flush.
 
 **Design:** migration 007 adds `revision int not null default 0` to `league_members`.
@@ -177,6 +189,8 @@ mid-day persists the day. **Effort:** small migration + ~40 client lines. *(Wave
 
 ## S7 · Harden the social (004) tables before their UIs ship
 
+**Status: SHIPPED 2026-07-23** — same commit/migration as S6.
+
 **Problem (A3-H2):** client-authored `author_name`, `target_id`, `partner_b`; missing `WITH CHECK`.
 
 **Design (inside migration 007):** chat inserts go through an RPC that derives `author_name` from
@@ -188,6 +202,8 @@ missing `updated_at` triggers. **Effort:** SQL only, ~1 hour. *(Wave 6, same mig
 ---
 
 ## S8 · Give multiplayer the good market + honest correlations
+
+**Status: not started.**
 
 **Problem (A2-H2/M2):** scheduled/shock/extreme events are Career-only; no cross-commodity
 co-movement; Career event rolls unseeded.
@@ -216,6 +232,8 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 ---
 
 ## S9 · Engineering foundation — tests first, then carve the reducer
+
+**Status: not started.**
 
 **Problem (A4):** 4,683-line store, 1,400-line STEP_MARKET, 1 test, persist-on-every-dispatch,
 single context, 1.07MB entry chunk.
@@ -246,15 +264,16 @@ single context, 1.07MB entry chunk.
 
 ## Build waves (worker-parallel, orchestrator-merged)
 
-| Wave | Workers | Contents | Effort |
-|---|---|---|---|
-| **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel from S5) | All P0. No schema, no server. | ~1 worker-day each |
-| **6 — Money** | W15 migration 007 (S5 schema + S6 + S7) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week |
-| **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week |
-| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed |
+| Wave | Workers | Contents | Effort | Status |
+|---|---|---|---|---|
+| **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel) | All P0. No schema, no server. | ~1 worker-day each | **DONE** — `9231c66`, `54bbd65`, `8a0df33` |
+| **6 — Money** | W15 migration 007 (S6+S7 — the two bug-fix pieces; **S5's schema/finalize function deferred**, see below) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week | **Partial** — S6+S7 done (`9e59554`, migration 007). S5 (finalize function, migration 008, realtime slimming) not started — blocked on your product-call confirmation. |
+| **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week | Not started |
+| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | Not started |
 
-Wave 5 has zero dependencies and can start immediately. Wave 6 blocks on the human items below.
-Waves 7/8 are independent of 6 and can interleave.
+Wave 5 is complete. Note the migration split from the original plan: S6+S7 (pure bug fixes, no product
+dependency) shipped as migration **007**; S5's tables (`competition_results`, `prize_claims`) and its
+finalize Edge Function will be migration **008** once the two-tier competition model is confirmed.
 
 ## Human-blocked items (operator to-do)
 

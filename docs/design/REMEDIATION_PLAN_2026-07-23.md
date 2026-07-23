@@ -243,7 +243,30 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
-**Status: not started.**
+**Status: PARTIAL — 3 of 6 steps shipped 2026-07-23.**
+- Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
+  a real blocker first — store.jsx is JSX, Node can't import it natively — via
+  Vite's ssrLoadModule rather than the extraction the plan originally implied,
+  keeping zero production-code risk. `reducer`/`migrateCareer` exported (pure
+  functions, no behavior change) so tests can exercise them directly.
+- Step 2 (persist debounce + flush, context split): done, `2fdc42c`. The context
+  split is explicitly groundwork (DispatchContext + useDispatch added) — it does
+  NOT yet reduce re-renders for existing consumers, since ~230 components
+  destructure both state and dispatch from useStore() today. Real re-render
+  wins require incremental migration or a selector hook, both still open.
+- Step 2b (bundle): done, `1abca62`. Entry chunk 1.07MB -> 816KB via vendor
+  chunking (framer-motion, recharts). The react/react-dom split didn't take
+  effect as configured — flagged, not chased further.
+- Step 3 (extract STEP_MARKET phases into engine/dayStep/*.js) — NOT started.
+  This is the highest-risk, highest-value remaining piece — real multi-session
+  surgery on the single largest function in the codebase (~1,400 lines). The
+  golden master now exists specifically to make this safe; do it next, one
+  phase extraction at a time, golden-master green after each, per the plan's
+  own "strict order" guidance.
+- Step 6 (delete ~34 dead reducer cases, dead equityHistory field, fix the
+  broken careerPoints key, namespace competition_meta) — NOT started. Requires
+  careful cross-file zero-dispatch verification per case before deleting;
+  genuinely time-consuming to do safely, not rushed into this session.
 
 **Problem (A4):** 4,683-line store, 1,400-line STEP_MARKET, 1 test, persist-on-every-dispatch,
 single context, 1.07MB entry chunk.
@@ -279,7 +302,7 @@ single context, 1.07MB entry chunk.
 | **5 — Truth pass** | W12 sim-truth (S2+S3+`'OIL'`+autopsy-threshold) · W13 progression (S1) · W14 front door (S4 + scorecard relabel) | All P0. No schema, no server. | ~1 worker-day each | **DONE** — `9231c66`, `54bbd65`, `8a0df33` |
 | **6 — Money** | W15 migration 007 (S6+S7 — the two bug-fix pieces; **S5's schema/finalize function deferred**, see below) · W16 finalize Edge Function (S5) · W17 realtime slimming (A3 scale) | Prize integrity. | ~1 week | **Partial** — S6+S7 done (`9e59554`, migration 007). S5 (finalize function, migration 008, realtime slimming) not started — blocked on your product-call confirmation. |
 | **7 — Depth** | W18 shared events + seeding (S8.1) · W19 factor model + matrix (S8.2) · W20 margin + rank caps (S8.3) | Market credibility. | ~1 week | **Partial** — seeding (`baccaf9`), factor model (`05fe16e`), margin+caps (`dac3421`) done. Full "Leagues sees the event layer" deferred, see S8. |
-| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | Not started |
+| **8 — Foundation** | W21 golden master + 5 tests · W22 persist/context/chunks · W23 STEP_MARKET extraction (serialized) | Continuous. | ~2 weeks elapsed | **Partial** — W21 (`509f372`) and W22 (`2fdc42c`, `1abca62`) done. W23 (the reducer extraction) and the dead-code deletion step not started — see S9. |
 
 Wave 5 is complete. Note the migration split from the original plan: S6+S7 (pure bug fixes, no product
 dependency) shipped as migration **007**; S5's tables (`competition_results`, `prize_claims`) and its

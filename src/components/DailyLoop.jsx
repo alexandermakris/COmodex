@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore, scheduledEventsForToday, rollShock, currentPnL, totalEquity } from '../state/store.jsx'
+import { mulberry32 } from '../engine/prng.js'
 import { generateBrief, extractSignal } from '../engine/brief.js'
 import BriefSignalCard from './BriefSignalCard.jsx'
 import GlossaryText from './GlossaryText.jsx'
@@ -557,7 +558,12 @@ function DailyLoopInner() {
     !seenIntros.includes(currentPhaseIntroKey)
 
   const onEventResolve = (ev, react) => {
-    const result = ev.apply(state, Math.random)
+    // Seeded so a given seed reproduces the same event outcomes. Salted by
+    // the event's own id (not just the day) since several events can
+    // resolve in one day and each needs an independent stream.
+    const idHash = [...(ev.id || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0)
+    const eventRng = mulberry32((state.seed + state.dayIndex * 71 + idHash) >>> 0)
+    const result = ev.apply(state, eventRng)
     dispatch({ type: 'APPLY_EVENT', result, source: ev.id })
     if (ev.once) dispatch({ type: 'CONSUME_EXTREME', id: ev.id })
     playEvent()

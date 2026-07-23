@@ -4664,11 +4664,14 @@ export function scheduledEventsForToday(state) {
   return [...global, ...city]
 }
 
+// Seeded off (state.seed, state.dayIndex) so the same seed reproduces the
+// same shock/extreme rolls — same-seed reproducibility matters for testing
+// and for any future shared-seed multiplayer path that adopts this system.
 export function rollShock(state) {
-  const rng = Math.random
+  const rng = mulberry32((state.seed + state.dayIndex * 71) >>> 0)
   if (rng() > SHOCK_DAILY_PROB) {
     // also try extreme
-    return rollExtreme(state)
+    return rollExtreme(state, rng)
   }
   // weighted pick across base + theme-specific events.
   const themeId = state.leagueTheme
@@ -4689,11 +4692,12 @@ export function rollShock(state) {
   return null
 }
 
-function rollExtreme(state) {
+function rollExtreme(state, rng) {
+  const extremeRng = rng || mulberry32((state.seed + state.dayIndex * 113) >>> 0)
   for (const ex of EXTREME_EVENTS) {
     if (state.consumedShockIds.includes(ex.id)) continue
     const w = ex.weightFn(state)
-    if (Math.random() < w) return ex
+    if (extremeRng() < w) return ex
   }
   return null
 }

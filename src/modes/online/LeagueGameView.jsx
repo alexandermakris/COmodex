@@ -30,6 +30,7 @@ import {
 } from './leagueGameApi.js'
 import { useAuth } from '../../state/authContext.jsx'
 import LeagueLeaderboard from './LeagueLeaderboard.jsx'
+import LeagueLobby from './LeagueLobby.jsx'
 // Phase 6-3 + 6-4 — MVP awards + Friday digest in one panel.
 import LeagueWeeklyAwards from './LeagueWeeklyAwards.jsx'
 import LeagueCaptainPick from './LeagueCaptainPick.jsx'
@@ -480,6 +481,8 @@ export default function LeagueGameView({ leagueId, onExit }) {
   const [error, setError] = useState(null)
   const [league, setLeague] = useState(null)
   const [membership, setMembership] = useState(null)
+  // Bumped after the host starts the season so we re-fetch the now-live row.
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -500,7 +503,7 @@ export default function LeagueGameView({ leagueId, onExit }) {
         setLoading(false)
       })
     return () => { cancelled = true }
-  }, [leagueId, user?.id])
+  }, [leagueId, user?.id, reloadKey])
 
   // Hooks must run unconditionally — compute initialState + middleware even
   // when league hasn't loaded yet. The values aren't used until we're
@@ -560,6 +563,21 @@ export default function LeagueGameView({ leagueId, onExit }) {
   }
 
   if (!league || !membership || !initialState) return null
+
+  // OSM model: a league in 'lobby' hasn't been started by its host yet, so
+  // we never mount the trading engine (no ticking, no trading) — the lobby
+  // screen holds until the host kicks off. Rows predating the status column
+  // read as undefined → treated as 'live' so existing leagues keep working.
+  if ((league.status || 'live') === 'lobby') {
+    return (
+      <LeagueLobby
+        league={league}
+        membership={membership}
+        onExit={onExit}
+        onStarted={() => setReloadKey(k => k + 1)}
+      />
+    )
+  }
 
   return (
     <StoreProvider initial={initialState} middleware={middleware}>

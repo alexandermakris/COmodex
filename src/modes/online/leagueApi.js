@@ -51,6 +51,7 @@ function shapeForUi(league, membership, memberCount) {
     leader_equity: Number(membership?.equity ?? 50000),
     privacy:       league.privacy,
     sponsor:       league.sponsor,
+    status:        league.status || 'live',
     era:           league.config?.era_id || null,
     accent:        league.config?.accent || '#C8A84B',
     day_in_league: dayInLeague(league),
@@ -133,6 +134,8 @@ export async function lookupLeagueByCode(code) {
     invite_code:   code.trim().toUpperCase(),
     format:        data.format,
     duration_days: data.duration_days,
+    status:        data.status || 'live',
+    start_at:      data.start_at || null,
     members:       Number(data.member_count || 1),
     starting_cash: data.config?.starting_cash || 50000,
     era_id:        data.config?.era_id || null,
@@ -197,7 +200,10 @@ export async function listSponsored() {
 export async function createLeague(config) {
   const inviteCode = config.invite_code?.trim().toUpperCase() || randomInviteCode()
   const now = new Date()
-  const startAt = new Date(now.getTime() + 60 * 1000)  // start in ~1 minute
+  // Host-chosen kickoff (CreateLeague passes an ISO string); default to +24h.
+  // The league still sits in 'lobby' until the host starts it — this is the
+  // scheduled/planned start that seeds the timeline and end_at.
+  const startAt = config.start_at ? new Date(config.start_at) : new Date(now.getTime() + 24 * 60 * 60 * 1000)
   const endAt = new Date(startAt.getTime() + config.duration_days * 24 * 60 * 60 * 1000)
   const seed = Math.floor(Math.random() * 0xFFFFFFFF)
 
@@ -235,6 +241,19 @@ export async function createLeague(config) {
 
   // RPC returns the leagues row.
   return shapeForUi(data, { equity: 50000 }, 1)
+}
+
+// Start a league's season. Host-only (enforced in the start_league RPC).
+// Flips the league from 'lobby' to 'live' and stamps start_at = now().
+export async function startLeague(leagueId) {
+  const { data, error } = await supabase.rpc('start_league', {
+    p_league_id: leagueId,
+  })
+  if (error) {
+    console.warn('[leagueApi] startLeague failed:', error)
+    throw new Error(error.message || 'Could not start the league.')
+  }
+  return data
 }
 
 // Join a league by invite code. Atomic via join_league_by_invite_code RPC.

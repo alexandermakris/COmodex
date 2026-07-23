@@ -33,14 +33,64 @@ const FORMATS = [
   { id: 'speedrun',     name: 'Speedrun',        blurb: 'First to hit the target wins.' },
 ]
 
+// OSM-style season lengths. Academic year runs to the following March
+// (Sep→Mar); its day count is derived from the chosen kickoff date.
 const DURATIONS = [
-  { days: 1,  label: 'Sprint',     blurb: '1 day · raw reaction' },
-  { days: 3,  label: 'Long weekend', blurb: '3 days · one news cycle' },
-  { days: 7,  label: 'Week',       blurb: '7 days · the standard' },
-  { days: 14, label: 'Fortnight',  blurb: '14 days · time to recover' },
-  { days: 30, label: 'Month',      blurb: '30 days · grind territory' },
-  { days: 90, label: 'Season',     blurb: '90 days · OSM-style' },
+  { id: '4w',       label: '4 weeks',       weeks: 4,   blurb: 'A month of trading' },
+  { id: '8w',       label: '8 weeks',       weeks: 8,   blurb: 'Half a term' },
+  { id: '12w',      label: '12 weeks',      weeks: 12,  blurb: 'A full term' },
+  { id: 'academic', label: 'Academic year', weeks: null, blurb: 'Sep → Mar' },
 ]
+
+// Old daily lengths kept for testers only — behind the Advanced toggle.
+const DURATIONS_ADVANCED = [
+  { id: 'd1',  days: 1,  label: 'Sprint',      blurb: '1 day' },
+  { id: 'd3',  days: 3,  label: 'Long weekend', blurb: '3 days' },
+  { id: 'd7',  days: 7,  label: 'Week',        blurb: '7 days' },
+  { id: 'd14', days: 14, label: 'Fortnight',   blurb: '14 days' },
+  { id: 'd30', days: 30, label: 'Month',       blurb: '30 days' },
+  { id: 'd90', days: 90, label: 'Season',      blurb: '90 days' },
+]
+
+const START_OPTIONS = [
+  { id: 'now',    label: 'Now',         blurb: 'Kick off immediately' },
+  { id: '24h',    label: 'In 24 hours', blurb: 'Give friends a day to join' },
+  { id: '1w',     label: 'In 1 week',   blurb: 'A week to fill the roster' },
+  { id: 'custom', label: 'Pick a date', blurb: 'Choose the exact kickoff' },
+]
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+
+// Resolve the host's kickoff choice into a concrete Date.
+function startDateFor(config) {
+  const now = new Date()
+  switch (config.start_id) {
+    case 'now':    return now
+    case '1w':     return new Date(now.getTime() + 7 * ONE_DAY_MS)
+    case 'custom': return config.start_custom ? new Date(`${config.start_custom}T12:00:00`) : new Date(now.getTime() + ONE_DAY_MS)
+    case '24h':
+    default:       return new Date(now.getTime() + ONE_DAY_MS)
+  }
+}
+
+// The next end-of-March strictly after `start` — the academic-year finish.
+function academicEnd(start) {
+  let end = new Date(start.getFullYear(), 2, 31, 18, 0, 0)  // 31 Mar
+  if (end <= start) end = new Date(start.getFullYear() + 1, 2, 31, 18, 0, 0)
+  return end
+}
+
+// Derive the concrete day count for whichever duration is selected.
+function durationDaysFor(config, start) {
+  if (config.duration_id === 'academic') {
+    return Math.max(1, Math.round((academicEnd(start) - start) / ONE_DAY_MS))
+  }
+  const main = DURATIONS.find(d => d.id === config.duration_id)
+  if (main && main.weeks) return main.weeks * 7
+  const adv = DURATIONS_ADVANCED.find(d => d.id === config.duration_id)
+  if (adv) return adv.days
+  return 28
+}
 
 const SCORING = [
   { id: 'equity',       name: 'Final equity',            blurb: 'Standard. Most money at the end.' },
@@ -161,11 +211,14 @@ function rollRandomConfig() {
   const nouns = ['Knives', 'Floor', 'Ledger', 'Tape', 'Pit', 'Run', 'Curve', 'Streak']
   const name = `${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`
   const invite = Math.random().toString(36).slice(2, 8).toUpperCase()
+  const advMatch = DURATIONS_ADVANCED.find(d => d.days === preset.duration_days)
   return {
     name,
     invite_code: invite,
     format: preset.format,
-    duration_days: preset.duration_days,
+    duration_id: advMatch ? advMatch.id : '4w',
+    start_id: '24h',
+    start_custom: '',
     commodities: preset.commodities,
     era_id: preset.era,
     modifier_ids: preset.modifiers,
@@ -181,7 +234,9 @@ const DEFAULT_CONFIG = {
   name: '',
   invite_code: '',
   format: 'standard',
-  duration_days: 7,
+  duration_id: '4w',
+  start_id: '24h',
+  start_custom: '',
   commodities: ['CRUDE', 'BRENT', 'NATGAS', 'GOLD', 'COPPER'],
   era_id: ERAS[0].id,
   modifier_ids: [],
@@ -199,6 +254,7 @@ const DEFAULT_CONFIG = {
 export default function CreateLeague({ onCancel, onCreate }) {
   const [config, setConfig] = useState(DEFAULT_CONFIG)
   const [tab, setTab] = useState('extensive')
+  const [showAdvancedDurations, setShowAdvancedDurations] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
 
@@ -229,6 +285,11 @@ export default function CreateLeague({ onCancel, onCreate }) {
     const final = { ...config }
     if (!final.name?.trim()) final.name = 'New league'
     final.accent = gold.base
+    // Resolve the duration/kickoff pickers into the concrete values the API
+    // persists (duration_days column + start_at timestamp).
+    const startDate = startDateFor(config)
+    final.duration_days = durationDaysFor(config, startDate)
+    final.start_at = startDate.toISOString()
     setSubmitting(true)
     setSubmitError(null)
     try {
@@ -399,16 +460,70 @@ export default function CreateLeague({ onCancel, onCreate }) {
             </div>
           </Section>
 
-          {/* Duration */}
-          <Section title="Duration" hint="One game-day per real-day">
+          {/* Season length */}
+          <Section title="Season length" hint="How long the league runs">
             <Picker
-              value={config.duration_days}
+              value={config.duration_id}
               options={DURATIONS}
-              onChange={v => update({ duration_days: v })}
-              getKey={(o) => o.days}
-              getLabel={(o) => `${o.label} · ${o.days}d`}
-              columns={3}
+              onChange={v => update({ duration_id: v })}
+              getKey={(o) => o.id}
+              getLabel={(o) => o.label}
+              columns={2}
             />
+            {config.duration_id === 'academic' && (
+              <div
+                className="mt-3 px-4 py-3 rounded-xl text-[12px]"
+                style={{ background: surface.deep, color: ink.muted, border: `1px solid ${surface.border}`, fontFamily: type_.mono }}
+              >
+                Ends {academicEnd(startDateFor(config)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                {' · '}
+                {durationDaysFor(config, startDateFor(config))} days
+              </div>
+            )}
+            <button
+              onClick={() => setShowAdvancedDurations(v => !v)}
+              className="mt-3 text-[12px] font-medium"
+              style={{ color: ink.faint }}
+            >
+              {showAdvancedDurations ? '▾ Advanced (daily lengths)' : '▸ Advanced (daily lengths)'}
+            </button>
+            {showAdvancedDurations && (
+              <div className="mt-2">
+                <Picker
+                  value={config.duration_id}
+                  options={DURATIONS_ADVANCED}
+                  onChange={v => update({ duration_id: v })}
+                  getKey={(o) => o.id}
+                  getLabel={(o) => `${o.label} · ${o.days}d`}
+                  columns={3}
+                />
+              </div>
+            )}
+          </Section>
+
+          {/* Kickoff */}
+          <Section title="Kickoff" hint="When the season begins">
+            <Picker
+              value={config.start_id}
+              options={START_OPTIONS}
+              onChange={v => update({ start_id: v })}
+              getKey={(o) => o.id}
+              getLabel={(o) => o.label}
+              columns={2}
+            />
+            {config.start_id === 'custom' && (
+              <input
+                type="date"
+                value={config.start_custom}
+                min={new Date().toISOString().slice(0, 10)}
+                onChange={e => update({ start_custom: e.target.value })}
+                className={cls.input}
+                style={{ marginTop: 12, fontFamily: type_.mono, fontSize: 15 }}
+              />
+            )}
+            <div className="mt-3 text-[12px]" style={{ color: ink.faint }}>
+              You’ll still start the season by hand from the lobby — the roster locks then.
+            </div>
           </Section>
 
           {/* Commodities */}

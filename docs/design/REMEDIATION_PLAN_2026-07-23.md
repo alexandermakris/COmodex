@@ -244,7 +244,7 @@ a 3×-levered wrong-way book gets margin-called instead of going −180%. **Effo
 ## S9 · Engineering foundation — tests first, then carve the reducer
 
 **Status: PARTIAL — 4 of 6 steps shipped 2026-07-23, step 3 (the reducer
-extraction) started and staged across multiple increments — 1 of ~5-6
+extraction) started and staged across multiple increments — 2 of ~5-6
 phases done.**
 - Step 1 (golden master + the 5 targeted tests): done, `509f372`. Required solving
   a real blocker first — store.jsx is JSX, Node can't import it natively — via
@@ -286,6 +286,31 @@ phases done.**
   future increments, per the plan's own staged approach — do NOT attempt
   the rest in one sitting; this single ~60-line phase already surfaced a
   real bug despite looking self-contained.
+  Phase 2 done, `b868ca7` + `fd16785`: the position-management phase
+  (F7 stop-loss/take-profit auto-close, F6 option expiry settlement, F8
+  maintenance-margin liquidation) extracted into
+  `engine/dayStep/positionStep.js`. Required a prerequisite move first —
+  `currentPnL`/`totalEquity` relocated from `state/store.jsx` to a new
+  `engine/pnl.js` (both were already pure; store.jsx re-exports both
+  names so its ~20 external importers are unaffected) — since the phase
+  needs `currentPnL` and importing it from `store.jsx` would be a
+  state→engine→state circular dependency.
+  **Two more real bugs caught before merge, both from the phase-1
+  lesson paying off:** (1) `export { X } from '...'` doesn't create a
+  local binding, so store.jsx's own ~10 internal `currentPnL` call
+  sites broke immediately — caught by the test suite (9 failures),
+  fixed by importing then separately re-exporting. (2) the whole-case
+  grep this time used a regex that also matches compound assignment
+  (`+=`), not just bare `=`, which caught `postAutoCash += pnl` in an
+  unrelated legacy-trade settlement block ~640 lines further down
+  before it could repeat the `_modIds` failure mode — `postAutoCash`
+  is the running day's cash total across multiple features, not owned
+  solely by this phase, so it stayed a mutable `let` seeded from the
+  phase's return value instead of a `const` destructure. Also found
+  (and left as a one-line note, not removed): `autoClosedPositions`,
+  built inside the original block on every SL/TP close, is never read
+  anywhere — genuinely dead code, confirmed via the same grep.
+  21/21 tests green, golden master byte-for-byte, browser-verified.
 - Step 6: done, `35dee36` + `1352e3b`. Deleted 31 genuinely-dead reducer cases
   (confirmed via multi-line dispatch-site regex + a search for indirect
   `dispatch(x.action)` patterns, which caught 3 false positives — `CRISIS_ADD`/

@@ -443,7 +443,10 @@ function withMissionAutoCheck(nextState, action) {
   }
 }
 
-function reducer(state, action) {
+// Exported (in addition to being used internally by useReducer in
+// StoreProvider) so tests can dispatch actions against it directly without
+// rendering React — see test/helpers/loadStore.mjs.
+export function reducer(state, action) {
   switch (action.type) {
     case 'LOAD':
       return action.state
@@ -4328,7 +4331,9 @@ export function loadSlot(slot) {
 
 const CURRENT_SAVE_VERSION = 2
 
-function migrateCareer(c) {
+// Exported for direct testing — pure function, no localStorage dependency
+// (loadSlot, its only production caller, handles the localStorage read).
+export function migrateCareer(c) {
   if (!c || typeof c !== 'object') return c
 
   // Stats

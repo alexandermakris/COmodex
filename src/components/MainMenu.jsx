@@ -1,12 +1,8 @@
 // MainMenu.jsx
 // Three doors:
-//   1. Run a Firm      — Tycoon mode (build a desk, hire, watch money tick)
-//   2. Career Mode     — the long-form solo career
-//   3. Online Competitive Mode — leagues + sponsored competitions (real players)
-//
-// The "Online Competitive Mode" door is the merger of the old Leagues
-// (formerly inside CareerHub) + Competitions (formerly its own top-level
-// mode). See docs/ONLINE_COMPETITIVE_SPEC.md.
+//   1. Career       — the long-form solo career
+//   2. Leagues      — invite-only multiplayer seasons (OnlineCompetitiveMode)
+//   3. Competitions — open short-form themed contests (CompetitionsMode)
 
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -104,9 +100,9 @@ function DoorCard({ title, blurb, cta, onClick, accent = false, hue = gold.base,
 export default function MainMenu({
   profile,
   onEditProfile,
-  onTycoon,
   onCareerHub,
-  onOnlineCompetitive,
+  onLeagues,
+  onCompetitions,
   onProfile,
   onMail,
   onWrapped,
@@ -232,30 +228,30 @@ export default function MainMenu({
 
       {/* Three doors */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl w-full">
-        {onTycoon && (
-          <DoorCard
-            title="Run a firm"
-            blurb="Build a commodity desk. Hire traders. Watch the money tick."
-            cta="Open the desk →"
-            onClick={onTycoon}
-            delay={0.12}
-          />
-        )}
         {onCareerHub && (
           <DoorCard
             title="Career mode"
             blurb="The long-form trader life. One job, one city, one decade of decisions."
             cta="Continue →"
             onClick={onCareerHub}
+            delay={0.12}
+          />
+        )}
+        {onLeagues && (
+          <DoorCard
+            title="Leagues"
+            blurb="Invite-only seasons with your friends. Private market, locked roster, one leaderboard."
+            cta="Enter a league →"
+            onClick={onLeagues}
             delay={0.16}
           />
         )}
-        {onOnlineCompetitive && (
+        {onCompetitions && (
           <DoorCard
-            title="Online competitive"
-            blurb="Leagues with your friends, sponsored contests with real prizes. Real players, no AI."
+            title="Competitions"
+            blurb="Open themed contests. Fresh $50k, about a week, everyone on the same market."
             cta="Find a contest →"
-            onClick={onOnlineCompetitive}
+            onClick={onCompetitions}
             accent={true}
             delay={0.2}
           />

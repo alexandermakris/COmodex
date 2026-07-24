@@ -10,11 +10,14 @@ import { rollNPCStory } from '../../data/npcStories.js'
 // dayIndex.
 export function stepStoryPhase(state, { variables, dayIndex }) {
   // ---- Block 10: NPC story trigger (once per rank unlock) ----
+  // completedNPCStories itself is owned by the ADVANCE_NPC_STORY reducer
+  // case (store.jsx) — it's only read here, to keep rollNPCStory from
+  // re-offering a story the player already resolved.
   let newActiveNPCStory = state.activeNPCStory
-  let newCompletedNPCStories = state.completedNPCStories || []
+  const completedNPCStories = state.completedNPCStories || []
   try {
     if (!newActiveNPCStory || newActiveNPCStory.resolved) {
-      const story = rollNPCStory({ ...state, completedNPCStories: newCompletedNPCStories })
+      const story = rollNPCStory({ ...state, completedNPCStories })
       if (story && state.daysPlayed > 5) {
         const firstChapter = story.chapters[0]
         newActiveNPCStory = {
@@ -65,5 +68,5 @@ export function stepStoryPhase(state, { variables, dayIndex }) {
   const lastRegimeLabel = newRegimeLabel
   const lastRegimeScore = regimeScore
 
-  return { newActiveNPCStory, newCompletedNPCStories, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore }
+  return { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore }
 }

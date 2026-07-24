@@ -1450,7 +1450,7 @@ export function reducer(state, action) {
         stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // NPC story trigger, macro regime transition detection
-      const { newActiveNPCStory, newCompletedNPCStories, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
+      const { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
         stepStoryPhase(state, { variables, dayIndex: market.dayIndex })
 
       // Block 10: Legacy trade offer — the chain-B pivot: the one place the

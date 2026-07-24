@@ -62,7 +62,7 @@ in-place mutator.
 | 11 | MD limit check | "MD limit" | partialStateForLimits, breach, newMdLimitBreach↓, newMdSuspension↓, newMdBreachCount↓, newMdLastBreachDay↓ | YELLOW | Chain B pre-mutation |
 | 12 | Founded firm age | "founded firm" | newFoundedFirm↓ | YELLOW | Chain B pre-mutation |
 | 13 | Commodity arc progression | "Block 10" | arcRng, newActiveArc↓, newCompletedArcs↓ | RED | MUTATES prices/variables + pushes newEventLog |
-| 14 | NPC story trigger | "Block 10" | newActiveNPCStory↓, newCompletedNPCStories↓ | GREEN | |
+| 14 | NPC story trigger | "Block 10" | newActiveNPCStory↓ | GREEN | Phase also reads `completedNPCStories` (RO, not returned) — that field is owned by the `ADVANCE_NPC_STORY` reducer case, not this phase; an earlier extraction returned a `newCompletedNPCStories` passthrough that was dead (never mutated, never wired into the case's return) and has since been removed |
 | 15 | Regime transition | "Block 10" | regimeScore, newRegimeLabel, newPendingRegimeTransition↓, lastRegimeLabel↓, lastRegimeScore↓ + block-scoped | GREEN | Reads variables RO — position relative to mutators is load-bearing |
 | 16 | Legacy trade offer | "Block 10" | newLegacyTradeOffer↓, newLegacyTradeResult↓, careerYears | RED | Chain B pivot (postAutoCash += pnl) — in/out contract |
 | 17 | Challenge drawdown | "Block 13" | newChallengeFailed↓ | YELLOW | Chain B post-mutation |

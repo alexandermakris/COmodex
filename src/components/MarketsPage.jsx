@@ -12,7 +12,17 @@ import { useStore } from '../state/store.jsx'
 import { deskPoolForFirm } from '../data/firms.js'
 import { fmtUSD } from '../utils/format.js'
 import Sparkline from './Sparkline.jsx'
-import { gold, surface } from '../styles/tokens.js'
+import { gold, surface, text as ink, type as type_, cls } from '../styles/tokens.js'
+
+// Compact segmented chip — the shared recipe's shape/transition, sized down for
+// the dense group/symbol filter rows.
+const chipStyle = (active, size = type_.micro) => ({
+  fontFamily: type_.mono,
+  fontSize: size,
+  padding: '4px 12px',
+  background: active ? gold.base : 'transparent',
+  color: active ? surface.deep : ink.faint,
+})
 
 // Inline compact commodity list with expandable price charts
 function CommodityChartList() {
@@ -176,24 +186,30 @@ function MarketsPageBody() {
               className="flex gap-1 items-center flex-nowrap overflow-x-auto -mx-3 px-3 lg:mx-0 lg:px-0 lg:flex-wrap lg:overflow-visible"
               style={{ WebkitOverflowScrolling: 'touch' }}
             >
-              <button
-                onClick={() => setGroupFilter('all')}
-                className={`hidden lg:inline-block px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === 'all' ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
-                All
-              </button>
-              {COMMODITY_GROUPS.map(g => (
-                <button key={g.id} onClick={() => setGroupFilter(g.id)}
-                  className={`hidden lg:inline-block px-3 py-1 rounded-md text-micro uppercase tracking-wider ${groupFilter === g.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
-                  {g.label}
+              <div className={`${cls.segmentGroup} hidden lg:inline-flex shrink-0 mr-2`}>
+                <button
+                  onClick={() => setGroupFilter('all')}
+                  className={`${cls.segmentItem} uppercase tracking-wider`}
+                  style={chipStyle(groupFilter === 'all')}>
+                  All
                 </button>
-              ))}
-              <span className="hidden lg:block w-px h-4 bg-border mx-1" />
-              {filteredList.map(c => (
-                <button key={c.id} onClick={() => setPick(c.id)}
-                  className={`shrink-0 whitespace-nowrap px-3 py-1 min-h-[44px] lg:min-h-0 rounded-md mono text-data ${active === c.id ? 'bg-gold text-bg-primary' : 'bg-bg-secondary text-text-secondary'}`}>
-                  {c.symbol}
-                </button>
-              ))}
+                {COMMODITY_GROUPS.map(g => (
+                  <button key={g.id} onClick={() => setGroupFilter(g.id)}
+                    className={`${cls.segmentItem} uppercase tracking-wider`}
+                    style={chipStyle(groupFilter === g.id)}>
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+              <div className={`${cls.segmentGroup} shrink-0 ${filteredList.length ? '' : 'hidden'}`}>
+                {filteredList.map(c => (
+                  <button key={c.id} onClick={() => setPick(c.id)}
+                    className={`${cls.segmentItem} shrink-0 whitespace-nowrap min-h-[44px] lg:min-h-0`}
+                    style={chipStyle(active === c.id, type_.meta)}>
+                    {c.symbol}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <CommodityHeader commodityId={active} />
@@ -226,10 +242,13 @@ function CommodityHeader({ commodityId }) {
     <div className="card p-4 flex flex-wrap items-baseline gap-6">
       <div>
         <div className="text-text-secondary text-micro uppercase tracking-wider">{c.name}</div>
-        <div className="mono text-cinema" style={{ color: c.colour }}>{Number.isFinite(price) ? price.toFixed(2) : '—'}</div>
+        {/* The one hero numeral on this surface: serif, tabular, commodity-tinted. */}
+        <div className="font-serif tabular-nums" style={{ color: c.colour, fontSize: type_.numLg, lineHeight: 1.15 }}>
+          {Number.isFinite(price) ? price.toFixed(2) : '—'}
+        </div>
         <div className="text-micro text-text-secondary mono">per {c.unit}</div>
       </div>
-      <Sparkline data={state.priceHistory?.[commodityId] || []} width={72} height={28} />
+      <Sparkline data={hist.slice(-30).map(d => d?.price ?? d)} color={c.colour} width={72} height={28} />
       <Delta label="1d" value={d1} />
       <Delta label="1w" value={d7} />
       {openPos && (

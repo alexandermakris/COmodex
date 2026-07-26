@@ -3,7 +3,7 @@
 
 import React from 'react'
 import { useStore } from '../state/store.jsx'
-import { rankById, RANKS, tenureStatus } from '../engine/ranks.js'
+import { rankById, tenureStatus } from '../engine/ranks.js'
 import { checkCohortPromotion, COHORT_PROMOTION, nextRankAfter, objectivesAccelerantThreshold } from '../engine/cohortPromotion.js'
 import { FIRMS } from '../data/firms.js'
 import { CITIES } from '../data/cities.js'
@@ -39,8 +39,6 @@ function ObjectivesBody() {
   const firm = FIRMS[state?.firmId] || null
   const firmName = firm?.name || '—'
   const daysInRank = tenure.daysInRank || 0
-  const minTenure = next?.tenure?.min ?? 0
-  const maxTenure = next?.tenure?.max ?? Infinity
 
   const isEarlyCareer = rank.id === 'intern' || rank.id === 'graduate'
   const cohortRows = isEarlyCareer ? safe(() => {
@@ -68,6 +66,22 @@ function ObjectivesBody() {
   // so the checklist below must not present those as still-pending.
   const viaObjectives = cohortCheck.eligible && cohortCheck.reason === 'objectives'
   const accelerantThreshold = cohortCfg ? objectivesAccelerantThreshold(rank.id) : null
+  // KPI row + header chip read the same gate as the checklist below
+  // (COHORT_PROMOTION / checkCohortPromotion) — never the flavor tenure
+  // window in ranks.js, which exists to caption NPC rivals and pace
+  // retention. The one exception: the retention window max (`rank.tenure.max`)
+  // is what trips tenureStatus's at_risk, so that's the honest "Max window".
+  const minTenureGate = cohortCfg?.minTenureDays ?? null
+  const retentionWindow = rank.tenure?.max ?? Infinity
+  const headerChip = !cohortCfg
+    ? { status: 'mid', label: 'Top of the ladder' }
+    : cohortCheck.eligible
+      ? { status: 'eligible', label: 'Eligible for promotion' }
+      : tenure.status === 'at_risk'
+        ? { status: 'at_risk', label: 'At risk — tenure exceeded' }
+        : daysInRank < cohortCfg.minTenureDays
+          ? { status: 'early', label: `${cohortCfg.minTenureDays - daysInRank}d until min tenure` }
+          : { status: 'mid', label: 'Min tenure met' }
   const requirements = (next && cohortCfg && !viaObjectives) ? [
     {
       label: `Cohort position (top ${cohortCfg.topN} needed)`, current: cohortCheck.position ?? '—', required: `Top ${cohortCfg.topN}`,
@@ -87,8 +101,6 @@ function ObjectivesBody() {
     }] : []),
   ] : []
 
-  const allMet = cohortCheck.eligible
-
   return (
     <div className="p-3 max-w-[1100px] mx-auto pb-24 space-y-3">
 
@@ -101,17 +113,14 @@ function ObjectivesBody() {
             <div className="text-data text-text-secondary mt-1">{firmName} · {city.name}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <TenureChip status={tenure.status} label={tenure.label} />
-            {allMet && next && (
-              <span className="chip border-profit text-profit text-micro">Promotion eligible</span>
-            )}
+            <TenureChip status={headerChip.status} label={headerChip.label} />
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 text-data">
           <Kpi label="Days in role" value={daysInRank} />
-          <Kpi label="Min tenure" value={minTenure === 0 ? '—' : `${minTenure}d`} />
-          <Kpi label="Max window" value={maxTenure === Infinity ? 'Open' : `${maxTenure}d`} />
+          <Kpi label="Min tenure" value={minTenureGate == null ? '—' : `${minTenureGate}d`} />
+          <Kpi label="Max window" value={retentionWindow === Infinity ? 'Open' : `${retentionWindow}d`} />
           <Kpi label="Salary" value={fmtUSD(state?.salary ?? 0, { decimals: 0 })} />
         </div>
       </div>

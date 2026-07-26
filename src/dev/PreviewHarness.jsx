@@ -18,7 +18,7 @@ import CharacterAvatar, {
 
 const AuthScreen = lazy(() => import('../components/auth/AuthScreen.jsx'))
 const MainMenu = lazy(() => import('../components/MainMenu.jsx'))
-const CharacterCreation = lazy(() => import('../components/quicklife/CharacterCreation.jsx'))
+const CharacterCreation = lazy(() => import('../components/CharacterCreation.jsx'))
 const PlayerProfileSetup = lazy(() => import('../components/PlayerProfileSetup.jsx'))
 const CareerHub = lazy(() => import('../components/CareerHub.jsx'))
 const RunSetup = lazy(() => import('../components/RunSetup.jsx'))

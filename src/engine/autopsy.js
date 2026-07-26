@@ -9,15 +9,15 @@ import { PRICE_COEFFS } from './commodities.js'
 import { VARIABLES } from './variables.js'
 
 // Loss deep enough to be worth dissecting: below zero AND at least this
-// fraction of the book. Tuneable.
+// fraction of the player's equity. Tuneable.
 export const AUTOPSY_LOSS_FRACTION = 0.04
 
-export function shouldAutopsy(trade, state) {
+export function shouldAutopsy(trade, equity) {
   if (!trade || typeof trade.pnl !== 'number') return false
   if (trade.pnl >= 0) return false
-  const book = state?.bookSize || 0
-  if (book <= 0) return false
-  return Math.abs(trade.pnl) >= AUTOPSY_LOSS_FRACTION * book
+  const eq = typeof equity === 'number' ? equity : 0
+  if (eq <= 0) return false
+  return Math.abs(trade.pnl) >= AUTOPSY_LOSS_FRACTION * eq
 }
 
 // variablesHistory grows one snapshot per market step, in lockstep with the

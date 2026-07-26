@@ -384,7 +384,7 @@ export default function LeaguesLanding({
               letterSpacing: '-0.02em',
             }}
           >
-            Online competitive
+            Leagues
           </h1>
           <p
             className="max-w-2xl"

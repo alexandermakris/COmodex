@@ -5,7 +5,7 @@
 // Meta-1: visual sweep — routes all hex/font literals through tokens.js
 // so the design system stays single-source.
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../../state/authContext.jsx'
 import {
@@ -75,6 +75,25 @@ export default function AuthScreen() {
   const [err, setErr] = useState('')
   const [magicSentTo, setMagicSentTo] = useState('')
   const [resetSentTo, setResetSentTo] = useState('')
+
+  // Invite bridge: Supabase's magic-link/password redirect strips the query
+  // string, so a `?join=CODE` invite would be lost across the email round-trip.
+  // Stash it unconditionally on mount — before any auth call fires — so it
+  // survives to the post-auth invite-detection in App.jsx even if the user
+  // takes their time signing in.
+  useEffect(() => {
+    try {
+      const join = new URLSearchParams(window.location.search).get('join')
+      if (join) localStorage.setItem('commodex_pending_invite', join)
+    } catch {}
+  }, [])
+
+  const startGuidedDemo = () => {
+    // No account needed: ?demo=1 is read at the top-level auth gate
+    // (App.jsx AppInner) and bypasses the wall. Full reload so the gate
+    // re-evaluates.
+    window.location.href = `${window.location.pathname}?demo=1`
+  }
 
   const switchTab = (id) => {
     if (busy) return
@@ -190,7 +209,7 @@ export default function AuthScreen() {
           className="mb-5"
           style={{ color: ink.faint, fontSize: 12, lineHeight: 1.35 }}
         >
-          Magic link or password — your choice. The terminal does not run for guests.
+          Magic link or password — your choice. Or take the guided demo below, no account needed.
         </div>
 
         {/* Tabs */}
@@ -468,7 +487,23 @@ export default function AuthScreen() {
         </AnimatePresence>
       </motion.div>
 
-      <div className="mt-8 flex flex-col items-center gap-1.5 text-center">
+      <button
+        type="button"
+        onClick={startGuidedDemo}
+        className="mt-6 transition-colors"
+        style={{
+          color: ink.faint,
+          fontFamily: type_.mono,
+          fontSize: 11,
+          letterSpacing: '0.08em',
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
+        onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
+      >
+        Try the guided demo → no account needed
+      </button>
+
+      <div className="mt-6 flex flex-col items-center gap-1.5 text-center">
         <div
           style={{
             color: ink.ghost,
@@ -478,7 +513,7 @@ export default function AuthScreen() {
             textTransform: 'uppercase',
           }}
         >
-          Single-player. No public leaderboard. Saves stay on this device.
+          One career. Real leagues. Your first trade in 90 seconds.
         </div>
       </div>
     </div>

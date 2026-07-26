@@ -279,6 +279,16 @@ function LeagueHeader({ league, onExit, dayInLeague }) {
 function LeagueGameInner({ league, membership, onExit }) {
   const { state, dispatch } = useStore()
   const saveTimerRef = useRef(null)
+  // Optimistic-concurrency counter (migration 007). Seeded from the row we
+  // loaded; bumped after every successful save and re-synced to the server's
+  // value whenever a concurrent save (another tab/device) wins a conflict.
+  const revisionRef = useRef(membership.revision ?? 0)
+  // True while a debounced save is scheduled but hasn't fired yet — the
+  // pagehide flush uses it to know whether there's unsaved work.
+  const pendingSaveRef = useRef(false)
+  // Latest state + equity snapshot, for the unload flush (its listener is
+  // registered once and would otherwise close over a stale render).
+  const latestSaveRef = useRef({ state, equity: totalEquity(state) })
   const [members, setMembers] = useState([])
   const [membersLoaded, setMembersLoaded] = useState(false)
   const [now, setNow] = useState(() => new Date())
@@ -336,14 +346,43 @@ function LeagueGameInner({ league, membership, onExit }) {
     }
   }, [tradingWindow, now, dayInLeague, league.duration_days])
 
-  // Persist state + equity to Supabase, debounced.
+  // Persist state + equity to Supabase, debounced. The save is an optimistic
+  // compare-and-set against revisionRef: on success we adopt the new revision;
+  // on a conflict (another tab/device saved first) we resync to the server's
+  // revision so the NEXT save lands instead of silently clobbering.
   useEffect(() => {
+    const equity = totalEquity(state)
+    latestSaveRef.current = { state, equity }
+    pendingSaveRef.current = true
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-    saveTimerRef.current = setTimeout(() => {
-      saveMyLeagueState(league.id, state, totalEquity(state))
+    saveTimerRef.current = setTimeout(async () => {
+      pendingSaveRef.current = false
+      const res = await saveMyLeagueState(league.id, state, equity, revisionRef.current)
+      if (res?.ok) {
+        revisionRef.current = res.revision
+      } else if (res?.conflict) {
+        revisionRef.current = res.revision
+      }
     }, 600)
     return () => clearTimeout(saveTimerRef.current)
   }, [state, league.id])
+
+  // Unload flush: a tab closing mid-debounce would otherwise drop the pending
+  // save (the cleanup above clears the timer). pagehide is more reliable than
+  // beforeunload, especially on mobile. Fire-and-forget — we can't await on
+  // unload, and the compare-and-set means a stale write just loses a conflict
+  // rather than clobbering a fresher one.
+  useEffect(() => {
+    const flush = () => {
+      if (!pendingSaveRef.current) return
+      pendingSaveRef.current = false
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+      const { state: s, equity } = latestSaveRef.current
+      saveMyLeagueState(league.id, s, equity, revisionRef.current)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [league.id])
 
   // Initial leaderboard load.
   const refreshMembers = useCallback(async () => {

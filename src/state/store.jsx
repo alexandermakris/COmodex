@@ -4,6 +4,24 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { generateHistory, stepMarket } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
+import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
+import { stepPositionAutoManagementPhase } from '../engine/dayStep/positionStep.js'
+import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
+import { stepRiskPhase } from '../engine/dayStep/riskStep.js'
+import { stepCareerFeaturesPhase } from '../engine/dayStep/careerFeaturesStep.js'
+import { stepDailyRhythmPhase } from '../engine/dayStep/dailyRhythmStep.js'
+import { stepDayCloseAccountingPhase } from '../engine/dayStep/dayCloseStep.js'
+import { stepLegacyTradePhase } from '../engine/dayStep/legacyTradeStep.js'
+import { stepWeeklyTrackersPhase } from '../engine/dayStep/weeklyTrackersStep.js'
+import { stepStoryPhase } from '../engine/dayStep/storyStep.js'
+import { stepSocialPhase } from '../engine/dayStep/socialStep.js'
+import { stepProgressionPhase } from '../engine/dayStep/progressionStep.js'
+import { stepJuniorAnalystsPhase, stepDeskCulturePhase } from '../engine/dayStep/deskLifeStep.js'
+import { stepMdLimitPhase, stepFoundedFirmPhase } from '../engine/dayStep/complianceStep.js'
+import { stepChallengeDrawdownPhase, stepClientPortfolioPhase, stepAnnualReportPhase } from '../engine/dayStep/portfolioHealthStep.js'
+import { stepPersonalMetricsPhase } from '../engine/dayStep/personalMetricsStep.js'
+import { stepCommodityArcPhase, stepGeopoliticalCrisisPhase, stepWeatherPhase, stepEconomicSurprisePhase } from '../engine/dayStep/worldEventsStep.js'
+import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
@@ -23,7 +41,7 @@ import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shock
 import { themeShockEvents } from '../engine/themeEvents.js'
 import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
-import { generateFleet, rotateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
+import { generateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { rankById } from '../engine/ranks.js'
 import { FIRMS, defaultFirmForCity, deskPoolForFirm } from '../data/firms.js'
 import { COMMODITIES, COMMODITY_LIST } from '../engine/commodities.js'
@@ -35,24 +53,15 @@ import {
   consequenceForNegotiation,
   consequenceForRankUp
 } from '../engine/consequences.js'
-import { initialiseRivals, stepRivals, leaderboard } from '../engine/rivals.js'
+import { initialiseRivals, leaderboard } from '../engine/rivals.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
 import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
-import { rollAmbient } from '../engine/ambient.js'
-import { articleFromEvent, weeklyMarketsArticle, careerArticle, generateAmbientArticle, bloombergMomentArticle } from '../engine/commodTimes.js'
-import { pickLegacyTrader, buildLegacyArticle, buildLegacyColleagueIdea, buildLegacyHeadhunterOffer } from '../engine/legacyTraders.js'
-import { rollClientRequest } from '../data/clientRequests.js'
-import { rollPhasedEvent, phasedEventComplete } from '../engine/phasedEvents.js'
+import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
 import { checkAchievements } from '../engine/achievements.js'
 import { rollRumours } from '../data/rumours.js'
-import { checkLimitBreach } from '../engine/mdLimits.js'
-import { rollWeatherEvent } from '../engine/weatherEvents.js'
-import { getDueRelease, scoreRelease, buildSurpriseEvent } from '../engine/economicSurprises.js'
-import { rollNewArc, advanceArc } from '../engine/commodityArcs.js'
-import { rollNPCStory, applyNPCChoice } from '../data/npcStories.js'
-import { rollGeopoliticalCrisis } from '../engine/geopoliticalEvents.js'
-import { rollCityArc, applyCityArcChoice } from '../data/cityArcs.js'
+import { applyNPCChoice } from '../data/npcStories.js'
+import { applyCityArcChoice } from '../data/cityArcs.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
 import { isModifierActive, bookSizeMultiplier } from '../engine/roguelite.js'
@@ -443,11 +452,11 @@ function withMissionAutoCheck(nextState, action) {
   }
 }
 
-function reducer(state, action) {
+// Exported (in addition to being used internally by useReducer in
+// StoreProvider) so tests can dispatch actions against it directly without
+// rendering React — see test/helpers/loadStore.mjs.
+export function reducer(state, action) {
   switch (action.type) {
-    case 'LOAD':
-      return action.state
-
     case 'START_DAY': {
       // Career v2 — lazily init + step the cohort every day so the sidebar
       // shows fresh per-day equity. Step uses a small market-correlated
@@ -813,8 +822,24 @@ function reducer(state, action) {
     case 'OPEN_POSITION': {
       // payload: { commodityId, direction, sizePct, leverage, reasoning, stopLoss?, takeProfit?, thesis? }
       const { commodityId, direction, sizePct, leverage, reasoning, stopLoss, takeProfit, thesis } = action.payload
+      // Rank caps (defense-in-depth). TradeModal already clamps the sliders and
+      // gates submit on the position count, but a modified/racy client could
+      // exceed the desk's limits — so enforce them here at the reducer.
+      const rank = rankById(state.rank)
+      // Position-count cap: hard reject (no-op the dispatch).
+      if (rank && state.positions.length >= rank.maxPositions) return state
+      // Size/leverage caps: clamp (don't reject) so a slightly-stale slider
+      // right after a rank change is capped rather than hard-failing.
+      const effSizePct  = rank ? Math.min(sizePct, rank.maxSizePct)   : sizePct
+      const effLeverage = rank ? Math.min(leverage, rank.maxLeverage) : leverage
       const equity = state.cash + currentPnL(state)
-      const notional = (equity * (sizePct/100)) * leverage
+      // bookSize is a hard ceiling on any single position: the live per-state
+      // book (rank progression × firm bookMult × quarterly reviews, and halved
+      // by the Tight Book run modifier) rather than the raw rank default, so the
+      // book figure actually bites and run modifiers keep their teeth.
+      const bookCap = typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize
+      let notional = (equity * (effSizePct/100)) * effLeverage
+      if (bookCap != null) notional = Math.min(notional, bookCap)
       const entryPrice = state.prices[commodityId]
       const qty = notional / entryPrice
       const finalReasoning = reasoning?.trim() || 'No written reasoning provided.'
@@ -822,7 +847,7 @@ function reducer(state, action) {
       const stopsDisabled = isModifierActive(state, 'no_stop_loss')
       const pos = {
         id: `pos-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
-        commodityId, direction, sizePct, leverage,
+        commodityId, direction, sizePct: effSizePct, leverage: effLeverage,
         entryPrice, qty, notional, reasoning: finalReasoning,
         openedDay: state.dayIndex,
         recordedVars: { ...state.variables },
@@ -836,7 +861,7 @@ function reducer(state, action) {
       const statsWithBonus = reasoningBonus > 0
         ? { ...state.stats, knowledge: (state.stats.knowledge || 0) + reasoningBonus }
         : state.stats
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${sizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
+      const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${effSizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
       return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }, action)
     }
 
@@ -1187,9 +1212,6 @@ function reducer(state, action) {
     case 'CLEAR_TRADE_FLASH':
       return { ...state, tradeFlash: null }
 
-    case 'DISMISS_FIRING_WARNING':
-      return { ...state, pendingFiring: null }
-
     case 'APPLY_EVENT': {
       // immediate application of an event.apply() result
       const { result, source } = action
@@ -1235,485 +1257,48 @@ function reducer(state, action) {
       return { ...state, variables, prices, eventLog, pendingCascades, fleet, pendingEvent: null, commodTimesLog }
     }
 
-    case 'DISMISS_EVENT':
-      return { ...state, pendingEvent: null }
-
-    case 'QUEUE_EVENT':
-      return { ...state, pendingEvent: action.event }
-
     case 'STEP_MARKET': {
       try {
       let hotTakeKnowledgeBonus = 0  // declared early to avoid TDZ — computed below near hot-take scoring
       // advance one day: compute next prices/vars, fire scheduled events,
       // roll for shock events, age cascades, refresh fleet, advance day index.
-      const rng = mulberry32((state.seed + state.dayIndex * 17) >>> 0)
-      const market = stepMarket(state, rng)
-      // Apply pending cascades that trigger today (after step)
-      let variables = market.variables
-      let prices = market.prices
-      // Validate all prices from stepMarket to ensure no NaN/Infinity enters state
-      for (const [id, p] of Object.entries(prices)) {
-        prices[id] = safeNum(p, state.prices?.[id] || 100)
-      }
-      // Roguelite modifier hooks ------------------------------------------------
-      const _modIds = state.runState?.modifierIds || []
-      // Bear Market — small downward drift each step (~ -0.25%).
-      if (_modIds.includes('bear_market')) {
-        for (const id of Object.keys(prices)) {
-          prices[id] = safeNum(prices[id] * 0.9975, prices[id])
-        }
-      }
-      // Fast Markets — amplify deviation from previous price by 2x volatility.
-      if (_modIds.includes('fast_markets')) {
-        for (const id of Object.keys(prices)) {
-          const prev = state.prices?.[id]
-          if (typeof prev === 'number' && prev > 0) {
-            const delta = prices[id] - prev
-            prices[id] = safeNum(prev + delta * 2, prices[id])
-          }
-        }
-      }
-      const newEventLog = [...state.eventLog]
-      const newPendingCascades = []
-      for (const c of state.pendingCascades) {
-        if (c.triggerDay === state.dayIndex + 1) {
-          if (c.varDelta) {
-            for (const k of Object.keys(c.varDelta)) variables[k] = clamp((variables[k] || 0) + c.varDelta[k], -200, 999)
-          }
-          if (c.priceImpact) {
-            for (const k of Object.keys(c.priceImpact)) prices[k] = safeNum(+(prices[k] * (1 + c.priceImpact[k])).toFixed(4), prices[k] || 100)
-          }
-          if (c.log) newEventLog.push({ day: state.dayIndex + 1, source: 'cascade', label: c.log })
-        } else {
-          newPendingCascades.push(c)
-        }
-      }
-      // Track geopolitical elevation flag
-      const flags = { ...state.flags }
-      flags.geoElevatedDays = variables.geo > 6 ? (flags.geoElevatedDays || 0) + 1 : 0
+      const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history } = stepPricesPhase(state)
+      const market = { dayIndex }
 
-      // Update price history
-      const priceHistory = { ...state.history.priceHistory }
-      for (const c of COMMODITY_LIST) {
-        priceHistory[c.id] = [...priceHistory[c.id], { day: market.dayIndex, price: prices[c.id], volume: 600000 + Math.floor(Math.random()*1500000) }]
-        if (priceHistory[c.id].length > 730) priceHistory[c.id] = priceHistory[c.id].slice(-730)
-      }
-      const variablesHistory = [...state.history.variablesHistory, variables]
-      if (variablesHistory.length > 730) variablesHistory.splice(0, variablesHistory.length - 730)
-      const history = { ...state.history, priceHistory, variablesHistory }
+      // Fleet, rivals (incl. Marcus Webb), cohort, desk-bottom tracking,
+      // ambient city flavour, CommodTimes news log
+      const { fleet, rivals, newMarcusWebbId, cohort, newDaysAtDeskBottom, ambientCityEvents, commodTimesLog, bloombergFired } =
+        stepWorldPhase(state, { prices, variables, history, flags, dayIndex: market.dayIndex })
 
-      // Refresh fleet
-      const fleet = rotateFleet(state.fleet, market.dayIndex, state.seed)
-
-      // Step rivals with the post-step world snapshot
-      const postStepState = { ...state, prices, variables, history, dayIndex: market.dayIndex }
-      let rivals = stepRivals(state.rivals || [], postStepState)
-
-      // Marcus Webb rival — inject once and keep stable; tracks 10-15% ahead of player
-      const playerPnL = state.cash - state.initialCash
-      let newMarcusWebbId = state.marcusWebbId
-      const marcusExists = rivals.some(r => r.id === newMarcusWebbId || r.name === 'Marcus Webb')
-      if (!marcusExists) {
-        // Inject Marcus Webb for the first time
-        const mwId = 'marcus_webb'
-        newMarcusWebbId = mwId
-        const marcusStartCash = state.initialCash + Math.max(0, playerPnL) * 1.12
-        rivals = [
-          ...rivals,
-          {
-            id: mwId,
-            name: 'Marcus Webb',
-            firm: 'Crestline Commodities',
-            style: 'contrarian',
-            skill: 0.62,
-            personality: 'contrarian',
-            startCash: state.initialCash,
-            cash: marcusStartCash,
-            pnlToday: 0,
-            pnlSeries: [],
-            streak: 0,
-            lastNote: null,
-          }
-        ]
-      } else {
-        // Update Marcus Webb's cash to track 10-15% better than player PnL
-        rivals = rivals.map(r => {
-          if (r.id !== newMarcusWebbId && r.name !== 'Marcus Webb') return r
-          const mwPnL = playerPnL * (1.10 + (((state.seed + market.dayIndex) & 0xf) / 0xf) * 0.05)
-          const targetCash = state.initialCash + Math.max(0, mwPnL)
-          // Drift toward target smoothly rather than snapping
-          const newCash = r.cash + (targetCash - r.cash) * 0.08
-          const pnlSeries = [...(r.pnlSeries || []), newCash - r.startCash].slice(-90)
-          return { ...r, cash: newCash, pnlToday: newCash - r.cash, pnlSeries }
-        })
-      }
-
-      // Step cohort leaderboard
-      const cohort = stepCohort(state.cohort || [], postStepState)
-
-      // Track how long player has been at desk bottom (FIX 5)
-      let newDaysAtDeskBottom = state.daysAtDeskBottom || 0
-      try {
-        const board = leaderboard({ ...postStepState, rivals })
-        const playerPos = board.findIndex(r => r.isYou)
-        const isBottom = playerPos === board.length - 1 && board.length > 1
-        if (isBottom) {
-          newDaysAtDeskBottom = newDaysAtDeskBottom + 1
-          if (newDaysAtDeskBottom === 5) {
-            // MD relationship penalty after 5 days at bottom
-            flags.mdRel = { ...(flags.mdRel || {}) }
-            const cid = state.cityId || 'LONDON'
-            flags.mdRel[cid] = Math.max(-10, (flags.mdRel[cid] || 0) - 2)
-          }
-        } else {
-          newDaysAtDeskBottom = 0
-        }
-      } catch {}
-
-      // Roll ambient city flavour
-      const newAmbient = rollAmbient(postStepState)
-      const ambientCityEvents = [...(state.ambientCityEvents || []), ...newAmbient]
-      // Keep last ~60 days of ambient
-      if (ambientCityEvents.length > 180) ambientCityEvents.splice(0, ambientCityEvents.length - 180)
-
-      // CommodTimes: publish a weekly markets summary on Sunday (dayOfWeek 0)
-      // Also publish an ambient context article every 3 days to fill the paper.
-      let commodTimesLog = state.commodTimesLog || []
-      const advancedCal = calendarFor(market.dayIndex)
-      if (advancedCal.dayOfWeek === 0) {
-        const weekly = weeklyMarketsArticle(postStepState)
-        commodTimesLog = [...commodTimesLog, weekly]
-      }
-      if (market.dayIndex % 3 === 0) {
-        const ambient = generateAmbientArticle(postStepState)
-        commodTimesLog = [...commodTimesLog, ambient]
-      }
-      // Legacy trader mention — occasional CommodTimes Careers piece referencing
-      // a previously retired or bankrupted trader from this device's roster.
-      // Rolls ~every 12 days when there's at least one legacy on file.
-      if (market.dayIndex % 12 === 7) {
-        const legacy = pickLegacyTrader(state.name, market.dayIndex)
-        if (legacy) {
-          const legacyArticle = buildLegacyArticle(legacy, market.dayIndex)
-          if (legacyArticle) commodTimesLog = [...commodTimesLog, legacyArticle]
-        }
-      }
-      // Career bible Feature 21 — The Bloomberg Moment.
-      // Once a year, if the player has a notable trade, CommodTimes runs a
-      // profile piece on them. Self-gated inside bloombergMomentArticle()
-      // via lastBloombergMomentDay; we record the firing day here.
-      let bloombergFired = false
-      try {
-        const moment = bloombergMomentArticle(postStepState)
-        if (moment) {
-          commodTimesLog = [...commodTimesLog, moment]
-          bloombergFired = true
-        }
-      } catch {}
-      if (commodTimesLog.length > 500) commodTimesLog.splice(0, commodTimesLog.length - 500)
-
-      // F7: Auto-close positions that hit stop-loss or take-profit
-      let autoClosedPositions = []
-      let postAutoPositions = [...state.positions]
-      let postAutoCash = state.cash
-      let postAutoJournal = [...state.journal]
-      let postAutoClosed = [...state.closedTrades]
-      let postAutoConsequences = [...(state.consequenceLog || [])]
-      // Roguelite: Iron Stomach — stops are stripped at open, but also ignore
-      // any stopLoss that predates the modifier (older saves, event-injected).
-      const runStopsDisabled = isModifierActive(state, 'no_stop_loss')
-      for (const pos of state.positions) {
-        const posStopLoss = runStopsDisabled ? null : pos.stopLoss
-        if (!posStopLoss && !pos.takeProfit) continue
-        const curPrice = prices[pos.commodityId]
-        const move = (curPrice - pos.entryPrice) / pos.entryPrice
-        const pnlMove = move * (pos.direction === 'long' ? 1 : -1)
-        const hitSL = posStopLoss   != null && pnlMove <= -posStopLoss
-        const hitTP = pos.takeProfit != null && pnlMove >= pos.takeProfit
-        if (hitSL || hitTP) {
-          const pnl = pnlMove * pos.notional
-          autoClosedPositions.push({ pos, pnl, reason: hitSL ? 'stop-loss' : 'take-profit' })
-          postAutoPositions = postAutoPositions.filter(p => p.id !== pos.id)
-          postAutoCash += pnl
-          postAutoJournal = [...postAutoJournal, {
-            day: market.dayIndex,
-            kind: 'auto_close',
-            text: `Auto-closed ${pos.commodityId} ${pos.direction} via ${hitSL ? 'stop-loss' : 'take-profit'} @ ${curPrice.toFixed(2)} — P&L $${pnl.toFixed(2)}`
-          }]
-          postAutoClosed = [...postAutoClosed, {
-            ...pos, exitPrice: curPrice, exitDay: market.dayIndex, pnl,
-            autoClose: hitSL ? 'stop-loss' : 'take-profit',
-            retrospective: null
-          }]
-          postAutoConsequences = [...postAutoConsequences, consequenceForTradeClose({ ...pos, pnl, id: pos.id }, market.dayIndex)]
-        }
-      }
-
-      // F6: Options expiry — settle in-the-money or expire worthless
-      for (const pos of state.positions) {
-        if (pos.type !== 'option') continue
-        if (market.dayIndex >= pos.expiryDay) {
-          const exitPrice = prices[pos.commodityId]
-          const settlement = settleOption(pos, exitPrice)
-          const inMoney = settlement.payoff > 0
-          const pnl = settlement.pnl
-          const closedOpt = { ...pos, exitPrice, exitDay: market.dayIndex, pnl, autoClose: 'expiry' }
-          postAutoPositions = postAutoPositions.filter(p => p.id !== pos.id)
-          postAutoCash += settlement.payoff
-          postAutoJournal = [...postAutoJournal, {
-            day: market.dayIndex, kind: 'option_expiry',
-            text: `Option expired ${inMoney ? 'IN-THE-MONEY' : 'worthless'}: ${pos.optionKind.toUpperCase()} ${pos.commodityId} @ ${pos.strike.toFixed(2)} — P&L $${pnl.toFixed(0)}`
-          }]
-          postAutoClosed = [...postAutoClosed, closedOpt]
-        }
-      }
+      // F7/F6/F8: auto-close stop-loss/take-profit, option expiry, margin calls
+      const autoManaged = stepPositionAutoManagementPhase(state, prices, market.dayIndex)
+      const { postAutoPositions, postAutoJournal, postAutoClosed, postAutoConsequences } = autoManaged
+      // Kept mutable (unlike the other four) — a later, unrelated legacy-trade
+      // settlement block also adds to it (postAutoCash += pnl), so it's the
+      // running day's cash total across multiple features, not owned solely
+      // by this phase.
+      let postAutoCash = autoManaged.postAutoCash
 
       // F1: Spread positions — update P&L in journal (auto-close handled via CLOSE_POSITION)
       // Spreads don't auto-close; they show live P&L via currentPnL helper
 
-      // F5: Headhunter roll — ~1/60 chance per day, only for Analyst II+
-      let newHeadhunterOffer = state.headhunterOffer
-      if (!newHeadhunterOffer && !state.headhunterOffer) {
-        const headhunterRoll = (mulberry32((state.seed + market.dayIndex * 31) >>> 0))()
-        const eligible = ['analyst_ii', 'analyst_iii', 'vp', 'partner'].includes(state.rank)
-        if (eligible && headhunterRoll < 0.016 && state.daysPlayed > 60) {
-          // Pick a rival firm that isn't the player's current firm
-          const allFirmIds = Object.keys(FIRMS).filter(id => id !== state.firmId)
-          const targetFirmId = allFirmIds[Math.floor(headhunterRoll * 31) % allFirmIds.length]
-          const targetFirm = FIRMS[targetFirmId]
-          // Half the time, the offer invokes a legacy trader if one exists.
-          const legacy = (headhunterRoll < 0.008)
-            ? pickLegacyTrader(state.name, market.dayIndex * 13)
-            : null
-          if (legacy && targetFirm) {
-            newHeadhunterOffer = buildLegacyHeadhunterOffer(legacy, { id: targetFirmId, name: targetFirm.name }, state.salary)
-          } else {
-            const salaryBump = 1.25 + headhunterRoll * 0.25  // 25-50% bump
-            newHeadhunterOffer = {
-              firmId: targetFirmId,
-              newSalary: Math.round((state.salary ?? 40000) * salaryBump / 1000) * 1000,
-              pitch: targetFirm
-                ? `${targetFirm.name} has been watching your desk. They're offering you a seat with a meaningful step up.`
-                : 'A rival firm has made an approach. The terms are attractive.'
-            }
-          }
-        }
-      }
+      // F5 headhunter roll, F1 crisis-mode drawdown detection, low-equity firing warning
+      const { newHeadhunterOffer, newPeakEquity, newCrisisMode, newLowEquityDays, newPendingFiring } =
+        stepRiskPhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
 
-      // F1: Crisis mode — track peak equity, detect 15% drawdown
-      const currentEquity = postAutoCash + ((() => {
-        let p = 0
-        for (const pos of postAutoPositions) {
-          if (pos.type === 'spread') {
-            const curA = prices[pos.legA] ?? pos.entryPriceA
-            const curB = prices[pos.legB] ?? pos.entryPriceB
-            p += ((curA - pos.entryPriceA) / pos.entryPriceA) * pos.notional
-            p -= ((curB - pos.entryPriceB) / pos.entryPriceB) * pos.notional
-          } else if (pos.type === 'option') {
-            // options P&L is 0 until expiry (premium already deducted)
-          } else {
-            const cur = prices[pos.commodityId]
-            if (cur && pos.entryPrice) {
-              const move = (cur - pos.entryPrice) / pos.entryPrice
-              p += move * pos.notional * (pos.direction === 'long' ? 1 : -1)
-            }
-          }
-        }
-        return p
-      })())
-      const newPeakEquity = Math.max(state.peakEquity || state.initialCash, currentEquity)
-      let newCrisisMode = state.crisisMode
-      // Enter crisis if equity drops 15% below peak (and we're past the first month)
-      if (!newCrisisMode && state.daysPlayed > 20 && state.peakEquity && currentEquity < state.peakEquity * 0.85) {
-        newCrisisMode = {
-          startDay: market.dayIndex,
-          recoveryDeadline: market.dayIndex + 5,
-          triggerEquity: currentEquity,
-          peakEquity: state.peakEquity
-        }
-      }
-      // Exit crisis if equity recovers to 90% of peak
-      if (newCrisisMode && currentEquity >= state.peakEquity * 0.90) {
-        newCrisisMode = null
-      }
+      // F2 phased events, Research Arm note resolution, F7 Junior Trader
+      const { newActivePhasedEvent, newCommissionedResearch, newJuniorTrader } =
+        stepCareerFeaturesPhase(state, prices, market.dayIndex)
 
-      // Track low-equity days for firing mechanic
-      const currentEquityCheck = postAutoCash
-      const lowThreshold = (state.initialCash || 50000) * 0.25
-      let newLowEquityDays = state.lowEquityDays || 0
-      let newPendingFiring = state.pendingFiring
-      if (currentEquityCheck < lowThreshold) {
-        newLowEquityDays = newLowEquityDays + 1
-        if (newLowEquityDays >= 3 && !newPendingFiring) {
-          newPendingFiring = {
-            day: state.dayIndex + 1,
-            reason: 'Your book has been below 25% of starting equity for 3 consecutive days. The MD has requested a meeting.',
-            equityAtTrigger: currentEquityCheck,
-          }
-        }
-      } else {
-        newLowEquityDays = 0
-        // Clear firing only if equity recovered meaningfully (above 50%)
-        if (currentEquityCheck > (state.initialCash || 50000) * 0.5) {
-          newPendingFiring = null
-        }
-      }
+      // F6 client request, F9 annual review trigger, F3 energy/burnout/sabbatical, F5 regulatory arc trigger
+      const { newClientRequest, yearNow, yearPrev, annualReviewPending, newAnnualReview, energyRaw, newLowEnergyDays, newSabbatical, energy, newRegulatoryArc, daysPlayed } =
+        stepDailyRhythmPhase(state, { prices, postAutoCash, postAutoPositions, flags, dayIndex: market.dayIndex })
 
-      // F2: Multi-day phased events — roll for new event, complete old ones
-      let newActivePhasedEvent = state.activePhasedEvent
-      if (phasedEventComplete({ ...state, dayIndex: market.dayIndex })) {
-        newActivePhasedEvent = null
-      }
-      if (!newActivePhasedEvent) {
-        const rolled = rollPhasedEvent(state)
-        if (rolled) {
-          newActivePhasedEvent = { eventId: rolled.id, startDay: market.dayIndex }
-        }
-      }
-
-      // Career bible Feature 15 — Research Arm. Resolve any pending notes
-      // commissioned yesterday: pick directional call based on signals,
-      // compute correctness based on overnight price move. Kept on a
-      // separate state field (commissionedResearch) so it doesn't collide
-      // with the existing block-9 researchNotes scoring system above.
-      let newCommissionedResearch = state.commissionedResearch || []
-      if (newCommissionedResearch.some(n => !n.resolved)) {
-        newCommissionedResearch = newCommissionedResearch.map(n => {
-          if (n.resolved) return n
-          if (n.commissionedDay >= market.dayIndex) return n  // not yet due
-          const oldPrice = n.priceAtCommission
-          const newPrice = prices[n.commodityId]
-          if (oldPrice == null || newPrice == null) {
-            return { ...n, resolved: true, direction: 'neutral', actualMove: 0, correct: false }
-          }
-          const actualMove = (newPrice - oldPrice) / oldPrice
-          // Analyst "call" is a noisy version of actual direction —
-          // base accuracy ~60%, sometimes wrong. Use seed for determinism.
-          const seed = (state.seed + n.commissionedDay * 31 + n.commodityId.length) >>> 0
-          const noise = ((Math.imul(seed, 0x9e3779b1) >>> 0) / 0xFFFFFFFF) - 0.5
-          const flip = noise > 0.20  // ~30% chance analyst flips the call
-          const trueDir = actualMove > 0.005 ? 'long' : actualMove < -0.005 ? 'short' : 'neutral'
-          const direction = flip
-            ? (trueDir === 'long' ? 'short' : trueDir === 'short' ? 'long' : 'neutral')
-            : trueDir
-          const correct = direction === trueDir && trueDir !== 'neutral'
-          return {
-            ...n,
-            resolved: true,
-            direction,
-            expectedDirection: direction,
-            actualMove,
-            correct,
-            resolvedDay: market.dayIndex,
-          }
-        })
-      }
-
-      // F7: Junior trader step — make a simple trade each day (Partner rank only)
-      let newJuniorTrader = state.juniorTrader
-      if (state.rank === 'partner' && !newJuniorTrader && state.daysPlayed > 0) {
-        // Initialise junior trader on first Partner day
-        const names = ['Priya Mehta', 'Daniel Osei', 'Sofia Larsson', 'James O\'Brien', 'Yuki Tanaka']
-        const jtName = names[(state.seed + market.dayIndex) % names.length]
-        newJuniorTrader = {
-          name: jtName,
-          startDay: market.dayIndex,
-          pnl: 0,
-          trades: [],
-          rating: 45,
-          startCash: 50000
-        }
-      }
-      if (newJuniorTrader && market.dayIndex % 3 === 0) {
-        // Junior makes a trade every 3 days, biased by rating
-        const jtRng = mulberry32((state.seed + market.dayIndex * 53) >>> 0)
-        const jtR = jtRng()
-        const commodities = COMMODITY_LIST.map(c => c.id)
-        const jtCommodity = commodities[Math.floor(jtR * commodities.length)]
-        const jtPrice = prices[jtCommodity] ?? 100
-        const jtMove = (jtRng() - 0.50) * 0.08  // ±4% range
-        const jtBias = (newJuniorTrader.rating - 50) / 500  // rating-based bias
-        const jtFinalMove = jtMove + jtBias
-        const jtPnl = jtFinalMove * 5000 * (jtRng() > 0.5 ? 1 : -1)
-        newJuniorTrader = {
-          ...newJuniorTrader,
-          pnl: (newJuniorTrader.pnl || 0) + jtPnl,
-          trades: [
-            ...((newJuniorTrader.trades || []).slice(-20)),
-            { day: market.dayIndex, commodityId: jtCommodity, direction: jtPnl > 0 ? 'long' : 'short', pnl: jtPnl }
-          ]
-        }
-      }
-
-      // F6: Client request roll (~every 15 days)
-      let newClientRequest = state.clientRequest
-      if (!newClientRequest) {
-        try {
-          const rolled = rollClientRequest({ ...state, dayIndex: market.dayIndex })
-          if (rolled) newClientRequest = rolled
-        } catch {}
-      }
-      // Expire client request past deadline
-      if (newClientRequest && market.dayIndex > newClientRequest.deadline) {
-        newClientRequest = null
-      }
-
-      // F9: Annual performance review trigger — fires once per in-game year
-      const yearNow  = Math.floor(market.dayIndex / 365)
-      const yearPrev = Math.floor(state.dayIndex / 365)
-      const annualReviewPending = state.annualReviewPending || null
-      let newAnnualReview = annualReviewPending
-      if (yearNow > yearPrev && state.daysPlayed > 30 && !annualReviewPending) {
-        const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-        newAnnualReview = {
-          yearNumber: yearNow,
-          startEquity: state.initialCash,
-          equity,
-          ret: (equity - state.initialCash) / state.initialCash,
-          stats: { ...state.stats },
-          rank: state.rank,
-          salary: state.salary
-        }
-      }
-
-      // Energy regeneration overnight
-      const energyRaw = Math.min(100, state.energy + 12)
-      // F3: Burnout tracking — consecutive days below 20% energy
-      const newLowEnergyDays = state.energy < 20 ? (state.lowEnergyDays || 0) + 1 : 0
-      let newSabbatical = state.sabbatical
-      const energy = newSabbatical ? 100 : energyRaw  // during sabbatical, energy is full
-      if (!newSabbatical && newLowEnergyDays >= 5 && state.daysPlayed > 10) {
-        newSabbatical = {
-          startDay: market.dayIndex,
-          wellbeingBonus: 8,
-          focusBonus: 10
-        }
-      }
-      // End sabbatical after 4 days
-      if (newSabbatical && (market.dayIndex - newSabbatical.startDay) >= 4) {
-        newSabbatical = { ...newSabbatical, ready: true }
-      }
-
-      // F5: Regulatory investigation arc — trigger if complianceWarning >= 3 and not already active
-      let newRegulatoryArc = state.regulatoryArc
-      if (!newRegulatoryArc && (flags.complianceWarning || 0) >= 3 && state.daysPlayed > 20) {
-        newRegulatoryArc = { startDay: market.dayIndex, choices: [], resolved: false }
-      }
-
-      const daysPlayed = state.daysPlayed + 1
-
-      // ---- Daily P&L tracking (for calendar heatmap) ----
-      let dailyPnlToday = 0
-      for (const p of postAutoPositions) {
-        if (p.type === 'spread' || p.type === 'option') continue
-        const startPrice = state.pricesAtDayStart?.[p.commodityId] || p.entryPrice
-        const endPrice = prices[p.commodityId] || startPrice
-        if (!p.entryPrice) continue
-        const qty = (p.notional || 0) / p.entryPrice
-        const sign = p.direction === 'long' ? 1 : -1
-        dailyPnlToday += (endPrice - startPrice) * qty * sign
-      }
-      const dailyPnLHistory = [...(state.dailyPnLHistory || []), { dayIndex: market.dayIndex, pnl: dailyPnlToday }].slice(-365)
+      // Daily P&L tracking (for calendar heatmap), equity curve for
+      // scorecards/sparklines, and the monthly check-in trigger. dailyPnlToday
+      // is also read further down (wellbeing/loss-percentage block).
+      const { dailyPnlToday, dailyPnLHistory, equityHistory, newMonthlyCheckIn } =
+        stepDayCloseAccountingPhase(state, { prices, postAutoCash, postAutoPositions, daysPlayed, dayIndex: market.dayIndex })
 
       // ---- Trading plan bonus — reward a meaningful pre-market plan ----
       let planBonusStats = { ...state.stats }
@@ -1723,37 +1308,6 @@ function reducer(state, action) {
       // Hot take knowledge bonus
       if (hotTakeKnowledgeBonus > 0) {
         planBonusStats = { ...planBonusStats, knowledge: (planBonusStats.knowledge || 0) + hotTakeKnowledgeBonus }
-      }
-
-      // ---- Monthly check-in — trigger on month boundary ----
-      const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December']
-      let newMonthlyCheckIn = state.monthlyCheckIn
-      if (!newMonthlyCheckIn && daysPlayed > 28) {
-        const prevCal = calendarFor(state.dayIndex)
-        const nextCal = calendarFor(market.dayIndex)
-        if (nextCal.month !== prevCal.month) {
-          const last30 = (state.dailyPnLHistory || []).slice(-30)
-          const monthPnl = last30.reduce((s, d) => s + (d.pnl || 0), 0)
-          const equityBase = Math.max(1, postAutoCash)
-          const monthReturn = monthPnl / equityBase
-          const sentiment = monthReturn > 0.03 ? 'positive' : monthReturn < -0.03 ? 'negative' : 'neutral'
-          const MSG = {
-            positive: monthReturn > 0.10
-              ? 'Strong month. The book performed and the risk was managed. I want to see you carry that discipline forward — a good month can breed complacency. Well done.'
-              : 'A decent month. Numbers are where they should be. Keep the process clean and don\'t start chasing performance. One month at a time.',
-            neutral: 'A flat month is a missed month. I\'m not concerned yet, but I want to see sharper decision-making. What setups did you pass on? What are you watching going into next month?',
-            negative: monthReturn < -0.08
-              ? 'The month was difficult. I\'m watching the book closely. I need to see a clear recovery plan — not just hope that the market turns. Come see me.'
-              : 'Below where we need to be. I\'m not pulling the book, but I want daily visibility on your P&L going forward. Let\'s talk about what went wrong.'
-          }
-          newMonthlyCheckIn = {
-            message: MSG[sentiment],
-            sentiment,
-            monthLabel: `${MONTH_NAMES[prevCal.month]} Year ${prevCal.year + 1}`,
-            monthReturn,
-            dayIndex: market.dayIndex
-          }
-        }
       }
 
       // ---- Achievement check ----
@@ -1846,66 +1400,9 @@ function reducer(state, action) {
       // planBonusStats already computed above, fold in rule streak bonus
       planBonusStats = ruleStreakStats
 
-      // ---- Block 9: Price alert checking ----
-      const newPriceAlerts = (state.priceAlerts || []).map(alert => {
-        if (alert.triggered) return alert
-        const currentPrice = prices[alert.commodity]
-        if (!currentPrice) return alert
-        const hit = alert.direction === 'above' ? currentPrice >= alert.targetPrice : currentPrice <= alert.targetPrice
-        return hit ? { ...alert, triggered: true, triggeredDay: market.dayIndex } : alert
-      })
-
-      // ---- Block 9: Research note scoring ----
-      const rNoteWeekIndex = Math.floor(market.dayIndex / 7)
-      const rNotePrevWeek = Math.floor(state.dayIndex / 7)
-      let newResearchNotes = state.researchNotes || []
-      if (rNoteWeekIndex > rNotePrevWeek) {
-        newResearchNotes = newResearchNotes.map(n => {
-          if (n.scoredDay || n.weekIndex !== rNotePrevWeek) return n
-          const currentPrice = prices[n.commodity] ?? n.priceAtSubmit
-          const moved = (currentPrice - n.priceAtSubmit) / n.priceAtSubmit
-          // Research notes don't have explicit direction — infer from positive/negative wording is hard
-          // Instead: score as 'informed' if price moved >1% either way (market moved = relevant note)
-          const correct = Math.abs(moved) > 0.01
-          return { ...n, scoredDay: market.dayIndex, correct, actual: +(moved * 100).toFixed(2) }
-        })
-      }
-
-      // ---- Block 9: Quarterly review trigger (every 90 days) ----
-      let newQuarterlyReview = state.quarterlyReview
-      const lastQR = state.lastQuarterlyReviewDay || 0
-      if (!newQuarterlyReview && (market.dayIndex - lastQR) >= 90 && state.daysPlayed > 30) {
-        const ct = state.closedTrades || []
-        const withThesis = ct.filter(t => t.thesis && t.thesis.length >= 10).length
-        const thesisPct = ct.length > 0 ? Math.round(withThesis / ct.length * 100) : 0
-        const holds = ct.map(t => (t.exitDay || state.dayIndex) - (t.openedDay || state.dayIndex)).filter(h => h > 0)
-        const avgHoldDays = holds.length > 0 ? holds.reduce((s, h) => s + h, 0) / holds.length : 3
-        const rankBenchmarks = { intern: 2, analyst: 3, analyst_ii: 4, analyst_iii: 5, junior: 3, trader: 4, senior: 5, vp: 6, partner: 7 }
-        const holdBenchmark = rankBenchmarks[state.rank] || 3
-        const wins = ct.filter(t => t.pnl > 0).length
-        const winRate = ct.length > 0 ? wins / ct.length : 0.5
-        const sharpePct = Math.round(Math.min(100, winRate * 100 * 1.2))
-        newQuarterlyReview = {
-          dayIndex: market.dayIndex,
-          metrics: { sharpePct, thesisPct, avgHoldDays: +avgHoldDays.toFixed(1), holdBenchmark, pnlVsDesk: (winRate - 0.5) * 20 }
-        }
-      }
-
-      // ---- Block 9: Insider information offer (rare, ~1/45 days, only if not already pending) ----
-      let newInsiderOffer = state.insiderOfferPending
-      if (!newInsiderOffer && state.daysPlayed > 20) {
-        const insiderRng = mulberry32((state.seed + market.dayIndex * 97) >>> 0)()
-        if (insiderRng < 0.022) {
-          const commodities = ['CRUDE', 'NATGAS', 'GOLD', 'COPPER', 'WHEAT']
-          const cm = commodities[Math.floor(insiderRng * 50) % commodities.length]
-          const dir = insiderRng > 0.5 ? 'long' : 'short'
-          newInsiderOffer = { commodity: cm, direction: dir, day: market.dayIndex }
-        }
-      }
-      // Clear stale insider offer (24 hours = 1 day)
-      if (newInsiderOffer && market.dayIndex > newInsiderOffer.day + 1) {
-        newInsiderOffer = null
-      }
+      // Price alerts, research note scoring, quarterly review trigger, insider offer roll
+      const { newPriceAlerts, newResearchNotes, newQuarterlyReview, newInsiderOffer } =
+        stepWeeklyTrackersPhase(state, { prices, dayIndex: market.dayIndex })
 
       // ---- Block 4: Hot take scoring ----
       let newHotTakeHistory = state.hotTakeHistory || []
@@ -1942,507 +1439,62 @@ function reducer(state, action) {
       }
 
       // ---- Block 4: MD limit check ----
-      const partialStateForLimits = { ...state, prices, positions: postAutoPositions, cash: postAutoCash }
-      const breach = (() => { try { return checkLimitBreach(partialStateForLimits) } catch { return null } })()
-      let newMdLimitBreach = state.mdLimitBreach
-      let newMdSuspension = state.mdSuspension
-      let newMdBreachCount = state.mdBreachCount || 0
-      let newMdLastBreachDay = state.mdLastBreachDay
-      // Reset breach count if more than 7 days since last breach
-      if (newMdLastBreachDay && market.dayIndex - newMdLastBreachDay > 7) {
-        newMdBreachCount = 0
-      }
-      if (breach) {
-        newMdBreachCount = newMdBreachCount + 1
-        newMdLastBreachDay = market.dayIndex
-        newMdLimitBreach = { ...breach, breachDay: market.dayIndex, breachCount: newMdBreachCount }
-        // 2 breaches in a week → 1-day suspension
-        if (newMdBreachCount >= 2 && !newMdSuspension) {
-          newMdSuspension = { startDay: market.dayIndex, endDay: market.dayIndex + 1 }
-        }
-      } else {
-        newMdLimitBreach = null
-        // End suspension if past endDay
-        if (newMdSuspension && market.dayIndex > newMdSuspension.endDay) {
-          newMdSuspension = null
-        }
-      }
+      const { newMdLimitBreach, newMdSuspension, newMdBreachCount, newMdLastBreachDay } =
+        stepMdLimitPhase(state, { prices, postAutoPositions, postAutoCash, dayIndex: market.dayIndex })
 
       // ---- Founded firm — update age ----
-      let newFoundedFirm = state.foundedFirm
-      if (newFoundedFirm) {
-        const firmReturn = (postAutoCash - state.initialCash) / Math.max(1, state.initialCash)
-        newFoundedFirm = { ...newFoundedFirm, ageDays: (newFoundedFirm.ageDays || 0) + 1, returnPct: firmReturn }
-      }
+      const { newFoundedFirm } = stepFoundedFirmPhase(state, postAutoCash)
 
       // ---- Block 10: Commodity arc progression ----
-      const arcRng = mulberry32((state.seed + market.dayIndex * 241) >>> 0)
-      let newActiveArc = state.activeArc
-      let newCompletedArcs = state.completedArcs || []
-      try {
-        if (newActiveArc?.active) {
-          const arcResult = advanceArc(newActiveArc, market.dayIndex)
-          if (arcResult) {
-            if (arcResult.varDelta) for (const [k, v] of Object.entries(arcResult.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-            if (arcResult.priceImpact) for (const [k, v] of Object.entries(arcResult.priceImpact)) { if (prices[k] != null) prices[k] = +(prices[k] * (1 + v)).toFixed(4) }
-            newActiveArc = arcResult.arc
-            newEventLog.push({ day: market.dayIndex, source: 'arc', label: arcResult.log })
-            if (arcResult.completed) newCompletedArcs = [...newCompletedArcs, arcResult.arcId]
-          }
-        } else {
-          const rolled = rollNewArc(arcRng, { ...state, completedArcs: newCompletedArcs })
-          if (rolled) newActiveArc = rolled
-        }
-      } catch {}
+      const { newActiveArc, newCompletedArcs } =
+        stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
-      // ---- Block 10: NPC story trigger (once per rank unlock) ----
-      let newActiveNPCStory = state.activeNPCStory
-      let newCompletedNPCStories = state.completedNPCStories || []
-      try {
-        if (!newActiveNPCStory || newActiveNPCStory.resolved) {
-          const story = rollNPCStory({ ...state, completedNPCStories: newCompletedNPCStories })
-          if (story && state.daysPlayed > 5) {
-            const firstChapter = story.chapters[0]
-            newActiveNPCStory = {
-              ...story,
-              currentChapter: 0,
-              totalChapters: story.chapters.length,
-              chapter: firstChapter,
-              resolved: false,
-            }
-          }
-        }
-      } catch {}
+      // NPC story trigger, macro regime transition detection
+      const { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
+        stepStoryPhase(state, { variables, dayIndex: market.dayIndex })
 
-      // ---- Block 10: Regime transition detection ----
-      // Derive current regime label from variables (simplified: equity_risk + geo + supply_shock)
-      const regimeScore = ((variables.equity_risk ?? 50) - 50) + ((variables.geo ?? 5) - 5) * 2 + ((variables.supply_shock ?? 0))
-      const newRegimeLabel = regimeScore > 15 ? 'Crisis / Bear Market'
-        : regimeScore > 5  ? 'Risk-Off Market'
-        : regimeScore < -15 ? 'Bull Run'
-        : regimeScore < -5  ? 'Risk-On Market'
-        : 'Neutral Market'
-      let newPendingRegimeTransition = state.pendingRegimeTransition
-      const lastLabel = state.lastRegimeLabel
-      if (lastLabel && lastLabel !== newRegimeLabel && !newPendingRegimeTransition) {
-        const goingUp = regimeScore < (state.lastRegimeScore ?? 0)
-        const direction = goingUp ? 'up' : newRegimeLabel.includes('Neutral') ? 'lateral' : 'down'
-        const HEADLINES = {
-          'Bull Run': "Risk assets are surging — the desk is long and loud.",
-          'Risk-On Market': "Sentiment has turned. Buyers are in control.",
-          'Neutral Market': "The market has found its equilibrium. Tread carefully.",
-          'Risk-Off Market': "The mood has shifted. Caution is taking over.",
-          'Crisis / Bear Market': "The floor has dropped. This is the moment that defines careers.",
-        }
-        const IMPLICATIONS = {
-          'Bull Run': "Momentum is your friend. Trend-following works here. Watch for crowded trades.",
-          'Risk-On Market': "Add risk selectively. Industrial commodities tend to outperform.",
-          'Neutral Market': "Mean reversion setups work well. Avoid big directional bets.",
-          'Risk-Off Market': "Reduce exposure. Gold and defensive commodities are your friends.",
-          'Crisis / Bear Market': "Capital preservation is the priority. Size down. Watch for reversals.",
-        }
-        newPendingRegimeTransition = {
-          from: lastLabel, to: newRegimeLabel, direction,
-          headline: HEADLINES[newRegimeLabel] ?? 'The market regime has shifted.',
-          implication: IMPLICATIONS[newRegimeLabel] ?? 'Reassess your positioning.',
-          dayIndex: market.dayIndex,
-        }
-      }
-      const lastRegimeLabel = newRegimeLabel
-      const lastRegimeScore = regimeScore
-
-      // ---- Block 10: Legacy trade offer (Partner rank, 5+ years) ----
-      let newLegacyTradeOffer = state.legacyTradeOffer
-      let newLegacyTradeResult = state.legacyTradeResult
-      const careerYears = Math.floor((market.dayIndex - 365) / 365)
-      if (!newLegacyTradeOffer && !newLegacyTradeResult && state.rank === 'partner' && careerYears >= 5 && state.daysPlayed > 10) {
-        const legRng = mulberry32((state.seed + market.dayIndex * 317) >>> 0)()
-        if (legRng < 0.005) {
-          const LEGACY_TEMPLATES = [
-            { commodity: 'GOLD', direction: 'long', tradeName: 'The Golden Summit', narrative: "The desk has been building toward this for two years. The macro is aligned, the positioning is clean, and the window is open. This is the trade that defines your book — and your name." },
-            { commodity: 'OIL', direction: 'short', tradeName: 'The Black Swan Short', narrative: "Everyone is long. Everyone is wrong. You've seen the data, run the models, heard the whispers from Houston. The crowded trade is about to unwind — and you can be on the right side of it." },
-            { commodity: 'COPPER', direction: 'long', tradeName: 'The Green Metal Play', narrative: "Fifteen years of under-investment, a decade of demand growth, and one commodity sitting at the crossroads of it all. This isn't a trade. It's a thesis that's been waiting for the right moment." },
-          ]
-          const t = LEGACY_TEMPLATES[Math.floor(legRng * 30) % LEGACY_TEMPLATES.length]
-          newLegacyTradeOffer = { ...t, stake: 0.50, deadline: market.dayIndex + 7 }
-        }
-      }
-      // Settle legacy trade if accepted (resolution happens next step)
-      if (newLegacyTradeOffer?.accepted && !newLegacyTradeResult) {
-        const commodity = newLegacyTradeOffer.commodity
-        const entryPrice = newLegacyTradeOffer.entryPrice ?? prices[commodity]
-        if (entryPrice) {
-          const currentPrice = prices[commodity]
-          const rawMove = (currentPrice - entryPrice) / entryPrice
-          const move = newLegacyTradeOffer.direction === 'long' ? rawMove : -rawMove
-          const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-          const pnl = move * equity * newLegacyTradeOffer.stake
-          const won = pnl > 0
-          const legacyScore = Math.round(Math.min(100, Math.max(10,
-            50 + move * 200 + (state.stats?.decision ?? 0) * 0.2
-          )))
-          const EPITAPHS = {
-            true: [
-              "The trade that proved everything. It will be talked about at this firm for a generation.",
-              "When the market moved, you were already there. That's not luck — that's a career built right.",
-              "Some traders see the market. You read it. This was the moment that made the difference.",
-            ],
-            false: [
-              "Even the greatest traders have a loss that shaped them. This was yours.",
-              "The market humbled you. But you stood in front of it — and that, in itself, is something.",
-              "Not every legacy trade goes your way. What matters is what you built before it, and what you build after.",
-            ],
-          }
-          const epitaphList = EPITAPHS[won ? 'true' : 'false']
-          const epitaph = epitaphList[Math.floor(Math.random() * epitaphList.length)]
-          newLegacyTradeResult = { tradeName: newLegacyTradeOffer.tradeName, pnl, move, won, legacyScore, epitaph }
-          newLegacyTradeOffer = null
-          postAutoCash += pnl
-        }
-      }
-      // Expire offer past deadline
-      if (newLegacyTradeOffer && !newLegacyTradeOffer.accepted && market.dayIndex > newLegacyTradeOffer.deadline) {
-        newLegacyTradeOffer = null
-      }
+      // Block 10: Legacy trade offer — the chain-B pivot: the one place the
+      // day's running cash total changes after auto-management. The phase
+      // takes postAutoCash in and returns the updated value; every
+      // post-mutation reader below this line sees the settled amount.
+      const legacyTrade = stepLegacyTradePhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
+      const { newLegacyTradeOffer, newLegacyTradeResult } = legacyTrade
+      postAutoCash = legacyTrade.postAutoCash
 
       // ---- Block 13: Challenge mode drawdown check ----
-      let newChallengeFailed = state.challengeFailed
-      if (state.challengeMode && !newChallengeFailed) {
-        const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-        const drawdown = (state.peakEquity - equity) / Math.max(1, state.peakEquity)
-        if (drawdown >= 0.25) newChallengeFailed = true
-      }
+      const { newChallengeFailed } =
+        stepChallengeDrawdownPhase(state, { prices, postAutoCash, postAutoPositions })
 
-      // ---- Block 13: City arc trigger ----
-      let newActiveCityArc = state.activeCityArc
-      let newCompletedCityArcs = state.completedCityArcs || []
-      try {
-        if (!newActiveCityArc || newActiveCityArc.resolved) {
-          const arcTemplate = rollCityArc({ ...state, completedCityArcs: newCompletedCityArcs })
-          if (arcTemplate && state.daysPlayed > 10) {
-            newActiveCityArc = {
-              ...arcTemplate,
-              currentChapter: 0,
-              totalChapters: arcTemplate.chapters.length,
-              chapter: arcTemplate.chapters[0],
-              resolved: false,
-            }
-          }
-        }
-      } catch {}
+      const { newActiveCityArc, newCompletedCityArcs, newRankObjectives } =
+        stepProgressionPhase(state, { dayIndex: market.dayIndex, postAutoClosed })
 
-      // ---- Block 13: Rank objectives generation ----
-      let newRankObjectives = state.rankObjectives
-      // Guard: only run every 7 days to avoid performance impact on each step
-      if (newRankObjectives && newRankObjectives.rank !== state.rank) newRankObjectives = null
-      try {
-        if (!newRankObjectives && state.rank !== 'partner') {
-          const RANK_OBJECTIVES = {
-            intern:    [{ id: 'thesis_trades', text: 'Close 3 thesis-backed trades', type: 'thesis_count', target: 3 }, { id: 'win_rate', text: 'Achieve 50%+ win rate', type: 'win_rate', target: 50 }, { id: 'no_breach', text: 'Zero MD limit breaches', type: 'no_breach', target: 0 }],
-            graduate:  [{ id: 'thesis_trades', text: 'Close 5 thesis-backed trades', type: 'thesis_count', target: 5 }, { id: 'win_rate', text: 'Achieve 52%+ win rate', type: 'win_rate', target: 52 }, { id: 'hold_days', text: 'Hold a position for 5+ days', type: 'hold_days', target: 5 }],
-            analyst:   [{ id: 'thesis_trades', text: 'Close 8 thesis-backed trades', type: 'thesis_count', target: 8 }, { id: 'win_rate', text: 'Achieve 55%+ win rate', type: 'win_rate', target: 55 }, { id: 'no_breach', text: 'Zero MD limit breaches this period', type: 'no_breach', target: 0 }],
-            junior:    [{ id: 'thesis_trades', text: 'Close 10 thesis-backed trades', type: 'thesis_count', target: 10 }, { id: 'win_rate', text: 'Achieve 57%+ win rate', type: 'win_rate', target: 57 }, { id: 'spread_trade', text: 'Open at least one spread position', type: 'spread_count', target: 1 }],
-            trader:    [{ id: 'thesis_trades', text: 'Close 12 thesis-backed trades', type: 'thesis_count', target: 12 }, { id: 'win_rate', text: 'Achieve 58%+ win rate', type: 'win_rate', target: 58 }, { id: 'no_breach', text: 'Zero MD limit breaches this period', type: 'no_breach', target: 0 }],
-            senior:    [{ id: 'thesis_trades', text: 'Close 15 thesis-backed trades', type: 'thesis_count', target: 15 }, { id: 'win_rate', text: 'Achieve 60%+ win rate', type: 'win_rate', target: 60 }, { id: 'hire_analyst', text: 'Hire a junior analyst', type: 'hire_analyst', target: 1 }],
-            vp:        [{ id: 'thesis_trades', text: 'Close 20 thesis-backed trades', type: 'thesis_count', target: 20 }, { id: 'win_rate', text: 'Achieve 62%+ win rate', type: 'win_rate', target: 62 }, { id: 'city_arc', text: 'Complete a city story arc', type: 'city_arc', target: 1 }],
-          }
-          const objs = RANK_OBJECTIVES[state.rank]
-          if (objs) {
-            const ct = state.closedTrades || []
-            const wins = ct.filter(t => t.pnl > 0).length
-            const winRatePct = ct.length > 0 ? Math.round(wins / ct.length * 100) : 0
-            const thesisCount = ct.filter(t => t.reasoning && t.reasoning.length >= 20).length
-            const holdDaysMax = ct.reduce((m, t) => Math.max(m, (t.exitDay || state.dayIndex) - (t.openedDay || state.dayIndex)), 0)
-            const spreadCount = ct.filter(t => t.type === 'spread').length
-            newRankObjectives = {
-              rank: state.rank,
-              deadlineDay: state.dayIndex + 90,
-              objectives: objs.map(o => {
-                let current = 0
-                if (o.type === 'thesis_count')  current = thesisCount
-                if (o.type === 'win_rate')       current = winRatePct
-                if (o.type === 'hold_days')      current = holdDaysMax
-                if (o.type === 'spread_count')   current = spreadCount
-                if (o.type === 'no_breach')      current = state.mdBreachCount || 0
-                if (o.type === 'hire_analyst')   current = (state.juniorAnalysts || []).length
-                if (o.type === 'city_arc')       current = (state.completedCityArcs || []).length
-                const done = o.type === 'no_breach' ? current === 0 : current >= o.target
-                return { ...o, current, done }
-              }),
-              promotionUnlocked: false,
-            }
-          }
-        }
-        // Update rank objectives progress each day
-        if (newRankObjectives && newRankObjectives.rank === state.rank) {
-          const ct = postAutoClosed
-          const wins = ct.filter(t => t.pnl > 0).length
-          const winRatePct = ct.length > 0 ? Math.round(wins / ct.length * 100) : 0
-          const thesisCount = ct.filter(t => t.reasoning && t.reasoning.length >= 20).length
-          const holdDaysMax = ct.reduce((m, t) => Math.max(m, (t.exitDay || market.dayIndex) - (t.openedDay || market.dayIndex)), 0)
-          const spreadCount = ct.filter(t => t.type === 'spread').length
-          const updatedObjs = newRankObjectives.objectives.map(o => {
-            let current = o.current
-            if (o.type === 'thesis_count')  current = thesisCount
-            if (o.type === 'win_rate')       current = winRatePct
-            if (o.type === 'hold_days')      current = holdDaysMax
-            if (o.type === 'spread_count')   current = spreadCount
-            if (o.type === 'no_breach')      current = state.mdBreachCount || 0
-            if (o.type === 'hire_analyst')   current = (state.juniorAnalysts || []).length
-            if (o.type === 'city_arc')       current = (newCompletedCityArcs || []).length
-            const done = o.type === 'no_breach' ? current === 0 : current >= o.target
-            return { ...o, current, done }
-          })
-          const promotionUnlocked = updatedObjs.every(o => o.done)
-          newRankObjectives = { ...newRankObjectives, objectives: updatedObjs, promotionUnlocked }
-        }
-      } catch {}
-
-      // ---- Block 13: Junior analyst task completion ----
-      let newJuniorAnalysts = (state.juniorAnalysts || []).map(a => {
-        if (!a.currentTask || a.currentTask.completed) return a
-        if (market.dayIndex >= a.currentTask.completesDay) {
-          return { ...a, currentTask: { ...a.currentTask, completed: true } }
-        }
-        return a
-      })
+      const { newJuniorAnalysts } = stepJuniorAnalystsPhase(state, market.dayIndex)
 
       // ---- Block 13: Client portfolio live return update ----
-      // Compute equity once for all portfolio calculations
-      const portfolioEquity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-      let newClientPortfolios = (state.clientPortfolios || []).map(p => {
-        if (p.status !== 'active') return p
-        const currentReturnPct = (portfolioEquity - p.startEquity) / Math.max(1, p.startEquity)
-        const currentDrawdownPct = Math.max(0, (p.peakEquity || p.startEquity) - portfolioEquity) / Math.max(1, p.peakEquity || p.startEquity)
-        const newPeak = Math.max(p.peakEquity || p.startEquity, portfolioEquity)
-        let status = p.status
-        if (currentDrawdownPct > p.maxDrawdownPct) status = 'breached'
-        if (market.dayIndex > p.deadlineDay) status = currentReturnPct >= p.targetReturnPct ? 'met' : 'expired'
-        return { ...p, currentReturnPct, currentDrawdownPct, peakEquity: newPeak, status }
-      })
-      // Roll for new client portfolio offer (~1/60 days at junior+)
-      let newPendingClientPortfolio = state.pendingClientPortfolio
-      const cpRankOk = ['junior','trader','senior','vp','partner'].includes(state.rank)
-      if (!newPendingClientPortfolio && cpRankOk && newClientPortfolios.filter(p=>p.status==='active').length < 3) {
-        const cpRng = mulberry32((state.seed + market.dayIndex * 443) >>> 0)()
-        if (cpRng < 0.017) {
-          const CLIENTS = [
-            { id: `pension_${market.dayIndex}`, clientName: 'Meridian Pension Fund', type: 'conservative', targetReturnPct: 0.06, maxDrawdownPct: 0.04, allocation: 0.10 },
-            { id: `family_${market.dayIndex}`,  clientName: 'Hargreaves Family Office', type: 'balanced',   targetReturnPct: 0.10, maxDrawdownPct: 0.08, allocation: 0.15 },
-            { id: `macro_${market.dayIndex}`,   clientName: 'Apex Macro Fund', type: 'aggressive', targetReturnPct: 0.18, maxDrawdownPct: 0.15, allocation: 0.20 },
-          ]
-          const c = CLIENTS[Math.floor(cpRng * 30) % CLIENTS.length]
-          newPendingClientPortfolio = { ...c, startDay: market.dayIndex, deadlineDay: market.dayIndex + 120, startEquity: portfolioEquity, peakEquity: portfolioEquity, currentReturnPct: 0, currentDrawdownPct: 0, status: 'active' }
-        }
-      }
+      const { newClientPortfolios, newPendingClientPortfolio } =
+        stepClientPortfolioPhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
 
       // ---- Block 12: Geopolitical crisis ----
-      const geoRng = mulberry32((state.seed + market.dayIndex * 331) >>> 0)
-      let newGeopoliticalCrisis = state.geopoliticalCrisis
-      let newCompletedGeopoliticalCrises = state.completedGeopoliticalCrises || []
-      // Expire resolved crises (window expired or no longer pending)
-      if (newGeopoliticalCrisis && market.dayIndex > newGeopoliticalCrisis.dayIndex + newGeopoliticalCrisis.windowDays) {
-        newCompletedGeopoliticalCrises = [...newCompletedGeopoliticalCrises, newGeopoliticalCrisis.id]
-        newGeopoliticalCrisis = null
-      }
-      // Roll for new crisis if none active
-      if (!newGeopoliticalCrisis) {
-        try {
-          const rolledCrisis = rollGeopoliticalCrisis(geoRng, {
-            ...state, completedGeopoliticalCrises: newCompletedGeopoliticalCrises, dayIndex: market.dayIndex
-          })
-          if (rolledCrisis) newGeopoliticalCrisis = rolledCrisis
-        } catch {}
-      }
+      const { newGeopoliticalCrisis, newCompletedGeopoliticalCrises } =
+        stepGeopoliticalCrisisPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
-      // ---- Block 12: Desk culture events (~1/25 days) ----
-      let newDeskCultureEvent = state.deskCultureEvent
-      if (!newDeskCultureEvent && state.daysPlayed > 5) {
-        const cultRng = mulberry32((state.seed + market.dayIndex * 263) >>> 0)()
-        if (cultRng < 0.04) {
-          const CULTURE_EVENTS = [
-            { id: 'client_dinner', type: 'client_dinner', title: 'Client Dinner — Meridian Capital',
-              description: 'A key institutional client has invited the team. Attendance means a late evening but strengthens the relationship.',
-              timeLabel: 'Evening', reward: { mdRel: 2, social: 5 }, cost: { energy: -15 }, declineNote: 'Politely decline — it is optional.' },
-            { id: 'charity_day', type: 'charity_day', title: 'Desk Charity Trading Day',
-              description: 'The desk is running a charity trading competition. All proceeds go to a nominated cause. Light the P&L on fire, for good.',
-              timeLabel: 'Morning', reward: { social: 8, decision: 1 }, cost: { energy: -5 }, declineNote: 'Skip this one.' },
-            { id: 'away_day', type: 'away_day', title: 'Firm Away Day — Strategy Session',
-              description: 'The MD wants the team offsite for a day. Part brainstorm, part team building. Attendance is technically optional.',
-              timeLabel: 'All Day', reward: { mdRel: 3, social: 6, knowledge: 1 }, cost: { energy: -20 }, declineNote: 'Send apologies.' },
-            { id: 'desk_drinks', type: 'desk_drinks', title: 'End-of-Quarter Desk Drinks',
-              description: 'A solid quarter deserves a quiet drink. The team is gathering at a bar two blocks away.',
-              timeLabel: 'Evening', reward: { social: 4, mdRel: 1 }, cost: { energy: -10 }, declineNote: 'Head home early.' },
-          ]
-          const ev = CULTURE_EVENTS[Math.floor(cultRng * 100) % CULTURE_EVENTS.length]
-          newDeskCultureEvent = { ...ev, dayIndex: market.dayIndex }
-        }
-      }
-      // Expire culture event after 1 day
-      if (newDeskCultureEvent && market.dayIndex > newDeskCultureEvent.dayIndex + 1) {
-        newDeskCultureEvent = null
-      }
+      const { newDeskCultureEvent } = stepDeskCulturePhase(state, market.dayIndex)
 
       // ---- Block 12: Annual Report (day 365*N mark) ----
-      let newAnnualReport = state.annualReport
-      if (!newAnnualReport && yearNow > yearPrev && state.daysPlayed > 60) {
-        const ct = state.closedTrades || []
-        const wins = ct.filter(t => t.pnl > 0).length
-        const winRate = ct.length > 0 ? wins / ct.length : 0
-        const equity = postAutoCash + currentPnL({ ...state, positions: postAutoPositions, prices })
-        const startEquity = state.initialCash || 50000
-        const totalReturn = (equity - startEquity) / Math.max(1, startEquity)
-        const graded = ct.filter(t => t.grade)
-        const gradeDist = { A: 0, B: 0, C: 0, D: 0 }
-        for (const t of graded) { if (gradeDist[t.grade] !== undefined) gradeDist[t.grade]++ }
-        const sorted = [...ct].sort((a, b) => (b.pnl || 0) - (a.pnl || 0))
-        const best = sorted[0]
-        const worst = sorted[sorted.length - 1]
-        const freqMap = {}
-        for (const t of ct) freqMap[t.commodityId] = (freqMap[t.commodityId] || 0) + 1
-        const topCommodity = Object.entries(freqMap).sort((a, b) => b[1] - a[1])[0]?.[0] || 'CRUDE'
-        newAnnualReport = {
-          yearNumber: yearNow,
-          startEquity,
-          endEquity: equity,
-          totalReturn,
-          totalTrades: ct.length,
-          winRate,
-          bestTrade: best ? { commodity: best.commodityId, pnl: best.pnl, direction: best.direction } : null,
-          worstTrade: worst ? { commodity: worst.commodityId, pnl: worst.pnl, direction: worst.direction } : null,
-          gradeDistribution: gradeDist,
-          careerPath: state.careerPath || 'general',
-          rank: state.rank,
-          topCommodity,
-        }
-      }
+      const { newAnnualReport } =
+        stepAnnualReportPhase(state, { prices, postAutoCash, postAutoPositions, yearNow, yearPrev })
 
       // ---- Weather events ----
-      let newLastWeatherEvent = state.lastWeatherEvent
-      try {
-        const weatherRng = mulberry32((state.seed + market.dayIndex * 211) >>> 0)
-        const weatherEvent = rollWeatherEvent(weatherRng, market.dayIndex)
-        if (weatherEvent) {
-          if (weatherEvent.varDelta) {
-            for (const [k, v] of Object.entries(weatherEvent.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-          }
-          if (weatherEvent.priceImpact) {
-            for (const [k, v] of Object.entries(weatherEvent.priceImpact)) {
-              if (prices[k] != null) prices[k] = +(prices[k] * (1 + v)).toFixed(4)
-            }
-          }
-          newLastWeatherEvent = { ...weatherEvent, dayIndex: market.dayIndex }
-          newEventLog.push({ day: market.dayIndex, source: 'weather', label: weatherEvent.title })
-        }
-      } catch {}
+      const { newLastWeatherEvent } =
+        stepWeatherPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // ---- Economic surprises ----
-      let newLastEconomicSurprise = state.lastEconomicSurprise
-      try {
-        const surpriseRng = mulberry32((state.seed + market.dayIndex * 179) >>> 0)
-        const dueRelease = getDueRelease(market.dayIndex, state.seed)
-        if (dueRelease) {
-          const scored = scoreRelease(dueRelease, surpriseRng)
-          const surprise = buildSurpriseEvent(scored, market.dayIndex)
-          if (surprise.varDelta) {
-            for (const [k, v] of Object.entries(surprise.varDelta)) variables[k] = clamp((variables[k] || 0) + v, -200, 999)
-          }
-          if (surprise.priceImpact) {
-            for (const [k, v] of Object.entries(surprise.priceImpact)) {
-              if (prices[k] != null) prices[k] = +(prices[k] * (1 + v)).toFixed(4)
-            }
-          }
-          newLastEconomicSurprise = { ...surprise, dayIndex: market.dayIndex }
-          newEventLog.push({ day: market.dayIndex, source: 'data_release', label: surprise.title })
-        }
-      } catch {}
+      const { newLastEconomicSurprise } =
+        stepEconomicSurprisePhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
-      // ---- Year-end bonus ----
-      let newYearEndBonus = state.yearEndBonus
-      if (!newYearEndBonus && yearNow > yearPrev && state.daysPlayed > 60) {
-        const retScore = state.stats?.ret ?? 0
-        const mult = retScore >= 75 ? 2.0 : retScore >= 50 ? 1.5 : retScore >= 30 ? 1.2 : retScore >= 10 ? 0.9 : 0.5
-        const grade = mult >= 2.0 ? 'Exceptional' : mult >= 1.5 ? 'Strong' : mult >= 1.0 ? 'Meets Expectations' : 'Below'
-        const salary = state.salary || 22000
-        const bonusAmount = Math.round(salary * mult / 1000) * 1000
-        const MSG = {
-          Exceptional: `An exceptional year. Your returns put you at the top of the desk. The bonus reflects that — and so does the MD's confidence. Don't make us regret it.`,
-          Strong: `A strong year. You showed discipline and delivered. The desk is pleased. Come back next year with the same approach and we'll build something here.`,
-          'Meets Expectations': `A solid year. You met the bar. The work was there, the process was clean. There's more upside if you push harder on conviction and sizing.`,
-          Below: `Below where we needed to be. The bonus reflects that. I want to see a clear plan for next year — what changes, and why this year won't repeat.`,
-        }
-        newYearEndBonus = { yearNumber: yearNow, bonusAmount, multiplier: mult, grade, message: MSG[grade], salary }
-      }
-
-      // ---- Colleague trade idea ----
-      let newColleagueIdea = state.colleagueIdea
-      // Clear expired ideas
-      if (newColleagueIdea && market.dayIndex > newColleagueIdea.day + 1) newColleagueIdea = null
-      // Roll for new idea ~1/20 days
-      if (!newColleagueIdea && state.daysPlayed > 10 && !_modIds.includes('solo_desk')) {
-        const ideaRng = mulberry32((state.seed + market.dayIndex * 103) >>> 0)()
-        // ~1 in 4 colleague ideas come from a legacy trader (when roster non-empty).
-        if (ideaRng < 0.013) {
-          const legacy = pickLegacyTrader(state.name, market.dayIndex)
-          if (legacy) {
-            newColleagueIdea = buildLegacyColleagueIdea(legacy, market.dayIndex,
-              COMMODITY_LIST[Math.floor(ideaRng * 1000) % COMMODITY_LIST.length].id)
-          }
-        }
-        if (!newColleagueIdea && ideaRng < 0.05) {
-          const COLLEAGUES = ['Marcus Webb', 'Elena Kovac', 'James Okonkwo', 'Sofia Reyes', 'Priya Nair']
-          const commodities = COMMODITY_LIST.map(c => c.id)
-          const cm = commodities[Math.floor(ideaRng * 100) % commodities.length]
-          const dir = ideaRng > 0.5 ? 'long' : 'short'
-          const REASONS = [
-            `I've been watching the technicals. There's a clear setup forming and volume is confirming.`,
-            `Supply data out of the region looks soft. I think the market is underpricing the risk.`,
-            `Seasonal pattern here is very consistent. We're right in the window.`,
-            `Flow from the buy side has been one-way. Something is going on that isn't in the news yet.`,
-            `The carry looks good and the trend is intact. Low conviction, but worth a position.`,
-          ]
-          newColleagueIdea = {
-            charName: COLLEAGUES[Math.floor(ideaRng * 71) % COLLEAGUES.length],
-            commodity: cm,
-            direction: dir,
-            reasoning: REASONS[Math.floor(ideaRng * 57) % REASONS.length],
-            confidence: 45 + Math.floor(ideaRng * 45),
-            sizePct: 5,
-            day: market.dayIndex,
-          }
-        }
-      }
-
-      // ---- Desk syndicate trade ----
-      let newSyndicateTrade = state.syndicateTrade
-      // Clear expired syndicates
-      if (newSyndicateTrade && market.dayIndex > newSyndicateTrade.deadline) newSyndicateTrade = null
-      // Roll for new syndicate ~1/30 days, only at junior+ rank
-      if (!newSyndicateTrade && !['intern', 'graduate', 'analyst'].includes(state.rank) && state.daysPlayed > 30) {
-        const syndRng = mulberry32((state.seed + market.dayIndex * 157) >>> 0)()
-        if (syndRng < 0.033) {
-          const commodities = COMMODITY_LIST.map(c => c.id)
-          const cm = commodities[Math.floor(syndRng * 91) % commodities.length]
-          const dir = syndRng > 0.5 ? 'long' : 'short'
-          const PROPOSERS = ['Elena Kovac', 'James Okonkwo', 'Marcus Webb', 'Theo Barker']
-          const REASONS = [
-            `We're seeing coordinated flow across three accounts. The desk wants exposure before it moves.`,
-            `Intel from the Geneva desk is pointing one way. This is a high-conviction call.`,
-            `The macro setup is clean. We're putting together a book position and want you in.`,
-            `Positioning data shows the street is offside. We're fading the consensus here.`,
-          ]
-          newSyndicateTrade = {
-            commodity: cm,
-            direction: dir,
-            proposedBy: PROPOSERS[Math.floor(syndRng * 61) % PROPOSERS.length],
-            reasoning: REASONS[Math.floor(syndRng * 43) % REASONS.length],
-            poolSize: 200000 + Math.floor(syndRng * 800000),
-            yourContribution: 5,
-            deadline: market.dayIndex + 3,
-            joined: state.syndicateTrade?.joined ?? false,
-          }
-        }
-      }
+      // Year-end bonus, colleague trade idea, desk syndicate trade
+      const { newYearEndBonus, newColleagueIdea, newSyndicateTrade } =
+        stepSocialPhase(state, { dayIndex: market.dayIndex, yearNow, yearPrev })
 
       // ---- Market Remembers — crowded-trade memory ----
       // Track how many times each commodity has been traded; most-traded gets an adverse nudge
@@ -2462,40 +1514,8 @@ function reducer(state, action) {
       }
 
       // ---- Personal metrics soft evolution ----
-      // Each metric drifts toward its baseline; external factors push it around.
-      const prevSat    = state.careerSatisfaction ?? 50
-      const prevFocus  = state.workFocus          ?? 60
-      const prevSocial = state.socialCapital      ?? 50
-      const prevWell   = state.wellbeing          ?? 60
-
-      // Satisfaction: drifts to 50; higher energy = higher sat; compliance warnings drag it down
-      const satBaseline = state.identity === 'ambitious' ? 55 : 50
-      const satDrift  = (satBaseline - prevSat) * 0.018
-      const satEnergy = (state.energy - 50) * 0.04
-      const satComp   = -(flags.complianceWarning || 0) * 0.4
-      const careerSatisfaction = clamp(Math.round(prevSat + satDrift + satEnergy + satComp), 10, 95)
-
-      // Focus: drifts to 60; closely tracks energy
-      const focusDrift  = (60 - prevFocus) * 0.025
-      const focusEnergy = (energy - 50) * 0.07
-      const workFocus   = clamp(Math.round(prevFocus + focusDrift + focusEnergy), 10, 95)
-
-      // Social capital: drifts to 45 (rel builder baseline: 50); net char relationships push it
-      const socialBaseline = state.identity === 'relationship' ? 55 : 45
-      const netRel     = Object.values(state.characterRelationships || {}).reduce((s, v) => s + (v || 0), 0)
-      const socialDrift = (socialBaseline - prevSocial) * 0.018
-      const socialRel  = netRel * 0.08
-      const socialCapital = clamp(Math.round(prevSocial + socialDrift + socialRel), 10, 95)
-
-      // Wellbeing: drifts to 60; energy-driven; decays if energy was already low before regen
-      const wellDrift  = (60 - prevWell) * 0.02
-      const wellEnergy = (state.energy - 50) * 0.05   // pre-regen energy
-      // Losing trading days erode wellbeing, scaled by the day's drawdown. The
-      // Mercenary archetype ("Cold Blooded") is detached — the loss-driven hit
-      // lands at half strength. dailyPnlToday is the day's mark-to-market P&L.
-      const lossPct    = dailyPnlToday < 0 ? (-dailyPnlToday / Math.max(1, postAutoCash)) : 0
-      const wellLoss   = Math.min(8, lossPct * 60) * (state.runState?.archetypeId === 'mercenary' ? 0.5 : 1)
-      const wellbeing  = clamp(Math.round(prevWell + wellDrift + wellEnergy - wellLoss), 10, 95)
+      const { careerSatisfaction, workFocus, socialCapital, wellbeing } =
+        stepPersonalMetricsPhase(state, { energy, flags, dailyPnlToday, postAutoCash })
 
       // ---- Cap unbounded arrays to prevent memory growth ----
       const cappedJournal = postAutoJournal.slice(-200)
@@ -2545,6 +1565,7 @@ function reducer(state, action) {
         regulatoryArc: newRegulatoryArc,
         // Block 3: new features
         dailyPnLHistory,
+        equityHistory,
         achievements: newAchievements,
         stats: planBonusStats,
         monthlyCheckIn: newMonthlyCheckIn,
@@ -2718,9 +1739,6 @@ function reducer(state, action) {
       }
     }
 
-    case 'SET_CITY':
-      return { ...state, cityId: action.cityId }
-
     case 'MARK_CINEMATIC_SEEN':
       // Career bible Feature 2 — the day-one prologue cinematic only fires
       // once per save. Sticky flag set when the player closes it.
@@ -2863,15 +1881,6 @@ function reducer(state, action) {
     case 'CONSUME_EXTREME':
       return { ...state, consumedShockIds: [...state.consumedShockIds, action.id] }
 
-    case 'PUSH_COMMOD_TIMES_ARTICLE': {
-      const log = [...(state.commodTimesLog || []), action.article]
-      if (log.length > 500) log.splice(0, log.length - 500)
-      return { ...state, commodTimesLog: log }
-    }
-
-    case 'UPDATE_FLEET':
-      return { ...state, fleet: action.fleet }
-
     case 'ADD_TIMELINE':
       return { ...state, careerTimeline: [...(state.careerTimeline || []), action.entry] }
 
@@ -2917,20 +1926,6 @@ function reducer(state, action) {
 
     case 'MARK_TUTORIAL_SEEN':
       return { ...state, tutorialSeen: { ...(state.tutorialSeen || {}), [action.id]: true } }
-
-    case 'SHIFT_RELATIONSHIP': {
-      // { charId, delta, memory? }
-      const rels = { ...(state.characterRelationships || {}) }
-      rels[action.charId] = clamp((rels[action.charId] || 0) + action.delta, -10, 10)
-      const mem = { ...(state.characterMemory || {}) }
-      if (action.memory) {
-        const arr = [...(mem[action.charId] || [])]
-        arr.push({ day: state.dayIndex, text: action.memory })
-        if (arr.length > 10) arr.shift()
-        mem[action.charId] = arr
-      }
-      return { ...state, characterRelationships: rels, characterMemory: mem }
-    }
 
     case 'SET_MOOD': {
       if (action.mood === state.mood) return state
@@ -3071,9 +2066,6 @@ function reducer(state, action) {
         : state.consumedShockIds
       return { ...state, variables, prices, eventLog, consumedShockIds }
     }
-
-    case 'CLEAR_PHASED_EVENT':
-      return { ...state, activePhasedEvent: null }
 
     // Career track — chosen at day 365 from CareerTrackScreen
     case 'OFFER_CAREER_TRACK': {
@@ -3233,12 +2225,6 @@ function reducer(state, action) {
     }
 
     // Macro thesis bonus — applied when a large trade closes and thesis was correct
-    case 'APPLY_THESIS_BONUS': {
-      const stats = { ...state.stats, decision: (state.stats.decision || 0) + action.bonus }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'thesis', text: `Thesis verified — decision +${action.bonus}` }]
-      return { ...state, stats, journal }
-    }
-
     // Career event consequences — stat/cash/energy deltas from narrative event choices
     case 'APPLY_CAREER_EVENT': {
       const {
@@ -3314,9 +2300,6 @@ function reducer(state, action) {
         juniorCoachDays: [...(state.juniorCoachDays || []), state.dayIndex]
       }
     }
-
-    case 'TOUCH':
-      return { ...state, lastPlayed: Date.now() }
 
     // Block 9: New reducers
     case 'PARTIAL_CLOSE_POSITION': {
@@ -3414,14 +2397,6 @@ function reducer(state, action) {
     case 'DISMISS_PARTNER_RETIREMENT': {
       return { ...state, pendingPartnerRetirement: null }
     }
-    case 'ADVANCE_LP_ARC': {
-      // payload: { lpId, nextStage, sentimentDelta }
-      const { lpId, nextStage, sentimentDelta } = action
-      return advanceLpArc(state, lpId, nextStage, sentimentDelta || 0)
-    }
-    case 'DECLINE_FOUNDER_OFFER': {
-      return { ...state, founderOfferDeclinedAt: state.dayIndex }
-    }
     case 'START_CROSS_TRAINING': {
       const existing = state.crossTrained || []
       if (existing.some(c => c.commodityId === action.commodityId)) return state
@@ -3484,12 +2459,6 @@ function reducer(state, action) {
     }
     case 'DELETE_TRADING_RULE':
       return { ...state, tradingRules: (state.tradingRules || []).filter(r => r.id !== action.id) }
-
-    case 'LOG_RULE_VIOLATION': {
-      const entry = { ruleId: action.ruleId, dayIndex: state.dayIndex, text: action.text }
-      const stats = { ...state.stats, decision: Math.max(0, (state.stats.decision || 0) - 1) }
-      return { ...state, ruleViolations: [...(state.ruleViolations || []).slice(-50), entry], ruleStreak: 0, stats }
-    }
 
     // Block 8: Crisis playbook actions
     case 'CRISIS_REDUCE_BOOK': {
@@ -3602,27 +2571,7 @@ function reducer(state, action) {
     case 'DISMISS_SYNDICATE':
       return { ...state, syndicateTrade: null }
 
-    case 'ACCEPT_PORTFOLIO_MANDATE': {
-      const equity = state.cash + currentPnL(state)
-      const mandate = {
-        clientName: action.clientName || 'Thornfield Capital',
-        targetReturnPct: action.targetReturnPct || 0.15,
-        maxDrawdownPct: action.maxDrawdownPct || 0.08,
-        deadline: state.dayIndex + (action.durationDays || 90),
-        startEquity: equity,
-        startDay: state.dayIndex,
-        status: 'active',
-      }
-      return { ...state, portfolioMandate: mandate }
-    }
-
-    case 'DISMISS_PORTFOLIO_MANDATE':
-      return { ...state, portfolioMandate: null }
-
     // ---- Block 13 reducers ----
-
-    case 'SET_CHALLENGE_MODE':
-      return { ...state, challengeMode: !!action.enabled }
 
     case 'DISMISS_CHALLENGE_FAILED':
       return { ...state, challengeFailed: false }
@@ -3821,25 +2770,10 @@ function reducer(state, action) {
       return { ...state, legacyTradeResult: null, careerTimeline: timeline }
     }
 
-    case 'COMPLETE_FIRM_MISSION': {
-      if ((state.completedFirmMissions || []).includes(action.missionId)) return state
-      const completedFirmMissions = [...(state.completedFirmMissions || []), action.missionId]
-      let stats = { ...state.stats }
-      if (action.stat && action.amount) stats[action.stat] = (stats[action.stat] || 0) + action.amount
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'mission', text: `Firm mission complete: ${action.missionText || action.missionId}` }]
-      return { ...state, completedFirmMissions, stats, journal }
-    }
-
-    case 'SET_DIFFICULTY':
-      return { ...state, difficultyMode: action.mode }
-    case 'ADVANCE_TUTORIAL_DAY':
-      return { ...state, tutorialProgress: { ...state.tutorialProgress, day: (state.tutorialProgress?.day || 1) + 1, completedDays: [...(state.tutorialProgress?.completedDays || []), state.tutorialProgress?.day || 1] } }
     case 'DISMISS_TUTORIAL':
       return { ...state, tutorialProgress: { ...(state.tutorialProgress || {}), dismissed: true } }
     case 'SET_WEEKLY_FOCUS':
       return { ...state, weeklyFocus: action.focus }
-    case 'CLEAR_WEEKLY_FOCUS':
-      return { ...state, weeklyFocus: null }
     case 'LOG_MD_CONVERSATION':
       return { ...state, mdConversationLog: [...(state.mdConversationLog || []).slice(-9), action.entry] }
     case 'MARK_FIRST_TRADE_DONE':
@@ -3848,28 +2782,6 @@ function reducer(state, action) {
       return { ...state, marketQuestionLog: [...(state.marketQuestionLog || []).slice(-29), action.entry] }
     case 'MARK_PWA_PROMPT_SHOWN':
       return { ...state, pwaPromptShown: true }
-    case 'SET_DAY_CLOSE_DATA':
-      return { ...state, dayCloseData: action.data }
-
-    case 'UPDATE_STREAK': {
-      const result = action.result // 'win' | 'loss' | 'flat'
-      const prev = state.streakData || { current: 0, longest: 0, lastResult: null }
-      let current = result === prev.lastResult ? prev.current + 1 : 1
-      if (result === 'flat') current = 0
-      return {
-        ...state,
-        streakData: {
-          current,
-          longest: Math.max(current, prev.longest || 0),
-          lastResult: result
-        }
-      }
-    }
-    case 'UPDATE_COMMODITY_MASTERY': {
-      const prev = state.commodityMastery || {}
-      const cur = Math.min(100, (prev[action.commodityId] || 0) + (action.amount || 1))
-      return { ...state, commodityMastery: { ...prev, [action.commodityId]: cur } }
-    }
     case 'SET_LAST_QUIZ_WEEK':
       return { ...state, lastQuizWeek: action.week }
 
@@ -3916,25 +2828,6 @@ function reducer(state, action) {
       }
     }
 
-    case 'BANKRUPT': {
-      // Roguelite: bankruptcy ends the run.
-      const runState = state.runState && !state.runState.runEnded
-        ? { ...state.runState, runEnded: Date.now(), runEndReason: 'bankrupt' }
-        : state.runState
-      return {
-        ...state,
-        bankrupt: true,
-        positions: [],  // force close all positions
-        equity: Math.max(100, state.cash),  // floor at $100 so they can still trade
-        cash: Math.max(100, state.cash),
-        runState,
-        runEnded: true,
-      }
-    }
-
-    case 'SET_NEAR_BANKRUPTCY':
-      return { ...state, nearBankruptcy: action.value }
-
     case 'START_COMEBACK_ARC': {
       // Career bible Feature 24 — Bankruptcy as story, not fail state.
       // Player chose to play through the bankruptcy as a 30-day comeback
@@ -3968,9 +2861,6 @@ function reducer(state, action) {
       }
     }
 
-    case 'END_COMEBACK_ARC':
-      return { ...state, comebackArc: null }
-
     case 'START_STORYLINE': {
       const { storylineId, commodityId, startDay } = action
       return {
@@ -3993,10 +2883,6 @@ function reducer(state, action) {
       }
     }
 
-    case 'SET_MARCUS_WEBB_ID': {
-      return { ...state, marcusWebbId: action.id }
-    }
-
     case 'SET_FEATURE_INTRO_SEEN': {
       const already = state.seenFeatureIntros || []
       if (already.includes(action.feature)) return state
@@ -4004,41 +2890,6 @@ function reducer(state, action) {
     }
 
     // ---- Roguelite run lifecycle ----
-    case 'END_RUN': {
-      // Idempotent: if already ended, no-op.
-      if (state?.runState?.runEnded) return state
-      const reason = action.reason || 'quit'
-      const runState = {
-        ...(state.runState || {}),
-        runEnded: Date.now(),
-        runEndReason: reason
-      }
-      return { ...state, runState, runEnded: true }
-    }
-
-    case 'START_NEW_RUN': {
-      // Build a fresh career via newCareerWithSeed, preserving slot.
-      const cfg = action.config || {}
-      const fresh = newCareerWithSeed({
-        name: cfg.name || state.name || 'Trader',
-        university: cfg.university || state.university || 'LSE',
-        identity: cfg.identity || state.identity || 'disciplined',
-        slot: state.slot,
-        negotiated: false,
-        seedId: cfg.seedId || 'baseline',
-        archetypeId: cfg.archetypeId,
-        modifierIds: cfg.modifierIds || [],
-        cityId: cfg.cityId,
-        startingBonusIds: cfg.startingBonusIds || []
-      })
-      return fresh
-    }
-
-    case 'APPLY_RUN_MODIFIER_HOOK': {
-      // Diagnostic / extension point — currently a no-op pass-through.
-      return state
-    }
-
     default:
       return state
   }
@@ -4138,45 +2989,7 @@ function resolveDeskReview(state) {
   return patch
 }
 
-export function currentPnL(state) {
-  let pnl = 0
-  for (const p of state.positions) {
-    if (p.type === 'spread') {
-      // Spread: Long legA, Short legB — same notional per leg
-      const curA = state.prices[p.legA]
-      const curB = state.prices[p.legB]
-      if (curA && p.entryPriceA) pnl += ((curA - p.entryPriceA) / p.entryPriceA) * p.notional
-      if (curB && p.entryPriceB) pnl -= ((curB - p.entryPriceB) / p.entryPriceB) * p.notional
-    } else if (p.type === 'option') {
-      // Options: intrinsic value estimate (simplified mark-to-market)
-      const cur = state.prices[p.commodityId]
-      if (cur && p.entryPrice) {
-        const sign = p.optionKind === 'call' ? 1 : -1
-        const intrinsic = Math.max(0, (cur - p.strike) * sign)
-        const markValue = intrinsic / p.entryPrice * p.notional * 5  // LEVERAGE_FACTOR = 5
-        pnl += markValue - p.premium  // net of premium already paid
-      }
-    } else {
-      const cur = state.prices[p.commodityId]
-      if (cur && p.entryPrice) {
-        const move = (cur - p.entryPrice) / p.entryPrice
-        pnl += move * p.notional * (p.direction === 'long' ? 1 : -1)
-      }
-    }
-  }
-  return pnl
-}
-
-export function totalEquity(state) {
-  // currentPnL marks options net of premium (trade-relative P&L), but cash
-  // already paid the premium at open — adding the two would double-count it.
-  // Add open premiums back so an option's equity contribution is its value.
-  let openPremiums = 0
-  for (const p of state.positions) {
-    if (p.type === 'option') openPremiums += p.premium || 0
-  }
-  return state.cash + currentPnL(state) + openPremiums
-}
+export { currentPnL, totalEquity }
 
 // Retrospective: did the variable cited in reasoning actually move the predicted way?
 function variableRetrospective(state, pos) {
@@ -4250,7 +3063,9 @@ export function loadSlot(slot) {
 
 const CURRENT_SAVE_VERSION = 2
 
-function migrateCareer(c) {
+// Exported for direct testing — pure function, no localStorage dependency
+// (loadSlot, its only production caller, handles the localStorage read).
+export function migrateCareer(c) {
   if (!c || typeof c !== 'object') return c
 
   // Stats
@@ -4561,6 +3376,7 @@ export function deleteSlot(slot) {
 // ---- Context ----
 
 const StoreContext = createContext(null)
+const DispatchContext = createContext(null)
 
 export function StoreProvider({ initial, middleware, children }) {
   const [state, dispatch] = useReducer(reducer, initial)
@@ -4623,17 +3439,61 @@ export function StoreProvider({ initial, middleware, children }) {
     }
   }, [middleware])
 
-  // Persist after every state change (lightweight throttle via the dayIndex)
+  // Persist after every state change, debounced — but flush immediately on a
+  // day-boundary change (dayIndex advancing) so a day's outcome is never
+  // lost to a coalesced write, and on pagehide so closing the tab mid-debounce
+  // doesn't drop the last few seconds of trading. Previously ran persist()
+  // — a full-state JSON.stringify — synchronously on every single dispatch
+  // (click, hover-driven state, etc.) despite a comment claiming a throttle
+  // that didn't exist.
+  const persistTimerRef = React.useRef(null)
+  const lastPersistedDayRef = React.useRef(state?.dayIndex)
   useEffect(() => {
-    if (state && state.slot != null) persist(state)
+    if (!state || state.slot == null) return
+    if (state.dayIndex !== lastPersistedDayRef.current) {
+      lastPersistedDayRef.current = state.dayIndex
+      persist(state)
+      return
+    }
+    persistTimerRef.current = setTimeout(() => persist(stateRef.current), 300)
+    return () => clearTimeout(persistTimerRef.current)
   }, [state])
 
+  useEffect(() => {
+    const flush = () => {
+      if (stateRef.current && stateRef.current.slot != null) persist(stateRef.current)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [])
+
   const value = useMemo(() => ({ state, dispatch: wrappedDispatch }), [state, wrappedDispatch])
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+  return (
+    <DispatchContext.Provider value={wrappedDispatch}>
+      <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+    </DispatchContext.Provider>
+  )
 }
 
 export function useStore() {
   return useContext(StoreContext)
+}
+
+// Dispatch-only context, split out from StoreContext so a component that
+// only fires actions (never reads state in its own render) can subscribe to
+// this instead of useStore() and skip re-rendering on every state change.
+// wrappedDispatch is stable (memoized on [middleware], which essentially
+// never changes), so this context's value never changes identity — a
+// consumer of ONLY useDispatch() re-renders zero times after mount.
+//
+// This is groundwork, not a re-render fix by itself: useStore() still reads
+// StoreContext (which changes every dispatch) because nearly every existing
+// consumer needs `state`, not just `dispatch`. The win applies as components
+// are individually migrated to useDispatch() where they genuinely don't need
+// state in their own render — a selector hook (useStore(selector)) is the
+// next step if profiling shows this still isn't enough (remediation S9).
+export function useDispatch() {
+  return useContext(DispatchContext)
 }
 
 // ---- Day orchestration ----
@@ -4648,11 +3508,14 @@ export function scheduledEventsForToday(state) {
   return [...global, ...city]
 }
 
+// Seeded off (state.seed, state.dayIndex) so the same seed reproduces the
+// same shock/extreme rolls — same-seed reproducibility matters for testing
+// and for any future shared-seed multiplayer path that adopts this system.
 export function rollShock(state) {
-  const rng = Math.random
+  const rng = mulberry32((state.seed + state.dayIndex * 71) >>> 0)
   if (rng() > SHOCK_DAILY_PROB) {
     // also try extreme
-    return rollExtreme(state)
+    return rollExtreme(state, rng)
   }
   // weighted pick across base + theme-specific events.
   const themeId = state.leagueTheme
@@ -4673,11 +3536,12 @@ export function rollShock(state) {
   return null
 }
 
-function rollExtreme(state) {
+function rollExtreme(state, rng) {
+  const extremeRng = rng || mulberry32((state.seed + state.dayIndex * 113) >>> 0)
   for (const ex of EXTREME_EVENTS) {
     if (state.consumedShockIds.includes(ex.id)) continue
     const w = ex.weightFn(state)
-    if (Math.random() < w) return ex
+    if (extremeRng() < w) return ex
   }
   return null
 }

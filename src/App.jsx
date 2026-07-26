@@ -23,13 +23,13 @@ import TopBar from './components/TopBar.jsx'
 const MainMenu = lazy(() => import('./components/MainMenu.jsx'))
 const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
 // LeaguesMode + CompetitionsMode were deleted in Online Phase 6-8 cleanup.
-// Their functionality now lives in src/modes/online/OnlineCompetitiveMode.jsx.
+// Their functionality now lives in src/modes/leagues/OnlineCompetitiveMode.jsx.
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
 // Online Competitive Mode — merger of Leagues + Competitions. See
 // docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
 // wires Supabase persistence.
-const OnlineCompetitiveMode = lazy(() => import('./modes/online/OnlineCompetitiveMode.jsx'))
+const OnlineCompetitiveMode = lazy(() => import('./modes/leagues/OnlineCompetitiveMode.jsx'))
 // Competitions — open short-form themed contests. Top-level mode (BACKLOG 7).
 const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
@@ -135,8 +135,21 @@ function AppInner() {
   // Auth gate: every user must be signed in before entering the app.
   // Magic link is primary; password is offered as a fallback on the same screen.
   const auth = useAuth()
-  if (auth.loading) return <AuthLoadingShell />
-  if (!auth.session) return (
+  // Guest/booth demo: ?demo=1 bypasses the auth wall entirely so a booth
+  // visitor can reach the guided tour without an account or email round-trip.
+  // Safe because the AuthedApp render path (store, career, Game) never reads
+  // the Supabase session — store.jsx has no authContext import.
+  // Captured ONCE via lazy useState init, not recomputed every render: once
+  // AuthedApp mounts it strips `?demo=1` from the URL (so a refresh doesn't
+  // re-trigger the demo), and a live re-read here would then flip this back
+  // to false on the next render — swapping back to AuthScreen and unmounting
+  // AuthedApp mid-demo, destroying the career it just built.
+  const [demoMode] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('demo') === '1' }
+    catch { return false }
+  })
+  if (auth.loading && !demoMode) return <AuthLoadingShell />
+  if (!auth.session && !demoMode) return (
     <Suspense fallback={<AuthLoadingShell />}>
       <AuthScreen />
     </Suspense>
@@ -225,7 +238,9 @@ function AuthedApp() {
     if (!hasProfile()) return
     try {
       const params = new URLSearchParams(window.location.search)
-      const join = params.get('join')
+      // URL param first; fall back to the pre-auth stash written by
+      // AuthScreen before the magic-link redirect stripped the query string.
+      const join = params.get('join') || localStorage.getItem('commodex_pending_invite')
       if (join) {
         setPrefilledInvite(join)
         setView('online-competitive')
@@ -233,6 +248,8 @@ function AuthedApp() {
         const url = new URL(window.location.href)
         url.searchParams.delete('join')
         window.history.replaceState({}, '', url.toString())
+        // Consume the stash so it can't leak into a later unrelated session
+        localStorage.removeItem('commodex_pending_invite')
       }
     } catch {}
   }, [])

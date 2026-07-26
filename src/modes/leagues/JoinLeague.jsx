@@ -77,7 +77,7 @@ export default function JoinLeague({ onCancel, onJoin, initialCode = '' }) {
             onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
             onMouseLeave={e => (e.currentTarget.style.color = ink.muted)}
           >
-            <span>←</span> Online competitive
+            <span>←</span> Leagues
           </motion.button>
           <div className={cls.ceremonialLabel}>COmodex</div>
         </div>

@@ -1,5 +1,6 @@
 // Options Modal — Simple calls and puts for VP+ rank players.
-// Fixed 5-day expiry. Premium ~3% of notional. Leveraged payoff if in-the-money at expiry.
+// Fixed 5-day expiry. Premium scales with the underlying's volatility so no
+// commodity is a systematic edge. Leveraged payoff if in-the-money at expiry.
 // If out-of-the-money at expiry, total loss of premium.
 
 import React, { useMemo, useState } from 'react'
@@ -9,7 +10,6 @@ import { COMMODITIES, COMMODITY_LIST } from '../engine/commodities.js'
 import { fmtUSD, fmtPct } from '../utils/format.js'
 import { RANKS } from '../engine/ranks.js'
 
-const PREMIUM_PCT = 0.03     // 3% of notional as premium
 const EXPIRY_DAYS = 5
 const LEVERAGE_FACTOR = 5    // in-the-money options: 5× move amplification
 
@@ -27,7 +27,11 @@ export default function OptionsModal({ onClose }) {
   const c = COMMODITIES[commodityId]
   const currentPrice = prices[commodityId] ?? 0
   const notional = equity * (sizePct / 100)
-  const premium = notional * PREMIUM_PCT
+  // Premium tracks the underlying's actual 5-day σ so breakeven scales with the
+  // real move distribution — flat pricing made low-vol options a trap and
+  // high-vol straddles a money pump.
+  const premiumPct = Math.min(0.10, Math.max(0.012, 2.3 * c.vol * 0.65 * Math.sqrt(EXPIRY_DAYS)))
+  const premium = notional * premiumPct
   // Strike is slightly OTM for realism
   const strikePct = optionKind === 'call' ? 0.02 : -0.02
   const strike = +(currentPrice * (1 + strikePct)).toFixed(4)
@@ -79,7 +83,7 @@ export default function OptionsModal({ onClose }) {
         </div>
 
         <div className="text-micro text-text-secondary">
-          Buy a {EXPIRY_DAYS}-day option. Pay {(PREMIUM_PCT * 100).toFixed(0)}% premium upfront. If in-the-money at expiry, gain {LEVERAGE_FACTOR}× the move. If out-of-the-money, lose the premium.
+          Buy a {EXPIRY_DAYS}-day option. Pay {(premiumPct * 100).toFixed(0)}% premium upfront. If in-the-money at expiry, gain {LEVERAGE_FACTOR}× the move. If out-of-the-money, lose the premium.
         </div>
 
         {/* Commodity selector */}
@@ -123,7 +127,7 @@ export default function OptionsModal({ onClose }) {
           <div className="bg-bg-secondary rounded-lg p-2 border border-border">
             <div className="text-micro text-text-secondary">Premium</div>
             <div className="mono text-loss">{fmtUSD(premium, { decimals: 0 })}</div>
-            <div className="text-micro text-text-secondary">{(PREMIUM_PCT * 100).toFixed(0)}% notional</div>
+            <div className="text-micro text-text-secondary">{(premiumPct * 100).toFixed(0)}% notional</div>
           </div>
           <div className="bg-bg-secondary rounded-lg p-2 border border-border">
             <div className="text-micro text-text-secondary">Expiry</div>

@@ -1,8 +1,8 @@
 // Lifetime competitions meta — stats that persist across individual contests.
-// Stored in localStorage under `competition_meta`. Surfaces as badges on the
-// list, the result card, and the main menu profile chip.
+// Stored in localStorage under `commodex_competition_meta`. Surfaces as badges
+// on the list, the result card, and the main menu profile chip.
 
-const STORAGE_KEY = 'competition_meta'
+const STORAGE_KEY = 'commodex_competition_meta'
 
 const DEFAULT_LIFETIME = {
   entered: 0,

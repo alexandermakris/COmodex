@@ -37,9 +37,9 @@ Where each mode lives in code:
 
 - **Career** — `src/components/CareerHub.jsx`, the `Game` route in
   `App.jsx`, ~30 sub-routes in `src/components/`. The deepest mode.
-- **Leagues** — `src/modes/online/` *(pending rename to
-  `src/modes/leagues/`, see `BACKLOG.md` item 2)*. Date-locked,
-  invite-only, Supabase-backed with realtime updates.
+- **Leagues** — `src/modes/leagues/` *(renamed from `src/modes/online/`
+  2026-07-23, BACKLOG item 2)*. Date-locked, invite-only,
+  Supabase-backed with realtime updates.
 - **Competitions** — `src/modes/competitions/`. Engine and nine
   hand-authored scenarios built; **mode is currently unreachable from
   the menu**. Re-routing is `BACKLOG.md` item 7.
@@ -57,7 +57,7 @@ src/
 ├── App.jsx                 ← top-level routing (auth → menu → mode)
 ├── main.jsx                ← entry
 ├── modes/                  ← One folder per multiplayer mode.
-│   ├── online/             ← Leagues mode (pending rename to leagues/)
+│   ├── leagues/            ← Leagues mode (renamed from online/ 2026-07-23)
 │   ├── competitions/       ← Competitions mode (engine built, not wired)
 │   └── tycoon/             ← SCHEDULED FOR DELETION — do not extend
 ├── components/             ← shared + Career-mode UI (legacy flat layout)

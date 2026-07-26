@@ -121,6 +121,16 @@ export const motion = {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.4, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] },
   }),
+  // Horizontal crossfade for tab/pane swaps (AnimatePresence mode="wait").
+  // `dir` is the pane's entry direction: 1 slides in from the left / exits
+  // right, -1 the reverse — pass whichever matches the tab order so panes
+  // read as sliding past each other.
+  slideSwap: (dir = 1) => ({
+    initial: { opacity: 0, x: -8 * dir },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: 8 * dir },
+    transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] },
+  }),
 }
 
 // ─── Tailwind class recipes ──────────────────────────────────────────────────

@@ -6,10 +6,11 @@
 // so the design system stays single-source.
 
 import React, { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useAuth } from '../../state/authContext.jsx'
 import {
   gold, surface, text as ink, status as st, type as type_,
+  cls, radius, motion as motionTokens,
 } from '../../styles/tokens.js'
 
 const TABS = [
@@ -47,25 +48,14 @@ function FieldLabel({ children }) {
   )
 }
 
-const inputStyle = {
-  background: surface.raised,
-  border: `1px solid ${surface.borderHi}`,
-  color: ink.hi,
-  fontSize: 14,
-}
-
-const primaryBtnStyle = {
-  background: gold.base,
-  color: surface.deep,
-  fontFamily: type_.mono,
-  fontSize: 13,
-  fontWeight: 500,
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
-}
+// Shared quiet-link recipe: CSS transition-colors, no JS style mutation.
+// Colors are the ink.faint / gold.base token values, spelled out because
+// Tailwind's arbitrary-value classes need literals rather than JS refs.
+const linkCls = 'transition-colors duration-200 text-[#8899AA] hover:text-[#C8A84B]'
 
 export default function AuthScreen() {
   const { signInWithMagicLink, signInWithPassword, signUpWithPassword, resetPassword } = useAuth()
+  const reducedMotion = useReducedMotion()
   const [tab, setTab] = useState('magic')
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
@@ -139,11 +129,40 @@ export default function AuthScreen() {
     setResetSentTo(email.trim())
   }
 
+  // Card entrance: tokens.js `fadeUp` preset, collapsed to an instant
+  // no-op state under prefers-reduced-motion instead of animating.
+  const cardEntrance = reducedMotion
+    ? { initial: false, animate: { opacity: 1, y: 0 } }
+    : motionTokens.fadeUp
+
+  // Tab crossfade: tokens.js `slideSwap` preset, degraded to a plain
+  // opacity fade (no travel) under prefers-reduced-motion.
+  const tabMotion = (dir) => (reducedMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.12 } }
+    : motionTokens.slideSwap(dir))
+
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-5 py-10"
+      className="relative min-h-screen flex flex-col items-center justify-center px-5 py-10 overflow-hidden"
       style={{ background: surface.deep, color: ink.hi }}
     >
+      {/* Ambient field-glow — VISUAL_DIRECTION's signature move, reserved
+          here for the front door's ceremonial register. Gradient stops
+          share gold.faint / gold.glow's underlying RGB triplet
+          (200,168,75); the outer stop dilutes further than gold.faint's
+          own 0.08 alpha so the falloff stays soft — "subtle enough to
+          miss until it's gone." Drifts via the `authFieldDrift` keyframe
+          in index.css, which disables itself under prefers-reduced-motion. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div
+          className="auth-field-glow absolute left-1/2 top-1/2 w-[900px] h-[900px]"
+          style={{
+            background: `radial-gradient(closest-side, ${gold.faint} 0%, rgba(200,168,75,0.04) 45%, transparent 72%)`,
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center w-full">
       {/* Wordmark */}
       <div className="mb-10 flex flex-col items-center">
         <div
@@ -173,14 +192,11 @@ export default function AuthScreen() {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="w-full max-w-[380px] rounded-xl p-6"
+        {...cardEntrance}
+        className={`w-full max-w-[380px] ${radius.card} p-6 shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]`}
         style={{
           background: surface.raised,
-          border: `1px solid ${surface.borderHi}`,
-          boxShadow: '0 16px 40px -20px rgba(0,0,0,0.5), 0 1px 0 0 rgba(255,255,255,0.02) inset',
+          border: `1px solid ${surface.border}`,
         }}
       >
         <div
@@ -244,10 +260,7 @@ export default function AuthScreen() {
           {tab === 'magic' && (
             <motion.div
               key="magic"
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 8 }}
-              transition={{ duration: 0.18 }}
+              {...tabMotion(1)}
             >
               {magicSentTo ? (
                 <div
@@ -277,16 +290,13 @@ export default function AuthScreen() {
                   <button
                     type="button"
                     onClick={() => { setMagicSentTo(''); setEmail('') }}
-                    className="mt-3 transition-colors"
+                    className={`mt-3 ${linkCls}`}
                     style={{
-                      color: ink.faint,
                       fontFamily: type_.mono,
                       fontSize: 11,
                       letterSpacing: '0.04em',
                       textTransform: 'uppercase',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
                   >
                     ← Use a different email
                   </button>
@@ -301,10 +311,7 @@ export default function AuthScreen() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="trader@example.com"
-                      className="w-full rounded-md px-3 py-2.5 outline-none transition-colors"
-                      style={inputStyle}
-                      onFocus={(e) => { e.target.style.borderColor = gold.edge; e.target.style.background = surface.raisedHi }}
-                      onBlur={(e) => { e.target.style.borderColor = surface.borderHi; e.target.style.background = surface.raised }}
+                      className={cls.input}
                       disabled={busy}
                     />
                   </div>
@@ -312,13 +319,7 @@ export default function AuthScreen() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full mt-1 px-4 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed"
-                    style={{
-                      ...primaryBtnStyle,
-                      opacity: busy ? 0.4 : 1,
-                    }}
-                    onMouseEnter={(e) => { if (!busy) e.currentTarget.style.background = gold.warm }}
-                    onMouseLeave={(e) => { if (!busy) e.currentTarget.style.background = gold.base }}
+                    className={`w-full mt-1 ${cls.ctaPrimary}`}
                   >
                     {busy ? <><Spinner /> &nbsp;Sending</> : 'Send magic link'}
                   </button>
@@ -333,10 +334,7 @@ export default function AuthScreen() {
           {tab === 'password' && (
             <motion.div
               key="password"
-              initial={{ opacity: 0, x: 8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.18 }}
+              {...tabMotion(-1)}
             >
               {resetSentTo ? (
                 <div
@@ -366,16 +364,13 @@ export default function AuthScreen() {
                   <button
                     type="button"
                     onClick={() => setResetSentTo('')}
-                    className="mt-3 transition-colors"
+                    className={`mt-3 ${linkCls}`}
                     style={{
-                      color: ink.faint,
                       fontFamily: type_.mono,
                       fontSize: 11,
                       letterSpacing: '0.04em',
                       textTransform: 'uppercase',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
                   >
                     ← Back to sign in
                   </button>
@@ -390,10 +385,7 @@ export default function AuthScreen() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="trader@example.com"
-                    className="w-full rounded-md px-3 py-2.5 outline-none transition-colors"
-                    style={inputStyle}
-                    onFocus={(e) => { e.target.style.borderColor = gold.edge; e.target.style.background = surface.raisedHi }}
-                    onBlur={(e) => { e.target.style.borderColor = surface.borderHi; e.target.style.background = surface.raised }}
+                    className={cls.input}
                     disabled={busy}
                   />
                 </div>
@@ -405,10 +397,7 @@ export default function AuthScreen() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'signup' ? 'At least 8 characters' : '••••••••'}
-                    className="w-full rounded-md px-3 py-2.5 outline-none transition-colors"
-                    style={inputStyle}
-                    onFocus={(e) => { e.target.style.borderColor = gold.edge; e.target.style.background = surface.raisedHi }}
-                    onBlur={(e) => { e.target.style.borderColor = surface.borderHi; e.target.style.background = surface.raised }}
+                    className={cls.input}
                     disabled={busy}
                   />
                 </div>
@@ -421,10 +410,7 @@ export default function AuthScreen() {
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
                       placeholder="Re-enter password"
-                      className="w-full rounded-md px-3 py-2.5 outline-none transition-colors"
-                      style={inputStyle}
-                      onFocus={(e) => { e.target.style.borderColor = gold.edge; e.target.style.background = surface.raisedHi }}
-                      onBlur={(e) => { e.target.style.borderColor = surface.borderHi; e.target.style.background = surface.raised }}
+                      className={cls.input}
                       disabled={busy}
                     />
                   </div>
@@ -433,10 +419,7 @@ export default function AuthScreen() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full mt-1 px-4 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed"
-                  style={{ ...primaryBtnStyle, opacity: busy ? 0.4 : 1 }}
-                  onMouseEnter={(e) => { if (!busy) e.currentTarget.style.background = gold.warm }}
-                  onMouseLeave={(e) => { if (!busy) e.currentTarget.style.background = gold.base }}
+                  className={`w-full mt-1 ${cls.ctaPrimary}`}
                 >
                   {busy
                     ? <><Spinner /> &nbsp;{mode === 'signup' ? 'Creating' : 'Signing in'}</>
@@ -446,16 +429,13 @@ export default function AuthScreen() {
                   <button
                     type="button"
                     onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setErr('') }}
-                    className="min-h-[44px] transition-colors"
+                    className={`min-h-[44px] ${linkCls}`}
                     style={{
-                      color: ink.faint,
                       fontFamily: type_.mono,
                       fontSize: 11,
                       letterSpacing: '0.04em',
                       textTransform: 'uppercase',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
                     disabled={busy}
                   >
                     {mode === 'signup' ? '← Already have an account? Sign in' : 'Create account →'}
@@ -464,16 +444,13 @@ export default function AuthScreen() {
                     <button
                       type="button"
                       onClick={onForgotPassword}
-                      className="min-h-[44px] transition-colors"
+                      className={`min-h-[44px] ${linkCls}`}
                       style={{
-                        color: ink.faint,
                         fontFamily: type_.mono,
                         fontSize: 11,
                         letterSpacing: '0.04em',
                         textTransform: 'uppercase',
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
                       disabled={busy}
                     >
                       Forgot password?
@@ -490,15 +467,12 @@ export default function AuthScreen() {
       <button
         type="button"
         onClick={startGuidedDemo}
-        className="mt-6 transition-colors"
+        className={`mt-6 ${linkCls}`}
         style={{
-          color: ink.faint,
           fontFamily: type_.mono,
           fontSize: 11,
           letterSpacing: '0.08em',
         }}
-        onMouseEnter={(e) => (e.currentTarget.style.color = gold.base)}
-        onMouseLeave={(e) => (e.currentTarget.style.color = ink.faint)}
       >
         Try the guided demo → no account needed
       </button>
@@ -515,6 +489,7 @@ export default function AuthScreen() {
         >
           One career. Real leagues. Your first trade in 90 seconds.
         </div>
+      </div>
       </div>
     </div>
   )

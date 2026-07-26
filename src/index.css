@@ -131,3 +131,18 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .foil-sweep { animation: none; }
 }
+
+/* Auth front door — ambient field-glow drift behind the wordmark/card, the
+   direction's signature move for the most ceremonial surface in the app.
+   Long, slow keyframe so the motion reads as ambient light, not animation. */
+@keyframes authFieldDrift {
+  0%   { transform: translate(-50%, -50%) translate(-3%, -2%) scale(1); }
+  50%  { transform: translate(-50%, -50%) translate(3%, 2%) scale(1.06); }
+  100% { transform: translate(-50%, -50%) translate(-3%, -2%) scale(1); }
+}
+.auth-field-glow {
+  animation: authFieldDrift 26s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-field-glow { animation: none; }
+}

@@ -134,7 +134,11 @@ button:focus-visible {
 
 /* Auth front door — ambient field-glow drift behind the wordmark/card, the
    direction's signature move for the most ceremonial surface in the app.
-   Long, slow keyframe so the motion reads as ambient light, not animation. */
+   Long, slow keyframe so the motion reads as ambient light, not animation.
+   Centering (`translate(-50%,-50%)`) is restated in every keyframe because a
+   running animation replaces the element's transform outright; the static
+   centering itself lives on the element as -translate-x/y-1/2 utilities, so
+   the reduced-motion `animation: none` path below still lands on-centre. */
 @keyframes authFieldDrift {
   0%   { transform: translate(-50%, -50%) translate(-3%, -2%) scale(1); }
   50%  { transform: translate(-50%, -50%) translate(3%, 2%) scale(1.06); }

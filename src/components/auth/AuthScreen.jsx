@@ -10,7 +10,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useAuth } from '../../state/authContext.jsx'
 import {
   gold, surface, text as ink, status as st, type as type_,
-  cls, radius, motion as motionTokens,
+  cls, radius, space, motion as motionTokens,
 } from '../../styles/tokens.js'
 
 const TABS = [
@@ -47,11 +47,6 @@ function FieldLabel({ children }) {
     </div>
   )
 }
-
-// Shared quiet-link recipe: CSS transition-colors, no JS style mutation.
-// Colors are the ink.faint / gold.base token values, spelled out because
-// Tailwind's arbitrary-value classes need literals rather than JS refs.
-const linkCls = 'transition-colors duration-200 text-[#8899AA] hover:text-[#C8A84B]'
 
 export default function AuthScreen() {
   const { signInWithMagicLink, signInWithPassword, signUpWithPassword, resetPassword } = useAuth()
@@ -129,16 +124,13 @@ export default function AuthScreen() {
     setResetSentTo(email.trim())
   }
 
-  // Card entrance: tokens.js `fadeUp` preset, collapsed to an instant
-  // no-op state under prefers-reduced-motion instead of animating.
-  const cardEntrance = reducedMotion
-    ? { initial: false, animate: { opacity: 1, y: 0 } }
-    : motionTokens.fadeUp
+  // Card entrance and tab crossfade: tokens.js presets, each swapped for its
+  // `*Reduced` degraded form under prefers-reduced-motion. Both forms live in
+  // tokens.js — nothing about the curve is decided here.
+  const cardEntrance = reducedMotion ? motionTokens.fadeUpReduced : motionTokens.fadeUp
 
-  // Tab crossfade: tokens.js `slideSwap` preset, degraded to a plain
-  // opacity fade (no travel) under prefers-reduced-motion.
   const tabMotion = (dir) => (reducedMotion
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.12 } }
+    ? motionTokens.slideSwapReduced
     : motionTokens.slideSwap(dir))
 
   return (
@@ -152,10 +144,14 @@ export default function AuthScreen() {
           (200,168,75); the outer stop dilutes further than gold.faint's
           own 0.08 alpha so the falloff stays soft — "subtle enough to
           miss until it's gone." Drifts via the `authFieldDrift` keyframe
-          in index.css, which disables itself under prefers-reduced-motion. */}
+          in index.css, which disables itself under prefers-reduced-motion.
+          The -translate-x/y-1/2 pair is the static centering term: the drift
+          keyframes restate it, so the running animation is unchanged, but
+          with `animation: none` the halo still sits on the wordmark instead
+          of hanging off the bottom-right. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div
-          className="auth-field-glow absolute left-1/2 top-1/2 w-[900px] h-[900px]"
+          className="auth-field-glow absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px]"
           style={{
             background: `radial-gradient(closest-side, ${gold.faint} 0%, rgba(200,168,75,0.04) 45%, transparent 72%)`,
           }}
@@ -193,7 +189,7 @@ export default function AuthScreen() {
 
       <motion.div
         {...cardEntrance}
-        className={`w-full max-w-[380px] ${radius.card} p-6 shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]`}
+        className={`w-full max-w-[380px] ${radius.card} ${space.cardPad} ${cls.insetHighlight}`}
         style={{
           background: surface.raised,
           border: `1px solid ${surface.border}`,
@@ -290,7 +286,7 @@ export default function AuthScreen() {
                   <button
                     type="button"
                     onClick={() => { setMagicSentTo(''); setEmail('') }}
-                    className={`mt-3 ${linkCls}`}
+                    className={`mt-3 ${cls.linkQuiet}`}
                     style={{
                       fontFamily: type_.mono,
                       fontSize: 11,
@@ -321,7 +317,7 @@ export default function AuthScreen() {
                     disabled={busy}
                     className={`w-full mt-1 ${cls.ctaPrimary}`}
                   >
-                    {busy ? <><Spinner /> &nbsp;Sending</> : 'Send magic link'}
+                    {busy ? <><Spinner />Sending</> : 'Send magic link'}
                   </button>
                   <div style={{ color: ink.faint, fontSize: 11, lineHeight: 1.35 }}>
                     A one-time link will arrive in your inbox. No password to remember.
@@ -364,7 +360,7 @@ export default function AuthScreen() {
                   <button
                     type="button"
                     onClick={() => setResetSentTo('')}
-                    className={`mt-3 ${linkCls}`}
+                    className={`mt-3 ${cls.linkQuiet}`}
                     style={{
                       fontFamily: type_.mono,
                       fontSize: 11,
@@ -422,14 +418,14 @@ export default function AuthScreen() {
                   className={`w-full mt-1 ${cls.ctaPrimary}`}
                 >
                   {busy
-                    ? <><Spinner /> &nbsp;{mode === 'signup' ? 'Creating' : 'Signing in'}</>
+                    ? <><Spinner />{mode === 'signup' ? 'Creating' : 'Signing in'}</>
                     : (mode === 'signup' ? 'Create account' : 'Sign in')}
                 </button>
                 <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setErr('') }}
-                    className={`min-h-[44px] ${linkCls}`}
+                    className={`min-h-[44px] ${cls.linkQuiet}`}
                     style={{
                       fontFamily: type_.mono,
                       fontSize: 11,
@@ -444,7 +440,7 @@ export default function AuthScreen() {
                     <button
                       type="button"
                       onClick={onForgotPassword}
-                      className={`min-h-[44px] ${linkCls}`}
+                      className={`min-h-[44px] ${cls.linkQuiet}`}
                       style={{
                         fontFamily: type_.mono,
                         fontSize: 11,
@@ -467,7 +463,7 @@ export default function AuthScreen() {
       <button
         type="button"
         onClick={startGuidedDemo}
-        className={`mt-6 ${linkCls}`}
+        className={`mt-6 ${cls.linkQuiet}`}
         style={{
           fontFamily: type_.mono,
           fontSize: 11,

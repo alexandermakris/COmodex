@@ -26,9 +26,7 @@ const Onboarding = lazy(() => import('./components/Onboarding.jsx'))
 // Their functionality now lives in src/modes/leagues/OnlineCompetitiveMode.jsx.
 const RunSetup = lazy(() => import('./components/RunSetup.jsx'))
 const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
-// Online Competitive Mode — merger of Leagues + Competitions. See
-// docs/ONLINE_COMPETITIVE_SPEC.md. Phase 2 ships with mock data; Phase 3
-// wires Supabase persistence.
+// Online Competitive Mode — hosts both Leagues and Competitions.
 const OnlineCompetitiveMode = lazy(() => import('./modes/leagues/OnlineCompetitiveMode.jsx'))
 // Competitions — open short-form themed contests. Top-level mode (BACKLOG 7).
 const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMode.jsx'))
@@ -437,8 +435,7 @@ function AuthedApp() {
         onCustomCareer={startNewCustom}
         onLoadSlot={loadCareer}
         // Leagues moved out of Career Hub into Online Competitive Mode.
-        // See docs/ONLINE_COMPETITIVE_SPEC.md. CareerHub hides the door
-        // when onLeagues is undefined.
+        // CareerHub hides the door when onLeagues is undefined.
       />
     </Suspense>
   )

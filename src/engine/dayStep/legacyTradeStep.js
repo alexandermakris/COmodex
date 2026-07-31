@@ -1,9 +1,8 @@
 import { mulberry32 } from '../prng.js'
 import { currentPnL } from '../pnl.js'
 
-// Seventeenth phase of STEP_MARKET (S9 step 3 — see priceStep.js for
-// context, docs/design/STEP_MARKET_PHASE_MAP.md block 16). The chain-B
-// pivot: the ONLY place in the day step that mutates the running cash
+// Seventeenth phase of STEP_MARKET (see priceStep.js for context). The
+// chain-B pivot: the ONLY place in the day step that mutates the running cash
 // total (postAutoCash += pnl on legacy-trade settlement). The phase takes
 // postAutoCash in and returns the updated value — the reducer reassigns
 // its own `let` with the result, and every post-mutation reader

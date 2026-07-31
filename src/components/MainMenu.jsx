@@ -8,7 +8,7 @@
 // Senior → Partner → Legend, engine/traderTier.js) with real points and a
 // real progress bar. The "continue your career" panel reads the most
 // recently played save slot; a brand-new player sees a real empty state,
-// not fabricated progress. See docs/design/VISUAL_DIRECTION.md.
+// not fabricated progress.
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'

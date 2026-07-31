@@ -152,7 +152,8 @@ const REGISTRY = {
   'menu': {
     label: 'Main menu',
     render: () => (
-      <MainMenu profile={mockProfile} onEditProfile={noop} onCareerHub={noop} onOnlineCompetitive={noop}
+      <MainMenu profile={mockProfile} onEditProfile={noop} onCareerHub={noop} onLeagues={noop} onCompetitions={noop}
+        onGuidedTour={noop}
         onDaily={noop} onProfile={noop} onMail={noop} onWrapped={noop} onRecap={noop} onSociety={noop} onHallOfFame={noop} />
     ),
   },

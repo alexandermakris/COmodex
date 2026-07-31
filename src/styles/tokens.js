@@ -121,17 +121,48 @@ export const motion = {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.4, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] },
   }),
+  // Horizontal crossfade for tab/pane swaps (AnimatePresence mode="wait").
+  // `dir` is the pane's entry direction: 1 slides in from the left / exits
+  // right, -1 the reverse — pass whichever matches the tab order so panes
+  // read as sliding past each other.
+  slideSwap: (dir = 1) => ({
+    initial: { opacity: 0, x: -8 * dir },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: 8 * dir },
+    transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] },
+  }),
+  // `slideSwap`'s prefers-reduced-motion form: the swap still reads, but
+  // opacity only — no travel, no easing curve worth noticing. Lives here
+  // so degraded states aren't re-invented inline per component.
+  slideSwapReduced: {
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0 },
+    transition: { duration: 0.12 },
+  },
+  // `fadeUp`'s prefers-reduced-motion form: mount straight into the settled
+  // state, no entrance at all.
+  fadeUpReduced: {
+    initial: false,
+    animate: { opacity: 1, y: 0 },
+  },
 }
 
 // ─── Tailwind class recipes ──────────────────────────────────────────────────
 // Reusable joins — avoid sprinkling identical class soups across files.
 
+// The single inset top-edge highlight every raised surface wears. Declared
+// once and composed into `cls.card` / re-exported as `cls.insetHighlight`
+// so a surface that needs a different border (e.g. the auth card's
+// `surface.border` hairline) never re-types the rgba literal.
+const insetHighlight = 'shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]'
+
 export const cls = {
   page: 'min-h-screen bg-[#0A0E1A] text-[#F7FAFC]',
 
-  card:
-    'bg-[#0D1220] border border-[#2D3748] rounded-2xl ' +
-    'shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]',
+  insetHighlight,
+
+  card: 'bg-[#0D1220] border border-[#2D3748] rounded-2xl ' + insetHighlight,
 
   cardHover:
     'bg-[#0D1220] border border-[#2D3748] rounded-2xl ' +
@@ -159,6 +190,13 @@ export const cls = {
     'text-[#E8C56B] font-medium text-sm ' +
     'hover:bg-[#C8A84B]/18 hover:border-[#C8A84B]/55 ' +
     'transition-colors duration-200',
+
+  // Quiet inline link — text-only affordance (demo link, forgot password,
+  // "back" returns). CSS hover transition, no JS style mutation. Colors are
+  // the text.faint / gold.base token values; Tailwind's arbitrary-value
+  // syntax needs literals rather than JS refs, so they're spelled out here
+  // once instead of per component.
+  linkQuiet: 'transition-colors duration-200 text-[#8899AA] hover:text-[#C8A84B]',
 
   // Tertiary / quiet button.
   ctaQuiet:

@@ -1,6 +1,14 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { gold, type as type_ } from '../styles/tokens.js'
+import {
+  gold,
+  surface,
+  text as ink,
+  type as type_,
+  cls,
+  radius,
+  motion as mo
+} from '../styles/tokens.js'
 import { ARCHETYPES } from '../data/archetypes.js'
 import { RUN_MODIFIERS, totalScoreMultiplier } from '../data/runModifiers.js'
 import { ERAS, randomEraId } from '../data/eras.js'
@@ -19,6 +27,145 @@ import {
 // compliance_watch (partial) and solo_desk (unwired) stay hidden until wired.
 const WIRED_MODIFIER_IDS = ['bear_market', 'fast_markets', 'iron_stomach', 'tight_book']
 const SELECTABLE_MODIFIERS = RUN_MODIFIERS.filter(m => WIRED_MODIFIER_IDS.includes(m.id))
+
+// ── Icon set ────────────────────────────────────────────────────────────────
+// Line glyphs in the NavIcon idiom (24×24, stroke-currentColor, 1.6px, round
+// caps). Keyed by archetype / era / modifier id — the map lives here in the UI
+// layer so the data modules stay presentation-free. No fills, no colour of
+// their own: each glyph inherits its card's selected/unselected text colour.
+const RUN_ICON_PATHS = {
+  // archetypes
+  instinct: (
+    <>
+      <circle cx="12" cy="12" r="6.5" />
+      <circle cx="12" cy="12" r="1.8" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+    </>
+  ),
+  analyst: <path d="M4.5 19.5h15M8 16.5V11M12 16.5V6.5M16 16.5V13.5" />,
+  networker: (
+    <>
+      <circle cx="6" cy="8" r="2.2" />
+      <circle cx="18" cy="7" r="2.2" />
+      <circle cx="12" cy="17.5" r="2.2" />
+      <path d="M8 9.4l2.6 6.1M16.4 8.7l-2.8 6.8M8.2 7.6l7.6-.5" />
+    </>
+  ),
+  mercenary: (
+    <>
+      <rect x="3.5" y="7.5" width="17" height="12" rx="2" />
+      <path d="M9 7.5V6a2 2 0 012-2h2a2 2 0 012 2v1.5M3.5 12.5h17" />
+    </>
+  ),
+  quant: (
+    <path d="M9 4.5c-2 0-1.5 4.5-3.5 7.5 2 3 1.5 7.5 3.5 7.5M15 4.5c2 0 1.5 4.5 3.5 7.5-2 3-1.5 7.5-3.5 7.5" />
+  ),
+
+  // eras
+  peak_oil: <path d="M12 3.5c0 0 5.5 5.8 5.5 9.4a5.5 5.5 0 11-11 0c0-3.6 5.5-9.4 5.5-9.4z" />,
+  green_transition: (
+    <>
+      <path d="M5.5 19s-1-7.5 4-11S19.5 4.5 19.5 4.5s.5 7.5-4 11-10 3.5-10 3.5z" />
+      <path d="M8.5 16c1.8-3.2 4.3-5.5 7.5-7" />
+    </>
+  ),
+  inflation_shock: (
+    <>
+      <path d="M4 17.5l5.5-5.5 3.5 3.5L20 8" />
+      <path d="M15.5 8H20v4.5" />
+    </>
+  ),
+  sanctions_world: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M6.3 6.3l11.4 11.4" />
+    </>
+  ),
+  soft_commodities: (
+    <>
+      <path d="M12 20.5V8.5" />
+      <path d="M12 9c-2.4 0-3.9-1.7-3.9-3.9C10.5 5.1 12 6.8 12 9zM12 9c2.4 0 3.9-1.7 3.9-3.9C13.5 5.1 12 6.8 12 9z" />
+      <path d="M12 14.5c-2.4 0-3.9-1.7-3.9-3.9 2.4 0 3.9 1.7 3.9 3.9zM12 14.5c2.4 0 3.9-1.7 3.9-3.9-2.4 0-3.9 1.7-3.9 3.9z" />
+    </>
+  ),
+  replay_2008: (
+    <>
+      <path d="M4 7l5.5 5.5 3.5-3.5L20 16" />
+      <path d="M15.5 16H20v-4.5" />
+    </>
+  ),
+
+  // modifiers
+  bear_market: <path d="M12 4.5v13M7 12.5l5 5 5-5" />,
+  fast_markets: <path d="M13.5 3.5L6.5 13h5l-1 7.5L17.5 11h-5l1-7.5z" />,
+  iron_stomach: <path d="M12 3.5l7 2.7v5.1c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6.2l7-2.7z" />,
+  tight_book: <path d="M12 4.5v15M3.5 12h5M20.5 12h-5M6 9.5L8.5 12 6 14.5M18 9.5L15.5 12 18 14.5" />,
+
+  // utility
+  random: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="8" cy="8" r="1" fill="currentColor" />
+      <circle cx="16" cy="8" r="1" fill="currentColor" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+      <circle cx="8" cy="16" r="1" fill="currentColor" />
+      <circle cx="16" cy="16" r="1" fill="currentColor" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </>
+  ),
+}
+
+function RunIcon({ name, size = 24, className = '' }) {
+  const body = RUN_ICON_PATHS[name]
+  if (!body) return null
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {body}
+    </svg>
+  )
+}
+
+// Run-goal bullet — the gold diamond, as geometry rather than a glyph.
+function GoalMark() {
+  return (
+    <svg width="8" height="8" viewBox="0 0 8 8" className="mt-[6px] shrink-0" aria-hidden="true">
+      <path d="M4 0l4 4-4 4-4-4z" fill={gold.base} />
+    </svg>
+  )
+}
+
+// Entrance (mount stagger) and interactive gesture (hover/tap) are
+// deliberately split across two nested motion elements rather than one.
+// Framer Motion resolves a gesture's release transition using the same
+// top-level `transition` that governs the component's `animate` target —
+// on one element, the stagger's per-index delay would replay on every
+// hover-out, making the settle feel laggy on later cards. Splitting them
+// means the inner gesture element carries no `animate`/delay to leak.
+function entranceMotion(i) {
+  return mo.stagger(i)
+}
+const gestureMotion = {
+  whileHover: mo.hoverLift.whileHover,
+  whileTap: mo.hoverLift.whileTap,
+  transition: mo.hoverLift.transition,
+}
+
 export default function RunSetup({ onBegin, onBack }) {
   const [meta, setMeta] = useState(() => loadMeta())
   useEffect(() => { setMeta(loadMeta()) }, [])
@@ -54,28 +201,24 @@ export default function RunSetup({ onBegin, onBack }) {
   const canBegin = !!archetypeId && !!cityId && unlocks.archetypes.includes(archetypeId) && unlocks.cities.includes(cityId)
 
   return (
-    <div className="min-h-screen w-full" style={{ background: '#0A0E1A', color: '#E5E7EB' }}>
+    <div className="min-h-screen w-full" style={{ background: surface.deep, color: ink.body }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <button
-            onClick={onBack}
-            className="text-xs uppercase tracking-widest opacity-60 hover:opacity-100"
-          >
-            ← Back
+          <button onClick={onBack} className={cls.ctaQuiet}>
+            <Micro tone="currentColor">← Back</Micro>
           </button>
-          <div className="text-xs uppercase tracking-widest" style={{ color: '#C8A84B' }}>
-            Career Roguelite
-          </div>
+          <Micro tone={gold.base}>Career Roguelite</Micro>
         </div>
 
-        <h1
+        <motion.h1
+          {...mo.fadeUp}
           className="text-5xl sm:text-6xl mb-2"
-          style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#F4ECD8' }}
+          style={{ fontFamily: type_.serif, color: ink.hi }}
         >
           New Run
-        </h1>
-        <p className="text-sm opacity-60 mb-8">
+        </motion.h1>
+        <p className="text-sm mb-8" style={{ color: ink.muted }}>
           Pick your archetype. Pick your city. Optionally tilt the table. One life. One career.
         </p>
 
@@ -85,33 +228,32 @@ export default function RunSetup({ onBegin, onBack }) {
         {/* Archetype */}
         <Section title="Archetype" subtitle="Who are you walking onto the desk as?">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            {ARCHETYPES.map(a => {
+            {ARCHETYPES.map((a, i) => {
               const unlocked = unlocks.archetypes.includes(a.id)
               const selected = archetypeId === a.id
               const req = unlockRequirementFor('archetypes', a.id)
               return (
-                <button
-                  key={a.id}
-                  onClick={() => unlocked && setArchetypeId(a.id)}
-                  disabled={!unlocked}
-                  className="text-left p-3 rounded-lg border transition-all"
-                  style={{
-                    background: selected ? '#161B22' : '#0D1220',
-                    borderColor: selected ? '#C8A84B' : '#2D3748',
-                    opacity: unlocked ? 1 : 0.4,
-                    cursor: unlocked ? 'pointer' : 'not-allowed'
-                  }}
-                >
-                  <div className="text-3xl mb-1">{a.emoji}</div>
-                  <div className="text-sm font-semibold" style={{ color: selected ? '#C8A84B' : '#E5E7EB' }}>{a.name}</div>
-                  <div className="text-[11px] opacity-60 mt-1 leading-snug">{a.tagline}</div>
-                  {!unlocked && (
-                    <div className="text-[10px] mt-2 uppercase tracking-wider flex items-center gap-1" style={{ color: '#C8A84B' }}>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-                      {req} pts
+                <motion.div key={a.id} {...entranceMotion(i)}>
+                  <motion.button
+                    {...(unlocked ? gestureMotion : {})}
+                    onClick={() => unlocked && setArchetypeId(a.id)}
+                    disabled={!unlocked}
+                    className={`w-full h-full text-left p-4 border ${radius.input}`}
+                    style={{
+                      background: selected ? surface.raisedHi : surface.raised,
+                      borderColor: selected ? gold.base : surface.border,
+                      opacity: unlocked ? 1 : 0.4,
+                      cursor: unlocked ? 'pointer' : 'not-allowed'
+                    }}
+                  >
+                    <div className="mb-2" style={{ color: selected ? gold.base : ink.muted }}>
+                      <RunIcon name={a.id} size={24} />
                     </div>
-                  )}
-                </button>
+                    <div className="text-sm font-semibold" style={{ color: selected ? gold.base : ink.body }}>{a.name}</div>
+                    <div className="text-[11px] mt-1 leading-snug" style={{ color: ink.faint }}>{a.tagline}</div>
+                    {!unlocked && <LockedReq req={req} />}
+                  </motion.button>
+                </motion.div>
               )
             })}
           </div>
@@ -121,23 +263,23 @@ export default function RunSetup({ onBegin, onBack }) {
             {archetype && (
               <motion.div
                 key={archetype.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={mo.fadeUp.initial}
+                animate={mo.fadeUp.animate}
                 exit={{ opacity: 0, y: -4 }}
-                className="mt-4 p-4 rounded-lg border"
-                style={{ background: '#111827', borderColor: '#2D3748' }}
+                transition={mo.fadeUp.transition}
+                className={`mt-4 p-5 border ${radius.card}`}
+                style={{ background: surface.raisedHi, borderColor: surface.borderHi }}
               >
                 <div className="flex items-start gap-4">
-                  <div className="text-5xl">{archetype.emoji}</div>
+                  <div style={{ color: gold.base }}>
+                    <RunIcon name={archetype.id} size={34} />
+                  </div>
                   <div className="flex-1">
-                    <div
-                      className="text-xl"
-                      style={{ fontFamily: "'Playfair Display', Georgia, serif", color: '#F4ECD8' }}
-                    >
+                    <div className="text-xl" style={{ fontFamily: type_.serif, color: ink.hi }}>
                       {archetype.name}
                     </div>
-                    <div className="text-xs italic opacity-70 mb-2">{archetype.tagline}</div>
-                    <div className="text-sm opacity-90 leading-relaxed">{archetype.description}</div>
+                    <div className="text-xs italic mb-2" style={{ color: ink.faint }}>{archetype.tagline}</div>
+                    <div className="text-sm leading-relaxed" style={{ color: ink.body }}>{archetype.description}</div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 text-xs">
                       <Stat label="Risk" value={archetype.startStats.risk} />
@@ -155,54 +297,56 @@ export default function RunSetup({ onBegin, onBack }) {
         {/* Era picker */}
         <Section title="Era" subtitle="The macro backdrop for this career. Pick one or roll random.">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {ERAS.map(e => {
+            {ERAS.map((e, i) => {
               const selected = eraId === e.id
               return (
-                <button
-                  key={e.id}
-                  onClick={() => setEraId(e.id)}
-                  className="text-left p-3 rounded-lg border transition-all"
-                  style={{
-                    background: selected ? '#161B22' : '#0D1220',
-                    borderColor: selected ? e.accent : '#2D3748',
-                    boxShadow: selected ? `0 0 16px ${e.accent}33` : 'none'
-                  }}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-2xl">{e.icon}</span>
-                    <span className="text-sm font-semibold" style={{ color: selected ? e.accent : '#E5E7EB' }}>
-                      {e.name}
-                    </span>
-                  </div>
-                  <div className="text-[11px] opacity-70 leading-snug mb-2">{e.vibe}</div>
-                  <div className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">Starring</div>
-                  <div className="text-[11px] mb-2" style={{ color: e.accent }}>
-                    {e.starring.join(' · ')}
-                  </div>
-                  <div className="text-[11px] italic opacity-60 leading-snug">"{e.headline}"</div>
-                </button>
+                <motion.div key={e.id} {...entranceMotion(i)}>
+                  <motion.button
+                    {...gestureMotion}
+                    onClick={() => setEraId(e.id)}
+                    className={`w-full h-full text-left p-4 border ${radius.input}`}
+                    style={{
+                      background: selected ? surface.raisedHi : surface.raised,
+                      borderColor: selected ? gold.base : surface.border,
+                    }}
+                  >
+                    <div className="flex items-center gap-2 mb-1" style={{ color: selected ? gold.base : ink.muted }}>
+                      <RunIcon name={e.id} size={20} />
+                      <span className="text-sm font-semibold" style={{ color: selected ? gold.base : ink.body }}>
+                        {e.name}
+                      </span>
+                    </div>
+                    <div className="text-[11px] leading-snug mb-2" style={{ color: ink.faint }}>{e.vibe}</div>
+                    <Micro className="mb-0.5">Starring</Micro>
+                    <div className="text-[11px] mb-2" style={{ fontFamily: type_.mono, color: ink.muted }}>
+                      {e.starring.join(' · ')}
+                    </div>
+                    <div className="text-[11px] italic leading-snug" style={{ color: ink.ghost }}>"{e.headline}"</div>
+                  </motion.button>
+                </motion.div>
               )
             })}
-            <button
-              onClick={() => setEraId(null)}
-              className="text-left p-3 rounded-lg border transition-all"
-              style={{
-                background: eraId === null ? '#161B22' : '#0D1220',
-                borderColor: eraId === null ? '#C8A84B' : '#2D3748'
-              }}
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <span style={{ color: eraId === null ? '#C8A84B' : '#A0AEC0' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8" cy="8" r="1" fill="currentColor" /><circle cx="16" cy="8" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /><circle cx="8" cy="16" r="1" fill="currentColor" /><circle cx="16" cy="16" r="1" fill="currentColor" /></svg>
-                </span>
-                <span className="text-sm font-semibold" style={{ color: eraId === null ? '#C8A84B' : '#E5E7EB' }}>
-                  Surprise me
-                </span>
-              </div>
-              <div className="text-[11px] opacity-70 leading-snug">
-                Roll a random era on Begin Run. You won't know which until the first day.
-              </div>
-            </button>
+            <motion.div {...entranceMotion(ERAS.length)}>
+              <motion.button
+                {...gestureMotion}
+                onClick={() => setEraId(null)}
+                className={`w-full h-full text-left p-4 border ${radius.input}`}
+                style={{
+                  background: eraId === null ? surface.raisedHi : surface.raised,
+                  borderColor: eraId === null ? gold.base : surface.border
+                }}
+              >
+                <div className="flex items-center gap-2 mb-1" style={{ color: eraId === null ? gold.base : ink.muted }}>
+                  <RunIcon name="random" size={20} />
+                  <span className="text-sm font-semibold" style={{ color: eraId === null ? gold.base : ink.body }}>
+                    Surprise me
+                  </span>
+                </div>
+                <div className="text-[11px] leading-snug" style={{ color: ink.faint }}>
+                  Roll a random era on Begin Run. You won't know which until the first day.
+                </div>
+              </motion.button>
+            </motion.div>
           </div>
         </Section>
 
@@ -211,33 +355,35 @@ export default function RunSetup({ onBegin, onBack }) {
           <div className="lg:col-span-2 space-y-8">
             <Section title="City" subtitle="Where will the career happen?">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                {ALL_CITIES.map(c => {
+                {ALL_CITIES.map((c, i) => {
                   const unlocked = unlocks.cities.includes(c.id)
                   const selected = cityId === c.id
                   const req = unlockRequirementFor('cities', c.id)
                   return (
-                    <button
-                      key={c.id}
-                      onClick={() => unlocked && setCityId(c.id)}
-                      disabled={!unlocked}
-                      className="text-left p-3 rounded-lg border transition-all"
-                      style={{
-                        background: selected ? '#161B22' : '#0D1220',
-                        borderColor: selected ? '#C8A84B' : '#2D3748',
-                        opacity: unlocked ? 1 : 0.4,
-                        cursor: unlocked ? 'pointer' : 'not-allowed'
-                      }}
-                    >
-                      <div className="text-sm font-bold tracking-widest" style={{ fontFamily: 'ui-monospace, monospace', color: '#A0AEC0' }}>{c.flag}</div>
-                      <div className="text-sm font-semibold mt-1" style={{ color: selected ? '#C8A84B' : '#E5E7EB' }}>{c.name}</div>
-                      <div className="text-[11px] opacity-60 mt-1 leading-snug">{c.tagline}</div>
-                      {!unlocked && (
-                        <div className="text-[10px] mt-2 uppercase tracking-wider flex items-center gap-1" style={{ color: '#C8A84B' }}>
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-                          {req} pts
+                    <motion.div key={c.id} {...entranceMotion(i)}>
+                      <motion.button
+                        {...(unlocked ? gestureMotion : {})}
+                        onClick={() => unlocked && setCityId(c.id)}
+                        disabled={!unlocked}
+                        className={`w-full h-full text-left p-4 border ${radius.input}`}
+                        style={{
+                          background: selected ? surface.raisedHi : surface.raised,
+                          borderColor: selected ? gold.base : surface.border,
+                          opacity: unlocked ? 1 : 0.4,
+                          cursor: unlocked ? 'pointer' : 'not-allowed'
+                        }}
+                      >
+                        <div
+                          className="text-sm font-bold tracking-[0.18em]"
+                          style={{ fontFamily: type_.mono, color: ink.muted }}
+                        >
+                          {c.flag}
                         </div>
-                      )}
-                    </button>
+                        <div className="text-sm font-semibold mt-1" style={{ color: selected ? gold.base : ink.body }}>{c.name}</div>
+                        <div className="text-[11px] mt-1 leading-snug" style={{ color: ink.faint }}>{c.tagline}</div>
+                        {!unlocked && <LockedReq req={req} />}
+                      </motion.button>
+                    </motion.div>
                   )
                 })}
               </div>
@@ -248,46 +394,56 @@ export default function RunSetup({ onBegin, onBack }) {
               subtitle={`Stack the difficulty for bigger payouts. Current multiplier: ${scoreMul.toFixed(2)}x`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {SELECTABLE_MODIFIERS.map(m => {
+                {SELECTABLE_MODIFIERS.map((m, i) => {
                   const unlocked = unlocks.modifiers.includes(m.id)
                   const active = modifierIds.includes(m.id)
                   const req = unlockRequirementFor('modifiers', m.id)
                   return (
-                    <button
-                      key={m.id}
-                      onClick={() => unlocked && toggleMod(m.id)}
-                      disabled={!unlocked}
-                      className="text-left p-3 rounded-lg border transition-all"
-                      style={{
-                        background: active ? '#1A1F2E' : '#0D1220',
-                        borderColor: active ? '#C8A84B' : '#2D3748',
-                        opacity: unlocked ? 1 : 0.4,
-                        cursor: unlocked ? 'pointer' : 'not-allowed'
-                      }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xl">{m.emoji}</span>
-                          <span className="text-sm font-semibold" style={{ color: active ? '#C8A84B' : '#E5E7EB' }}>
-                            {m.name}
-                          </span>
+                    <motion.div key={m.id} {...entranceMotion(i)}>
+                      <motion.button
+                        {...(unlocked ? gestureMotion : {})}
+                        onClick={() => unlocked && toggleMod(m.id)}
+                        disabled={!unlocked}
+                        className={`w-full h-full text-left p-4 border ${radius.input}`}
+                        style={{
+                          background: active ? surface.raisedHi : surface.raised,
+                          borderColor: active ? gold.base : surface.border,
+                          opacity: unlocked ? 1 : 0.4,
+                          cursor: unlocked ? 'pointer' : 'not-allowed'
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span style={{ color: active ? gold.base : ink.muted }}>
+                              <RunIcon name={m.id} size={18} />
+                            </span>
+                            <span className="text-sm font-semibold" style={{ color: active ? gold.base : ink.body }}>
+                              {m.name}
+                            </span>
+                            <span
+                              className={`uppercase tracking-[0.18em] px-2 py-0.5 border ${radius.pill}`}
+                              style={{
+                                fontFamily: type_.mono,
+                                fontSize: 9,
+                                color: gold.base,
+                                borderColor: gold.edge,
+                                background: gold.faint
+                              }}
+                            >
+                              Live effect
+                            </span>
+                          </div>
                           <span
-                            className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded border"
-                            style={{ fontFamily: type_.mono, color: gold.base, borderColor: gold.edge, background: gold.faint }}
+                            className="text-[11px] tabular-nums"
+                            style={{ fontFamily: type_.mono, color: gold.base }}
                           >
-                            Live effect
+                            +{Math.round((m.scoreMultiplier - 1) * 100)}%
                           </span>
                         </div>
-                        <span className="text-[11px]" style={{ color: '#C8A84B' }}>+{Math.round((m.scoreMultiplier - 1) * 100)}%</span>
-                      </div>
-                      <div className="text-[12px] opacity-70 mt-1 leading-snug">{m.description}</div>
-                      {!unlocked && (
-                        <div className="text-[10px] mt-2 uppercase tracking-wider flex items-center gap-1" style={{ color: '#C8A84B' }}>
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-                          {req} pts
-                        </div>
-                      )}
-                    </button>
+                        <div className="text-[12px] mt-1 leading-snug" style={{ color: ink.faint }}>{m.description}</div>
+                        {!unlocked && <LockedReq req={req} />}
+                      </motion.button>
+                    </motion.div>
                   )
                 })}
               </div>
@@ -297,17 +453,15 @@ export default function RunSetup({ onBegin, onBack }) {
           {/* Run Goals side panel */}
           <div className="space-y-4">
             <div
-              className="p-4 rounded-lg border sticky top-4"
-              style={{ background: '#0D1220', borderColor: '#2D3748' }}
+              className={`p-5 border sticky top-4 ${radius.card}`}
+              style={{ background: surface.raised, borderColor: surface.border }}
             >
-              <div className="text-[11px] uppercase tracking-widest mb-2" style={{ color: '#C8A84B' }}>
-                Run Goals
-              </div>
-              <div className="text-xs opacity-60 mb-3">Hidden challenges you can chase this run.</div>
+              <Micro className="mb-2">Run Goals</Micro>
+              <div className="text-xs mb-3" style={{ color: ink.faint }}>Hidden challenges you can chase this run.</div>
               <ul className="space-y-2">
                 {runGoals.map((g, i) => (
-                  <li key={i} className="text-sm flex gap-2">
-                    <span style={{ color: '#C8A84B' }}>◆</span>
+                  <li key={i} className="text-sm flex gap-2" style={{ color: ink.body }}>
+                    <GoalMark />
                     <span>{g}</span>
                   </li>
                 ))}
@@ -315,36 +469,35 @@ export default function RunSetup({ onBegin, onBack }) {
             </div>
 
             <div
-              className="p-4 rounded-lg border"
-              style={{ background: '#0D1220', borderColor: '#2D3748' }}
+              className={`p-5 border ${radius.card}`}
+              style={{ background: surface.raised, borderColor: surface.border }}
             >
-              <div className="text-[11px] uppercase tracking-widest mb-2 opacity-70">Score Multiplier</div>
-              <div className="text-3xl" style={{ color: '#C8A84B', fontFamily: "'Playfair Display', Georgia, serif" }}>
+              <Micro className="mb-2">Score Multiplier</Micro>
+              <div
+                className="tabular-nums"
+                style={{ color: gold.base, fontFamily: type_.serif, fontSize: type_.numLg }}
+              >
                 {scoreMul.toFixed(2)}x
               </div>
-              <div className="text-[11px] opacity-60 mt-1">applied to career points earned at end of run</div>
+              <div className="text-[11px] mt-1" style={{ color: ink.ghost }}>
+                applied to career points earned at end of run
+              </div>
             </div>
           </div>
         </div>
 
         {/* CTA */}
         <div className="mt-10 flex justify-center">
-          <button
+          <motion.button
+            {...(canBegin ? mo.pressPill : {})}
             onClick={() => canBegin && onBegin?.({ archetypeId, modifierIds, cityId, eraId: eraId || randomEraId() })}
             disabled={!canBegin}
-            className="px-10 py-4 rounded-md text-lg font-semibold tracking-wide transition-all"
-            style={{
-              background: canBegin ? '#C8A84B' : '#2D3748',
-              color: canBegin ? '#0A0E1A' : '#6B7280',
-              fontFamily: "'Playfair Display', Georgia, serif",
-              boxShadow: canBegin ? '0 0 24px #C8A84B33' : 'none',
-              cursor: canBegin ? 'pointer' : 'not-allowed'
-            }}
+            className={cls.ctaPrimary}
           >
             Begin Run
-          </button>
+          </motion.button>
         </div>
-        <div className="text-center text-[11px] opacity-50 mt-3">
+        <div className="text-center text-[11px] mt-3" style={{ color: ink.ghost }}>
           Bankruptcy or firing ends the run. Your final score becomes career points.
         </div>
       </div>
@@ -352,12 +505,34 @@ export default function RunSetup({ onBegin, onBack }) {
   )
 }
 
+// Mono uppercase micro-label — the Direction A label register.
+function Micro({ children, tone, className = '' }) {
+  return (
+    <div
+      className={`uppercase tracking-[0.18em] ${className}`}
+      style={{ fontFamily: type_.mono, fontSize: type_.micro, color: tone || ink.faint }}
+    >
+      {children}
+    </div>
+  )
+}
+
+// Unlock requirement row — load-bearing truth, restyled only.
+function LockedReq({ req }) {
+  return (
+    <Micro tone={gold.base} className="mt-2 flex items-center gap-1">
+      <RunIcon name="lock" size={11} />
+      {req} pts
+    </Micro>
+  )
+}
+
 function Section({ title, subtitle, children }) {
   return (
     <div className="mt-8">
       <div className="mb-3">
-        <div className="text-xs uppercase tracking-widest" style={{ color: '#C8A84B' }}>{title}</div>
-        {subtitle && <div className="text-xs opacity-60 mt-1">{subtitle}</div>}
+        <Micro>{title}</Micro>
+        {subtitle && <div className="text-xs mt-1" style={{ color: ink.faint }}>{subtitle}</div>}
       </div>
       {children}
     </div>
@@ -367,11 +542,11 @@ function Section({ title, subtitle, children }) {
 function Stat({ label, value }) {
   return (
     <div
-      className="p-2 rounded border text-center"
-      style={{ background: '#0D1220', borderColor: '#2D3748' }}
+      className={`p-2 border text-center ${radius.input}`}
+      style={{ background: surface.raised, borderColor: surface.border }}
     >
-      <div className="text-[10px] uppercase tracking-widest opacity-60">{label}</div>
-      <div className="text-sm mt-0.5" style={{ color: '#F4ECD8' }}>{value}</div>
+      <Micro>{label}</Micro>
+      <div className="text-sm mt-0.5 tabular-nums" style={{ fontFamily: type_.mono, color: ink.hi }}>{value}</div>
     </div>
   )
 }
@@ -379,8 +554,8 @@ function Stat({ label, value }) {
 function MetaStrip({ meta, tierInfo }) {
   return (
     <div
-      className="p-3 rounded-lg border grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6"
-      style={{ background: '#0D1220', borderColor: '#2D3748' }}
+      className={`p-5 border grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6 ${radius.card}`}
+      style={{ background: surface.raised, borderColor: surface.border }}
     >
       <Cell label="Total Runs" value={meta.totalRuns} />
       <Cell label="Best Rank" value={meta.bestRank ? meta.bestRank.toUpperCase() : '—'} />
@@ -399,8 +574,11 @@ function MetaStrip({ meta, tierInfo }) {
 function Cell({ label, value, accent }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-widest opacity-60">{label}</div>
-      <div className="text-base sm:text-lg" style={{ color: accent ? '#C8A84B' : '#E5E7EB', fontFamily: "'Playfair Display', Georgia, serif" }}>
+      <Micro>{label}</Micro>
+      <div
+        className="text-base sm:text-lg tabular-nums"
+        style={{ color: accent ? gold.base : ink.body, fontFamily: type_.serif }}
+      >
         {value}
       </div>
     </div>

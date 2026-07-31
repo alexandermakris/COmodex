@@ -150,16 +150,20 @@ function GoalMark() {
   )
 }
 
-// Entrance + hover composed from the motion presets. The hover/tap variants
-// carry hoverLift's own spring so the stagger delay never lags a hover.
-function optionMotion(i, interactive = true) {
-  const entrance = mo.stagger(i)
-  if (!interactive) return entrance
-  return {
-    ...entrance,
-    whileHover: { ...mo.hoverLift.whileHover, transition: mo.hoverLift.transition },
-    whileTap: { ...mo.hoverLift.whileTap, transition: mo.hoverLift.transition },
-  }
+// Entrance (mount stagger) and interactive gesture (hover/tap) are
+// deliberately split across two nested motion elements rather than one.
+// Framer Motion resolves a gesture's release transition using the same
+// top-level `transition` that governs the component's `animate` target —
+// on one element, the stagger's per-index delay would replay on every
+// hover-out, making the settle feel laggy on later cards. Splitting them
+// means the inner gesture element carries no `animate`/delay to leak.
+function entranceMotion(i) {
+  return mo.stagger(i)
+}
+const gestureMotion = {
+  whileHover: mo.hoverLift.whileHover,
+  whileTap: mo.hoverLift.whileTap,
+  transition: mo.hoverLift.transition,
 }
 
 export default function RunSetup({ onBegin, onBack }) {
@@ -229,26 +233,27 @@ export default function RunSetup({ onBegin, onBack }) {
               const selected = archetypeId === a.id
               const req = unlockRequirementFor('archetypes', a.id)
               return (
-                <motion.button
-                  key={a.id}
-                  {...optionMotion(i, unlocked)}
-                  onClick={() => unlocked && setArchetypeId(a.id)}
-                  disabled={!unlocked}
-                  className={`text-left p-4 border ${radius.input}`}
-                  style={{
-                    background: selected ? surface.raisedHi : surface.raised,
-                    borderColor: selected ? gold.base : surface.border,
-                    opacity: unlocked ? 1 : 0.4,
-                    cursor: unlocked ? 'pointer' : 'not-allowed'
-                  }}
-                >
-                  <div className="mb-2" style={{ color: selected ? gold.base : ink.muted }}>
-                    <RunIcon name={a.id} size={24} />
-                  </div>
-                  <div className="text-sm font-semibold" style={{ color: selected ? gold.base : ink.body }}>{a.name}</div>
-                  <div className="text-[11px] mt-1 leading-snug" style={{ color: ink.faint }}>{a.tagline}</div>
-                  {!unlocked && <LockedReq req={req} />}
-                </motion.button>
+                <motion.div key={a.id} {...entranceMotion(i)}>
+                  <motion.button
+                    {...(unlocked ? gestureMotion : {})}
+                    onClick={() => unlocked && setArchetypeId(a.id)}
+                    disabled={!unlocked}
+                    className={`w-full h-full text-left p-4 border ${radius.input}`}
+                    style={{
+                      background: selected ? surface.raisedHi : surface.raised,
+                      borderColor: selected ? gold.base : surface.border,
+                      opacity: unlocked ? 1 : 0.4,
+                      cursor: unlocked ? 'pointer' : 'not-allowed'
+                    }}
+                  >
+                    <div className="mb-2" style={{ color: selected ? gold.base : ink.muted }}>
+                      <RunIcon name={a.id} size={24} />
+                    </div>
+                    <div className="text-sm font-semibold" style={{ color: selected ? gold.base : ink.body }}>{a.name}</div>
+                    <div className="text-[11px] mt-1 leading-snug" style={{ color: ink.faint }}>{a.tagline}</div>
+                    {!unlocked && <LockedReq req={req} />}
+                  </motion.button>
+                </motion.div>
               )
             })}
           </div>
@@ -295,51 +300,53 @@ export default function RunSetup({ onBegin, onBack }) {
             {ERAS.map((e, i) => {
               const selected = eraId === e.id
               return (
-                <motion.button
-                  key={e.id}
-                  {...optionMotion(i)}
-                  onClick={() => setEraId(e.id)}
-                  className={`text-left p-4 border ${radius.input}`}
-                  style={{
-                    background: selected ? surface.raisedHi : surface.raised,
-                    borderColor: selected ? gold.base : surface.border,
-                    boxShadow: selected ? `0 8px 28px -12px ${gold.glow}` : 'none'
-                  }}
-                >
-                  <div className="flex items-center gap-2 mb-1" style={{ color: selected ? gold.base : ink.muted }}>
-                    <RunIcon name={e.id} size={20} />
-                    <span className="text-sm font-semibold" style={{ color: selected ? gold.base : ink.body }}>
-                      {e.name}
-                    </span>
-                  </div>
-                  <div className="text-[11px] leading-snug mb-2" style={{ color: ink.faint }}>{e.vibe}</div>
-                  <Micro className="mb-0.5">Starring</Micro>
-                  <div className="text-[11px] mb-2" style={{ fontFamily: type_.mono, color: ink.muted }}>
-                    {e.starring.join(' · ')}
-                  </div>
-                  <div className="text-[11px] italic leading-snug" style={{ color: ink.ghost }}>"{e.headline}"</div>
-                </motion.button>
+                <motion.div key={e.id} {...entranceMotion(i)}>
+                  <motion.button
+                    {...gestureMotion}
+                    onClick={() => setEraId(e.id)}
+                    className={`w-full h-full text-left p-4 border ${radius.input}`}
+                    style={{
+                      background: selected ? surface.raisedHi : surface.raised,
+                      borderColor: selected ? gold.base : surface.border,
+                    }}
+                  >
+                    <div className="flex items-center gap-2 mb-1" style={{ color: selected ? gold.base : ink.muted }}>
+                      <RunIcon name={e.id} size={20} />
+                      <span className="text-sm font-semibold" style={{ color: selected ? gold.base : ink.body }}>
+                        {e.name}
+                      </span>
+                    </div>
+                    <div className="text-[11px] leading-snug mb-2" style={{ color: ink.faint }}>{e.vibe}</div>
+                    <Micro className="mb-0.5">Starring</Micro>
+                    <div className="text-[11px] mb-2" style={{ fontFamily: type_.mono, color: ink.muted }}>
+                      {e.starring.join(' · ')}
+                    </div>
+                    <div className="text-[11px] italic leading-snug" style={{ color: ink.ghost }}>"{e.headline}"</div>
+                  </motion.button>
+                </motion.div>
               )
             })}
-            <motion.button
-              {...optionMotion(ERAS.length)}
-              onClick={() => setEraId(null)}
-              className={`text-left p-4 border ${radius.input}`}
-              style={{
-                background: eraId === null ? surface.raisedHi : surface.raised,
-                borderColor: eraId === null ? gold.base : surface.border
-              }}
-            >
-              <div className="flex items-center gap-2 mb-1" style={{ color: eraId === null ? gold.base : ink.muted }}>
-                <RunIcon name="random" size={20} />
-                <span className="text-sm font-semibold" style={{ color: eraId === null ? gold.base : ink.body }}>
-                  Surprise me
-                </span>
-              </div>
-              <div className="text-[11px] leading-snug" style={{ color: ink.faint }}>
-                Roll a random era on Begin Run. You won't know which until the first day.
-              </div>
-            </motion.button>
+            <motion.div {...entranceMotion(ERAS.length)}>
+              <motion.button
+                {...gestureMotion}
+                onClick={() => setEraId(null)}
+                className={`w-full h-full text-left p-4 border ${radius.input}`}
+                style={{
+                  background: eraId === null ? surface.raisedHi : surface.raised,
+                  borderColor: eraId === null ? gold.base : surface.border
+                }}
+              >
+                <div className="flex items-center gap-2 mb-1" style={{ color: eraId === null ? gold.base : ink.muted }}>
+                  <RunIcon name="random" size={20} />
+                  <span className="text-sm font-semibold" style={{ color: eraId === null ? gold.base : ink.body }}>
+                    Surprise me
+                  </span>
+                </div>
+                <div className="text-[11px] leading-snug" style={{ color: ink.faint }}>
+                  Roll a random era on Begin Run. You won't know which until the first day.
+                </div>
+              </motion.button>
+            </motion.div>
           </div>
         </Section>
 
@@ -353,29 +360,30 @@ export default function RunSetup({ onBegin, onBack }) {
                   const selected = cityId === c.id
                   const req = unlockRequirementFor('cities', c.id)
                   return (
-                    <motion.button
-                      key={c.id}
-                      {...optionMotion(i, unlocked)}
-                      onClick={() => unlocked && setCityId(c.id)}
-                      disabled={!unlocked}
-                      className={`text-left p-4 border ${radius.input}`}
-                      style={{
-                        background: selected ? surface.raisedHi : surface.raised,
-                        borderColor: selected ? gold.base : surface.border,
-                        opacity: unlocked ? 1 : 0.4,
-                        cursor: unlocked ? 'pointer' : 'not-allowed'
-                      }}
-                    >
-                      <div
-                        className="text-sm font-bold tracking-[0.18em]"
-                        style={{ fontFamily: type_.mono, color: ink.muted }}
+                    <motion.div key={c.id} {...entranceMotion(i)}>
+                      <motion.button
+                        {...(unlocked ? gestureMotion : {})}
+                        onClick={() => unlocked && setCityId(c.id)}
+                        disabled={!unlocked}
+                        className={`w-full h-full text-left p-4 border ${radius.input}`}
+                        style={{
+                          background: selected ? surface.raisedHi : surface.raised,
+                          borderColor: selected ? gold.base : surface.border,
+                          opacity: unlocked ? 1 : 0.4,
+                          cursor: unlocked ? 'pointer' : 'not-allowed'
+                        }}
                       >
-                        {c.flag}
-                      </div>
-                      <div className="text-sm font-semibold mt-1" style={{ color: selected ? gold.base : ink.body }}>{c.name}</div>
-                      <div className="text-[11px] mt-1 leading-snug" style={{ color: ink.faint }}>{c.tagline}</div>
-                      {!unlocked && <LockedReq req={req} />}
-                    </motion.button>
+                        <div
+                          className="text-sm font-bold tracking-[0.18em]"
+                          style={{ fontFamily: type_.mono, color: ink.muted }}
+                        >
+                          {c.flag}
+                        </div>
+                        <div className="text-sm font-semibold mt-1" style={{ color: selected ? gold.base : ink.body }}>{c.name}</div>
+                        <div className="text-[11px] mt-1 leading-snug" style={{ color: ink.faint }}>{c.tagline}</div>
+                        {!unlocked && <LockedReq req={req} />}
+                      </motion.button>
+                    </motion.div>
                   )
                 })}
               </div>
@@ -391,50 +399,51 @@ export default function RunSetup({ onBegin, onBack }) {
                   const active = modifierIds.includes(m.id)
                   const req = unlockRequirementFor('modifiers', m.id)
                   return (
-                    <motion.button
-                      key={m.id}
-                      {...optionMotion(i, unlocked)}
-                      onClick={() => unlocked && toggleMod(m.id)}
-                      disabled={!unlocked}
-                      className={`text-left p-4 border ${radius.input}`}
-                      style={{
-                        background: active ? surface.raisedHi : surface.raised,
-                        borderColor: active ? gold.base : surface.border,
-                        opacity: unlocked ? 1 : 0.4,
-                        cursor: unlocked ? 'pointer' : 'not-allowed'
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span style={{ color: active ? gold.base : ink.muted }}>
-                            <RunIcon name={m.id} size={18} />
-                          </span>
-                          <span className="text-sm font-semibold" style={{ color: active ? gold.base : ink.body }}>
-                            {m.name}
-                          </span>
+                    <motion.div key={m.id} {...entranceMotion(i)}>
+                      <motion.button
+                        {...(unlocked ? gestureMotion : {})}
+                        onClick={() => unlocked && toggleMod(m.id)}
+                        disabled={!unlocked}
+                        className={`w-full h-full text-left p-4 border ${radius.input}`}
+                        style={{
+                          background: active ? surface.raisedHi : surface.raised,
+                          borderColor: active ? gold.base : surface.border,
+                          opacity: unlocked ? 1 : 0.4,
+                          cursor: unlocked ? 'pointer' : 'not-allowed'
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span style={{ color: active ? gold.base : ink.muted }}>
+                              <RunIcon name={m.id} size={18} />
+                            </span>
+                            <span className="text-sm font-semibold" style={{ color: active ? gold.base : ink.body }}>
+                              {m.name}
+                            </span>
+                            <span
+                              className={`uppercase tracking-[0.18em] px-2 py-0.5 border ${radius.pill}`}
+                              style={{
+                                fontFamily: type_.mono,
+                                fontSize: 9,
+                                color: gold.base,
+                                borderColor: gold.edge,
+                                background: gold.faint
+                              }}
+                            >
+                              Live effect
+                            </span>
+                          </div>
                           <span
-                            className={`uppercase tracking-[0.18em] px-2 py-0.5 border ${radius.pill}`}
-                            style={{
-                              fontFamily: type_.mono,
-                              fontSize: 9,
-                              color: gold.base,
-                              borderColor: gold.edge,
-                              background: gold.faint
-                            }}
+                            className="text-[11px] tabular-nums"
+                            style={{ fontFamily: type_.mono, color: gold.base }}
                           >
-                            Live effect
+                            +{Math.round((m.scoreMultiplier - 1) * 100)}%
                           </span>
                         </div>
-                        <span
-                          className="text-[11px] tabular-nums"
-                          style={{ fontFamily: type_.mono, color: gold.base }}
-                        >
-                          +{Math.round((m.scoreMultiplier - 1) * 100)}%
-                        </span>
-                      </div>
-                      <div className="text-[12px] mt-1 leading-snug" style={{ color: ink.faint }}>{m.description}</div>
-                      {!unlocked && <LockedReq req={req} />}
-                    </motion.button>
+                        <div className="text-[12px] mt-1 leading-snug" style={{ color: ink.faint }}>{m.description}</div>
+                        {!unlocked && <LockedReq req={req} />}
+                      </motion.button>
+                    </motion.div>
                   )
                 })}
               </div>

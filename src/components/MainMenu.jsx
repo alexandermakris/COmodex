@@ -15,6 +15,7 @@
 
 import React, { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
+import { HeroArt, CareerArt, LeaguesArt, CompetitionsArt } from './HomeArt.jsx'
 import TraderMonogram from './shared/TraderMonogram.jsx'
 import { useAuth } from '../state/authContext.jsx'
 import { sfx } from '../utils/sound.js'
@@ -44,11 +45,11 @@ function Art({ src, gradient, className = '', style = {}, children }) {
   const [ok, setOk] = useState(true)
   return (
     <div className={className} style={{ position: 'relative', overflow: 'hidden', background: gradient, ...style }}>
+      {children}
       {src && ok && (
         <img src={src} alt="" onError={() => setOk(false)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
       )}
-      {children}
     </div>
   )
 }
@@ -60,33 +61,36 @@ const GRAD = {
   competitions: 'radial-gradient(80% 90% at 50% 75%, rgba(200,168,75,0.42) 0%, rgba(120,88,28,0.22) 38%, #0A0E1A 100%)',
 }
 
-// ─── Mode door ──────────────────────────────────────────────────────────────
-function ModeCard({ title, lines, cta, art, gradient, delay, onClick }) {
+// ─── Mode door — full-bleed art with overlaid copy ──────────────────────────
+function ModeCard({ title, lines, cta, photo, art, gradient, delay, onClick }) {
   return (
     <motion.button
       {...mo.fadeUp}
       transition={{ ...mo.fadeUp.transition, delay }}
       onClick={() => { sfx.click(); onClick && onClick() }}
-      className="group text-left rounded-2xl overflow-hidden flex flex-col"
-      style={{ background: surface.raised, border: `1px solid ${surface.border}`, minHeight: 420 }}
+      className="group relative text-left rounded-2xl overflow-hidden"
+      style={{ minHeight: 430, border: `1px solid ${surface.border}` }}
       onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
       onMouseLeave={e => (e.currentTarget.style.borderColor = surface.border)}
     >
-      <div className="px-7 pt-7 pb-4">
-        <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 24, fontWeight: 600, letterSpacing: '0.01em' }}>
+      {/* Background art (SVG fallback → photo when present) */}
+      <Art src={photo} gradient={gradient} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>{art}</Art>
+      {/* Legibility scrim */}
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,11,20,0.82) 0%, rgba(8,11,20,0.30) 40%, rgba(8,11,20,0.55) 78%, rgba(8,11,20,0.88) 100%)' }} />
+
+      <div className="relative flex flex-col h-full p-7" style={{ minHeight: 430 }}>
+        <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 26, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
           {title}
         </div>
-        <div className="mt-2.5" style={{ width: 34, height: 2, background: gold.base }} />
-        <div className="mt-3.5" style={{ color: ink.muted, fontSize: 14, lineHeight: 1.5 }}>
+        <div className="mt-3" style={{ width: 34, height: 2, background: gold.base }} />
+        <div className="mt-4" style={{ color: ink.body, fontSize: 15, lineHeight: 1.5 }}>
           {lines.map((l, i) => <div key={i}>{l}</div>)}
         </div>
-      </div>
-
-      <Art src={art} gradient={gradient} className="flex-1" style={{ minHeight: 150 }} />
-
-      <div className="px-7 py-5 flex items-center gap-2" style={{ color: gold.warm, fontSize: 14 }}>
-        <span style={{ borderBottom: `1px solid ${gold.edge}`, paddingBottom: 2 }}>{cta}</span>
-        <span className="transition-transform group-hover:translate-x-1"><Icon name="arrow" size={16} /></span>
+        <div className="flex-1" />
+        <div className="flex items-center gap-2.5" style={{ color: gold.warm, fontSize: 14 }}>
+          <span style={{ borderBottom: `1px solid ${gold.edge}`, paddingBottom: 3 }}>{cta}</span>
+          <span className="transition-transform group-hover:translate-x-1"><Icon name="arrow" size={17} /></span>
+        </div>
       </div>
     </motion.button>
   )
@@ -223,7 +227,9 @@ export default function MainMenu({
           <motion.div {...mo.fadeUp} transition={{ ...mo.fadeUp.transition, delay: 0.08 }}>
             <Art src="/home/hero.jpg" gradient={GRAD.hero}
               className="rounded-2xl w-full"
-              style={{ aspectRatio: '16 / 10', border: `1px solid ${surface.border}` }} />
+              style={{ aspectRatio: '16 / 10', border: `1px solid ${surface.border}` }}>
+              <HeroArt />
+            </Art>
           </motion.div>
         </div>
 
@@ -232,17 +238,17 @@ export default function MainMenu({
           {onCareerHub && (
             <ModeCard title="Career Mode" cta="Enter Career Mode" delay={0.05}
               lines={["The trader's path.", 'One decision at a time.']}
-              art="/home/career.jpg" gradient={GRAD.career} onClick={onCareerHub} />
+              photo="/home/career.jpg" art={<CareerArt />} gradient={GRAD.career} onClick={onCareerHub} />
           )}
           {onLeagues && (
             <ModeCard title="Leagues" cta="Enter Leagues" delay={0.1}
               lines={['Compete with your circle.', 'Climb the ranks.']}
-              art="/home/leagues.jpg" gradient={GRAD.leagues} onClick={onLeagues} />
+              photo="/home/leagues.jpg" art={<LeaguesArt />} gradient={GRAD.leagues} onClick={onLeagues} />
           )}
           {onCompetitions && (
             <ModeCard title="Competitions" cta="Enter Competitions" delay={0.15}
               lines={['Real markets.', 'Real edge.']}
-              art="/home/competitions.jpg" gradient={GRAD.competitions} onClick={onCompetitions} />
+              photo="/home/competitions.jpg" art={<CompetitionsArt />} gradient={GRAD.competitions} onClick={onCompetitions} />
           )}
         </div>
 

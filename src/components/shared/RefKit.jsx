@@ -92,7 +92,7 @@ export function ModeCard({ title, lines, cta, photo, delay = 0, onClick }) {
       transition={{ ...mo.fadeUp.transition, delay }}
       onClick={() => { sfx.click(); onClick && onClick() }}
       className="group relative text-left overflow-hidden"
-      style={{ minHeight: 455, borderRadius: 14, background: surface.raised, border: `1px solid ${surface.borderHi}` }}
+      style={{ minHeight: 500, borderRadius: 14, background: surface.raised, border: `1px solid ${surface.borderHi}` }}
       onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
       onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
     >
@@ -105,8 +105,8 @@ export function ModeCard({ title, lines, cta, photo, delay = 0, onClick }) {
         <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,11,20,0.72) 0%, rgba(8,11,20,0.18) 45%, rgba(8,11,20,0.42) 80%, rgba(8,11,20,0.75) 100%)' }} />
       )}
 
-      <div className="relative flex flex-col h-full" style={{ minHeight: 455, padding: '36px 38px 34px' }}>
-        <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 30, fontWeight: 600, letterSpacing: '0.045em', textTransform: 'uppercase' }}>
+      <div className="relative flex flex-col h-full" style={{ minHeight: 500, padding: '40px 40px 38px' }}>
+        <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 32, fontWeight: 600, letterSpacing: '0.045em', textTransform: 'uppercase' }}>
           {title}
         </div>
         <div style={{ width: 36, height: 2, background: gold.base, marginTop: 14 }} />

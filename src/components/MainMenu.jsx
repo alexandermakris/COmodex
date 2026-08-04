@@ -6,9 +6,8 @@
 // and a bordered footer.
 //
 // Art assets live in /public/home/. hero.jpg is extracted directly from the
-// approved reference. career.jpg / leagues.jpg / competitions.jpg are
-// pending clean exports — until they exist the card art area stays as the
-// panel ground (no substitute illustration; see design rules).
+// approved reference; career.jpg / leagues.jpg / competitions.jpg are the
+// supplied card photographs.
 //
 // Dynamic copy is real game state: player first name, most recent save's
 // year/city/rank, and the next scheduled market event from the loaded save.
@@ -128,18 +127,18 @@ export default function MainMenu({
         </header>
 
         {/* ── Hero ──────────────────────────────────────────────────── */}
-        <section className="relative" style={{ minHeight: 420 }}>
+        <section className="relative" style={{ minHeight: 456 }}>
           {/* Supplied cinematic art, bleeding to the page's right edge */}
           <motion.img
             {...mo.fadeIn}
             src="/home/hero.jpg"
             alt=""
             className="hidden lg:block absolute pointer-events-none"
-            style={{ top: 0, right: -52, height: 420, maxWidth: '62vw', objectFit: 'cover', objectPosition: 'left center' }}
+            style={{ top: 0, right: -52, height: 456, maxWidth: '62vw', objectFit: 'cover', objectPosition: 'left center' }}
           />
 
-          <motion.div {...mo.fadeUp} className="relative" style={{ paddingTop: 56, maxWidth: 620 }}>
-            <h1 style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 62, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.04 }}>
+          <motion.div {...mo.fadeUp} className="relative" style={{ paddingTop: 64, maxWidth: 620 }}>
+            <h1 style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 66, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.04 }}>
               Welcome back, {firstName}
             </h1>
             <p style={{ color: ink.muted, fontSize: 18, marginTop: 14 }}>
@@ -148,7 +147,7 @@ export default function MainMenu({
 
             <div style={{ marginTop: 46 }}>
               <Eyebrow>{summary ? 'Continue your career' : 'Start your career'}</Eyebrow>
-              <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 33, fontWeight: 600, marginTop: 14 }}>
+              <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 35, fontWeight: 600, marginTop: 14 }}>
                 {summary ? `Year ${careerYear} · ${recentCity?.name || 'The desk'}` : 'Your first seat on the desk'}
               </div>
               <div style={{ color: ink.muted, fontSize: 16.5, marginTop: 10 }}>
@@ -166,7 +165,7 @@ export default function MainMenu({
         </section>
 
         {/* ── Mode cards ────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 22, paddingTop: 26, paddingBottom: 30 }}>
+        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 22, paddingTop: 36, paddingBottom: 40 }}>
           {onCareerHub && (
             <ModeCard title="Career Mode" cta="Enter Career Mode" delay={0.05}
               lines={["The trader's path.", 'One decision at a time.']}

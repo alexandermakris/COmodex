@@ -113,7 +113,7 @@ export default function MainMenu({
       <div className="w-full max-w-[1448px] mx-auto flex-1 flex flex-col" style={{ paddingLeft: 52, paddingRight: 52 }}>
 
         {/* ── Brand bar ─────────────────────────────────────────────── */}
-        <header className="relative flex items-center justify-center" style={{ paddingTop: 30, paddingBottom: 18 }}>
+        <header className="relative flex items-center justify-center" style={{ paddingTop: 26, paddingBottom: 12 }}>
           <BrandMark />
           <div className="absolute right-0 flex items-center" style={{ gap: 14 }}>
             {onMail && <IconButton icon="bell" title="Notifications" dot onClick={onMail} />}
@@ -134,18 +134,18 @@ export default function MainMenu({
             src="/home/hero.jpg"
             alt=""
             className="hidden lg:block absolute pointer-events-none"
-            style={{ top: 0, right: -52, height: 456, maxWidth: '62vw', objectFit: 'cover', objectPosition: 'left center' }}
+            style={{ top: 0, right: -52, height: 456, maxWidth: '57vw', objectFit: 'cover', objectPosition: 'left center' }}
           />
 
-          <motion.div {...mo.fadeUp} className="relative" style={{ paddingTop: 64, maxWidth: 620 }}>
-            <h1 style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 66, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.04 }}>
+          <motion.div {...mo.fadeUp} className="relative" style={{ paddingTop: 48, paddingLeft: 48, maxWidth: 780 }}>
+            <h1 style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 66, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.08 }}>
               Welcome back, {firstName}
             </h1>
             <p style={{ color: ink.muted, fontSize: 18, marginTop: 14 }}>
               The market moves. So do you.
             </p>
 
-            <div style={{ marginTop: 46 }}>
+            <div style={{ marginTop: 40 }}>
               <Eyebrow>{summary ? 'Continue your career' : 'Start your career'}</Eyebrow>
               <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 35, fontWeight: 600, marginTop: 14 }}>
                 {summary ? `Year ${careerYear} · ${recentCity?.name || 'The desk'}` : 'Your first seat on the desk'}
@@ -165,28 +165,28 @@ export default function MainMenu({
         </section>
 
         {/* ── Mode cards ────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 22, paddingTop: 36, paddingBottom: 40 }}>
+        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 22, paddingTop: 12, paddingBottom: 12 }}>
           {onCareerHub && (
             <ModeCard title="Career Mode" cta="Enter Career Mode" delay={0.05}
               lines={["The trader's path.", 'One decision at a time.']}
-              photo="/home/career.jpg" onClick={onCareerHub} />
+              photo="/home/career.jpg" photoStyle={{ objectPosition: 'center 62%', transform: 'scale(1.07)', transformOrigin: '50% 72%' }} onClick={onCareerHub} />
           )}
           {onLeagues && (
             <ModeCard title="Leagues" cta="Enter Leagues" delay={0.1}
               lines={['Compete with your circle.', 'Climb the ranks.']}
-              photo="/home/leagues.jpg" onClick={onLeagues} />
+              photo="/home/leagues.jpg" photoStyle={{ objectPosition: 'center 28%' }} onClick={onLeagues} />
           )}
           {onCompetitions && (
             <ModeCard title="Competitions" cta="Enter Competitions" delay={0.15}
               lines={['Real markets.', 'Real edge.']}
-              photo="/home/competitions.jpg" onClick={onCompetitions} />
+              photo="/home/competitions.jpg" photoStyle={{ objectPosition: '55% 85%' }} onClick={onCompetitions} />
           )}
         </div>
 
         <div className="flex-1" />
 
         {/* ── Footer ────────────────────────────────────────────────── */}
-        <footer className="flex items-center justify-between" style={{ borderTop: `1px solid ${surface.border}`, padding: '22px 0 26px', color: ink.faint, fontSize: 14 }}>
+        <footer className="flex items-center justify-between" style={{ borderTop: `1px solid ${surface.border}`, padding: '14px 0 14px', color: ink.faint, fontSize: 14 }}>
           <span>All markets. Real data. Real decisions.</span>
           <span className="flex items-center" style={{ gap: 10 }}>
             Built for traders.

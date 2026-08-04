@@ -70,8 +70,8 @@ export function IconButton({ icon, onClick, title, dot = false, size = 40 }) {
 export function BrandMark({ compact = false }) {
   return (
     <div className="flex flex-col items-center" style={{ gap: compact ? 4 : 7 }}>
-      <span style={{ color: gold.base }}><RefIcon name="bars" size={compact ? 18 : 24} stroke={2.2} /></span>
-      <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: compact ? 13 : 16, fontWeight: 600, letterSpacing: '0.32em', paddingLeft: '0.32em' }}>
+      <span style={{ color: gold.base }}><RefIcon name="bars" size={compact ? 18 : 28} stroke={2.2} /></span>
+      <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: compact ? 13 : 16.5, fontWeight: 600, letterSpacing: '0.34em', paddingLeft: '0.32em' }}>
         COMMODEX
       </div>
     </div>
@@ -83,7 +83,7 @@ export function BrandMark({ compact = false }) {
 // gold rule, two-line tagline, full-bleed photo, gold CTA pinned at bottom.
 // `photo` must be a real supplied asset path; when it is missing the art
 // area stays as the panel ground — no substitute illustration is drawn.
-export function ModeCard({ title, lines, cta, photo, delay = 0, onClick }) {
+export function ModeCard({ title, lines, cta, photo, photoStyle = {}, delay = 0, onClick }) {
   const [photoOk, setPhotoOk] = React.useState(true)
   const showPhoto = photo && photoOk
   return (
@@ -92,20 +92,20 @@ export function ModeCard({ title, lines, cta, photo, delay = 0, onClick }) {
       transition={{ ...mo.fadeUp.transition, delay }}
       onClick={() => { sfx.click(); onClick && onClick() }}
       className="group relative text-left overflow-hidden"
-      style={{ minHeight: 500, borderRadius: 14, background: surface.raised, border: `1px solid ${surface.borderHi}` }}
+      style={{ minHeight: 455, borderRadius: 14, background: surface.raised, border: `1px solid ${surface.borderHi}` }}
       onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
       onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
     >
       {showPhoto && (
         <img src={photo} alt="" onError={() => setPhotoOk(false)}
-          className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover' }} />
+          className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', ...photoStyle }} />
       )}
       {/* Scrim keeps the overlaid copy legible on photographic ground */}
       {showPhoto && (
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,11,20,0.72) 0%, rgba(8,11,20,0.18) 45%, rgba(8,11,20,0.42) 80%, rgba(8,11,20,0.75) 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, rgba(8,11,20,0.82) 0%, rgba(8,11,20,0.46) 30%, rgba(8,11,20,0.10) 58%, rgba(8,11,20,0.38) 100%)' }} />
       )}
 
-      <div className="relative flex flex-col h-full" style={{ minHeight: 500, padding: '40px 40px 38px' }}>
+      <div className="relative flex flex-col h-full" style={{ minHeight: 455, padding: '34px 36px 30px' }}>
         <div style={{ fontFamily: type_.serif, color: ink.hi, fontSize: 32, fontWeight: 600, letterSpacing: '0.045em', textTransform: 'uppercase' }}>
           {title}
         </div>

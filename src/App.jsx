@@ -59,7 +59,6 @@ const DemoTour = lazy(() => import('./components/DemoTour.jsx'))
 const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
 // Career bible Feature 3 (toast form) — MD live reactions on trade close.
 const MDLiveToast = lazy(() => import('./components/MDLiveToast.jsx'))
-const DailyRitual = lazy(() => import('./components/DailyRitual.jsx'))
 const TraderProfilePage = lazy(() => import('./components/TraderProfilePage.jsx'))
 const OnboardingArc = lazy(() => import('./components/OnboardingArc.jsx'))
 const EmailPreviews = lazy(() => import('./components/EmailPreviews.jsx'))
@@ -204,7 +203,7 @@ function AuthedApp() {
   })
   const [view, setView] = useState(() => {
     if (career) return 'game'              // brand-new: straight in
-    if (hasProfile()) return 'daily'       // Meta F6: Daily Ritual is the anchor
+    if (hasProfile()) return 'menu'        // Home (MainMenu) is the anchor
     return 'profile-setup'
   })
   const [daysMissed, setDaysMissed] = useState(0)
@@ -341,7 +340,7 @@ function AuthedApp() {
     }
   }
 
-  const exitToMenu = () => { setCareer(null); setView('daily') }
+  const exitToMenu = () => { setCareer(null); setView('menu') }
 
   // Meta F20 — track view changes for analytics.
   useEffect(() => { track(`view.${view}`) }, [view])
@@ -359,47 +358,34 @@ function AuthedApp() {
     }
   }, [view])
 
-  // Meta F6: Daily Ritual is the default first screen. From there the
-  // player can open the full menu, the profile, or play the daily contest.
-  if (view === 'daily') return (
-    <Suspense fallback={<LoadingScreen />}>
-      <DailyRitual
-        profile={profile}
-        onPlayContest={() => setView('online-competitive')}
-        onAllModes={() => setView('menu')}
-        onProfile={() => setView('profile')}
-      />
-      <Suspense fallback={null}><OnboardingArc /></Suspense>
-    </Suspense>
-  )
   if (view === 'profile') return (
     <Suspense fallback={<LoadingScreen />}>
-      <TraderProfilePage profile={profile} onExit={() => setView('daily')} />
+      <TraderProfilePage profile={profile} onExit={() => setView('menu')} />
     </Suspense>
   )
   if (view === 'mail') return (
     <Suspense fallback={<LoadingScreen />}>
-      <EmailPreviews profile={profile} onExit={() => setView('daily')} />
+      <EmailPreviews profile={profile} onExit={() => setView('menu')} />
     </Suspense>
   )
   if (view === 'wrapped') return (
     <Suspense fallback={<LoadingScreen />}>
-      <ComodexWrapped profile={profile} onClose={() => setView('daily')} />
+      <ComodexWrapped profile={profile} onClose={() => setView('menu')} />
     </Suspense>
   )
   if (view === 'recap') return (
     <Suspense fallback={<LoadingScreen />}>
-      <WeeklyRecapCard profile={profile} onExit={() => setView('daily')} />
+      <WeeklyRecapCard profile={profile} onExit={() => setView('menu')} />
     </Suspense>
   )
   if (view === 'society') return (
     <Suspense fallback={<LoadingScreen />}>
-      <SocietyDashboard onExit={() => setView('daily')} />
+      <SocietyDashboard onExit={() => setView('menu')} />
     </Suspense>
   )
   if (view === 'hall-of-fame') return (
     <Suspense fallback={<LoadingScreen />}>
-      <HallOfFamePage onExit={() => setView('daily')} />
+      <HallOfFamePage onExit={() => setView('menu')} />
     </Suspense>
   )
   if (view === 'profile-setup') return (
@@ -415,7 +401,6 @@ function AuthedApp() {
         onCareerHub={() => setView('career-hub')}
         onLeagues={() => setView('online-competitive')}
         onCompetitions={() => launchCompetition(null)}
-        onDaily={() => setView('daily')}
         onProfile={() => setView('profile')}
         onMail={() => setView('mail')}
         onWrapped={() => setView('wrapped')}
@@ -424,6 +409,9 @@ function AuthedApp() {
         onHallOfFame={() => setView('hall-of-fame')}
         onGuidedTour={startDemo}
       />
+      {/* 7-day onboarding arc rides the home screen now that Daily Ritual
+          is gone (Meta F2; previously mounted on the 'daily' view). */}
+      <Suspense fallback={null}><OnboardingArc /></Suspense>
     </Suspense>
   )
   if (view === 'career-hub') return (

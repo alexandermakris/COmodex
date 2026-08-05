@@ -1,23 +1,22 @@
 # Home-screen art
 
-Drop four images here and the home page becomes a pixel match for the
-COMMODEX reference. Until they exist, each slot shows a gold-gradient
-fallback, so the page looks intentional either way.
+All four images are **1:1 crops of the approved reference**
+(`design/references/00_Home.png`, 1448×1086) so the home page is a pixel
+match by construction. If a file is missing, its slot falls back to the
+panel ground, so the page still looks intentional.
 
-| File | Slot | Suggested subject |
-|------|------|-------------------|
-| `hero.jpg` | Hero, right of "Welcome back" | A gold bar catching light on a wet dark surface, a refinery bokeh behind. 16:10, landscape. |
-| `career.jpg` | Career Mode card | A lone figure in a coat looking over a night skyline. Portrait-ish, dark, cool blues. |
-| `leagues.jpg` | Leagues card | Earth at night from orbit, city lights as a connected network. Dark blue. |
-| `competitions.jpg` | Competitions card | A gold trophy under a warm spotlight on black. |
+| File | Slot | Reference crop (x, y, w×h) |
+|------|------|-----------------------------|
+| `hero.jpg` | Hero, right of "Welcome back" | 616, 120, 830×410 |
+| `career.jpg` | Career Mode card interior | 50, 537, 441×442 |
+| `leagues.jpg` | Leagues card interior | 515, 537, 416×442 |
+| `competitions.jpg` | Competitions card interior | 955, 537, 441×442 |
 
 Guidance:
-- Keep them **dark** with **gold/warm** or **cool-blue** light so they sit in
-  the palette (`#0A0E1A` ground, `#C8A84B` gold).
-- Export as `.jpg`, compress hard (target < 250 KB each, WebP is even better —
-  if you use `.webp`, change the `src` extensions in `MainMenu.jsx`).
-- Hero renders at 16:10; the three card slots are cropped with `object-fit:
-  cover`, so exact dimensions do not matter — aim for ~1200px wide.
-
-If generating with an AI image tool (e.g. Higgsfield), confirm the plan grants
-commercial-use rights before shipping — this is a paid product.
+- The card crops include the reference's baked-in scrim and copy, so
+  `MainMenu.jsx` renders them with `scrim={false}` and registers the live
+  text on top of the baked text (alignment is measured, ≤1px).
+- They render at natural size (hero) or a 1:1 card interior fit — don't
+  swap in art with other dimensions without re-measuring `MainMenu.jsx`.
+- To regenerate after a reference update: re-crop the regions above from
+  `00_Home.png` and export as `.jpg` (quality ≈95).

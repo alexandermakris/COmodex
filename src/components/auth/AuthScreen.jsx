@@ -153,7 +153,7 @@ export default function AuthScreen() {
         <div
           className="auth-field-glow absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px]"
           style={{
-            background: `radial-gradient(closest-side, ${gold.faint} 0%, rgba(200,168,75,0.04) 45%, transparent 72%)`,
+            background: `radial-gradient(closest-side, ${gold.faint} 0%, rgba(238,183,101,0.04) 45%, transparent 72%)`,
           }}
         />
       </div>

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist, listSlots } from './state/store.jsx'
 import { hasProfile, loadProfile, saveProfile } from './state/playerProfile.js'
 import { pingStreak } from './utils/dailyStreak.js'
@@ -8,6 +8,7 @@ import { installErrorReporter, track } from './utils/analytics.js'
 installErrorReporter()
 import { useAuth } from './state/authContext.jsx'
 import { CITIES, CITY_ORDER } from './data/cities.js'
+import { SCHEDULED_EVENTS } from './engine/events.js'
 import { evaluateAchievements } from './engine/achievements.js'
 import { maybeProduceSocietyArticle } from './engine/societyPage.js'
 // Career bible Feature 8 — scripted "where were you when" moments.
@@ -33,9 +34,16 @@ const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMod
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
 const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
 const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
-const MarketsPage = lazy(() => import('./components/MarketsPage.jsx'))
+const RoutineDay = lazy(() => import('./components/RoutineDay.jsx'))
+const StandardBriefing = lazy(() => import('./components/StandardBriefing.jsx'))
+const KeyEventOpening = lazy(() => import('./components/KeyEventOpening.jsx'))
+const TradeThesisExecution = lazy(() => import('./components/TradeThesisExecution.jsx'))
+const LiveMarketReaction = lazy(() => import('./components/LiveMarketReaction.jsx'))
+const EventResult = lazy(() => import('./components/EventResult.jsx'))
+const AnnualReview = lazy(() => import('./components/AnnualReview.jsx'))
+const MarketsHub = lazy(() => import('./components/MarketsHub.jsx'))
+const RecordHub = lazy(() => import('./components/RecordHub.jsx'))
 const Journal = lazy(() => import('./components/Journal.jsx'))
-const StatsPage = lazy(() => import('./components/StatsPage.jsx'))
 const CommodTimes = lazy(() => import('./components/CommodTimes.jsx'))
 const RetirementScreen = lazy(() => import('./components/RetirementScreen.jsx'))
 const IntelDashboard = lazy(() => import('./components/IntelDashboard.jsx'))
@@ -44,6 +52,7 @@ const HistoricalScenarioScreen = lazy(() => import('./components/HistoricalScena
 // Old route keys are preserved by routing them into the owning hub (below).
 const WeeklyHub = lazy(() => import('./components/WeeklyHub.jsx'))
 const MeHub = lazy(() => import('./components/MeHub.jsx'))
+const CareerPathHub = lazy(() => import('./components/CareerPathHub.jsx'))
 const WorldHub = lazy(() => import('./components/WorldHub.jsx'))
 const GuideHub = lazy(() => import('./components/GuideHub.jsx'))
 const BankruptcyScreen = lazy(() => import('./components/BankruptcyScreen.jsx'))
@@ -71,14 +80,14 @@ const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 // Avoids flashing the auth screen for users who already have a session.
 function AuthLoadingShell() {
   return (
-    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-[#050B13] flex flex-col items-center justify-center">
       <div
-        className="text-[36px] font-semibold text-[#C8A84B] tracking-tight"
+        className="text-[36px] font-semibold text-[#EEB765] tracking-tight"
         style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
       >
         COmodex
       </div>
-      <div className="mt-2 text-[10px] tracking-[0.32em] uppercase text-[#4A5568] font-mono">
+      <div className="mt-2 text-[10px] tracking-[0.32em] uppercase text-[#565A60] font-mono">
         Connecting
       </div>
     </div>
@@ -145,8 +154,19 @@ function AppInner() {
     try { return new URLSearchParams(window.location.search).get('demo') === '1' }
     catch { return false }
   })
-  if (auth.loading && !demoMode) return <AuthLoadingShell />
-  if (!auth.session && !demoMode) return (
+  // Dev-only bypass while the reference redesign is in progress: skip the
+  // auth wall in `npm run dev` so every screen is directly reachable.
+  // Production builds are unaffected (import.meta.env.DEV is compiled out),
+  // and `?auth=1` restores the wall in dev when the login screen itself is
+  // being worked on. Safe for the same reason as demoMode above: the
+  // AuthedApp render path never reads the Supabase session.
+  const devBypass = import.meta.env.DEV && (() => {
+    try { return new URLSearchParams(window.location.search).get('auth') !== '1' }
+    catch { return true }
+  })()
+  const skipAuth = demoMode || devBypass
+  if (auth.loading && !skipAuth) return <AuthLoadingShell />
+  if (!auth.session && !skipAuth) return (
     <Suspense fallback={<AuthLoadingShell />}>
       <AuthScreen />
     </Suspense>
@@ -342,6 +362,20 @@ function AuthedApp() {
 
   const exitToMenu = () => { setCareer(null); setView('menu') }
 
+  // Dev-only deep link: ?goto=game loads the most recent save straight into
+  // the desk, so design iteration doesn't require clicking through the
+  // menu/hub each reload. Compiled out of production builds.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    try {
+      const p = new URLSearchParams(window.location.search)
+      if (p.get('goto') === 'game') {
+        const idx = listSlots().findIndex(Boolean)
+        if (idx !== -1) loadCareer(idx)
+      }
+    } catch {}
+  }, [])
+
   // Meta F20 — track view changes for analytics.
   useEffect(() => { track(`view.${view}`) }, [view])
 
@@ -472,7 +506,7 @@ function AuthedApp() {
   )
   if (view === 'game' && career) return (
     <StoreProvider initial={career}>
-      <Game onExit={exitToMenu} />
+      <Game onExit={exitToMenu} onHub={() => { setCareer(null); setView('career-hub') }} onMode={(m) => { setCareer(null); setView(m) }} />
       {/* Career Feature 1: name-capture after the player's first trade closes.
           Self-gates via state.firstTradeNamed / state.closedTrades.length, so
           mounting it on every game render is safe — it stays hidden for
@@ -488,11 +522,11 @@ function AuthedApp() {
   // Unknown or stale view (e.g. a route name removed in a refactor) — never
   // strand the player on a blank page.
   return (
-    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center gap-4">
-      <div className="text-[#8899AA] text-sm font-mono uppercase tracking-widest">That screen no longer exists.</div>
+    <div className="min-h-screen bg-[#050B13] flex flex-col items-center justify-center gap-4">
+      <div className="text-[#85858A] text-sm font-mono uppercase tracking-widest">That screen no longer exists.</div>
       <button
         onClick={exitToMenu}
-        className="px-6 py-3 rounded-lg bg-[#C8A84B] text-[#0A0E1A] font-semibold hover:bg-[#d4b860] transition-colors min-h-[44px]"
+        className="px-6 py-3 rounded-lg bg-[#EEB765] text-[#050B13] font-semibold hover:bg-[#d4b860] transition-colors min-h-[44px]"
       >
         Back to the desk
       </button>
@@ -509,9 +543,39 @@ const ME_ROUTES = ['me', 'skills', 'mastery', 'psychology', 'objectives', 'achie
 const WORLD_ROUTES = ['map', 'city']
 const GUIDE_ROUTES = ['guide', 'glossary']
 
-function Game({ onExit }) {
+function Game({ onExit, onHub, onMode }) {
   const { state, dispatch } = useStore()
-  const [route, setRoute] = useState('day')
+  const [route, setRouteRaw] = useState('day')
+  // Re-clicking the active nav item should reset that route's inner state
+  // (e.g. Markets hub deep views) — bump an epoch so the route remounts.
+  const [navEpoch, setNavEpoch] = useState(0)
+  const setRoute = (r) => { setRouteRaw(r); setNavEpoch(e => e + 1) }
+  // References 02–03: each day opens on the Routine Day landing, then the
+  // Standard Briefing, then the full desk loop. Skipped for scripted demo
+  // runs (the guided tour targets the day loop directly). Re-arms whenever
+  // the day advances.
+  const [dayStage, setDayStage] = useState(state.demoMode ? 'loop' : 'landing')
+  useEffect(() => { if (!state.demoMode) setDayStage('landing') }, [state.dayIndex])
+  // Reference 04: scheduled-event days open on Key Event Opening instead
+  // of Routine Day. Defensive — event predicates can need richer state.
+  const eventDay = useMemo(() => {
+    try { return SCHEDULED_EVENTS.some(ev => { try { return ev.fires(state) } catch { return false } }) }
+    catch { return false }
+  }, [state.dayIndex])
+  // Reference 07: the morning after an event day opens on the Event Result
+  // debrief before the normal landing.
+  const eventYesterday = useMemo(() => {
+    try {
+      const day = state.calendar?.day
+      if (day == null) return false
+      const probe = { ...state, calendar: { ...state.calendar, day: ((day - 2 + 31) % 31) + 1 } }
+      return SCHEDULED_EVENTS.some(ev => { try { return ev.fires(probe) } catch { return false } })
+    } catch { return false }
+  }, [state.dayIndex])
+  const [resultSeen, setResultSeen] = useState(false)
+  useEffect(() => { setResultSeen(false) }, [state.dayIndex])
+  // Reference 15: a pending F9 annual review owns the day route.
+  const annualPending = !!state.annualReviewPending
   const [shareableTrade, setShareableTrade] = useState(null)
   // Session highlight: tracked from the moment the player entered this run.
   const sessionStartTradeCount = useRef((state.closedTrades || []).length)
@@ -613,19 +677,36 @@ function Game({ onExit }) {
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col pb-16 lg:pb-0">
       <PWAUpdateBanner />
-      <TopBar onNav={setRoute} current={route} onExit={handleExit} />
+      <TopBar onNav={setRoute} current={route} onExit={handleExit} onHub={onHub} onMode={onMode} />
       <Suspense fallback={<LoadingScreen />}>
-        {route === 'day' && <DailyLoop />}
-        {route === 'markets' && <MarketsPage />}
+        {/* F9 annual review takes over the whole day route (15 in the
+            reference series) — the year-end screen greets the trader
+            before any day-stage screen. */}
+        {route === 'day' && annualPending && <AnnualReview onNav={setRoute} />}
+        {route === 'day' && !annualPending && dayStage === 'landing' && eventYesterday && !resultSeen && (
+          <EventResult onContinue={() => setResultSeen(true)} onNav={setRoute} />)}
+        {route === 'day' && !annualPending && dayStage === 'landing' && (!eventYesterday || resultSeen) && (eventDay
+          ? <KeyEventOpening onContinue={() => setDayStage('brief')} onNav={setRoute} />
+          : <RoutineDay onContinue={() => setDayStage('brief')} onNav={setRoute} />)}
+        {route === 'day' && !annualPending && dayStage === 'brief' && (
+          <StandardBriefing onContinue={() => setDayStage(eventDay ? 'decision' : 'loop')} onNav={setRoute} />)}
+        {route === 'day' && !annualPending && dayStage === 'decision' && (
+          <TradeThesisExecution onDone={() => setDayStage('reaction')} onNav={setRoute} />)}
+        {route === 'day' && !annualPending && dayStage === 'reaction' && (
+          <LiveMarketReaction onDone={() => setDayStage('loop')} />)}
+        {route === 'day' && !annualPending && dayStage === 'loop' && <DailyLoop />}
+        {route === 'markets' && <MarketsHub key={navEpoch} onNav={setRoute} />}
         {route === 'intel' && <IntelDashboard fullPage />}
-        {route === 'stats' && <StatsPage />}
+        {route === 'stats' && <RecordHub key={navEpoch} onNav={setRoute} />}
+        {route === 'trade-archive' && <RecordHub key={navEpoch} view0="archive" onNav={setRoute} />}
         {route === 'historical' && <HistoricalScenarioScreen />}
         {route === 'journal' && <Journal />}
         {route === 'times' && <CommodTimes onClose={() => setRoute('day')} />}
 
         {/* Tabbed hubs — old route keys route into the owning hub's tab. */}
         {WEEKLY_ROUTES.includes(route) && <WeeklyHub route={route} />}
-        {ME_ROUTES.includes(route) && <MeHub route={route} onExit={() => setRoute('day')} />}
+        {route === 'me' && <CareerPathHub key={navEpoch} onNav={setRoute} onExit={() => setRoute('day')} />}
+        {ME_ROUTES.includes(route) && route !== 'me' && <MeHub route={route} onExit={() => setRoute('day')} />}
         {WORLD_ROUTES.includes(route) && <WorldHub route={route} />}
         {GUIDE_ROUTES.includes(route) && <GuideHub route={route} />}
 

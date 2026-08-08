@@ -52,13 +52,13 @@ export default function ComodexWrapped({ profile, onClose }) {
   }, [idx, slides.length])
 
   const slide = slides[idx]
-  const accents = ['#C8A84B', '#FC8181', '#48BB78', '#63B3ED', '#9F7AEA', '#F6AD55']
+  const accents = ['#EEB765', '#FC8181', '#48BB78', '#63B3ED', '#9F7AEA', '#F6AD55']
   const accent = accents[idx % accents.length]
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: `radial-gradient(ellipse at center, ${accent}33 0%, #0A0E1A 60%, #050810 100%)` }}
+      style={{ background: `radial-gradient(ellipse at center, ${accent}33 0%, #050B13 60%, #050810 100%)` }}
       onClick={() => idx < slides.length - 1 ? setIdx(idx + 1) : onClose()}
     >
       <AnimatePresence mode="wait">

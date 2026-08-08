@@ -15,9 +15,9 @@ import {
 } from '../../styles/tokens.js'
 
 const SEED = [
-  { id: 'lse',       name: 'LSE Investments',           short: 'LSE',       points: 8240, members: 142, accent: '#E8C56B' },
-  { id: 'yours',     name: 'Your Trading Society',      short: 'Yours',     points: 8160, members: 88,  accent: '#C8A84B', you: true },
-  { id: 'cambridge', name: 'Cambridge Finance',         short: 'Cambridge', points: 8120, members: 96,  accent: '#A0AEC0' },
+  { id: 'lse',       name: 'LSE Investments',           short: 'LSE',       points: 8240, members: 142, accent: '#F2C778' },
+  { id: 'yours',     name: 'Your Trading Society',      short: 'Yours',     points: 8160, members: 88,  accent: '#EEB765', you: true },
+  { id: 'cambridge', name: 'Cambridge Finance',         short: 'Cambridge', points: 8120, members: 96,  accent: '#A6A5A9' },
   { id: 'imperial',  name: 'Imperial Quant Fund',       short: 'Imperial',  points: 7980, members: 71,  accent: '#63B3ED' },
   { id: 'oxford',    name: 'Oxford Investment Society', short: 'Oxford',    points: 7820, members: 102, accent: '#A78BFA' },
   { id: 'warwick',   name: 'Warwick Trading Society',   short: 'Warwick',   points: 7610, members: 65,  accent: '#48BB78' },

@@ -5,16 +5,16 @@ export default {
     extend: {
       colors: {
         bg: {
-          primary: '#0A0E1A',
-          secondary: '#111827',
-          card: '#1C2333',
+          primary: '#050B13',
+          secondary: '#0C141C',
+          card: '#181D22',
           ocean: '#0D1117'
         },
-        border: { DEFAULT: '#2D3748' },
-        gold: '#C8A84B',
+        border: { DEFAULT: '#282D33' },
+        gold: '#EEB765',
         text: {
-          primary: '#F7FAFC',
-          secondary: '#A0AEC0'
+          primary: '#FCFBFA',
+          secondary: '#A6A5A9'
         },
         profit: '#48BB78',
         loss: '#FC8181',
@@ -51,8 +51,8 @@ export default {
           '100%': { opacity: 1, transform: 'translateY(0)' }
         },
         pulseGold: {
-          '0%,100%': { boxShadow: '0 0 0 rgba(200,168,75,0.0)' },
-          '50%': { boxShadow: '0 0 18px rgba(200,168,75,0.5)' }
+          '0%,100%': { boxShadow: '0 0 0 rgba(238,183,101,0.0)' },
+          '50%': { boxShadow: '0 0 18px rgba(238,183,101,0.5)' }
         },
         heartbeat: {
           '0%,100%': { transform: 'scaleX(1)' },

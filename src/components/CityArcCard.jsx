@@ -5,7 +5,7 @@
 import React from 'react'
 import { useStore } from '../state/store.jsx'
 
-const ARC_BORDER_COLOUR = '#C8A84B'
+const ARC_BORDER_COLOUR = '#EEB765'
 
 function ChapterDots({ current, total }) {
   return (

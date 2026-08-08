@@ -24,7 +24,7 @@ const ZONES = [
     min: 40,
     max: 60,
     label: 'Steady',
-    colour: '#A0AEC0',
+    colour: '#A6A5A9',
     note: 'Normal conditions. Trade your process.',
   },
   {

@@ -8,7 +8,7 @@ import { fmtPct } from '../utils/format.js'
 
 const TYPE_STYLES = {
   conservative: { label: 'Conservative', colour: '#60A5FA' },
-  balanced:     { label: 'Balanced',     colour: '#C8A84B' },
+  balanced:     { label: 'Balanced',     colour: '#EEB765' },
   aggressive:   { label: 'Aggressive',   colour: '#FC8181' },
 }
 
@@ -160,10 +160,10 @@ export default function ClientPortfolioPanel() {
       {pending && (
         <div
           className="rounded-lg border p-3 space-y-2"
-          style={{ borderColor: '#C8A84B', backgroundColor: 'rgba(200,168,75,0.06)' }}
+          style={{ borderColor: '#EEB765', backgroundColor: 'rgba(238,183,101,0.06)' }}
         >
           <div className="flex items-center gap-2">
-            <span className="text-micro mono uppercase tracking-wider" style={{ color: '#C8A84B' }}>
+            <span className="text-micro mono uppercase tracking-wider" style={{ color: '#EEB765' }}>
               New Mandate Available
             </span>
           </div>

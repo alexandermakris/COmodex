@@ -87,9 +87,9 @@ export default function FirstTimeNameModal() {
             transition={{ type: 'spring', stiffness: 240, damping: 22 }}
             className="w-full max-w-md rounded-3xl p-8"
             style={{
-              background: 'linear-gradient(165deg, #14110A 0%, #0D1220 100%)',
-              border: '1px solid rgba(200,168,75,0.30)',
-              boxShadow: '0 24px 60px -16px rgba(0,0,0,0.75), 0 0 0 1px rgba(200,168,75,0.10) inset',
+              background: 'linear-gradient(165deg, #14110A 0%, #071017 100%)',
+              border: '1px solid rgba(238,183,101,0.30)',
+              boxShadow: '0 24px 60px -16px rgba(0,0,0,0.75), 0 0 0 1px rgba(238,183,101,0.10) inset',
             }}
           >
             {/* Eyebrow */}
@@ -110,7 +110,7 @@ export default function FirstTimeNameModal() {
             <h2
               className="mb-3"
               style={{
-                color: '#C8A84B',
+                color: '#EEB765',
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontSize: 28,
                 lineHeight: 1.15,
@@ -121,7 +121,7 @@ export default function FirstTimeNameModal() {
               We need a name for the paperwork.
             </h2>
             <p
-              style={{ color: '#CBD5E0', fontSize: 15, lineHeight: 1.55, marginBottom: 24 }}
+              style={{ color: '#D3D2D2', fontSize: 15, lineHeight: 1.55, marginBottom: 24 }}
             >
               Welcome to the desk. The MD wants to know what to call you.
             </p>
@@ -137,19 +137,19 @@ export default function FirstTimeNameModal() {
               disabled={confirming}
               className="w-full px-5 py-4 rounded-xl text-center"
               style={{
-                background: '#0A0E1A',
-                border: '1px solid #2D3748',
-                color: '#F7FAFC',
+                background: '#050B13',
+                border: '1px solid #282D33',
+                color: '#FCFBFA',
                 fontSize: 22,
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontWeight: 500,
                 outline: 'none',
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(200,168,75,0.60)')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#2D3748')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(238,183,101,0.60)')}
+              onBlur={(e) => (e.currentTarget.style.borderColor = '#282D33')}
             />
 
-            <div className="text-[11px] mt-2 text-center" style={{ color: '#8899AA' }}>
+            <div className="text-[11px] mt-2 text-center" style={{ color: '#85858A' }}>
               You can change this later from the profile screen.
             </div>
 
@@ -164,14 +164,14 @@ export default function FirstTimeNameModal() {
                 padding: '16px 24px',
                 background:
                   name.trim().length >= 2 && !confirming
-                    ? 'linear-gradient(to bottom, #E8C56B, #C8A84B)'
-                    : '#1C2333',
-                color: name.trim().length >= 2 && !confirming ? '#0A0E1A' : '#5A6878',
+                    ? 'linear-gradient(to bottom, #F2C778, #EEB765)'
+                    : '#181D22',
+                color: name.trim().length >= 2 && !confirming ? '#050B13' : '#5F6165',
                 fontSize: 16,
                 letterSpacing: '0.01em',
                 boxShadow:
                   name.trim().length >= 2 && !confirming
-                    ? '0 12px 36px -8px rgba(200,168,75,0.42), 0 0 0 1px rgba(255,224,102,0.30) inset'
+                    ? '0 12px 36px -8px rgba(238,183,101,0.42), 0 0 0 1px rgba(255,224,102,0.30) inset'
                     : 'none',
                 border: 'none',
                 cursor: name.trim().length >= 2 && !confirming ? 'pointer' : 'not-allowed',

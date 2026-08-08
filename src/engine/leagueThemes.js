@@ -45,7 +45,7 @@ export const LEAGUE_THEMES = [
     vibe: 'Gold rallies, rates whipsaw, ags grind higher. CBs behind the curve.',
     starring: ['GOLD', 'WHEAT'],
     sampleHeadline: 'CPI prints +8.7% — Fed credibility tested',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '◇',
     eventBias: { macro: 2.1, metals: 1.3, ags: 1.2, energy: 0.7 },
   },

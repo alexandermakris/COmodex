@@ -49,7 +49,7 @@ const COMMODITY_COLORS = {
   URANIUM:     '#10B981',
   CARBON:      '#22C55E',
   // Metals
-  GOLD:        '#C8A84B',
+  GOLD:        '#EEB765',
   SILVER:      '#94A3B8',
   PLATINUM:    '#D1D5DB',
   PALLADIUM:   '#E5E7EB',
@@ -138,7 +138,7 @@ export default function CatalystCalendar() {
                     const isAbove = hasValue && currentVal > mean
                     const arrow = hasValue ? (isAbove ? '▲' : '▼') : ''
                     const arrowColor = isAbove ? '#9AE6B4' : '#FC8181'
-                    const dotColor = COMMODITY_COLORS[entry.commodity] || '#718096'
+                    const dotColor = COMMODITY_COLORS[entry.commodity] || '#7C8085'
 
                     return (
                       <span

@@ -320,7 +320,7 @@ export default function TradeModal({ commodityId, direction, onClose }) {
           const stopLossPct = stopLoss != null ? stopLoss * 100 : null
           const maxLoss = stopLoss != null ? notional * stopLoss : null
           const riskPct = maxLoss != null ? (maxLoss / equity * 100) : null
-          const riskColor = riskPct == null ? '#A0AEC0' : riskPct < 5 ? '#48BB78' : riskPct < 10 ? '#F6AD55' : '#FC8181'
+          const riskColor = riskPct == null ? '#A6A5A9' : riskPct < 5 ? '#48BB78' : riskPct < 10 ? '#F6AD55' : '#FC8181'
           return (
             <div className="mt-3 p-3 rounded border border-white/10 bg-bg-secondary space-y-1.5">
               <div className="text-micro uppercase tracking-wider text-text-secondary">Position Risk</div>
@@ -454,7 +454,7 @@ function ConfirmBeat({ commodity, direction, notional, qty, price, reasoning, th
     <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center px-4">
       <motion.div
         initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-        className="card w-full max-w-xl p-8 space-y-5 border-gold/60" style={{ boxShadow: '0 0 40px rgba(200,168,75,0.15)' }}>
+        className="card w-full max-w-xl p-8 space-y-5 border-gold/60" style={{ boxShadow: '0 0 40px rgba(238,183,101,0.15)' }}>
         <div className="text-text-secondary text-micro uppercase tracking-[0.25em] text-center">Final check</div>
         <div className="text-center">
           <div className={`text-cinema font-semibold ${dirColour}`}>{dirLabel}</div>

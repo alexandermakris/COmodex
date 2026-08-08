@@ -28,11 +28,11 @@ function StepDots({ step }) {
               className="w-2.5 h-2.5 rounded-full transition-all"
               style={{
                 backgroundColor: done
-                  ? '#C8A84B'
+                  ? '#EEB765'
                   : active
                   ? 'transparent'
-                  : '#2D3748',
-                boxShadow: active ? '0 0 0 2px #C8A84B' : 'none',
+                  : '#282D33',
+                boxShadow: active ? '0 0 0 2px #EEB765' : 'none',
                 opacity: done || active ? 1 : 0.5,
               }}
             />
@@ -62,8 +62,8 @@ function StepCommodity({ sel, setSel }) {
               onClick={() => setSel(s => ({ ...s, commodity: c.id }))}
               className="flex flex-col items-center gap-1.5 p-3 rounded-xl border transition-all"
               style={{
-                borderColor: selected ? c.colour : '#2D3748',
-                backgroundColor: selected ? c.colour + '18' : '#111827',
+                borderColor: selected ? c.colour : '#282D33',
+                backgroundColor: selected ? c.colour + '18' : '#0C141C',
                 boxShadow: selected ? `0 0 12px ${c.colour}44` : 'none',
               }}
             >
@@ -106,9 +106,9 @@ function StepSize({ sel, setSel }) {
                 onClick={() => setSel(s => ({ ...s, direction: dir }))}
                 className="flex-1 py-2.5 rounded-lg border font-semibold text-data uppercase tracking-wider transition-all"
                 style={{
-                  borderColor: active ? colour : '#2D3748',
-                  color: active ? colour : '#A0AEC0',
-                  backgroundColor: active ? colour + '15' : '#111827',
+                  borderColor: active ? colour : '#282D33',
+                  color: active ? colour : '#A6A5A9',
+                  backgroundColor: active ? colour + '15' : '#0C141C',
                 }}
               >
                 {dir}
@@ -130,9 +130,9 @@ function StepSize({ sel, setSel }) {
                 onClick={() => setSel(s => ({ ...s, sizePct: pct }))}
                 className="flex-1 py-2 rounded-lg border text-data font-semibold mono transition-all"
                 style={{
-                  borderColor: active ? '#C8A84B' : '#2D3748',
-                  color: active ? '#C8A84B' : '#A0AEC0',
-                  backgroundColor: active ? '#C8A84B18' : '#111827',
+                  borderColor: active ? '#EEB765' : '#282D33',
+                  color: active ? '#EEB765' : '#A6A5A9',
+                  backgroundColor: active ? '#EEB76518' : '#0C141C',
                 }}
               >
                 {pct}%
@@ -154,9 +154,9 @@ function StepSize({ sel, setSel }) {
                 onClick={() => setSel(s => ({ ...s, leverage: lev }))}
                 className="flex-1 py-2 rounded-lg border text-data font-semibold mono transition-all"
                 style={{
-                  borderColor: active ? '#C8A84B' : '#2D3748',
-                  color: active ? '#C8A84B' : '#A0AEC0',
-                  backgroundColor: active ? '#C8A84B18' : '#111827',
+                  borderColor: active ? '#EEB765' : '#282D33',
+                  color: active ? '#EEB765' : '#A6A5A9',
+                  backgroundColor: active ? '#EEB76518' : '#0C141C',
                 }}
               >
                 {lev}x
@@ -280,7 +280,7 @@ function StepConfirm({ sel, state }) {
             <span className="text-data text-text-secondary">{row.label}</span>
             <span
               className="mono text-data font-semibold"
-              style={{ color: row.colour ?? '#F7FAFC' }}
+              style={{ color: row.colour ?? '#FCFBFA' }}
             >
               {row.value}
             </span>
@@ -372,7 +372,7 @@ export default function TradeBuilderWizard({ onClose }) {
         exit={{ opacity: 0, y: 10 }}
         transition={{ duration: 0.22, ease: 'easeOut' }}
         className="card w-full max-w-xl max-h-[80vh] overflow-y-auto p-6 space-y-0"
-        style={{ boxShadow: '0 0 60px rgba(200,168,75,0.12)' }}
+        style={{ boxShadow: '0 0 60px rgba(238,183,101,0.12)' }}
       >
         {/* Step dots */}
         <StepDots step={step} />

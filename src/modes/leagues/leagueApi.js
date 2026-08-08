@@ -53,7 +53,7 @@ function shapeForUi(league, membership, memberCount) {
     sponsor:       league.sponsor,
     status:        league.status || 'live',
     era:           league.config?.era_id || null,
-    accent:        league.config?.accent || '#C8A84B',
+    accent:        league.config?.accent || '#EEB765',
     day_in_league: dayInLeague(league),
   }
 }
@@ -210,7 +210,7 @@ export async function createLeague(config) {
   // The full config rides along in the jsonb column.
   const fullConfig = {
     ...config,
-    accent: config.accent || '#C8A84B',
+    accent: config.accent || '#EEB765',
     created_by_name: displayName(),
     trading_window: config.trading_window || DEFAULT_TRADING_WINDOW,
   }

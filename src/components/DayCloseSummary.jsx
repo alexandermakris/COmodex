@@ -134,10 +134,10 @@ export default function DayCloseSummary({ data, onDismiss }) {
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="card p-4 border-l-4 border-[#C8A84B] bg-[#1A1F2E] mb-3"
+      className="card p-4 border-l-4 border-[#EEB765] bg-[#1A1F2E] mb-3"
     >
       <div className="flex items-center justify-between mb-2">
-        <div className="text-micro uppercase tracking-wider text-[#C8A84B]">Day Close — {data.date}</div>
+        <div className="text-micro uppercase tracking-wider text-[#EEB765]">Day Close — {data.date}</div>
         <button onClick={onDismiss} className="text-text-secondary hover:text-text-primary">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
@@ -212,11 +212,11 @@ export default function DayCloseSummary({ data, onDismiss }) {
       ))}
 
       {/* Cliffhanger section */}
-      <div className="mt-3 pt-3 border-t border-[#C8A84B]/30 bg-[#0D1117]/60 rounded-b-lg -mx-4 -mb-4 px-4 pb-4">
-        <div className="text-micro uppercase tracking-widest text-[#C8A84B] font-semibold mb-1">
+      <div className="mt-3 pt-3 border-t border-[#EEB765]/30 bg-[#0D1117]/60 rounded-b-lg -mx-4 -mb-4 px-4 pb-4">
+        <div className="text-micro uppercase tracking-widest text-[#EEB765] font-semibold mb-1">
           Tomorrow
         </div>
-        <p className="text-data text-[#E2E8F0] leading-snug mb-2">
+        <p className="text-data text-[#E6E4E2] leading-snug mb-2">
           {teaser}
         </p>
         <p className="text-micro text-text-secondary italic">

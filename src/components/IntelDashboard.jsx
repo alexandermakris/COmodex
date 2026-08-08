@@ -5,7 +5,7 @@ import { gold, surface, text as ink, status, type as type_, cls } from '../style
 const COMMODITY_INTEL = {
   CRUDE:  { label: 'Crude Oil',    colour: '#FC8181', vars: ['opec','eia','refinery','geo'] },
   NATGAS: { label: 'Natural Gas',  colour: '#63B3ED', vars: ['storage','hdd','lng','indDemand'] },
-  GOLD:   { label: 'Gold',         colour: '#C8A84B', vars: ['realRate','cbBuying','inflation','usd'] },
+  GOLD:   { label: 'Gold',         colour: '#EEB765', vars: ['realRate','cbBuying','inflation','usd'] },
   COPPER: { label: 'Copper',       colour: '#F6AD55', vars: ['pmi','infra','mineDisrupt','ev'] },
   WHEAT:  { label: 'Wheat',        colour: '#9AE6B4', vars: ['blackSea','harvest','foodAlert'] },
 }

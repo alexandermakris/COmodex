@@ -78,8 +78,8 @@ export default function GuidedTutorial() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -12 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="border-l-4 border-[#C8A84B] bg-[#1A1F2E] rounded-lg overflow-hidden mb-3"
-        style={{ boxShadow: '0 2px 16px rgba(200,168,75,0.08)' }}
+        className="border-l-4 border-[#EEB765] bg-[#1A1F2E] rounded-lg overflow-hidden mb-3"
+        style={{ boxShadow: '0 2px 16px rgba(238,183,101,0.08)' }}
       >
         {/* Header row */}
         <div
@@ -87,7 +87,7 @@ export default function GuidedTutorial() {
           onClick={() => setCollapsed(c => !c)}
         >
           <div className="flex items-center gap-3">
-            <span className="text-micro mono uppercase tracking-widest text-[#C8A84B] font-semibold">
+            <span className="text-micro mono uppercase tracking-widest text-[#EEB765] font-semibold">
               Day {displayDay} of 5 — Training
             </span>
             <span className="text-micro text-text-secondary hidden sm:inline">·</span>
@@ -125,15 +125,15 @@ export default function GuidedTutorial() {
                 <ol className="space-y-2 mb-4">
                   {tutorial.steps.map((step, i) => (
                     <li key={i} className="flex gap-3 text-micro text-text-secondary leading-relaxed">
-                      <span className="mono text-[#C8A84B] font-semibold shrink-0 w-4">{i + 1}.</span>
+                      <span className="mono text-[#EEB765] font-semibold shrink-0 w-4">{i + 1}.</span>
                       <span>{step}</span>
                     </li>
                   ))}
                 </ol>
 
                 {/* Action line */}
-                <div className="bg-[#C8A84B]/10 border border-[#C8A84B]/20 rounded px-3 py-2 mb-4">
-                  <span className="text-micro font-semibold text-[#C8A84B]">Today: </span>
+                <div className="bg-[#EEB765]/10 border border-[#EEB765]/20 rounded px-3 py-2 mb-4">
+                  <span className="text-micro font-semibold text-[#EEB765]">Today: </span>
                   <span className="text-micro text-text-primary">{tutorial.action}</span>
                 </div>
 

@@ -49,12 +49,22 @@ function trendVerb(t) {
   return 'is range-bound'
 }
 
+// Every variable the HEADLINES templates read, with sane mid-range
+// defaults. Older or partially-migrated saves can miss entries in
+// state.variables; without these, template interpolation crashes on
+// undefined.toFixed (seen as "[DailyLoop] render error" on fresh saves).
+const VARIABLE_DEFAULTS = {
+  opec: 85, geo: 5, refinery: 90, eia: 0, storage: 0, hdd: 20, lng: 85,
+  indDemand: 100, realRate: 1.5, cbBuying: 800, inflation: 2.5, usd: 100,
+  pmi: 50, mineDisrupt: 2, infra: 100, blackSea: 3, harvest: 100, foodAlert: 1,
+}
+
 export function generateBrief(state) {
-  const v = state.variables
+  const v = { ...VARIABLE_DEFAULTS, ...(state.variables || {}) }
   // recent trends
   const trend = {}
   for (const k of Object.keys(COMMODITIES)) {
-    trend[k] = trend7(state.history.priceHistory[k])
+    trend[k] = trend7(state.history?.priceHistory?.[k] || [])
   }
   const ctx = { ...v, trend }
   // pick commodities to comment on. HEADLINES only covers the original 5
@@ -674,7 +684,7 @@ export function extractSignal(state) {
         ? `Real rates are negative (${v.realRate?.toFixed(1)}%) — gold's sweet spot${v.geo > 7 ? ' with geopolitical safe-haven demand active' : ''}`
         : `Rising real rates (${v.realRate?.toFixed(1)}%) are headwind for gold${v.usd > 106 ? ' and USD strength adds pressure' : ''}`,
       context: `Real rates ${v.realRate?.toFixed(1)}% (bullish <0%, bearish >+2%) · USD ${v.usd?.toFixed(0)} (bullish <100, bearish >106)`,
-      score: Math.abs(goldScore), colour: '#C8A84B'
+      score: Math.abs(goldScore), colour: '#EEB765'
     })
   }
 

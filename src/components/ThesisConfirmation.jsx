@@ -122,7 +122,7 @@ export default function ThesisConfirmation({ trade, onDismiss }) {
   const outcomeText   = buildOutcomeText(trade)
 
   // Colour palette
-  const borderColour   = isProfit ? 'border-[#C8A84B]/50' : 'border-[#FC8181]/30'
+  const borderColour   = isProfit ? 'border-[#EEB765]/50' : 'border-[#FC8181]/30'
   const headerColour   = isProfit ? 'text-[#68D391]'       : 'text-[#F6AD55]'
   const headerBg       = isProfit ? 'bg-[#68D391]/10'      : 'bg-[#F6AD55]/10'
   const headerBorder   = isProfit ? 'border-[#68D391]/30'  : 'border-[#F6AD55]/30'
@@ -148,7 +148,7 @@ export default function ThesisConfirmation({ trade, onDismiss }) {
             <div className={`text-micro uppercase tracking-widest font-semibold ${headerColour}`}>
               {badgeText}
             </div>
-            <div className="text-data text-[#E2E8F0] font-semibold mt-0.5">
+            <div className="text-data text-[#E6E4E2] font-semibold mt-0.5">
               {trade.commodity} — {trade.direction}
             </div>
           </div>
@@ -160,8 +160,8 @@ export default function ThesisConfirmation({ trade, onDismiss }) {
         <div className="px-6 py-5 space-y-4">
 
           {/* Player's thesis */}
-          <div className="rounded-lg border-l-2 border-[#C8A84B]/60 pl-3 py-1">
-            <div className="text-micro text-[#C8A84B] uppercase tracking-wider mb-1">Your thesis</div>
+          <div className="rounded-lg border-l-2 border-[#EEB765]/60 pl-3 py-1">
+            <div className="text-micro text-[#EEB765] uppercase tracking-wider mb-1">Your thesis</div>
             <p className="text-data text-text-secondary italic leading-relaxed">
               "{trade.thesis}"
             </p>
@@ -170,7 +170,7 @@ export default function ThesisConfirmation({ trade, onDismiss }) {
           {/* Outcome */}
           <div>
             <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">What happened</div>
-            <p className="text-data text-[#E2E8F0] leading-snug">{outcomeText}</p>
+            <p className="text-data text-[#E6E4E2] leading-snug">{outcomeText}</p>
           </div>
 
           {/* Why it worked / what went against */}
@@ -182,11 +182,11 @@ export default function ThesisConfirmation({ trade, onDismiss }) {
           </div>
 
           {/* Learning moment */}
-          <div className={`rounded-lg p-3 border ${isProfit ? 'border-[#C8A84B]/20 bg-[#C8A84B]/5' : 'border-border bg-bg-secondary'}`}>
-            <div className={`text-micro uppercase tracking-wider mb-1 ${isProfit ? 'text-[#C8A84B]' : 'text-text-secondary'}`}>
+          <div className={`rounded-lg p-3 border ${isProfit ? 'border-[#EEB765]/20 bg-[#EEB765]/5' : 'border-border bg-bg-secondary'}`}>
+            <div className={`text-micro uppercase tracking-wider mb-1 ${isProfit ? 'text-[#EEB765]' : 'text-text-secondary'}`}>
               Learning moment
             </div>
-            <p className="text-data text-[#E2E8F0] leading-snug">{learningMoment}</p>
+            <p className="text-data text-[#E6E4E2] leading-snug">{learningMoment}</p>
           </div>
 
         </div>
@@ -197,8 +197,8 @@ export default function ThesisConfirmation({ trade, onDismiss }) {
             onClick={onDismiss}
             className={`w-full py-3 rounded-lg font-semibold text-data tracking-wide transition-colors ${
               isProfit
-                ? 'bg-[#C8A84B] text-[#0D1117] hover:bg-[#D4B85A]'
-                : 'bg-bg-secondary border border-border text-[#E2E8F0] hover:bg-[#1A1F2E]'
+                ? 'bg-[#EEB765] text-[#0D1117] hover:bg-[#D4B85A]'
+                : 'bg-bg-secondary border border-border text-[#E6E4E2] hover:bg-[#1A1F2E]'
             }`}
           >
             {btnLabel}

@@ -15,7 +15,7 @@ export default function ColleagueTradeIdea() {
   const { charName, commodity, direction, reasoning, confidence, sizePct } = idea
   const c = COMMODITIES[commodity]
   const symbol = c?.symbol ?? commodity
-  const colour = c?.colour ?? '#A0AEC0'
+  const colour = c?.colour ?? '#A6A5A9'
 
   const isLong = direction === 'long'
 

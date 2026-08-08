@@ -60,7 +60,7 @@ export default function CrisisOverlay() {
                 className="h-full rounded-full transition-all"
                 style={{
                   width: `${Math.min(100, recoveryPct * 100).toFixed(0)}%`,
-                  background: recoveryPct >= 0.8 ? '#48BB78' : recoveryPct >= 0.5 ? '#C8A84B' : '#FC8181',
+                  background: recoveryPct >= 0.8 ? '#48BB78' : recoveryPct >= 0.5 ? '#EEB765' : '#FC8181',
                   opacity: 0.8
                 }}
               />

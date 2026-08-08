@@ -253,7 +253,7 @@ export default function CompetitionScorecard({
               fontSize: 15,
               color: surface.deep,
               background: `linear-gradient(to bottom, ${gold.warm}, ${gold.base})`,
-              boxShadow: `0 4px 24px -4px rgba(200,168,75,0.45)`,
+              boxShadow: `0 4px 24px -4px rgba(238,183,101,0.45)`,
             }}
           >
             Download card
@@ -377,8 +377,8 @@ async function renderScorecardCanvas({
     const px = (i) => sx + (i / (pts.length - 1)) * sw
     const py = (v) => sy + sh - ((v - min) / range) * sh
     const fill = ctx.createLinearGradient(0, sy, 0, sy + sh)
-    fill.addColorStop(0, 'rgba(200,168,75,0.30)')
-    fill.addColorStop(1, 'rgba(200,168,75,0)')
+    fill.addColorStop(0, 'rgba(238,183,101,0.30)')
+    fill.addColorStop(1, 'rgba(238,183,101,0)')
     ctx.beginPath()
     ctx.moveTo(px(0), sy + sh)
     pts.forEach((v, i) => ctx.lineTo(px(i), py(v)))

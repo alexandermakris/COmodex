@@ -1,392 +1,437 @@
-// CareerHub.jsx
-// Second-level menu accessed from "Career Mode" on the main menu.
-// Shows the player's career saves — 3 most-recently-opened on screen,
-// the rest behind a "See all" expansion. No competitive surface here
-// (Leagues moved to Online Competitive Mode).
+// CareerHub.jsx — Career Mode hub, per design/references/01_Career_Hub.png
+// (strict spec, 1448×1086).
+//
+// Every position below is measured from the reference PNG by pixel scan
+// (glyph runs, border lines, separators, colour samples), then converted
+// to CSS top/left with the browser's font metrics — same pipeline as the
+// Home rebuild in MainMenu.jsx. The nav + hero live on a fixed 474px
+// canvas; the three info cards (474..797), the Portfolio Pulse band
+// (815..993) and the footer add up to 1086.
+//
+// career-hub-hero.jpg is a 1:1 crop of the reference (origin x560 y92,
+// 888×378), placed at natural size with feathered edges.
+//
+// All copy is real game state from the most recent save: year/desk/firm,
+// the next scheduled event, rank objectives (state.rankObjectives),
+// standing and book numbers. Placeholder-free where the engine has data;
+// graceful defaults where a fresh profile has no save yet.
 
-import React, { useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { listSlots, deleteSlot, MAX_CAREER_SLOTS } from '../state/store.jsx'
-import { fmtUSD } from '../utils/format.js'
-import TraderMonogram from './shared/TraderMonogram.jsx'
-import {
-  gold, surface, text as ink, status as st, type as type_, cls, motion as mo,
-} from '../styles/tokens.js'
+import React, { useMemo } from 'react'
+import { motion } from 'framer-motion'
+import { RefIcon, BarsGlyph, ref } from './shared/RefKit.jsx'
+import { sfx } from '../utils/sound.js'
+import { listSlots, loadSlot } from '../state/store.jsx'
+import { rankById, RANKS } from '../engine/ranks.js'
+import { CITIES } from '../data/cities.js'
+import { firmById, deskLabelForFirm } from '../data/firms.js'
+import { SCHEDULED_EVENTS } from '../engine/events.js'
+import { motion as mo } from '../styles/tokens.js'
 
-function formatTimeAgo(timestamp) {
-  if (!timestamp) return null
-  const diff = Date.now() - timestamp
-  const mins = Math.floor(diff / (1000 * 60))
-  const hours = Math.floor(diff / (1000 * 60 * 60))
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-  if (days > 1) return `${days} days ago`
-  if (days === 1) return 'Yesterday'
-  if (hours >= 1) return hours === 1 ? '1 hour ago' : `${hours} hours ago`
-  if (mins >= 1) return mins === 1 ? '1 min ago' : `${mins} mins ago`
-  return 'Just now'
+const TRADING_DAYS_PER_YEAR = 252
+
+// Reference-local palette (sampled from 01_Career_Hub.png)
+const hub = {
+  navItem: '#A6A5A9',      // inactive nav items
+  activeGold: '#F2C778',   // active nav item + underline
+  heroSub: '#DDD9D6',      // "Next event:" line
+  metaGray: '#9B9BA0',     // meta row text
+  quiet: '#A9A9AE',        // "Advance to event"
+  dayLabel: '#A4A2A7',     // MON..FRI
+  dayName: '#F3F2EB',      // schedule entry names
+  dayTime: '#8B8B8B',      // schedule times
+  titleWhite: '#FFFFFF',   // card section titles
+  objTitle: '#EFEFEB',     // serif item titles
+  objSub: '#A7A9AA',       // item sublines
+  fraction: '#C4C4C0',     // 2/3 fractions
+  value: '#D6D3D4',        // standing values
+  xp: '#979899',           // XP line
+  pulseLabel: '#B2B5B7',   // tile labels
+  pulseSub: '#8B8C91',     // tile sublines
+  green: '#52BD82',        // weekly P&L
+  track: '#454140',        // progress-bar track
+  rule: 'rgba(255,255,255,0.12)',
 }
 
-// ─── Per-slot card ─────────────────────────────────────────────────────────
-
-function SlotCard({ slot, index, onLoad, onNew, onCustomize, onDelete, isPrimary }) {
-  const filled = !!slot
-  const pnl = slot?.pnl ?? 0
-  const pnlGood = pnl >= 0
-
-  if (!filled) {
-    return (
-      <motion.div
-        whileHover={{ y: -2 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-        className="rounded-2xl p-5 flex flex-col gap-3"
-        style={{
-          background: surface.raised,
-          border: `1px dashed ${surface.borderHi}`,
-          minHeight: isPrimary ? 200 : 168,
-        }}
-      >
-        <div className="text-[11px] font-medium" style={{ color: ink.faint, letterSpacing: '0.04em' }}>
-          Slot {index + 1} · Empty
-        </div>
-        <div
-          className="italic flex-1"
-          style={{ color: ink.muted, fontFamily: type_.serif, fontSize: 14, lineHeight: 1.5 }}
-        >
-          A fresh start. Sign in with a new identity, pick a city, take the desk.
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <button
-            onClick={() => onNew(index)}
-            className={cls.ctaPrimary}
-            style={{ paddingTop: 11, paddingBottom: 11, fontSize: 14 }}
-          >
-            Start a new career
-          </button>
-          {onCustomize && (
-            <button
-              onClick={() => onCustomize(index)}
-              className="text-[12px] transition-colors text-center py-1"
-              style={{ color: ink.faint }}
-              onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
-              onMouseLeave={e => (e.currentTarget.style.color = ink.faint)}
-            >
-              Customise run →
-            </button>
-          )}
-        </div>
-      </motion.div>
-    )
+// Next scheduled market event for the save — same defensive scan as Home.
+function nextScheduledEvent(save) {
+  if (!save?.calendar?.day) return null
+  const today = save.calendar.day
+  for (let offset = 1; offset <= 31; offset++) {
+    const day = ((today - 1 + offset) % 31) + 1
+    for (const ev of SCHEDULED_EVENTS) {
+      try {
+        if (ev.fires({ ...save, calendar: { ...save.calendar, day } })) return ev
+      } catch { /* predicate needs state this stub lacks */ }
+    }
   }
+  return null
+}
 
+// Objective sublines per engine objective type (titles come from the engine).
+const OBJECTIVE_SUBS = {
+  thesis_count: 'Close trades with a stated thesis.',
+  win_rate: 'Keep your hit rate above the bar.',
+  no_breach: 'Stay inside MD risk limits.',
+  hold_days: 'Show conviction across days.',
+  spread_count: 'Open a two-leg spread position.',
+  hire_analyst: 'Build out your own desk.',
+  city_arc: 'Complete a city story arc.',
+}
+const OBJECTIVE_ICONS = { thesis_count: 'doc', win_rate: 'trend', no_breach: 'shield', hold_days: 'pie', spread_count: 'trend', hire_analyst: 'people', city_arc: 'globe' }
+
+// Gold text link with trailing arrow, no underline (hub style).
+function HubLink({ children, onClick, size = 16, gap = 11, arrow = 26, style = {} }) {
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-      className="rounded-2xl p-5 flex flex-col gap-2 transition-colors duration-200"
-      style={{
-        background: surface.raised,
-        border: `1px solid ${surface.borderHi}`,
-        minHeight: isPrimary ? 200 : 168,
-      }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
-    >
-      <div className="flex items-center justify-between">
-        <div className="text-[11px] font-medium" style={{ color: gold.warm, letterSpacing: '0.06em' }}>
-          Slot {index + 1}
-        </div>
-        {slot.lastPlayed && (
-          <div className="text-[11px]" style={{ color: ink.faint, fontFamily: type_.mono }}>
-            {formatTimeAgo(slot.lastPlayed)}
-          </div>
-        )}
-      </div>
-      <div
-        className="truncate"
-        style={{
-          color: ink.hi,
-          fontFamily: type_.serif,
-          fontSize: isPrimary ? 22 : 18,
-          fontWeight: 500,
-          letterSpacing: '-0.01em',
-          lineHeight: 1.15,
-        }}
-      >
-        {slot.name}
-      </div>
-      <div className="text-[12px]" style={{ color: ink.muted }}>
-        {slot.cityId} · <span className="capitalize">{slot.rank}</span>
-      </div>
-      <div className="flex items-baseline justify-between mt-1">
-        <div className="text-[12px] tabular-nums" style={{ color: ink.faint, fontFamily: type_.mono }}>
-          Day {slot.daysPlayed}
-        </div>
-        <div
-          className="tabular-nums"
-          style={{
-            color: pnlGood ? st.profit : st.loss,
-            fontFamily: type_.mono,
-            fontSize: 14,
-            fontWeight: 600,
-          }}
-        >
-          {fmtUSD(pnl, { sign: true, decimals: 0 })}
-        </div>
-      </div>
-      <div className="flex-1" />
-      <div className="flex gap-2 mt-3">
-        <button
-          onClick={() => onLoad(index)}
-          className={cls.ctaPrimary + ' flex-1'}
-          style={{ fontSize: 13, paddingTop: 10, paddingBottom: 10 }}
-        >
-          Resume →
-        </button>
-        <button
-          onClick={() => {
-            if (confirm(`Delete "${slot.name}"? This can't be undone.`)) {
-              onDelete(index)
-            }
-          }}
-          className="px-3 py-2 rounded-full text-[12px] transition-colors"
-          style={{
-            background: 'transparent',
-            color: ink.faint,
-            border: `1px solid ${surface.borderHi}`,
-          }}
-          onMouseEnter={e => {
-            e.currentTarget.style.color = st.loss
-            e.currentTarget.style.borderColor = st.loss
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.color = ink.faint
-            e.currentTarget.style.borderColor = surface.borderHi
-          }}
-          title="Delete save"
-        >
-          Delete
-        </button>
-      </div>
-    </motion.div>
+    <button onClick={() => { sfx.click(); onClick && onClick() }}
+      className="group inline-flex items-center pointer-events-auto"
+      style={{ color: ref.gold, fontSize: size, fontFamily: ref.sans, gap, lineHeight: 1, ...style }}>
+      <span>{children}</span>
+      <span className="transition-transform group-hover:translate-x-1 flex items-center" style={{ height: size, overflow: 'visible' }}>
+        <RefIcon name="arrow" size={arrow} stroke={1.7} />
+      </span>
+    </button>
   )
 }
 
-// ─── Hub ───────────────────────────────────────────────────────────────────
+// Tracked small-caps card section title ("THIS WEEK").
+function CardTitle({ children, top, left }) {
+  return (
+    <div className="absolute" style={{ top, left, fontFamily: ref.sans, fontSize: 13, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: hub.titleWhite, lineHeight: 1 }}>
+      {children}
+    </div>
+  )
+}
+
+// Thin gold ring with an icon centred inside (objectives + pulse tiles).
+function IconRing({ size, icon, iconSize, stroke = 1.5, style = {} }) {
+  return (
+    <div className="absolute rounded-full flex items-center justify-center"
+      style={{ width: size, height: size, border: `${stroke}px solid #E8AF62`, color: ref.gold, ...style }}>
+      <RefIcon name={icon} size={iconSize} stroke={1.5} />
+    </div>
+  )
+}
+
+// Gold progress bar on a warm-dark track.
+function Bar({ top, left, width, frac, h = 3 }) {
+  return (
+    <div className="absolute" style={{ top, left, width, height: h, background: hub.track, borderRadius: h }}>
+      <div style={{ width: `${Math.round(Math.min(1, Math.max(0, frac)) * 100)}%`, height: h, background: ref.gold, borderRadius: h }} />
+    </div>
+  )
+}
 
 export default function CareerHub({
   profile,
   onBack,
-  onNewCareer,     // (slotIndex) => void  — quick-start, sensible defaults
-  onCustomCareer,  // (slotIndex) => void  — opens RunSetup
+  onNewCareer,     // (slotIndex) => void
+  onCustomCareer,  // (slotIndex) => void
   onLoadSlot,      // (slotIndex) => void
 }) {
-  const [slots, setSlots] = useState(() => listSlots())
-  const [showAll, setShowAll] = useState(false)
+  // Most recent save + full state (objectives, book, standing).
+  const recent = useMemo(() => {
+    const slots = listSlots()
+    const filled = slots.map((s, i) => ({ s, i })).filter(x => x.s)
+    if (!filled.length) return null
+    const top = filled.reduce((a, b) => ((b.s.lastPlayed || 0) > (a.s.lastPlayed || 0) ? b : a))
+    let save = null
+    try { save = loadSlot(top.i) } catch { /* summary-only fallback */ }
+    return { summary: top.s, slot: top.i, save }
+  }, [])
 
-  // Refresh slots after a delete (no full page reload).
-  function handleDelete(i) {
-    deleteSlot(i)
-    setSlots(listSlots())
-  }
+  const save = recent?.save || null
+  const summary = recent?.summary || null
+  const firstEmpty = useMemo(() => listSlots().findIndex(s => !s), [])
 
-  // Sort slots by recency. First empty slot = pinned at the top of empties.
-  const { primary, rest, firstEmpty } = useMemo(() => {
-    const indexed = slots.map((s, i) => ({ s, i }))
-    const filled = indexed.filter(x => x.s).sort((a, b) => (b.s.lastPlayed || 0) - (a.s.lastPlayed || 0))
-    const empty = indexed.filter(x => !x.s)
-    const firstEmptyIdx = empty.length > 0 ? empty[0].i : null
+  const rank = rankById(summary?.rank || 'intern')
+  const firm = firmById(save?.firmId || 'sterling')
+  const city = CITIES[summary?.cityId] || null
+  const careerYear = summary ? Math.floor((summary.daysPlayed || 0) / TRADING_DAYS_PER_YEAR) + 1 : 1
+  const deskLabel = deskLabelForFirm(save?.firmId || firm?.id)
+  const nextEvent = useMemo(() => (save ? nextScheduledEvent(save) : null), [save])
 
-    // Build "primary 3": most-recent fills + a single fresh-start tile if room.
-    const prim = []
-    for (const x of filled) {
-      if (prim.length >= 3) break
-      prim.push(x)
+  // Level + XP from stats vs the next rank's stat gates.
+  const statSum = save ? Object.values(save.stats || {}).reduce((a, b) => a + (b || 0), 0) : 0
+  const level = Math.max(1, Math.floor(statSum / 10))
+  const nextRank = RANKS.find(r => r.tier === (rank?.tier ?? 0) + 1) || null
+  const nextGate = nextRank ? Object.values(nextRank.min || {}).reduce((a, b) => a + (b || 0), 0) : statSum
+  const xp = statSum * 10
+  const xpMax = Math.max(xp, nextGate * 10) || 10
+
+  // Objectives — real engine list when present, reference defaults otherwise.
+  const objectives = useMemo(() => {
+    const os = save?.rankObjectives?.objectives
+    if (Array.isArray(os) && os.length) {
+      return os.slice(0, 3).map(o => ({
+        icon: OBJECTIVE_ICONS[o.type] || 'doc',
+        title: o.text,
+        sub: OBJECTIVE_SUBS[o.type] || 'Progress logged daily.',
+        cur: o.type === 'no_breach' ? (o.current === 0 ? 1 : 0) : Math.min(o.current || 0, o.target || 1),
+        max: o.type === 'no_breach' ? 1 : (o.target || 1),
+      }))
     }
-    // Pad with an empty tile if we have fewer than 3 fills, so there's always
-    // a visible "start new" option on screen.
-    if (prim.length < 3 && empty.length > 0) {
-      prim.push(empty[0])
-    }
-    // The rest of the saves go behind "See all".
-    const restItems = indexed
-      .filter(x => !prim.some(p => p.i === x.i))
-      .sort((a, b) => {
-        // Filled first (by recency), then empties (by index)
-        if (a.s && !b.s) return -1
-        if (!a.s && b.s) return 1
-        if (a.s && b.s) return (b.s.lastPlayed || 0) - (a.s.lastPlayed || 0)
-        return a.i - b.i
-      })
+    return [
+      { icon: 'doc', title: 'Prepare for the next event', sub: 'Read the brief before the open.', cur: 0, max: 3 },
+      { icon: 'trend', title: 'Manage daily risk', sub: 'Keep your book inside desk limits.', cur: 0, max: 5 },
+      { icon: 'people', title: 'Meet the desk', sub: 'Introduce yourself to the MD.', cur: 0, max: 2 },
+    ]
+  }, [save])
 
-    return { primary: prim, rest: restItems, firstEmpty: firstEmptyIdx }
-  }, [slots])
+  const objectivesDone = objectives.reduce((a, o) => a + o.cur / (o.max || 1), 0)
+  const eligibilityPct = Math.round((objectivesDone / (objectives.length || 1)) * 100)
+  const reputation = save?.reputation ?? 0
+  const breaches = save?.mdBreachCount || 0
+  const riskTrust = breaches === 0 ? 'Good' : breaches <= 2 ? 'Watch' : 'Strained'
 
-  const totalFilled = slots.filter(Boolean).length
+  // Portfolio pulse numbers.
+  const cash = save?.cash ?? 50_000
+  const positions = save?.positions || []
+  const exposure = positions.reduce((a, p) => a + Math.abs((p.size || 0) * (p.entryPrice || p.entry || 0)), 0)
+  const bookSize = save?.bookSize || rank?.bookSize || 10_000
+  const equityHist = save?.equityHistory || []
+  const weekAgo = equityHist.length > 5 ? equityHist[equityHist.length - 6].equity : cash
+  const weeklyPnl = equityHist.length ? (equityHist[equityHist.length - 1].equity - weekAgo) : 0
+  const weeklyPct = weekAgo ? (weeklyPnl / weekAgo) * 100 : 0
+  const exposurePctOfLimit = bookSize ? Math.round((exposure / (bookSize * (rank?.maxLeverage || 1))) * 100) : 0
+  const riskUsage = Math.min(99, exposurePctOfLimit)
+  const fmtMoney = (n) => `$${Math.round(Math.abs(n)).toLocaleString('en-US')}`
+  const fmtExposure = (n) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : fmtMoney(n)
+
+  // THIS WEEK strip — reference cadence with the real active weekday and
+  // the real next scheduled event in the event slot.
+  const todayIdx = save ? ((save.dayIndex || 0) % 5) : 1
+  const week = [
+    { day: 'MON', name: 'Brief', time: '09:00', icon: 'doc' },
+    { day: 'TUE', name: 'Routine Day', time: '10:00', icon: 'trend' },
+    { day: 'WED', name: 'Mentor', time: '11:30', icon: 'people' },
+    { day: 'THU', name: nextEvent ? nextEvent.title.split(' ').slice(0, 2).join(' ') : 'Markets', time: '14:00', icon: 'globe' },
+    { day: 'FRI', name: 'Review', time: '16:00', icon: 'pie' },
+  ]
+
+  const play = () => { sfx.click(); recent ? onLoadSlot(recent.slot) : onNewCareer(firstEmpty === -1 ? 0 : firstEmpty) }
+  const advance = () => { sfx.click(); recent ? onLoadSlot(recent.slot) : (onCustomCareer && onCustomCareer(firstEmpty === -1 ? 0 : firstEmpty)) }
+  const initials = (profile?.name || save?.name || 'T').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+
+  // Column centres + separators of the week strip (card-relative, measured).
+  const colCenters = [56.5, 145, 233, 317, 403]
+  const colSeps = [95, 194.5, 271.5, 363]
+  // Objective row anchors (card-relative): title cap-tops + ring centres.
+  const objRows = [{ title: 74, ring: 87 }, { title: 141, ring: 155 }, { title: 209, ring: 222.5 }]
+  // Pulse tiles: ring centre x, text left (band-relative).
+  const tiles = [
+    { ring: 70, text: 129, label: 'Portfolio equity', num: fmtMoney(cash), sub: 'Total equity', icon: 'wallet', color: hub.titleWhite },
+    { ring: 440, text: 499, label: 'Weekly P&L', num: `${weeklyPnl >= 0 ? '+' : '−'}${fmtMoney(weeklyPnl)}`, sub: `${weeklyPnl >= 0 ? '+' : ''}${weeklyPct.toFixed(1)}%`, icon: 'trend', color: weeklyPnl >= 0 ? hub.green : '#E06C6C' },
+    { ring: 753, text: 812, label: 'Open exposure', num: fmtExposure(exposure), sub: `${exposurePctOfLimit}% of limit`, icon: 'pie', color: hub.titleWhite },
+    { ring: 1085, text: 1144, label: 'Risk usage', num: `${riskUsage}%`, sub: 'VaR within limit', icon: 'shield', color: hub.titleWhite },
+  ]
+
+  const navItems = [
+    { label: 'Career Mode', left: 448, onClick: onBack },
+    { label: 'Hub', left: 578, active: true },
+    { label: 'Desk', left: 653, onClick: play },
+    { label: 'Markets', left: 730, onClick: play },
+    { label: 'Career', left: 822, onClick: play },
+    { label: 'Record', left: 907, onClick: play },
+  ]
 
   return (
-    <div className={cls.page + ' px-5 sm:px-8 py-8 sm:py-12'}>
-      <div className="max-w-5xl mx-auto">
-        {/* Top bar */}
-        <div className="flex items-center justify-between mb-10">
-          <motion.button
-            onClick={onBack}
-            whileHover={{ x: -3 }}
-            className="text-[14px] font-medium flex items-center gap-2"
-            style={{ color: ink.muted }}
-            onMouseEnter={e => (e.currentTarget.style.color = gold.warm)}
-            onMouseLeave={e => (e.currentTarget.style.color = ink.muted)}
-          >
-            <span>←</span> Main menu
-          </motion.button>
-          {profile && (
-            <div className="flex items-center gap-2.5">
-              <TraderMonogram name={profile.name} size={36} />
-              <div className="text-[12px] hidden sm:block" style={{ color: ink.muted }}>
-                {profile.name}
-              </div>
-            </div>
-          )}
-        </div>
+    <div className="min-h-screen flex flex-col items-center" style={{ background: ref.bg }}>
+      <div className="w-full max-w-[1448px] flex-1 flex flex-col">
 
-        {/* Hero */}
-        <motion.header {...mo.fadeUp} className="text-center mb-12">
-          <div className={cls.ceremonialLabel + ' mb-3'}>COmodex</div>
-          <h1
-            className="mb-3"
+        {/* ── Nav + hero canvas (fixed 474px, reference coordinates) ───── */}
+        <section className="relative" style={{ height: 474 }}>
+          {/* Cinematic refinery photograph — 1:1 crop of the reference */}
+          <motion.img
+            {...mo.fadeIn}
+            src="/home/career-hub-hero.jpg"
+            alt=""
+            className="hidden lg:block absolute pointer-events-none"
             style={{
-              color: ink.hi,
-              fontFamily: type_.serif,
-              fontSize: 'clamp(2.4rem, 6vw, 3.4rem)',
-              fontWeight: 500,
-              lineHeight: 1.05,
-              letterSpacing: '-0.02em',
+              left: 560, top: 92, width: 888, height: 378,
+              WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 90px), linear-gradient(to bottom, transparent 0, #000 44px), linear-gradient(to top, transparent 0, #000 40px)',
+              WebkitMaskComposite: 'source-in',
+              maskImage: 'linear-gradient(to right, transparent 0, #000 90px), linear-gradient(to bottom, transparent 0, #000 44px), linear-gradient(to top, transparent 0, #000 40px)',
+              maskComposite: 'intersect',
             }}
-          >
-            Career Mode
-          </h1>
-          <p
-            className="max-w-lg mx-auto"
-            style={{ color: ink.body, fontSize: 15, lineHeight: 1.55 }}
-          >
-            Build a long-form trader life. One job, one city, one decade of
-            decisions. Up to {MAX_CAREER_SLOTS} careers in parallel — the
-            three most recent live here on the home page.
-          </p>
-        </motion.header>
+          />
 
-        {/* Your career section */}
-        <section className="mb-10">
-          <div className="flex items-baseline justify-between mb-5">
-            <h2
-              style={{
-                color: ink.hi,
-                fontFamily: type_.serif,
-                fontSize: 22,
-                fontWeight: 500,
-              }}
-            >
-              Your career
-            </h2>
-            <div className="text-[12px]" style={{ color: ink.faint }}>
-              {totalFilled} / {MAX_CAREER_SLOTS} saved
-            </div>
+          {/* Hamburger — three 23×2 lines, pitch 7.5, at x31 centre y46 */}
+          <button onClick={() => { sfx.click(); onBack && onBack() }} title="Menu"
+            className="absolute flex flex-col" style={{ left: 31, top: 37, gap: 5.5, padding: 4, margin: -4 }}>
+            {[0, 1, 2].map(i => <span key={i} style={{ width: 23, height: 2, background: hub.navItem, borderRadius: 1 }} />)}
+          </button>
+
+          {/* Brand — glyph x87 y31 (h29), wordmark cap-top y40 */}
+          <span className="absolute" style={{ left: 87, top: 31 }}><BarsGlyph height={29} color="#DCA358" /></span>
+          <div className="absolute" style={{ left: 119.5, top: 36.3, fontFamily: ref.serif, color: '#FFFFFF', fontSize: 18.5, fontWeight: 600, letterSpacing: '0.09em', lineHeight: 1 }}>
+            COMMODEX
           </div>
 
-          {/* Primary 3 slots */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.06 } },
-            }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-4"
-          >
-            {primary.map(({ s, i }) => (
-              <motion.div
-                key={i}
-                variants={{
-                  hidden: { opacity: 0, y: 12 },
-                  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
-                }}
-              >
-                <SlotCard
-                  slot={s}
-                  index={i}
-                  isPrimary={true}
-                  onLoad={onLoadSlot}
-                  onNew={onNewCareer}
-                  onCustomize={onCustomCareer}
-                  onDelete={handleDelete}
-                />
-              </motion.div>
-            ))}
+          {/* Centre nav — items at measured lefts, cap-top y41 */}
+          {navItems.map(item => (
+            <button key={item.label}
+              onClick={() => { if (!item.active && item.onClick) { sfx.click(); item.onClick() } }}
+              className="absolute transition-colors"
+              style={{ left: item.left, top: 38.7, fontFamily: ref.sans, fontSize: 15.5, lineHeight: 1, color: item.active ? hub.activeGold : hub.navItem, fontWeight: item.active ? 500 : 400 }}
+              onMouseEnter={e => { if (!item.active) e.currentTarget.style.color = ref.ink }}
+              onMouseLeave={e => { if (!item.active) e.currentTarget.style.color = hub.navItem }}>
+              {item.label}
+            </button>
+          ))}
+          {/* Active underline — x563..619, y67, 3px */}
+          <span className="absolute" style={{ left: 563, top: 67, width: 57, height: 3, background: hub.activeGold, borderRadius: 1.5 }} />
+
+          {/* Right cluster — home / bell+dot / AM ring / chevron */}
+          <button onClick={() => { sfx.click(); onBack && onBack() }} title="Home"
+            className="absolute" style={{ left: 1231, top: 33, color: hub.navItem }}>
+            <RefIcon name="home" size={24} stroke={1.5} />
+          </button>
+          <span className="absolute" style={{ left: 1290, top: 31, color: hub.navItem }}>
+            <RefIcon name="bell" size={26} stroke={1.5} />
+            <span className="absolute rounded-full" style={{ top: -1, right: -3, width: 8, height: 8, background: ref.gold }} />
+          </span>
+          <span className="absolute rounded-full flex items-center justify-center"
+            style={{ left: 1343, top: 24, width: 43, height: 43, border: `1px solid ${ref.goldDim}` }}>
+            <span style={{ fontFamily: ref.serif, fontWeight: 600, fontSize: 18.5, letterSpacing: '0.02em', color: ref.gold, lineHeight: 1 }}>{initials}</span>
+          </span>
+          <span className="absolute" style={{ left: 1399, top: 39, color: hub.navItem }}>
+            <RefIcon name="chevron-down" size={15} stroke={1.8} />
+          </span>
+
+          {/* Hero copy — measured cap-tops */}
+          <motion.div {...mo.fadeUp} className="absolute inset-0 pointer-events-none">
+            <div className="absolute" style={{ top: 157.5, left: 100, fontFamily: ref.sans, fontSize: 14, fontWeight: 600, letterSpacing: '0.085em', textTransform: 'uppercase', color: ref.gold, lineHeight: 1 }}>
+              {summary ? 'Continue your career' : 'Start your career'}
+            </div>
+            <h1 className="absolute" style={{ top: 187.4, left: 103.5, fontFamily: ref.serif, color: '#FFFFFF', fontSize: 46, fontWeight: 600, letterSpacing: '-0.001em', lineHeight: 1, whiteSpace: 'nowrap' }}>
+              {summary ? `Year ${careerYear} · ${deskLabel}` : 'Your first seat on the desk'}
+            </h1>
+            <div className="absolute" style={{ top: 259.4, left: 103.5, color: hub.heroSub, fontSize: 19, letterSpacing: '-0.008em', lineHeight: 1, whiteSpace: 'nowrap' }}>
+              {summary
+                ? (nextEvent ? `Next event: ${nextEvent.title}` : `${rank?.label || 'Trader'} · pick up where you left off`)
+                : 'Build a trading career, one decision at a time.'}
+            </div>
+            <div className="absolute flex items-center" style={{ top: 305.5, left: 103, color: hub.metaGray, fontSize: 13.5, letterSpacing: '0.035em', lineHeight: 1, gap: 17, whiteSpace: 'nowrap' }}>
+              <span>{city?.name || 'London'}</span>
+              <span style={{ color: ref.gold, fontSize: 12 }}>•</span>
+              <span>{firm?.name || 'Sterling Trading Group'}</span>
+              <span style={{ color: ref.gold, fontSize: 12 }}>•</span>
+              <span>{rank?.label || 'Trader'}</span>
+              <span style={{ color: ref.gold, fontSize: 12 }}>•</span>
+              <span>Level {level}</span>
+            </div>
+
+            {/* Long gold arrow — x102..172, centreline y362 */}
+            <svg className="absolute" style={{ left: 102, top: 356 }} width="71" height="12" viewBox="0 0 71 12" fill="none" stroke={ref.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M1 6h68M64 1.5 69.5 6 64 10.5" />
+            </svg>
+
+            <div className="absolute pointer-events-auto flex" style={{ top: 390.5, left: 103 }}>
+              <HubLink onClick={play} size={18} gap={11} arrow={26}>{summary ? 'Play next event' : 'Start career'}</HubLink>
+            </div>
+            <button onClick={advance}
+              className="absolute pointer-events-auto"
+              style={{ top: 391.5, left: 322, fontFamily: ref.sans, fontSize: 15.5, letterSpacing: '0.02em', color: hub.quiet, lineHeight: 1, borderBottom: `1px solid rgba(255,255,255,0.28)`, paddingBottom: 7 }}>
+              {summary ? 'Advance to event' : 'Customise run'}
+            </button>
+          </motion.div>
+        </section>
+
+        {/* ── Info cards — x55..1390, y474..797, gaps 17 ────────────────── */}
+        <div className="grid" style={{ gridTemplateColumns: '458fr 445fr 398fr', gap: 17, margin: '0 58px 0 55px' }}>
+
+          {/* THIS WEEK */}
+          <motion.div {...mo.fadeUp} transition={{ ...mo.fadeUp.transition, delay: 0.05 }} className="relative" style={{ height: 323, borderRadius: 12, background: ref.card, border: `1px solid ${ref.border}` }}>
+            <CardTitle top={31} left={29}>This week</CardTitle>
+            {colSeps.map(x => <span key={x} className="absolute" style={{ left: x, top: 76, width: 1, height: 140, background: hub.rule }} />)}
+            {week.map((w, i) => {
+              const active = i === todayIdx
+              const c = active ? ref.gold : null
+              return (
+                <React.Fragment key={w.day}>
+                  <div className="absolute -translate-x-1/2 text-center" style={{ left: colCenters[i], top: 80.2, fontSize: 12, fontWeight: 500, letterSpacing: '0.02em', color: c || hub.dayLabel, lineHeight: 1 }}>{w.day}</div>
+                  <div className="absolute -translate-x-1/2 text-center" style={{ left: colCenters[i], top: 117.1, fontSize: 13, fontWeight: 500, color: c || hub.dayName, lineHeight: 1, whiteSpace: 'nowrap' }}>{w.name}</div>
+                  <div className="absolute -translate-x-1/2 text-center" style={{ left: colCenters[i], top: 144.1, fontSize: 13, color: c || hub.dayTime, lineHeight: 1 }}>{w.time}</div>
+                  <span className="absolute -translate-x-1/2" style={{ left: colCenters[i], top: 185, color: c || hub.dayLabel }}><RefIcon name={w.icon} size={24} stroke={1.5} /></span>
+                  {active && <span className="absolute -translate-x-1/2" style={{ left: colCenters[i], top: 246, width: 51, height: 2, background: ref.gold }} />}
+                </React.Fragment>
+              )
+            })}
+            <div className="absolute" style={{ left: 0, right: 0, top: 269, height: 1, background: hub.rule }} />
+            <div className="absolute" style={{ left: 28, top: 286, fontSize: 13.5, color: hub.dayTime, lineHeight: 1 }}>All times in {city?.name || 'London'} time</div>
+            <div className="absolute flex" style={{ right: 30, top: 282 }}>
+              <HubLink onClick={play} size={16} gap={10} arrow={24}>Weekly calendar</HubLink>
+            </div>
           </motion.div>
 
-          {/* See all toggle — only if there's more to show */}
-          {rest.length > 0 && (
-            <div className="mt-6 text-center">
-              <button
-                onClick={() => setShowAll(v => !v)}
-                className="text-[13px] font-medium transition-colors inline-flex items-center gap-1.5"
-                style={{ color: gold.warm }}
-                onMouseEnter={e => (e.currentTarget.style.color = gold.bright)}
-                onMouseLeave={e => (e.currentTarget.style.color = gold.warm)}
-              >
-                {showAll
-                  ? `Hide ${rest.length} more`
-                  : `See all ${MAX_CAREER_SLOTS} slots (${rest.filter(x => x.s).length} more saved, ${rest.filter(x => !x.s).length} empty)`}
-                <span>{showAll ? '▴' : '▾'}</span>
-              </button>
+          {/* CURRENT OBJECTIVES */}
+          <motion.div {...mo.fadeUp} transition={{ ...mo.fadeUp.transition, delay: 0.1 }} className="relative" style={{ height: 323, borderRadius: 12, background: ref.card, border: `1px solid ${ref.border}` }}>
+            <CardTitle top={31} left={31}>Current objectives</CardTitle>
+            {objectives.map((o, i) => (
+              <React.Fragment key={i}>
+                <IconRing size={42} icon={o.icon} iconSize={18} style={{ left: 29, top: objRows[i].ring - 21 }} />
+                <div className="absolute" style={{ left: 115, top: objRows[i].title - 3.7, fontFamily: ref.serif, fontSize: 17, fontWeight: 500, color: hub.objTitle, lineHeight: 1, whiteSpace: 'nowrap' }}>{o.title}</div>
+                <div className="absolute" style={{ left: 115, top: objRows[i].title + 22.8, fontSize: 15, color: hub.objSub, lineHeight: 1, whiteSpace: 'nowrap' }}>{o.sub}</div>
+                <div className="absolute text-right" style={{ right: 29, top: objRows[i].title - 2.1, fontSize: 14, color: hub.fraction, lineHeight: 1 }}>{o.cur}/{o.max}</div>
+                <Bar top={objRows[i].title + 25} left={342} width={76} frac={o.cur / (o.max || 1)} />
+              </React.Fragment>
+            ))}
+            <div className="absolute flex" style={{ left: 30, top: 285 }}>
+              <HubLink onClick={play} size={16} gap={10} arrow={24}>View all objectives</HubLink>
             </div>
-          )}
+          </motion.div>
 
-          {/* Expanded grid */}
-          <AnimatePresence>
-            {showAll && rest.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="overflow-hidden"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6" style={{ borderTop: `1px solid ${surface.border}` }}>
-                  {rest.map(({ s, i }) => (
-                    <SlotCard
-                      key={i}
-                      slot={s}
-                      index={i}
-                      isPrimary={false}
-                      onLoad={onLoadSlot}
-                      onNew={onNewCareer}
-                      onCustomize={onCustomCareer}
-                      onDelete={handleDelete}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Bottom "Start new" CTA — only if all 10 are filled (rare) or no empties visible */}
-          {totalFilled >= MAX_CAREER_SLOTS && (
-            <div
-              className="mt-6 text-center py-4 px-5 rounded-2xl"
-              style={{
-                background: surface.raised,
-                border: `1px dashed ${surface.borderHi}`,
-                color: ink.muted,
-                fontSize: 13,
-                fontStyle: 'italic',
-                fontFamily: type_.serif,
-              }}
-            >
-              All {MAX_CAREER_SLOTS} slots filled. Delete an existing save to
-              start another career.
+          {/* CAREER STANDING */}
+          <motion.div {...mo.fadeUp} transition={{ ...mo.fadeUp.transition, delay: 0.15 }} className="relative" style={{ height: 323, borderRadius: 12, background: ref.card, border: `1px solid ${ref.border}` }}>
+            <CardTitle top={31} left={31}>Career standing</CardTitle>
+            <div className="absolute" style={{ left: 32, top: 66, fontFamily: ref.serif, fontSize: 20, fontWeight: 500, color: hub.objTitle, lineHeight: 1, whiteSpace: 'nowrap' }}>
+              Level {level} <span style={{ color: ref.gold }}>·</span> {rank?.label || 'Trader'}
             </div>
-          )}
-        </section>
+            <div className="absolute" style={{ left: 32, top: 100, fontSize: 14, color: hub.xp, lineHeight: 1 }}>
+              {xp.toLocaleString('en-US')} / {xpMax.toLocaleString('en-US')} XP
+            </div>
+            <Bar top={126} left={30} width={335} frac={xp / xpMax} />
+            {[
+              { label: 'Promotion eligibility', value: `${eligibilityPct}%` },
+              { label: `${firm?.specialtyLabel || 'Desk'} reputation`, value: `${reputation} / 20` },
+              { label: 'Risk trust', value: riskTrust, gold: riskTrust === 'Good' },
+            ].map((r, i) => (
+              <React.Fragment key={r.label}>
+                <div className="absolute" style={{ left: 32, top: 161.6 + i * 34.5, fontSize: 16, color: hub.navItem, lineHeight: 1 }}>{r.label}</div>
+                <div className="absolute text-right" style={{ right: 33, top: 161.6 + i * 34.5, fontSize: 16, color: r.gold ? ref.gold : hub.value, lineHeight: 1 }}>{r.value}</div>
+              </React.Fragment>
+            ))}
+            <div className="absolute flex" style={{ left: 31, top: 285 }}>
+              <HubLink onClick={play} size={16} gap={10} arrow={24}>View career progression</HubLink>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* ── Portfolio Pulse band — x55..1390, y815..993 ───────────────── */}
+        <motion.div {...mo.fadeUp} transition={{ ...mo.fadeUp.transition, delay: 0.2 }} className="relative" style={{ height: 178, borderRadius: 12, background: ref.card, border: `1px solid ${ref.border}`, margin: '18px 58px 0 55px' }}>
+          <CardTitle top={25} left={29}>Portfolio pulse</CardTitle>
+          {[346, 662, 992].map(x => <span key={x} className="absolute" style={{ left: x, top: 65, width: 1, height: 80, background: hub.rule }} />)}
+          {tiles.map(t => (
+            <React.Fragment key={t.label}>
+              <IconRing size={62} icon={t.icon} iconSize={27} stroke={2} style={{ left: t.ring - 31, top: 70 }} />
+              <div className="absolute" style={{ left: t.text, top: 72.2, fontSize: 12, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: hub.pulseLabel, lineHeight: 1 }}>{t.label}</div>
+              <div className="absolute" style={{ left: t.text, top: 91.2, fontFamily: ref.serif, fontSize: 28, fontWeight: 500, color: t.color, lineHeight: 1, whiteSpace: 'nowrap' }}>{t.num}</div>
+              <div className="absolute" style={{ left: t.text, top: 130.5, fontSize: 15, color: hub.pulseSub, lineHeight: 1, whiteSpace: 'nowrap' }}>{t.sub}</div>
+            </React.Fragment>
+          ))}
+        </motion.div>
+
+        <div className="flex-1" />
+
+        {/* ── Footer — flanking rules y1042, glyph + centred copy ───────── */}
+        <footer className="flex items-center" style={{ margin: '0 58px 0 55px', paddingBottom: 35.5 }}>
+          <span className="flex-1" style={{ height: 1, background: hub.rule }} />
+          <span className="flex items-center justify-center" style={{ height: 16, overflow: 'visible', margin: '0 23px' }}>
+            <BarsGlyph height={20} />
+          </span>
+          <span style={{ fontSize: 16, color: ref.faint, lineHeight: 1, marginRight: 24 }}>All markets. Real data. Real decisions.</span>
+          <span className="flex-1" style={{ height: 1, background: hub.rule }} />
+        </footer>
       </div>
     </div>
   )

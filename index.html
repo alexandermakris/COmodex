@@ -9,7 +9,7 @@
     <link rel="manifest" href="/manifest.json">
 
     <!-- Theme colour (matches app gold/dark) -->
-    <meta name="theme-color" content="#C8A84B">
+    <meta name="theme-color" content="#EEB765">
 
     <!-- iOS PWA support -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&display=swap" rel="stylesheet" />
     <style>
-      html, body, #root { min-height: 100%; margin: 0; background: #0A0E1A; color: #F7FAFC; }
+      html, body, #root { min-height: 100%; margin: 0; background: #050B13; color: #FCFBFA; }
       html { height: 100%; overscroll-behavior: none; }
       body { min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     </style>
@@ -37,14 +37,8 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {
-            // SW registration failed silently — app still works without it
-          })
-        })
-      }
-    </script>
+    <!-- Service worker registration lives in src/main.jsx: registered in
+         production builds only, actively unregistered in dev — a dev-cached
+         SW serves stale app code whenever the dev server restarts. -->
   </body>
 </html>

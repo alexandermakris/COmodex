@@ -12,7 +12,7 @@ export default function NPCStoryCard() {
   return (
     <div
       className="card p-4"
-      style={{ borderLeft: '3px solid #C8A84B' }}
+      style={{ borderLeft: '3px solid #EEB765' }}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-1">
@@ -58,7 +58,7 @@ export default function NPCStoryCard() {
               <div
                 key={i}
                 className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: '#C8A84B' }}
+                style={{ backgroundColor: '#EEB765' }}
               />
             )
           }
@@ -70,8 +70,8 @@ export default function NPCStoryCard() {
                 className="w-3 h-3 rounded-full animate-pulse"
                 style={{
                   backgroundColor: 'transparent',
-                  border: '2px solid #C8A84B',
-                  boxShadow: '0 0 6px #C8A84B88',
+                  border: '2px solid #EEB765',
+                  boxShadow: '0 0 6px #EEB76588',
                 }}
               />
             )

@@ -27,7 +27,7 @@ export const CITIES = {
     id: 'GENEVA',
     name: 'Geneva',
     country: 'Switzerland',
-    tint: '#4A5568',
+    tint: '#565A60',
     md: { name: 'M. Voss',    firm: 'Voss Trading SA', style: 'Clinical, precise, reads every memo.' },
     focus: ['CRUDE', 'WHEAT'],
     skyline: 'geneva',

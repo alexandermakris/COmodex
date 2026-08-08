@@ -156,7 +156,7 @@ export default function QuarterlyReview() {
         animate={{ opacity: 1, scale: 1,    y: 0  }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
         className="card max-w-2xl w-full mx-auto p-8 space-y-5"
-        style={{ boxShadow: '0 0 60px rgba(200,168,75,0.15)' }}
+        style={{ boxShadow: '0 0 60px rgba(238,183,101,0.15)' }}
       >
         {/* Header */}
         <div>

@@ -49,14 +49,14 @@ export default function RivalWatch() {
         transition={{ duration: 0.4, ease: 'easeOut' }}
         className="card"
         style={{
-          background: 'linear-gradient(135deg, #0D1117 0%, #111827 100%)',
+          background: 'linear-gradient(135deg, #0D1117 0%, #0C141C 100%)',
           border: '1px solid #1F2937',
           borderRadius: 8,
           padding: '16px 20px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <span style={{ color: '#C8A84B', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
+          <span style={{ color: '#EEB765', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
             RIVAL WATCH
           </span>
           <span style={{ color: '#374151', fontFamily: 'monospace', fontSize: 10 }}>—</span>
@@ -105,13 +105,13 @@ export default function RivalWatch() {
   const wins = closed.filter(t => t.pnl > 0).length
   const winRate = closed.length > 0 ? Math.round((wins / closed.length) * 100) : null
 
-  const GOLD = '#C8A84B'
+  const GOLD = '#EEB765'
   const GREEN = '#68D391'
   const AMBER = '#F6AD55'
   const DIM = '#4B5563'
-  const TEXT = '#E2E8F0'
+  const TEXT = '#E6E4E2'
   const MUTED = '#9CA3AF'
-  const CARD_BG = 'linear-gradient(135deg, #0D1117 0%, #111827 100%)'
+  const CARD_BG = 'linear-gradient(135deg, #0D1117 0%, #0C141C 100%)'
   const BORDER = '#1F2937'
 
   return (
@@ -235,7 +235,7 @@ export default function RivalWatch() {
                 height: '100%',
                 background: playerAhead
                   ? 'linear-gradient(90deg, #276749, #68D391)'
-                  : 'linear-gradient(90deg, #744210, #C8A84B)',
+                  : 'linear-gradient(90deg, #744210, #EEB765)',
                 borderRadius: 3,
               }}
             />
@@ -335,7 +335,7 @@ export function RivalWatchBadge() {
 
   const GREEN = '#68D391'
   const AMBER = '#F6AD55'
-  const GOLD = '#C8A84B'
+  const GOLD = '#EEB765'
   const MUTED = '#9CA3AF'
 
   return (

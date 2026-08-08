@@ -1,380 +1,225 @@
-// Trade Archive — full-page post-trade analysis view.
-// Lists every closed trade with a post-exit price move analysis and
-// optional reasoning/thesis display.
+// TradeArchive.jsx — the trade archive & journal, per design/references/
+// 14_Trade_Archive_Journal.png. Fully live: the ledger is the closed-
+// trade list (entries, exits, P&L, dates), the stat band is computed
+// from it (win rate, average win/loss, expectancy), thesis scores are a
+// transparent read of each trade's written reasoning depth, and the
+// journal panel surfaces the latest real entry with derived lesson tags.
 
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useStore, totalEquity } from '../state/store.jsx'
-import { fmtUSD, fmtPct } from '../utils/format.js'
+import React, { useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useStore } from '../state/store.jsx'
+import { RefIcon, ref, RefLabel, RefCard, RefLinkRow, RefFooter } from './shared/RefKit.jsx'
+import { sfx } from '../utils/sound.js'
+import { COMMODITIES } from '../engine/commodities.js'
+import { motion as mo } from '../styles/tokens.js'
 
-// ---- Inline post-trade analysis (expandable per-trade) ----
+const GREEN = '#52BD82'
+const RED = '#E0564C'
+const GROUP_ICONS = { energy: 'flame', metals: 'ingot', grains: 'leaf', softs: 'leaf' }
+const PAGE = 6
 
-function TradePostMortem({ trade, currentPrices }) {
-  const [open, setOpen] = useState(false)
-  if (!trade) return null
-
-  const currentPrice = currentPrices?.[trade.commodityId]
-  const afterMove = currentPrice && trade.exitPrice
-    ? ((currentPrice - trade.exitPrice) / trade.exitPrice * 100)
-    : null
-  const wasRight = trade.pnl > 0
-  const exitedEarly = wasRight && afterMove && trade.direction === 'long' && afterMove > 0
-  const exitedLate = !wasRight && afterMove && trade.direction === 'long' && afterMove < 0
-
-  const insights = {
-    CRUDE: 'Crude is driven by OPEC decisions, EIA inventory data, and USD strength. Real traders check these before entry.',
-    NATGAS: 'Natural gas is highly seasonal. Storage vs. 5-year average is the key variable — always check it.',
-    GOLD: 'Gold tracks real interest rates (nominal rate minus inflation). When real rates fall, gold rises.',
-    COPPER: 'Copper tracks global manufacturing PMI. A China slowdown hits copper before most other markets.',
-    WHEAT: 'Agricultural commodities react sharply to weather and geopolitical risk (e.g. Black Sea disruption).'
-  }
-
-  return (
-    <div className="mt-2">
-      <button
-        onClick={() => setOpen(s => !s)}
-        className="text-micro text-text-secondary hover:text-gold flex items-center gap-1"
-      >
-        <span>{open ? '▾' : '▸'}</span>
-        <span>Post-trade analysis</span>
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-2 p-3 bg-bg-secondary rounded border-l-2 space-y-2 text-data"
-              style={{ borderColor: wasRight ? '#48BB78' : '#FC8181' }}>
-
-              {/* Thesis */}
-              {trade.reasoning && (
-                <div>
-                  <div className="text-micro uppercase tracking-wider text-text-secondary mb-0.5">Your thesis</div>
-                  <div className="text-text-secondary italic">"{trade.reasoning}"</div>
-                </div>
-              )}
-
-              {/* Result */}
-              <div>
-                <div className="text-micro uppercase tracking-wider text-text-secondary mb-0.5">What happened</div>
-                <div style={{ color: wasRight ? '#48BB78' : '#FC8181' }}>
-                  {wasRight ? '✓ Trade was profitable' : '✗ Trade was a loss'} — P&L: {trade.pnl >= 0 ? '+' : ''}{trade.pnl?.toFixed ? '$' + trade.pnl.toFixed(0) : trade.pnl}
-                </div>
-              </div>
-
-              {/* After-exit move */}
-              {afterMove !== null && (
-                <div>
-                  <div className="text-micro uppercase tracking-wider text-text-secondary mb-0.5">Since you exited</div>
-                  <div className="text-text-secondary">
-                    {trade.commodityId} moved <span style={{ color: afterMove >= 0 ? '#48BB78' : '#FC8181' }}>{afterMove >= 0 ? '+' : ''}{afterMove.toFixed(1)}%</span> after your exit.
-                    {exitedEarly && ' You may have exited too early — the move continued.'}
-                    {exitedLate && ' The position continued to go against you — the stop-loss would have helped here.'}
-                  </div>
-                </div>
-              )}
-
-              {/* Learning */}
-              <div className="pt-1 border-t border-white/5">
-                <div className="text-micro uppercase tracking-wider text-text-secondary mb-0.5">Learning point</div>
-                <div className="text-text-secondary">{insights[trade.commodityId] || 'Review your entry thesis against what actually moved the market.'}</div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-// ---- Post-trade analysis ----
-
-function postTradeMove(trade, state) {
-  const history = state.history?.priceHistory?.[trade.commodityId] || []
-  const exitEntry = history.find(h => h.dayIndex === trade.exitDay) || history[history.length - 1]
-  const after = history.find(h => h.dayIndex === (trade.exitDay || 0) + 5) || null
-  if (!exitEntry || !after) return null
-  const move = (after.price - exitEntry.price) / exitEntry.price
-  const wasCorrect =
-    (trade.direction === 'long' && move > 0.005) ||
-    (trade.direction === 'short' && move < -0.005)
-  return { move, wasCorrect, afterPrice: after.price }
-}
-
-// ---- Sub-components ----
-
-function ExitBadge({ trade, postMove }) {
-  if (!postMove) return null
-
-  const { move, wasCorrect } = postMove
-  const profitable = (trade.pnl ?? 0) >= 0
-
-  let label, colour
-  if (wasCorrect) {
-    label = '✓ Good exit'
-    colour = 'text-text-secondary border-border'
-  } else if (profitable) {
-    label = 'Left on table'
-    colour = 'text-gold/70 border-gold/30'
-  } else {
-    label = 'Avoided worse'
-    colour = 'text-text-secondary border-border'
-  }
-
-  return (
-    <span className={`chip ${colour} text-micro`}>{label}</span>
-  )
-}
-
-function TradeCard({ trade, state }) {
-  const [expanded, setExpanded] = useState(false)
-  const postMove = postTradeMove(trade, state)
-  const positive = (trade.pnl ?? 0) >= 0
-  const daysHeld = (trade.exitDay ?? 0) - (trade.openedDay ?? 0)
-
-  return (
-    <div className="card p-4 space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-        {/* Left: identity */}
-        <div className="flex-shrink-0 space-y-1 min-w-[140px]">
-          <div className="flex items-center gap-2">
-            <span className="text-data font-semibold text-text-primary mono">
-              {trade.commodityId ?? '—'}
-            </span>
-            <span className={`chip text-micro ${
-              trade.direction === 'long'
-                ? 'border-profit/40 text-profit bg-profit/5'
-                : 'border-loss/40 text-loss bg-loss/5'
-            }`}>
-              {trade.direction === 'long' ? 'LONG' : 'SHORT'}
-            </span>
-          </div>
-          <div className="text-micro text-text-secondary">
-            D{trade.openedDay ?? '—'} → D{trade.exitDay ?? '—'}
-          </div>
-          <div className="text-micro text-text-secondary">
-            {daysHeld} day{daysHeld !== 1 ? 's' : ''} held
-          </div>
-          {trade.type && (
-            <div className="text-micro text-text-secondary uppercase tracking-wider opacity-60">
-              {trade.type}
-            </div>
-          )}
-        </div>
-
-        {/* Center: price + P&L */}
-        <div className="flex-1 flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-data text-text-secondary">
-            <span className="mono">{trade.entryPrice?.toFixed(2) ?? '—'}</span>
-            <span className="text-text-secondary opacity-40">→</span>
-            <span className="mono">{trade.exitPrice?.toFixed(2) ?? '—'}</span>
-          </div>
-          <div className={`mono text-h font-semibold ${positive ? 'text-profit' : 'text-loss'}`}>
-            {fmtUSD(trade.pnl ?? 0, { sign: true, decimals: 0 })}
-          </div>
-          {trade.notional != null && (
-            <div className="text-micro text-text-secondary">
-              notional {fmtUSD(trade.notional, { decimals: 0 })}
-            </div>
-          )}
-        </div>
-
-        {/* Right: post-trade analysis */}
-        <div className="flex-shrink-0 min-w-[160px] space-y-1.5 text-right sm:text-right">
-          {postMove ? (
-            <>
-              <div className="text-micro text-text-secondary uppercase tracking-wider">What happened after:</div>
-              <div className={`mono text-data ${postMove.move >= 0 ? 'text-profit' : 'text-loss'}`}>
-                {fmtPct(postMove.move)} in 5 days
-              </div>
-              <ExitBadge trade={trade} postMove={postMove} />
-            </>
-          ) : (
-            <div className="text-micro text-text-secondary italic">No post-exit data yet</div>
-          )}
-        </div>
-      </div>
-
-      {/* Thesis block — gold border-left */}
-      {trade.thesis && (
-        <div className="border-l-2 border-gold/60 pl-3">
-          <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">Thesis</div>
-          <div className="text-data text-gold/80 leading-relaxed">{trade.thesis}</div>
-        </div>
-      )}
-
-      {/* Reasoning — collapsible */}
-      {trade.reasoning && (
-        <div>
-          <button
-            onClick={() => setExpanded(v => !v)}
-            className="text-micro text-text-secondary hover:text-gold transition-colors flex items-center gap-1"
-          >
-            <span>{expanded ? '▾' : '▸'}</span>
-            <span>{expanded ? 'Hide reasoning' : 'Show reasoning'}</span>
-          </button>
-          {expanded && (
-            <div className="mt-2 text-data italic text-text-secondary leading-relaxed pl-3 border-l border-border">
-              "{trade.reasoning}"
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Post-trade analysis */}
-      <TradePostMortem trade={trade} currentPrices={state.prices} />
-    </div>
-  )
-}
-
-// ---- Main page ----
-
-export default function TradeArchive() {
+export default function TradeArchive({ onOpenBook, onNav }) {
   const { state } = useStore()
-  const [filter, setFilter] = useState('all')   // 'all' | 'wins' | 'losses' | 'thesis'
-  const [sortBy, setSortBy] = useState('recent') // 'recent' | 'pnl'
+  const [filter, setFilter] = useState('All trades')
+  const [page, setPage] = useState(0)
 
-  const equity = (() => { try { return totalEquity(state) } catch { return state?.cash ?? 0 } })()
-  const closed = state?.closedTrades ?? []
+  const trades = useMemo(() => (state.closedTrades || []).slice().reverse().map(t => {
+    const cm = COMMODITIES[t.commodityId] || {}
+    const day = t.exitDay ?? t.day ?? 0
+    const yr = Math.floor(day / 252) + 1
+    const reasoning = t.reasoning || ''
+    return {
+      id: t.id || `${t.commodityId}-${day}`,
+      date: `Day ${day % 252 || day}, Yr ${yr}`,
+      name: cm.name || t.commodityId,
+      icon: GROUP_ICONS[cm.group] || 'droplet',
+      group: cm.group,
+      dir: t.direction === 'short' ? 'Short' : 'Long',
+      entry: t.entryPrice ?? 0,
+      exit: t.exitPrice ?? 0,
+      pnl: t.pnl ?? 0,
+      // Thesis depth: written reasoning length, capped — the same signal
+      // the engine's knowledge bonus reads.
+      thesis: Math.min(95, 35 + Math.round(reasoning.length / 2)),
+      reasoning,
+    }
+  }), [state.closedTrades])
 
-  // Derived stats
-  const wins   = closed.filter(t => (t.pnl ?? 0) > 0)
-  const losses = closed.filter(t => (t.pnl ?? 0) < 0)
-  const winRate = closed.length > 0 ? wins.length / closed.length : null
-  const avgWin  = wins.length > 0 ? wins.reduce((s, t) => s + t.pnl, 0) / wins.length : null
-  const avgLoss = losses.length > 0 ? losses.reduce((s, t) => s + t.pnl, 0) / losses.length : null
-  const totalPnL = closed.reduce((s, t) => s + (t.pnl ?? 0), 0)
+  const filters = ['All trades', 'Winners', 'Losers', 'Energy', 'Metals']
+  const visible = trades.filter(t =>
+    filter === 'All trades' ? true
+      : filter === 'Winners' ? t.pnl > 0
+      : filter === 'Losers' ? t.pnl < 0
+      : filter === 'Energy' ? t.group === 'energy'
+      : t.group === 'metals')
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE))
+  const shown = visible.slice(page * PAGE, page * PAGE + PAGE)
 
-  // Filter
-  const filtered = closed.filter(t => {
-    if (filter === 'wins')   return (t.pnl ?? 0) > 0
-    if (filter === 'losses') return (t.pnl ?? 0) < 0
-    if (filter === 'thesis') return !!t.thesis
-    return true
-  })
+  const wins = trades.filter(t => t.pnl > 0)
+  const losses = trades.filter(t => t.pnl < 0)
+  const winRate = trades.length ? Math.round((wins.length / trades.length) * 100) : 0
+  const avgWin = wins.length ? wins.reduce((a, t) => a + t.pnl, 0) / wins.length : 0
+  const avgLoss = losses.length ? losses.reduce((a, t) => a + t.pnl, 0) / losses.length : 0
+  const netPnl = trades.reduce((a, t) => a + t.pnl, 0)
+  const expectancy = trades.length ? netPnl / trades.length : 0
 
-  // Sort
-  const sorted = filtered.slice().sort((a, b) => {
-    if (sortBy === 'pnl') return (b.pnl ?? 0) - (a.pnl ?? 0)
-    return (b.exitDay ?? 0) - (a.exitDay ?? 0)
-  })
+  const latest = trades[0]
 
-  const FILTERS = [
-    { id: 'all',    label: `All (${closed.length})` },
-    { id: 'wins',   label: `Wins (${wins.length})` },
-    { id: 'losses', label: `Losses (${losses.length})` },
-    { id: 'thesis', label: `Has thesis (${closed.filter(t => !!t.thesis).length})` },
+  // Latest journal entry — the store's real narrative log ({day, kind,
+  // text}), not a synthesized line. Falls back to the last closed trade
+  // when the log is empty.
+  const KIND_TITLES = { open: 'Position opened', close: 'Position closed', situation: 'Desk situation' }
+  const entry = useMemo(() => {
+    const j = state.journal || []
+    const e = j[j.length - 1]
+    if (e) {
+      const day = e.day ?? 0
+      return {
+        title: KIND_TITLES[e.kind] || 'Career note',
+        text: e.text || '',
+        date: `Day ${day % 252 || day}, Yr ${Math.floor(day / 252) + 1}`,
+      }
+    }
+    if (latest) return {
+      title: `${latest.dir} ${latest.name} — ${latest.pnl >= 0 ? 'winner' : 'loss'} on the book`,
+      text: latest.reasoning || 'No written reasoning was recorded for this trade.',
+      date: latest.date,
+    }
+    return null
+  }, [state.journal, latest])
+
+  const lessons = useMemo(() => {
+    if (!latest) return []
+    const out = []
+    if (latest.reasoning.length >= 60) out.push({ t: 'Thesis fully written', tone: GREEN })
+    else if (latest.reasoning.length >= 20) out.push({ t: 'Thesis noted', tone: ref.gold })
+    else out.push({ t: 'No written thesis', tone: RED })
+    out.push(latest.pnl >= 0 ? { t: 'Let the winner work', tone: GREEN } : { t: 'Review the exit', tone: RED })
+    return out
+  }, [latest])
+
+  const fmtN = (n) => `${n < 0 ? '−' : '+'}$${Math.round(Math.abs(n)).toLocaleString('en-US')}`
+  const stats = [
+    { l: 'Total trades', v: String(trades.length), icon: 'doc' },
+    { l: 'Win rate', v: `${winRate}%`, icon: 'globe' },
+    { l: 'Avg win', v: fmtN(avgWin), c: GREEN, icon: 'trend' },
+    { l: 'Avg loss', v: fmtN(avgLoss), c: RED, icon: 'trend' },
+    { l: 'Net P&L', v: fmtN(netPnl), c: netPnl >= 0 ? GREEN : RED, icon: 'trend' },
+    { l: 'Expectancy', v: fmtN(expectancy), c: expectancy >= 0 ? GREEN : RED, icon: 'pie' },
   ]
 
   return (
-    <div className="p-3 max-w-[1200px] mx-auto pb-24 space-y-4">
-
-      {/* Header */}
-      <div className="card p-4">
-        <div className="flex items-start justify-between flex-wrap gap-3">
-          <div>
-            <div className="text-text-secondary text-micro uppercase tracking-wider">Archive</div>
-            <div className="text-h font-semibold text-text-primary mt-1">Trade Archive</div>
-          </div>
-          <div className="text-right">
-            <div className="text-micro text-text-secondary uppercase tracking-wider">Portfolio equity</div>
-            <div className="mono text-data text-gold">{fmtUSD(equity, { decimals: 0 })}</div>
-          </div>
+    <div className="relative mx-auto w-full" style={{ maxWidth: 1448, minHeight: 940, background: ref.bg }}>
+      <motion.div {...mo.fadeUp} className="absolute inset-0">
+        <RefLabel top={92} left={58}>Career record</RefLabel>
+        <h1 className="absolute" style={{ top: 112, left: 57, fontFamily: ref.serif, color: '#FCFBFA', fontSize: 42, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }}>
+          Trade Archive & Journal
+        </h1>
+        <div className="absolute" style={{ top: 168, left: 58, fontSize: 15, color: '#9B9BA0', lineHeight: 1 }}>
+          Review your decisions. Refine your edge.
         </div>
+        <RefLinkRow right={53} top={118} size={15} onClick={() => { onOpenBook && onOpenBook() }}>Book / portfolio</RefLinkRow>
 
-        {/* Stats bar */}
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 text-data">
-          <StatChip label="Total trades" value={closed.length} />
-          <StatChip
-            label="Win rate"
-            value={winRate != null ? fmtPct(winRate, { sign: false }) : '—'}
-            colour={winRate != null ? (winRate >= 0.5 ? 'text-profit' : 'text-loss') : ''}
-          />
-          <StatChip
-            label="Avg win"
-            value={avgWin != null ? fmtUSD(avgWin, { sign: true, decimals: 0 }) : '—'}
-            colour="text-profit"
-          />
-          <StatChip
-            label="Avg loss"
-            value={avgLoss != null ? fmtUSD(avgLoss, { sign: true, decimals: 0 }) : '—'}
-            colour="text-loss"
-          />
-          <StatChip
-            label="Total P&L"
-            value={fmtUSD(totalPnL, { sign: true, decimals: 0 })}
-            colour={totalPnL >= 0 ? 'text-profit' : 'text-loss'}
-          />
-        </div>
-      </div>
+        {/* Stat band */}
+        <RefCard left={57} top={200} width={1334} height={96} />
+        {stats.map((s, i) => (
+          <React.Fragment key={s.l}>
+            {i > 0 && <span className="absolute" style={{ left: 57 + i * 222, top: 222, width: 1, height: 52, background: 'rgba(255,255,255,0.08)' }} />}
+            <RefLabel top={222} left={87 + i * 222} size={11.5} color="#9B9BA0">{s.l}</RefLabel>
+            <span className="absolute" style={{ left: 87 + i * 222, top: 244, fontFamily: ref.serif, fontSize: 24, fontWeight: 500, color: s.c || '#FCFBFA', lineHeight: 1, whiteSpace: 'nowrap' }}>{s.v}</span>
+            <span className="absolute" style={{ left: 87 + i * 222 + 140, top: 248, color: ref.gold }}><RefIcon name={s.icon} size={16} stroke={1.5} /></span>
+          </React.Fragment>
+        ))}
 
-      {/* Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Filter chips */}
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map(f => (
-            <button
-              key={f.id}
-              onClick={() => setFilter(f.id)}
-              className={`chip transition-all ${
-                filter === f.id
-                  ? 'border-gold text-gold bg-gold/10'
-                  : 'hover:border-gold/50 hover:text-text-primary'
-              }`}
-            >
-              {f.label}
+        {/* Filters */}
+        <div className="absolute flex" style={{ left: 57, top: 320, gap: 10 }}>
+          {filters.map(f => (
+            <button key={f} onClick={() => { sfx.click(); setFilter(f); setPage(0) }}
+              style={{
+                height: 34, padding: '0 16px', borderRadius: 17, fontSize: 13.5, lineHeight: '32px',
+                color: filter === f ? ref.gold : '#A6A5A9',
+                border: `1px solid ${filter === f ? 'rgba(238,183,101,0.8)' : 'rgba(255,255,255,0.14)'}`,
+                background: filter === f ? 'rgba(238,183,101,0.06)' : 'transparent',
+              }}>
+              {f}
             </button>
           ))}
         </div>
 
-        {/* Sort toggles */}
-        <div className="flex gap-2">
-          <button
-            onClick={() => setSortBy('recent')}
-            className={`btn text-micro px-3 py-1 ${sortBy === 'recent' ? 'border-gold text-gold' : ''}`}
-          >
-            Recent
-          </button>
-          <button
-            onClick={() => setSortBy('pnl')}
-            className={`btn text-micro px-3 py-1 ${sortBy === 'pnl' ? 'border-gold text-gold' : ''}`}
-          >
-            By P&L
-          </button>
-        </div>
-      </div>
-
-      {/* Trade list */}
-      {sorted.length === 0 && closed.length === 0 ? (
-        <div className="card p-8 text-center">
-          <div className="text-h font-semibold text-text-secondary">No closed trades yet.</div>
-          <div className="text-data text-text-secondary mt-2 max-w-md mx-auto">
-            Open and close your first position to begin building your archive.
-          </div>
-        </div>
-      ) : sorted.length === 0 ? (
-        <div className="card p-6 text-center text-data text-text-secondary">
-          No trades match this filter.
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {sorted.map((trade, i) => (
-            <TradeCard key={`${trade.commodityId}-${trade.exitDay}-${i}`} trade={trade} state={state} />
+        {/* Archive table */}
+        <RefCard left={57} top={372} width={950} height={470} />
+        <RefLabel top={394} left={77} color="#D3D2D2">Trade archive</RefLabel>
+        {['Date', 'Market', 'Direction', 'Entry', 'Exit', 'P&L', 'Thesis score'].map((h, i) => (
+          <RefLabel key={h} top={428} left={[77, 230, 420, 520, 610, 700, 820][i]} color="#85858A" size={11}>{h}</RefLabel>
+        ))}
+        {shown.map((t, i) => {
+          const y = 456 + i * 52
+          return (
+            <React.Fragment key={t.id}>
+              <span className="absolute" style={{ left: 77, top: y + 8, fontSize: 13, color: '#9B9BA0', lineHeight: 1, whiteSpace: 'nowrap' }}>{t.date}</span>
+              <span className="absolute" style={{ left: 230, top: y + 3, color: ref.gold }}><RefIcon name={t.icon} size={15} stroke={1.6} /></span>
+              <span className="absolute" style={{ left: 256, top: y + 8, fontSize: 13.5, fontWeight: 500, color: '#EFEFEB', lineHeight: 1, whiteSpace: 'nowrap', maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</span>
+              <span className="absolute" style={{ left: 420, top: y + 8, fontSize: 13, color: t.dir === 'Long' ? GREEN : RED, lineHeight: 1 }}>{t.dir}</span>
+              <span className="absolute" style={{ left: 520, top: y + 8, fontSize: 13, color: '#D3D2D2', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>${t.entry.toFixed(2)}</span>
+              <span className="absolute" style={{ left: 610, top: y + 8, fontSize: 13, color: '#D3D2D2', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>${t.exit.toFixed(2)}</span>
+              <span className="absolute" style={{ left: 700, top: y + 8, fontSize: 13, color: t.pnl >= 0 ? GREEN : RED, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{fmtN(t.pnl)}</span>
+              <span className="absolute" style={{ left: 820, top: y + 2, fontSize: 12, color: '#C4C4C0', lineHeight: 1 }}>{t.thesis}%</span>
+              <div className="absolute" style={{ left: 820, top: y + 17, width: 100, height: 2.5, borderRadius: 2, background: 'rgba(255,255,255,0.10)' }}>
+                <div style={{ width: `${t.thesis}%`, height: 2.5, borderRadius: 2, background: ref.gold }} />
+              </div>
+              <span className="absolute" style={{ left: 77, right: 460, top: y + 44, height: 1, background: 'rgba(255,255,255,0.05)' }} />
+            </React.Fragment>
+          )
+        })}
+        {!shown.length && <div className="absolute" style={{ left: 77, top: 470, fontSize: 13.5, color: '#5F6165' }}>No closed trades match this filter yet.</div>}
+        <span className="absolute" style={{ left: 77, top: 800, fontSize: 12.5, color: '#85858A', lineHeight: 1 }}>
+          Showing {shown.length} of {visible.length} trades
+        </span>
+        <div className="absolute flex items-center" style={{ right: 460, top: 792, gap: 6 }}>
+          {Array.from({ length: Math.min(pages, 8) }, (_, i) => (
+            <button key={i} onClick={() => { sfx.click(); setPage(i) }}
+              style={{ width: 28, height: 28, borderRadius: 7, fontSize: 12.5, color: i === page ? ref.gold : '#85858A', border: `1px solid ${i === page ? 'rgba(238,183,101,0.8)' : 'rgba(255,255,255,0.12)'}`, lineHeight: 1 }}>
+              {i + 1}
+            </button>
           ))}
         </div>
-      )}
-    </div>
-  )
-}
 
-function StatChip({ label, value, colour }) {
-  return (
-    <div className="bg-bg-secondary rounded-lg p-2 border border-border">
-      <div className="text-micro text-text-secondary uppercase">{label}</div>
-      <div className={`mono text-data ${colour || ''}`}>{value ?? '—'}</div>
+        {/* Journal */}
+        <RefCard left={1023} top={372} width={368} height={470} />
+        <RefLabel top={394} left={1043} color="#D3D2D2">Journal</RefLabel>
+        <RefLinkRow right={77} top={392} size={13.5} onClick={() => onNav && onNav('journal')}>New entry</RefLinkRow>
+        {entry ? (
+          <>
+            <RefLabel top={432} left={1043} size={11} color="#85858A">Latest entry</RefLabel>
+            <span className="absolute text-right" style={{ right: 77, top: 432, fontSize: 12, color: '#9B9BA0' }}>{entry.date}</span>
+            <div className="absolute" style={{ left: 1043, top: 454, fontFamily: ref.serif, fontSize: 17.5, fontWeight: 500, color: '#EFEFEB', lineHeight: '23px', maxWidth: 315, maxHeight: 46, overflow: 'hidden' }}>
+              {entry.title}
+            </div>
+            <div className="absolute" style={{ left: 1043, top: 508, fontSize: 13, color: '#B9B8B6', lineHeight: '20px', maxWidth: 315, maxHeight: 80, overflow: 'hidden' }}>
+              {entry.text}
+            </div>
+            <RefLabel top={604} left={1043} size={12}>Key takeaway</RefLabel>
+            <div className="absolute" style={{ left: 1043, top: 626, fontSize: 13, color: '#D3D2D2', lineHeight: '19px', maxWidth: 315, maxHeight: 38, overflow: 'hidden' }}>
+              {!latest
+                ? 'Every trade you close writes the next page of this journal.'
+                : latest.pnl >= 0
+                  ? 'The plan worked — repeat the process, not the trade.'
+                  : 'The loss is tuition — write down what the tape disproved.'}
+            </div>
+            {lessons.length > 0 && <RefLabel top={678} left={1043} size={11} color="#85858A">Lessons tagged</RefLabel>}
+            {lessons.map((l, i) => (
+              <span key={l.t} className="absolute" style={{ left: 1043 + i * 0, top: 700 + i * 34, fontSize: 12, color: l.tone, border: `1px solid ${l.tone}55`, borderRadius: 7, padding: '6px 10px', lineHeight: 1, whiteSpace: 'nowrap' }}>{l.t}</span>
+            ))}
+          </>
+        ) : (
+          <div className="absolute" style={{ left: 1043, top: 440, fontSize: 13, color: '#5F6165', lineHeight: '19px', maxWidth: 315 }}>
+            Close your first trade and the journal starts writing itself.
+          </div>
+        )}
+        <RefLinkRow left={1043} top={806} size={14} onClick={() => onNav && onNav('journal')}>View full journal</RefLinkRow>
+
+        <RefFooter top={880} />
+      </motion.div>
     </div>
   )
 }

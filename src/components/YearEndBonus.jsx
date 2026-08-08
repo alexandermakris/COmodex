@@ -31,7 +31,7 @@ export default function YearEndBonus() {
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
         className="card w-full max-w-lg p-8 space-y-6"
-        style={{ boxShadow: '0 0 60px rgba(200,168,75,0.18)' }}
+        style={{ boxShadow: '0 0 60px rgba(238,183,101,0.18)' }}
       >
         {/* Header */}
         <div className="text-center space-y-1">

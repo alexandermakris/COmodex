@@ -314,9 +314,9 @@ function Slider({ value, min, max, step, onChange, format, suffix, accent }) {
           width: 22px;
           height: 22px;
           border-radius: 9999px;
-          background: #0A0E1A;
+          background: #050B13;
           border: 2px solid ${accent || gold.base};
-          box-shadow: 0 4px 18px -2px ${accent || gold.glow}, 0 0 0 4px rgba(200,168,75,0.08);
+          box-shadow: 0 4px 18px -2px ${accent || gold.glow}, 0 0 0 4px rgba(238,183,101,0.08);
           cursor: grab;
           transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
@@ -331,7 +331,7 @@ function Slider({ value, min, max, step, onChange, format, suffix, accent }) {
           width: 22px;
           height: 22px;
           border-radius: 9999px;
-          background: #0A0E1A;
+          background: #050B13;
           border: 2px solid ${accent || gold.base};
           box-shadow: 0 4px 18px -2px ${accent || gold.glow};
           cursor: grab;
@@ -774,7 +774,7 @@ function EquityCard({ inverse, target }) {
       style={{
         background: `linear-gradient(160deg, ${surface.warm} 0%, ${surface.raised} 100%)`,
         border: `1px solid ${gold.edge}`,
-        boxShadow: '0 16px 40px -20px rgba(200,168,75,0.20)',
+        boxShadow: '0 16px 40px -20px rgba(238,183,101,0.20)',
       }}
     >
       <div className="text-[12px] font-medium mb-2" style={{ color: gold.warm, letterSpacing: '0.02em' }}>
@@ -915,7 +915,7 @@ function AdvanceDay({ dayInComp, totalDays, disabled, onAdvance }) {
         cursor: disabled ? 'not-allowed' : 'pointer',
         boxShadow: disabled
           ? 'none'
-          : '0 12px 36px -8px rgba(200,168,75,0.40), 0 0 0 1px rgba(255,224,102,0.30) inset',
+          : '0 12px 36px -8px rgba(238,183,101,0.40), 0 0 0 1px rgba(255,224,102,0.30) inset',
       }}
     >
       Advance to day {Math.min(dayInComp + 1, totalDays)} of {totalDays} →

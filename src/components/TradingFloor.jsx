@@ -21,19 +21,19 @@ import { CHARACTERS } from '../data/characters.js'
 const ROLE_META = {
   colleague:  { icon: '◯', label: 'Colleague',   accent: '#48BB78' },
   desk_rival: { icon: '◆', label: 'Desk Rival',  accent: '#FC8181' },
-  mentor:     { icon: '★', label: 'Mentor',      accent: '#C8A84B' },
+  mentor:     { icon: '★', label: 'Mentor',      accent: '#EEB765' },
   client:     { icon: '◈', label: 'Client',      accent: '#63B3ED' },
-  admin:      { icon: '◐', label: 'Operations',  accent: '#A0AEC0' },
+  admin:      { icon: '◐', label: 'Operations',  accent: '#A6A5A9' },
 }
 
 // Per-status presence styling
 function statusFor(char, state, isIn) {
   if (!isIn) {
-    return { label: 'Out', dot: '#5A6878', tint: 0.4 }
+    return { label: 'Out', dot: '#5F6165', tint: 0.4 }
   }
   const rel = state.characterRelationships?.[char.id] ?? 0
   if (rel >= 6) return { label: 'Available', dot: '#48BB78', tint: 1 }
-  if (rel >= 0) return { label: 'At desk', dot: '#C8A84B', tint: 1 }
+  if (rel >= 0) return { label: 'At desk', dot: '#EEB765', tint: 1 }
   return { label: 'Tense', dot: '#FC8181', tint: 0.85 }
 }
 
@@ -118,14 +118,14 @@ export default function TradingFloor() {
     <div
       className="rounded-2xl p-5"
       style={{
-        background: 'linear-gradient(165deg, #14110A 0%, #0D1220 100%)',
-        border: '1px solid rgba(200,168,75,0.22)',
+        background: 'linear-gradient(165deg, #14110A 0%, #071017 100%)',
+        border: '1px solid rgba(238,183,101,0.22)',
       }}
     >
       <div className="flex items-baseline justify-between mb-4">
         <div
           style={{
-            color: '#E8C56B',
+            color: '#F2C778',
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: '0.32em',
@@ -134,7 +134,7 @@ export default function TradingFloor() {
         >
           The trading floor
         </div>
-        <div className="text-[11px]" style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace" }}>
+        <div className="text-[11px]" style={{ color: '#85858A', fontFamily: "'JetBrains Mono', monospace" }}>
           {enriched.filter(e => e.isIn).length} / {enriched.length} in
         </div>
       </div>
@@ -150,7 +150,7 @@ export default function TradingFloor() {
               transition={{ duration: 0.4, delay: i * 0.04 }}
               className="rounded-xl px-3 py-2.5 transition-colors"
               style={{
-                background: '#0A0E1A',
+                background: '#050B13',
                 border: `1px solid ${meta.accent}33`,
               }}
             >
@@ -171,7 +171,7 @@ export default function TradingFloor() {
                   <div
                     className="truncate"
                     style={{
-                      color: '#F7FAFC',
+                      color: '#FCFBFA',
                       fontFamily: "'Playfair Display', Georgia, serif",
                       fontSize: 14,
                       fontWeight: 500,
@@ -182,7 +182,7 @@ export default function TradingFloor() {
                   </div>
                   <div
                     className="truncate text-[10px]"
-                    style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace", letterSpacing: '0.04em' }}
+                    style={{ color: '#85858A', fontFamily: "'JetBrains Mono', monospace", letterSpacing: '0.04em' }}
                   >
                     {meta.label}
                   </div>
@@ -200,7 +200,7 @@ export default function TradingFloor() {
               </div>
               <div
                 className="text-[11px] leading-snug"
-                style={{ color: '#A0AEC0', fontStyle: 'italic', fontFamily: "'Playfair Display', Georgia, serif" }}
+                style={{ color: '#A6A5A9', fontStyle: 'italic', fontFamily: "'Playfair Display', Georgia, serif" }}
               >
                 {message}
               </div>

@@ -62,7 +62,7 @@ export default function ResearchArm() {
     <div
       className="rounded-2xl p-5"
       style={{
-        background: 'linear-gradient(165deg, #14110A 0%, #0D1220 100%)',
+        background: 'linear-gradient(165deg, #14110A 0%, #071017 100%)',
         border: '1px solid rgba(99,179,237,0.30)',
       }}
     >
@@ -71,7 +71,7 @@ export default function ResearchArm() {
           Research arm
         </div>
         {hitRate != null && (
-          <div className="text-[11px]" style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace" }}>
+          <div className="text-[11px]" style={{ color: '#85858A', fontFamily: "'JetBrains Mono', monospace" }}>
             Hit-rate {hitRate}% · {totalResolved} note{totalResolved === 1 ? '' : 's'}
           </div>
         )}
@@ -89,7 +89,7 @@ export default function ResearchArm() {
           <div className="text-[11px]" style={{ color: '#63B3ED', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
             Pending · {pending[0].commodityId}
           </div>
-          <div className="text-[13px] italic" style={{ color: '#CBD5E0', fontFamily: "'Playfair Display', serif", marginTop: 4 }}>
+          <div className="text-[13px] italic" style={{ color: '#D3D2D2', fontFamily: "'Playfair Display', serif", marginTop: 4 }}>
             Analyst is working. The note lands tomorrow.
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function ResearchArm() {
       {/* Commission form */}
       {pending.length === 0 && (
         <>
-          <div className="text-[13px] mb-3" style={{ color: '#CBD5E0', lineHeight: 1.5 }}>
+          <div className="text-[13px] mb-3" style={{ color: '#D3D2D2', lineHeight: 1.5 }}>
             Pick a commodity. Your analyst returns a directional call by tomorrow's open.
           </div>
           <div className="flex flex-wrap gap-1.5 mb-4">
@@ -111,9 +111,9 @@ export default function ResearchArm() {
                   onClick={() => setPicked(cid)}
                   className="rounded-full text-[11px] font-semibold px-3 py-1.5 transition-colors"
                   style={{
-                    background: active ? `${c?.colour || '#63B3ED'}26` : '#0A0E1A',
-                    color: active ? (c?.colour || '#63B3ED') : '#A0AEC0',
-                    border: `1px solid ${active ? (c?.colour || '#63B3ED') : '#2D3748'}`,
+                    background: active ? `${c?.colour || '#63B3ED'}26` : '#050B13',
+                    color: active ? (c?.colour || '#63B3ED') : '#A6A5A9',
+                    border: `1px solid ${active ? (c?.colour || '#63B3ED') : '#282D33'}`,
                     fontFamily: "'JetBrains Mono', monospace",
                   }}
                 >
@@ -129,8 +129,8 @@ export default function ResearchArm() {
             style={{
               padding: '11px 18px',
               fontSize: 13,
-              background: picked && canCommission ? 'linear-gradient(180deg, #63B3ED, #4299E1)' : '#1C2333',
-              color: picked && canCommission ? '#FFFFFF' : '#5A6878',
+              background: picked && canCommission ? 'linear-gradient(180deg, #63B3ED, #4299E1)' : '#181D22',
+              color: picked && canCommission ? '#FFFFFF' : '#5F6165',
               border: 'none',
               cursor: picked && canCommission ? 'pointer' : 'not-allowed',
             }}
@@ -146,8 +146,8 @@ export default function ResearchArm() {
 
       {/* Resolved notes (last 3) */}
       {resolved.length > 0 && (
-        <div className="mt-5 pt-5" style={{ borderTop: '1px solid #1C2333' }}>
-          <div className="text-[10px] mb-2" style={{ color: '#8899AA', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
+        <div className="mt-5 pt-5" style={{ borderTop: '1px solid #181D22' }}>
+          <div className="text-[10px] mb-2" style={{ color: '#85858A', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
             Recent notes
           </div>
           <div className="space-y-2">
@@ -160,7 +160,7 @@ export default function ResearchArm() {
                   exit={{ opacity: 0 }}
                   className="rounded-lg px-3 py-2"
                   style={{
-                    background: '#0A0E1A',
+                    background: '#050B13',
                     border: `1px solid ${n.correct ? 'rgba(72,187,120,0.30)' : 'rgba(252,129,129,0.30)'}`,
                   }}
                 >
@@ -169,13 +169,13 @@ export default function ResearchArm() {
                       <span
                         className="text-[10px] font-bold px-1.5 py-0.5 rounded"
                         style={{
-                          color: n.direction === 'long' ? '#48BB78' : n.direction === 'short' ? '#FC8181' : '#A0AEC0',
+                          color: n.direction === 'long' ? '#48BB78' : n.direction === 'short' ? '#FC8181' : '#A6A5A9',
                           background: n.direction === 'long' ? 'rgba(72,187,120,0.10)' : n.direction === 'short' ? 'rgba(252,129,129,0.10)' : 'rgba(160,174,192,0.10)',
                         }}
                       >
                         {n.direction.toUpperCase()}
                       </span>
-                      <span style={{ color: '#CBD5E0', fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>
+                      <span style={{ color: '#D3D2D2', fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>
                         {n.commodityId}
                       </span>
                     </div>
@@ -187,7 +187,7 @@ export default function ResearchArm() {
                     </span>
                   </div>
                   {n.actualMove != null && (
-                    <div className="text-[11px] mt-1" style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace" }}>
+                    <div className="text-[11px] mt-1" style={{ color: '#85858A', fontFamily: "'JetBrains Mono', monospace" }}>
                       Called: {n.expectedDirection || n.direction} · Actual move: {(n.actualMove * 100).toFixed(2)}%
                     </div>
                   )}
@@ -198,7 +198,7 @@ export default function ResearchArm() {
         </div>
       )}
 
-      <div className="text-[11px] mt-4 italic text-center" style={{ color: '#8899AA', fontFamily: "'Playfair Display', serif" }}>
+      <div className="text-[11px] mt-4 italic text-center" style={{ color: '#85858A', fontFamily: "'Playfair Display', serif" }}>
         Research is an edge if the hit-rate is real. Track it, calibrate it.
       </div>
     </div>

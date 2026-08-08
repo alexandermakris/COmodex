@@ -4,6 +4,21 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: { port: Number(process.env.PORT) || 5173 },
+  // Pre-bundle every runtime dep up front. Without this, Vite discovers
+  // deps lazily through the route-level dynamic imports and re-optimizes
+  // mid-session — invalidating already-served module URLs, which surfaces
+  // as 504 "Outdated Optimize Dep" / "Failed to fetch dynamically
+  // imported module" on lazy routes (seen repeatedly on DailyLoop).
+  optimizeDeps: {
+    include: [
+      '@supabase/supabase-js', 'd3-geo', 'framer-motion', 'react',
+      'react-dom', 'recharts', 'topojson-client',
+      // world-atlas has no JS entry; pre-bundle the JSON subpath the maps
+      // lazy-import so its discovery can't trigger a mid-session
+      // re-optimization (504 "Outdated Optimize Dep").
+      'world-atlas/countries-110m.json',
+    ],
+  },
   build: {
     rollupOptions: {
       output: {

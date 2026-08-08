@@ -12,7 +12,7 @@ export default function BriefBreakdown() {
     <div className="mt-3">
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 text-data text-[#C8A84B] hover:text-gold transition-colors"
+        className="flex items-center gap-2 text-data text-[#EEB765] hover:text-gold transition-colors"
       >
         <span>🔍 Break it down</span>
         <span className="text-micro">{open ? '▴' : '▾'}</span>
@@ -36,8 +36,8 @@ function InsightCard({ insight }) {
   const colours = {
     signal:      { border: '#48BB78', text: 'text-profit',         label: '▲ Signal' },
     warning:     { border: '#FC8181', text: 'text-loss',           label: '⚠ Watch' },
-    opportunity: { border: '#C8A84B', text: 'text-gold',           label: '◆ Opportunity' },
-    context:     { border: '#4A5568', text: 'text-text-secondary', label: '· Context' }
+    opportunity: { border: '#EEB765', text: 'text-gold',           label: '◆ Opportunity' },
+    context:     { border: '#565A60', text: 'text-text-secondary', label: '· Context' }
   }
   const c = colours[insight.type] || colours.context
 

@@ -64,8 +64,8 @@ export default function CohortQuarterlyReview() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="rounded-3xl w-full max-w-2xl overflow-hidden"
           style={{
-            background: 'linear-gradient(165deg, #14110A 0%, #0D1220 60%, #050810 100%)',
-            border: '1px solid rgba(200,168,75,0.45)',
+            background: 'linear-gradient(165deg, #14110A 0%, #071017 60%, #050810 100%)',
+            border: '1px solid rgba(238,183,101,0.45)',
             boxShadow: '0 24px 60px -16px rgba(0,0,0,0.6)',
           }}
         >
@@ -73,7 +73,7 @@ export default function CohortQuarterlyReview() {
             <div
               className="mb-2"
               style={{
-                color: '#E8C56B',
+                color: '#F2C778',
                 fontSize: 10,
                 letterSpacing: '0.32em',
                 textTransform: 'uppercase',
@@ -85,7 +85,7 @@ export default function CohortQuarterlyReview() {
             <h1
               className="mb-5"
               style={{
-                color: '#F7FAFC',
+                color: '#FCFBFA',
                 fontFamily: 'Playfair Display, serif',
                 fontSize: 'clamp(2rem, 5vw, 2.8rem)',
                 fontWeight: 500,
@@ -105,14 +105,14 @@ export default function CohortQuarterlyReview() {
                   transition={{ delay: 0.2 + i * 0.08 }}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg"
                   style={{
-                    background: r.isPlayer ? 'rgba(200,168,75,0.12)' : 'rgba(255,255,255,0.03)',
-                    border: r.isPlayer ? '1px solid rgba(200,168,75,0.40)' : '1px solid rgba(45,55,72,0.5)',
+                    background: r.isPlayer ? 'rgba(238,183,101,0.12)' : 'rgba(255,255,255,0.03)',
+                    border: r.isPlayer ? '1px solid rgba(238,183,101,0.40)' : '1px solid rgba(45,55,72,0.5)',
                   }}
                 >
                   <div
                     className="w-7 tabular-nums text-right"
                     style={{
-                      color: r.position === 1 ? '#E8C56B' : (r.isPlayer ? '#E8C56B' : '#8899AA'),
+                      color: r.position === 1 ? '#F2C778' : (r.isPlayer ? '#F2C778' : '#85858A'),
                       fontFamily: 'JetBrains Mono, monospace',
                       fontSize: 14,
                       fontWeight: r.position === 1 || r.isPlayer ? 700 : 400,
@@ -124,7 +124,7 @@ export default function CohortQuarterlyReview() {
                     <div
                       className="truncate"
                       style={{
-                        color: '#F7FAFC',
+                        color: '#FCFBFA',
                         fontFamily: 'Playfair Display, serif',
                         fontSize: 14,
                         fontWeight: r.isPlayer ? 600 : 400,
@@ -134,7 +134,7 @@ export default function CohortQuarterlyReview() {
                       {r.isPlayer && (
                         <span
                           className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full align-middle"
-                          style={{ color: '#E8C56B', background: 'rgba(200,168,75,0.15)', border: '1px solid rgba(200,168,75,0.35)' }}
+                          style={{ color: '#F2C778', background: 'rgba(238,183,101,0.15)', border: '1px solid rgba(238,183,101,0.35)' }}
                         >
                           YOU
                         </span>
@@ -166,14 +166,14 @@ export default function CohortQuarterlyReview() {
               style={{
                 background: 'rgba(0,0,0,0.25)',
                 border: '1px solid rgba(45,55,72,0.5)',
-                color: '#CBD5E0',
+                color: '#D3D2D2',
                 fontFamily: 'Playfair Display, serif',
                 fontSize: 15,
                 lineHeight: 1.5,
               }}
             >
               "{mdLine}"
-              <div className="mt-1 text-[11px] not-italic" style={{ color: '#8899AA', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <div className="mt-1 text-[11px] not-italic" style={{ color: '#85858A', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 — Your MD
               </div>
             </motion.div>
@@ -182,8 +182,8 @@ export default function CohortQuarterlyReview() {
               onClick={() => dispatch({ type: 'DISMISS_COHORT_REVIEW' })}
               className="w-full px-4 py-3 rounded-full font-medium transition-colors"
               style={{
-                background: '#C8A84B',
-                color: '#0A0E1A',
+                background: '#EEB765',
+                color: '#050B13',
                 fontFamily: 'JetBrains Mono, monospace',
                 fontSize: 13,
                 letterSpacing: '0.06em',

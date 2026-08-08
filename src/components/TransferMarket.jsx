@@ -193,8 +193,8 @@ export default function TransferMarket() {
                   </div>
 
                   {/* Offer */}
-                  <div className="bg-bg-secondary border border-[#C8A84B44] rounded-lg p-3 space-y-1">
-                    <div className="text-micro text-[#C8A84B] uppercase">Offer</div>
+                  <div className="bg-bg-secondary border border-[#EEB76544] rounded-lg p-3 space-y-1">
+                    <div className="text-micro text-[#EEB765] uppercase">Offer</div>
                     <div className="text-data font-semibold text-text-primary">
                       {offerFirm?.name ?? offer.firmId}
                     </div>

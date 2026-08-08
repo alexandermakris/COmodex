@@ -35,7 +35,7 @@ export default function WeeklyChallenges() {
               className="w-3 h-3 rounded-full border"
               style={{
                 background: c.completed ? '#48BB78' : 'transparent',
-                borderColor: c.completed ? '#48BB78' : '#A0AEC0'
+                borderColor: c.completed ? '#48BB78' : '#A6A5A9'
               }}
             />
           ))}
@@ -49,7 +49,7 @@ export default function WeeklyChallenges() {
               key={i}
               className="p-2 rounded border text-data"
               style={{
-                borderColor: c.completed ? '#48BB784D' : '#4A5568',
+                borderColor: c.completed ? '#48BB784D' : '#565A60',
                 background: c.completed ? '#48BB7810' : 'transparent'
               }}
             >

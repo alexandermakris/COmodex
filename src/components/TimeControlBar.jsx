@@ -55,7 +55,7 @@ export default function TimeControlBar({ onNext, onJump, canAdvance, blockReason
             disabled={!canAdvance}
             className={`flex-shrink-0 px-4 py-2 rounded-lg border-2 border-gold text-gold font-semibold text-sm mono
               hover:bg-gold hover:text-bg-primary transition-all disabled:opacity-40
-              ${canAdvance ? 'shadow-[0_0_10px_rgba(200,168,75,0.2)]' : ''}`}
+              ${canAdvance ? 'shadow-[0_0_10px_rgba(238,183,101,0.2)]' : ''}`}
           >
             NEXT →
           </button>

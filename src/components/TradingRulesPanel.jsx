@@ -5,14 +5,14 @@ const CATEGORY_META = {
   position: { label: 'Position Sizing', color: '#63B3ED' },
   hold:     { label: 'Hold Time',       color: '#68D391' },
   risk:     { label: 'Risk Limits',     color: '#FC8181' },
-  other:    { label: 'Other',           color: '#A0AEC0' },
+  other:    { label: 'Other',           color: '#A6A5A9' },
 }
 
 const CATEGORY_KEYS = ['position', 'hold', 'risk', 'other']
 
 const COMPLIANCE_GREEN = '#68D391'
 const COMPLIANCE_RED   = '#FC8181'
-const COMPLIANCE_GRAY  = '#4A5568'
+const COMPLIANCE_GRAY  = '#565A60'
 
 function ComplianceSquares({ ruleId, violations, dayIndex }) {
   const squares = []
@@ -171,9 +171,9 @@ export default function TradingRulesPanel() {
                   onClick={() => setDraftCategory(cat)}
                   className="text-xs px-2.5 py-1 rounded-full border transition-all"
                   style={{
-                    borderColor: active ? meta.color : '#4A5568',
+                    borderColor: active ? meta.color : '#565A60',
                     backgroundColor: active ? meta.color + '22' : 'transparent',
-                    color: active ? meta.color : '#A0AEC0',
+                    color: active ? meta.color : '#A6A5A9',
                   }}
                 >
                   {meta.label}

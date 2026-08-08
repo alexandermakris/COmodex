@@ -53,7 +53,7 @@ export default function TraderMonogram({
         borderRadius: square ? Math.round(size * 0.22) : '50%',
         background: `linear-gradient(135deg, ${ground.bg}, ${shade(ground.bg, -6)})`,
         color: ground.fg,
-        border: ring ? '1.5px solid rgba(200, 168, 75, 0.55)' : `1px solid ${shade(ground.bg, 10)}`,
+        border: ring ? '1.5px solid rgba(238,183,101, 0.55)' : `1px solid ${shade(ground.bg, 10)}`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

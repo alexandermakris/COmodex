@@ -52,7 +52,7 @@ function classifyRegime(variables) {
   for (const r of REGIMES) {
     if (r.test(v)) return r
   }
-  return { id: 'neutral', label: 'Neutral', colour: '#A0AEC0', hint: 'No dominant theme. Focus on individual commodity catalysts.' }
+  return { id: 'neutral', label: 'Neutral', colour: '#A6A5A9', hint: 'No dominant theme. Focus on individual commodity catalysts.' }
 }
 
 // Compute a simple strength score for key variable groups (0-100)
@@ -64,7 +64,7 @@ function regimeStrength(variables) {
     { label: 'Risk',        value: Math.round(Math.min(100, Math.max(0, (v.risk - 85) / 30 * 100))),        colour: '#48BB78' },
     { label: 'Geopolitical',value: Math.round(Math.min(100, Math.max(0, (v.geo  -  0) /  10 * 100))),        colour: '#FC8181' },
     { label: 'Inflation',   value: Math.round(Math.min(100, Math.max(0, (v.inflation - 0) / 6 * 100))),     colour: '#F59E0B' },
-    { label: 'OPEC',        value: Math.round(Math.min(100, Math.max(0, (v.opec - 70) / 30 * 100))),        colour: '#C8A84B' }
+    { label: 'OPEC',        value: Math.round(Math.min(100, Math.max(0, (v.opec - 70) / 30 * 100))),        colour: '#EEB765' }
   ]
 }
 

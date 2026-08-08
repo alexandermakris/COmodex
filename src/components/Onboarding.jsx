@@ -240,7 +240,7 @@ function DifficultyCard({ def, selected, onSelect }) {
     <button
       onClick={() => onSelect(def.id)}
       className={`w-full text-left p-4 rounded-xl border transition-all space-y-1.5 ${selected
-        ? 'border-gold bg-bg-secondary shadow-[0_0_18px_rgba(200,168,75,0.25)]'
+        ? 'border-gold bg-bg-secondary shadow-[0_0_18px_rgba(238,183,101,0.25)]'
         : 'border-border bg-bg-card opacity-80 hover:opacity-100 hover:border-gold/30'}`}
     >
       <div className="flex items-center gap-2">

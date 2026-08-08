@@ -13,7 +13,7 @@ const COMMODITY_NAMES = {
 const COMMODITY_COLORS = {
   CRUDE:  '#FC8181',
   NATGAS: '#63B3ED',
-  GOLD:   '#C8A84B',
+  GOLD:   '#EEB765',
   COPPER: '#F6AD55',
   WHEAT:  '#9AE6B4',
 }
@@ -60,7 +60,7 @@ function computePhase(entries) {
 }
 
 function PhaseBadge({ phase }) {
-  const color = PHASE_COLORS[phase] || '#A0AEC0'
+  const color = PHASE_COLORS[phase] || '#A6A5A9'
   const icon  = PHASE_ICONS[phase]  || ''
   return (
     <span

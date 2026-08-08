@@ -29,7 +29,7 @@ export default function CareerTrackScreen() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
         className="card max-w-4xl w-full mx-auto p-7 space-y-5"
-        style={{ boxShadow: '0 0 80px rgba(200,168,75,0.18)' }}
+        style={{ boxShadow: '0 0 80px rgba(238,183,101,0.18)' }}
       >
         {/* Header */}
         <div className="text-center space-y-2">
@@ -79,7 +79,7 @@ export default function CareerTrackScreen() {
                       {t.isStub && (
                         <span
                           className="text-[9px] font-semibold uppercase tracking-[0.15em] px-1.5 py-0.5 rounded"
-                          style={{ color: '#8899AA', border: '1px solid #2D3748', backgroundColor: '#1A1F2E' }}
+                          style={{ color: '#85858A', border: '1px solid #282D33', backgroundColor: '#1A1F2E' }}
                         >
                           Preview
                         </span>

@@ -56,7 +56,7 @@ export default function SpreadModal({ onClose }) {
         <motion.div
           initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
           className="card w-full max-w-lg p-8 space-y-5 border-gold/50"
-          style={{ boxShadow: '0 0 30px rgba(200,168,75,0.12)' }}
+          style={{ boxShadow: '0 0 30px rgba(238,183,101,0.12)' }}
         >
           <div className="text-micro mono uppercase tracking-[0.25em] text-center text-gold">Spread Trade — Final Check</div>
           <div className="grid grid-cols-2 gap-3 text-center">

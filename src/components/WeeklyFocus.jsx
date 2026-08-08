@@ -21,7 +21,7 @@ const FOCUS_AREAS = [
       'Check the Commodity Dossier for your chosen market',
       'Open the Intel Dashboard each morning before trading'
     ],
-    colour: '#C8A84B'
+    colour: '#EEB765'
   },
   {
     id: 'risk_management',
@@ -136,11 +136,11 @@ export default function WeeklyFocus() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className="card p-5 border-l-4"
-            style={{ borderColor: active.colour || '#C8A84B' }}
+            style={{ borderColor: active.colour || '#EEB765' }}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <div className="text-micro uppercase tracking-wider mb-1" style={{ color: active.colour || '#C8A84B' }}>
+                <div className="text-micro uppercase tracking-wider mb-1" style={{ color: active.colour || '#EEB765' }}>
                   This week's focus
                 </div>
                 <div className="text-h font-semibold">{active.title}</div>
@@ -209,7 +209,7 @@ function FocusCard({ area, onSelect }) {
       onClick={onSelect}
       whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.99 }}
-      className="text-left card p-4 space-y-2 hover:border-[#C8A84B]/50 transition-all w-full"
+      className="text-left card p-4 space-y-2 hover:border-[#EEB765]/50 transition-all w-full"
     >
       <div className="flex items-center gap-3">
         <span className="flex-none" style={{ color: area.colour }}>{area.icon}</span>

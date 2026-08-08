@@ -12,7 +12,7 @@ const SENIOR_RANKS = ['senior', 'vp', 'partner']
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 function commodityColour(id) {
-  return COMMODITIES[id]?.colour ?? '#A0AEC0'
+  return COMMODITIES[id]?.colour ?? '#A6A5A9'
 }
 
 function livePositionPnl(pos, prices) {

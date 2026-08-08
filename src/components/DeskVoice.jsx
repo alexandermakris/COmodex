@@ -24,7 +24,7 @@ const NPCS = [
   {
     name: 'James Okonkwo',
     role: 'Macro Trader',
-    colour: '#C8A84B',
+    colour: '#EEB765',
     lines: [
       'The Fed is the only counterparty that never runs out of balance sheet.',
       'Geopolitics doesn\'t move markets until it does. Then it moves them all at once.',

@@ -98,8 +98,8 @@ export default function MondayMeetingScreen() {
                     title={isPlayer ? 'You' : `Desk member #${pos}`}
                     className="w-4 h-4 rounded-full border transition-all"
                     style={{
-                      backgroundColor: isPlayer ? '#C8A84B' : isAbove ? '#48BB7855' : '#2A3444',
-                      borderColor:     isPlayer ? '#C8A84B' : '#2A3444',
+                      backgroundColor: isPlayer ? '#EEB765' : isAbove ? '#48BB7855' : '#2A3444',
+                      borderColor:     isPlayer ? '#EEB765' : '#2A3444',
                     }}
                   />
                 )

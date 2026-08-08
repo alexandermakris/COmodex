@@ -58,7 +58,7 @@ export default function ChallengeModeScreen() {
             { label: 'Best Single Day', value: fmtUSD(bestPnl, { sign: true, decimals: 0 }) },
             { label: 'Final Cash', value: fmtUSD(state.cash || 0, { decimals: 0 }) },
           ].map(s => (
-            <div key={s.label} className="bg-[#0D1117] border border-[#2D3748] rounded-lg p-3 text-left">
+            <div key={s.label} className="bg-[#0D1117] border border-[#282D33] rounded-lg p-3 text-left">
               <div className="text-micro text-text-secondary uppercase tracking-wider">{s.label}</div>
               <div className="mono text-data text-text-primary mt-0.5">{s.value}</div>
             </div>

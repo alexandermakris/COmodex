@@ -152,7 +152,7 @@ export default function LeagueWeeklyAwards({ members, league }) {
           ? `linear-gradient(165deg, ${gold.faint} 0%, ${surface.raised} 60%, ${surface.deep} 100%)`
           : surface.raised,
         border: `1px solid ${friday ? gold.edge : surface.borderHi}`,
-        boxShadow: friday ? '0 12px 28px -12px rgba(200,168,75,0.22)' : '0 1px 0 0 rgba(255,255,255,0.02) inset',
+        boxShadow: friday ? '0 12px 28px -12px rgba(238,183,101,0.22)' : '0 1px 0 0 rgba(255,255,255,0.02) inset',
       }}
     >
       {friday && (
@@ -250,7 +250,7 @@ export default function LeagueWeeklyAwards({ members, league }) {
               label={inverse ? 'Highest equity' : 'Wooden spoon'}
               name={woodenSpoon.display_name}
               value={fmtUSD(woodenSpoon.equity, { decimals: 0 })}
-              accent="#8899AA"
+              accent="#85858A"
               sub={`${dollars(woodenSpoon.equity - startCash)}`}
             />
           )}

@@ -53,7 +53,7 @@ export const ERA_OPENING = {
   replay_2008: {
     yearLabel: 'September 2008',
     headline: 'A tier-1 bank missed funding overnight. The interbank market is freezing.',
-    accent: '#4A5568',
+    accent: '#565A60',
     glyph: '⚠',
     sub: 'Counter-party panic. Copper crashes. Gold haven flows.',
   },
@@ -71,7 +71,7 @@ export const CITY_OPENING = {
   GENEVA: {
     line: 'Geneva. Lake on the right, the Rhône on the left. The world\'s commodity flows route through this lake.',
     sub: 'Discretion is the house style. Every memo is read.',
-    accent: '#4A5568',
+    accent: '#565A60',
     glyph: '🏔',
   },
   SINGAPORE: {
@@ -129,7 +129,7 @@ export const CITY_OPENING = {
 export const DEFAULT_ERA = {
   yearLabel: 'The present',
   headline: 'A day like any other. Until it isn\'t.',
-  accent: '#C8A84B',
+  accent: '#EEB765',
   glyph: '◆',
   sub: 'Markets open in three minutes.',
 }
@@ -137,7 +137,7 @@ export const DEFAULT_ERA = {
 export const DEFAULT_CITY = {
   line: 'A trading floor in a city that matters.',
   sub: 'You will know your way around inside a week.',
-  accent: '#C8A84B',
+  accent: '#EEB765',
   glyph: '◆',
 }
 
@@ -198,7 +198,7 @@ export function buildSlides(state, city, era) {
       eyebrow: mdName ? `${mdName} — MD, ${mdFirm}` : 'The MD',
       headline: `“${mdQuote}”`,
       sub: city?.md?.style || 'You will learn their tells inside a month.',
-      accent: '#C8A84B',
+      accent: '#EEB765',
       glyph: '◆',
     },
     {
@@ -206,7 +206,7 @@ export function buildSlides(state, city, era) {
       eyebrow: 'Your seat',
       headline: seatLine(state),
       sub: 'Day one of a long story. Take it slow.',
-      accent: '#C8A84B',
+      accent: '#EEB765',
       glyph: '▸',
     },
   ]

@@ -193,7 +193,7 @@ export default function AnnualReportScreen() {
           {promotionAchieved && (
             <span
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-data font-semibold"
-              style={{ backgroundColor: '#C8A84B22', color: '#C8A84B', border: '1px solid #C8A84B66' }}
+              style={{ backgroundColor: '#EEB76522', color: '#EEB765', border: '1px solid #EEB76566' }}
             >
               ★ Promoted to {promotionLabel(promotionAchieved)}
             </span>
@@ -221,7 +221,7 @@ export default function AnnualReportScreen() {
         {/* ── Closing quote ── */}
         <div
           className="text-center italic font-medium text-body"
-          style={{ color: '#C8A84B' }}
+          style={{ color: '#EEB765' }}
         >
           "{quote}"
         </div>

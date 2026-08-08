@@ -139,12 +139,12 @@ export default function TradeCloseFlash() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center px-4"
             style={{ background: positive
-              ? 'radial-gradient(ellipse at 50% 40%, rgba(200,168,75,0.35), rgba(0,0,0,0.92))'
+              ? 'radial-gradient(ellipse at 50% 40%, rgba(238,183,101,0.35), rgba(0,0,0,0.92))'
               : 'radial-gradient(ellipse at 50% 40%, rgba(252,129,129,0.30), rgba(0,0,0,0.92))' }}>
             <motion.div
               initial={{ scale: 0.88, y: 30 }} animate={{ scale: 1, y: 0 }}
               className="card w-full max-w-lg p-8 space-y-4 text-center border-gold/70"
-              style={{ boxShadow: '0 0 70px rgba(200,168,75,0.40)' }}>
+              style={{ boxShadow: '0 0 70px rgba(238,183,101,0.40)' }}>
               <div className="text-micro mono uppercase tracking-[0.4em] text-gold">Career-Defining Trade</div>
               {f.tradeName && (
                 <div className="flex flex-col items-center gap-1">

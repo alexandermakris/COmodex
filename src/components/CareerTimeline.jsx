@@ -7,7 +7,7 @@ import { useStore } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
 
 const KIND_META = {
-  promotion: { dot: '#C8A84B', label: 'PROMOTION' },
+  promotion: { dot: '#EEB765', label: 'PROMOTION' },
   big_win:   { dot: '#48BB78', label: 'BIG WIN'  },
   big_loss:  { dot: '#FC8181', label: 'BIG LOSS' },
   compliance:{ dot: '#FC8181', label: 'COMPLIANCE' },

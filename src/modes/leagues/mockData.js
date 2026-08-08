@@ -20,7 +20,7 @@ export const MOCK_YOUR_LEAGUES = [
     privacy: 'private',
     sponsor: null,
     era: 'shale-boom',
-    accent: '#C8A84B',
+    accent: '#EEB765',
   },
   {
     id: 'league-friends-002',
@@ -48,7 +48,7 @@ export const MOCK_SPONSORED = [
   {
     id: 'featured-house-001',
     name: 'House Sunday',
-    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#C8A84B' },
+    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#EEB765' },
     blurb:
       'Open table, one day. Trade through Sunday — top 3 take the podium and a season of bragging rights.',
     prize: 'Podium finish · top 3',
@@ -61,7 +61,7 @@ export const MOCK_SPONSORED = [
   {
     id: 'featured-house-002',
     name: 'Bullion Cup · Volatility Week',
-    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#C8A84B' },
+    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#EEB765' },
     blurb:
       'The annual week-long contest. Survive volatility, ride the prints. Winner gets their name engraved on the cup.',
     prize: 'The Bullion Cup',
@@ -74,7 +74,7 @@ export const MOCK_SPONSORED = [
   {
     id: 'featured-house-003',
     name: 'Speedrun Friday',
-    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#C8A84B' },
+    sponsor: { name: 'COmodex House', logo_text: 'CMX', accent: '#EEB765' },
     blurb:
       'Race from $50k to $100k in one trading day. Fastest verified trader takes the crown.',
     prize: 'Speedrun crown',

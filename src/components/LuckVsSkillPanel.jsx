@@ -86,7 +86,7 @@ export default function LuckVsSkillPanel() {
             <StatChip
               label="Random Baseline"
               value={fmtUSD(result.randomMean)}
-              color="#A0AEC0"
+              color="#A6A5A9"
             />
           </div>
 

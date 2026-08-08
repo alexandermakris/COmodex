@@ -20,7 +20,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'The first million.',
     body: 'The screen ticked over and the number had seven figures. Most of the desks at COmodex never see that line. You will remember the room you were in when it happened. So will the people who sat near you.',
     closeLabel: 'I\'ll remember.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '★',
   },
   {
@@ -56,7 +56,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'You walked into the partner meeting.',
     body: 'The room is small. The conversations are slower. People listen when you speak. The version of you who first sat down at the desk would not have believed the version of you walking into this room.',
     closeLabel: 'Sit down.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '◆',
   },
   {
@@ -82,7 +82,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'A quarter-million on one trade.',
     body: 'The biggest single trade of your career so far. The desk will reference it for months. You will reference it for years.',
     closeLabel: 'Logged.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '★',
   },
   {
@@ -93,7 +93,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'One year on the desk.',
     body: 'A year. The MD nodded as you walked in. The intern who started after you is no longer the new person on the floor — that is you no longer. The desk feels different. You feel different.',
     closeLabel: 'Onwards.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '◉',
   },
   {
@@ -106,7 +106,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'They asked you to publish.',
     body: 'The MD pulled you aside. "Your thesis hit rate is the highest on the floor over twenty trades. Put your views on the wire. The clients should see your name."',
     closeLabel: 'I\'ll write it.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '✎',
   },
   {
@@ -117,7 +117,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'Your name in print.',
     body: 'CommodTimes ran a profile on you this morning. You read the first line and reread it. Your mother is going to call. So is a former classmate you have not heard from in years.',
     closeLabel: 'Save the clipping.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '◰',
   },
   {
@@ -132,7 +132,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'A new city.',
     body: 'The firm wanted you somewhere else. The decision was easier than you thought. The apartment in the old city is being sublet. The desk in the new city is bigger. Different language for "coffee" in the morning.',
     closeLabel: 'Settle in.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '⌖',
   },
   {
@@ -143,7 +143,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'Ten years on the desk.',
     body: 'A decade. You can name every junior who has come through. The wall behind you has plaques. The MDs who hired you have retired or moved on. You are now the institutional memory of the floor.',
     closeLabel: 'Carry it.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: 'X',
   },
   {
@@ -154,7 +154,7 @@ export const WHERE_WERE_YOU_MOMENTS = [
     headline: 'You thought about stopping.',
     body: 'You sat at the desk this morning and the thought arrived without warning — that one day you will have done this for the last time. Not today, not soon, but eventually. It changes the morning.',
     closeLabel: 'Today still.',
-    accent: '#A0AEC0',
+    accent: '#A6A5A9',
     glyph: '◐',
   },
 ]

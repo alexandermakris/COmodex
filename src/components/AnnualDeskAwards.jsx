@@ -49,7 +49,7 @@ export default function AnnualDeskAwards() {
   return (
     <div
       className="card p-4"
-      style={{ boxShadow: '0 0 30px rgba(200,168,75,0.25)' }}
+      style={{ boxShadow: '0 0 30px rgba(238,183,101,0.25)' }}
     >
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">

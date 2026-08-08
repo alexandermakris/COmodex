@@ -15,7 +15,7 @@ export const CAREER_TRACKS = [
     description:
       "The default career ladder — intern → graduate → analyst → trader → senior → VP → partner. Client coverage, MD politics, year-end bonus, the works. Stable, lucrative, watched.",
     icon: '🏛',
-    colour: '#C8A84B',
+    colour: '#EEB765',
     pros: [
       'Standard 8-rank promotion ladder',
       'Year-end bonus is a meaningful step-up',

@@ -9,7 +9,7 @@ import { rankById, playerPrestige } from '../engine/ranks.js'
 import { fmtUSD } from '../utils/format.js'
 
 const COMMODITY_COLOURS = {
-  CRUDE:  '#FC8181', NATGAS: '#63B3ED', GOLD: '#C8A84B',
+  CRUDE:  '#FC8181', NATGAS: '#63B3ED', GOLD: '#EEB765',
   COPPER: '#F6AD55', WHEAT:  '#9AE6B4'
 }
 
@@ -119,9 +119,9 @@ function ApplyBody() {
           const cityObj = CITIES[firm.city] || {}
           const prestige = firm.prestige || 1
           const glowStyle = prestige === 3
-            ? { boxShadow: '0 0 20px rgba(200,168,75,0.2)', borderColor: 'rgba(200,168,75,0.5)' }
+            ? { boxShadow: '0 0 20px rgba(238,183,101,0.2)', borderColor: 'rgba(238,183,101,0.5)' }
             : prestige === 2
-            ? { borderColor: 'rgba(200,168,75,0.2)' }
+            ? { borderColor: 'rgba(238,183,101,0.2)' }
             : {}
 
           return (
@@ -142,7 +142,7 @@ function ApplyBody() {
               <div className="flex flex-wrap gap-1">
                 {(firm.focus || []).map(c => (
                   <span key={c} className="text-micro mono px-1.5 py-0.5 rounded"
-                    style={{ background: `${COMMODITY_COLOURS[c] || '#A0AEC0'}22`, color: COMMODITY_COLOURS[c] || '#A0AEC0' }}>
+                    style={{ background: `${COMMODITY_COLOURS[c] || '#A6A5A9'}22`, color: COMMODITY_COLOURS[c] || '#A6A5A9' }}>
                     {c}
                   </span>
                 ))}

@@ -153,7 +153,7 @@ export const ERAS = [
     vibe: 'Financial-system contagion. Counter-party panic. Copper crash. Gold haven flows.',
     starring: ['CRUDE', 'COPPER', 'GOLD', 'WHEAT'],
     headline: 'Tier-1 European bank misses interbank funding — copper drops 9%, gold bid.',
-    accent: '#4A5568',
+    accent: '#565A60',
     icon: '🌪️',
     commodityWeight: { CRUDE: 1.4, COPPER: 1.7, GOLD: 1.8, WHEAT: 1.3, NATGAS: 1.1 },
     mentorVoice: 'The Crisis Survivor — has the same suit jacket they wore through Lehman week. Talks in scenarios.',

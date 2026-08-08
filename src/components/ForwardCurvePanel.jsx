@@ -5,7 +5,7 @@ const COMMODITIES = ['CRUDE', 'NATGAS', 'GOLD', 'COPPER', 'WHEAT']
 const COMMODITY_META = {
   CRUDE:  { label: 'Crude Oil', color: '#FC8181' },
   NATGAS: { label: 'Nat Gas',   color: '#63B3ED' },
-  GOLD:   { label: 'Gold',      color: '#C8A84B' },
+  GOLD:   { label: 'Gold',      color: '#EEB765' },
   COPPER: { label: 'Copper',    color: '#F6AD55' },
   WHEAT:  { label: 'Wheat',     color: '#9AE6B4' },
 }

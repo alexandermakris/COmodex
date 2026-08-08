@@ -66,7 +66,7 @@ function MemberRow({ member, i, isMe, inverse, blind, initial, leagueId, commiss
             className="text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
             style={{
               color: gold.warm,
-              background: 'rgba(200,168,75,0.15)',
+              background: 'rgba(238,183,101,0.15)',
               border: `1px solid ${gold.edge}`,
               letterSpacing: '0.1em',
               textTransform: 'uppercase',

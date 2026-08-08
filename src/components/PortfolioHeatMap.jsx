@@ -5,11 +5,11 @@ import { fmtUSD } from '../utils/format.js'
 const COMMODITY_TAGS = { CRUDE: 'CL', NATGAS: 'NG', GOLD: 'AU', COPPER: 'CU', WHEAT: 'ZW' }
 
 function pnlColor(pnl, max) {
-  if (max === 0) return '#4A5568'
+  if (max === 0) return '#565A60'
   const ratio = Math.max(-1, Math.min(1, pnl / Math.max(Math.abs(max), 1)))
   if (ratio > 0.5) return '#276749'
   if (ratio > 0.1) return '#2F855A'
-  if (ratio > -0.1) return '#4A5568'
+  if (ratio > -0.1) return '#565A60'
   if (ratio > -0.5) return '#9B2C2C'
   return '#C53030'
 }

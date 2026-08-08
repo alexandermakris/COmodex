@@ -169,7 +169,7 @@ export default function ResearchNote() {
           const scored  = history.filter(n => n.scoredDay != null)
           const correct = scored.filter(n => n.correct).length
           const pct     = scored.length > 0 ? Math.round((correct / scored.length) * 100) : null
-          const color   = pct == null ? '#A0AEC0' : pct >= 60 ? '#68D391' : pct >= 40 ? '#F6E05E' : '#FC8181'
+          const color   = pct == null ? '#A6A5A9' : pct >= 60 ? '#68D391' : pct >= 40 ? '#F6E05E' : '#FC8181'
           return pct != null ? (
             <span
               className="text-micro font-semibold px-2 py-0.5 rounded"

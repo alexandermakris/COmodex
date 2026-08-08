@@ -61,7 +61,7 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-        className="w-full max-w-md bg-[#0D1117] border border-[#2D3748] rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-[#0D1117] border border-[#282D33] rounded-2xl shadow-2xl overflow-hidden"
       >
         {/* Category header strip */}
         <div
@@ -88,7 +88,7 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
             </span>
           </div>
           {chars.length > 0 && (
-            <span className="text-[10px] text-[#718096]">
+            <span className="text-[10px] text-[#7C8085]">
               {chars.map(c => c.label).join(', ')}
             </span>
           )}
@@ -96,7 +96,7 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
 
         {/* Event text */}
         <div className="px-5 pt-5 pb-4">
-          <p className="font-serif text-[17px] leading-relaxed text-[#F7FAFC]">
+          <p className="font-serif text-[17px] leading-relaxed text-[#FCFBFA]">
             {event.text}
           </p>
         </div>
@@ -116,8 +116,8 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
                   <button
                     key={idx}
                     onClick={() => handleChoice(idx)}
-                    className="w-full text-left px-4 py-3 rounded-xl border border-[#2D3748] text-[13px] text-[#E2E8F0] leading-snug
-                               hover:border-[#4A5568] hover:bg-[#161B22] active:scale-[0.98] transition-all duration-150"
+                    className="w-full text-left px-4 py-3 rounded-xl border border-[#282D33] text-[13px] text-[#E6E4E2] leading-snug
+                               hover:border-[#565A60] hover:bg-[#161B22] active:scale-[0.98] transition-all duration-150"
                   >
                     {choice.label}
                   </button>
@@ -132,13 +132,13 @@ export default function CareerEventCard({ event, onChoice, onDismiss }) {
                 className="mt-2 space-y-3"
               >
                 {/* Chosen label, dimmed */}
-                <div className="text-[11px] text-[#4A5568] italic">
+                <div className="text-[11px] text-[#565A60] italic">
                   {event.choices[chosen]?.label}
                 </div>
 
                 {/* Outcome note */}
                 {chosenOutcome?.note && (
-                  <p className="text-[14px] text-[#A0AEC0] leading-relaxed italic">
+                  <p className="text-[14px] text-[#A6A5A9] leading-relaxed italic">
                     {chosenOutcome.note}
                   </p>
                 )}

@@ -141,13 +141,13 @@ export const COMMODITIES = {
     symbol: 'XAU',
     unit: 'oz',
     group: 'metals',
-    colour: '#C8A84B',
+    colour: '#EEB765',
     base: 1920,
     vol: 0.008,
     mr: 0.03,
     trend: 0.0001,
     seasonal: { amp: 0, phase: 0 },
-    sparkColour: '#C8A84B'
+    sparkColour: '#EEB765'
   },
   SILVER: {
     id: 'SILVER',

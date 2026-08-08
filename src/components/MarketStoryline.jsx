@@ -12,7 +12,7 @@ const COMMODITY_LABELS = {
 const DIRECTION_CONFIG = {
   long:    { label: 'LONG developing',    color: '#68D391', bg: 'rgba(104,211,145,0.12)', border: 'rgba(104,211,145,0.30)' },
   short:   { label: 'SHORT developing',   color: '#FC8181', bg: 'rgba(252,129,129,0.12)', border: 'rgba(252,129,129,0.30)' },
-  neutral: { label: 'NEUTRAL — wait',     color: '#C8A84B', bg: 'rgba(200,168,75,0.12)',  border: 'rgba(200,168,75,0.30)' },
+  neutral: { label: 'NEUTRAL — wait',     color: '#EEB765', bg: 'rgba(238,183,101,0.12)',  border: 'rgba(238,183,101,0.30)' },
 }
 
 export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
@@ -33,7 +33,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
       className="card p-4"
-      style={{ borderLeft: '3px solid #C8A84B' }}
+      style={{ borderLeft: '3px solid #EEB765' }}
     >
       {/* Header row */}
       <div className="flex items-start justify-between gap-2 mb-3">
@@ -41,7 +41,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
           <div className="flex items-center gap-2 mb-1">
             <span
               className="text-micro font-semibold uppercase tracking-widest px-2 py-0.5 rounded"
-              style={{ background: 'rgba(200,168,75,0.15)', color: '#C8A84B' }}
+              style={{ background: 'rgba(238,183,101,0.15)', color: '#EEB765' }}
             >
               {commodityLabel}
             </span>
@@ -64,7 +64,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1">
           <span className="text-micro text-text-secondary">Day {dayNum} of {totalDays}</span>
-          <span className="text-micro" style={{ color: '#C8A84B' }}>{Math.round(progress * 100)}% complete</span>
+          <span className="text-micro" style={{ color: '#EEB765' }}>{Math.round(progress * 100)}% complete</span>
         </div>
         <div
           className="h-1.5 rounded-full overflow-hidden"
@@ -72,7 +72,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
         >
           <motion.div
             className="h-full rounded-full"
-            style={{ background: '#C8A84B' }}
+            style={{ background: '#EEB765' }}
             initial={{ width: 0 }}
             animate={{ width: `${progress * 100}%` }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -91,7 +91,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
 
       {/* Hint */}
       <div className="flex items-start gap-2 mb-3">
-        <span style={{ color: '#C8A84B' }} className="text-micro mt-0.5 shrink-0">◆</span>
+        <span style={{ color: '#EEB765' }} className="text-micro mt-0.5 shrink-0">◆</span>
         <p className="text-micro text-text-secondary italic">{dayEntry.hint}</p>
       </div>
 
@@ -115,7 +115,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
         <button
           onClick={() => setNoteOpen(v => !v)}
           className="flex items-center gap-1.5 text-micro"
-          style={{ color: '#C8A84B', opacity: 0.8 }}
+          style={{ color: '#EEB765', opacity: 0.8 }}
         >
           <span
             className="transition-transform duration-200"
@@ -136,7 +136,7 @@ export default function MarketStoryline({ storyline, dayEntry, onDismiss }) {
             >
               <div
                 className="mt-2 rounded p-3 text-micro text-text-secondary leading-relaxed"
-                style={{ background: 'rgba(200,168,75,0.07)', border: '1px solid rgba(200,168,75,0.15)' }}
+                style={{ background: 'rgba(238,183,101,0.07)', border: '1px solid rgba(238,183,101,0.15)' }}
               >
                 {storyline.educationalNote}
               </div>

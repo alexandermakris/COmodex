@@ -7,17 +7,17 @@ import { gold, surface, text as ink, status, type as type_, cls, motion as mo } 
 const TONE_STYLES = {
   positive: {
     accent: gold.base,
-    border: 'border-l-4 border-[#C8A84B]',
-    badge: 'bg-[#C8A84B]/10 text-[#E8C56B] border border-[#C8A84B]/30',
+    border: 'border-l-4 border-[#EEB765]',
+    badge: 'bg-[#EEB765]/10 text-[#F2C778] border border-[#EEB765]/30',
     badgeText: 'Positive',
-    dot: 'bg-[#C8A84B]',
+    dot: 'bg-[#EEB765]',
   },
   neutral: {
     accent: ink.muted,
-    border: 'border-l-4 border-[#2D3748]',
-    badge: 'bg-[#1C2333]/60 text-[#A0AEC0] border border-[#2D3748]',
+    border: 'border-l-4 border-[#282D33]',
+    badge: 'bg-[#181D22]/60 text-[#A6A5A9] border border-[#282D33]',
     badgeText: 'Check-in',
-    dot: 'bg-[#A0AEC0]',
+    dot: 'bg-[#A6A5A9]',
   },
   concern: {
     accent: status.warn,
@@ -206,9 +206,9 @@ export default function MDWeeklyConversation() {
 
   const secondaryBtn =
     'flex-1 min-h-[44px] px-4 py-2.5 rounded-xl text-sm transition-colors duration-200 ' +
-    'bg-[#0D1220] border border-[#2D3748] text-[#CBD5E0] ' +
-    'hover:border-[#C8A84B]/45 hover:text-[#E8C56B] ' +
-    'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#2D3748] disabled:hover:text-[#CBD5E0]'
+    'bg-[#071017] border border-[#282D33] text-[#D3D2D2] ' +
+    'hover:border-[#EEB765]/45 hover:text-[#F2C778] ' +
+    'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#282D33] disabled:hover:text-[#D3D2D2]'
 
   return (
     <div className={`${cls.page} p-4 md:p-8`}>
@@ -409,7 +409,7 @@ export default function MDWeeklyConversation() {
               >
                 <button
                   onClick={handleAcknowledge}
-                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 bg-gradient-to-b from-[#E8C56B] to-[#C8A84B] text-[#0A0E1A] hover:from-[#FFE066] hover:to-[#E8C56B]"
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 bg-gradient-to-b from-[#F2C778] to-[#EEB765] text-[#050B13] hover:from-[#FFE066] hover:to-[#F2C778]"
                 >
                   Understood. I'll review my process.
                 </button>

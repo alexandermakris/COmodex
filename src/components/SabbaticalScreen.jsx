@@ -33,7 +33,7 @@ export default function SabbaticalScreen() {
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         className="card max-w-lg w-full p-10 space-y-6 text-center border-gold/20"
-        style={{ boxShadow: '0 0 60px rgba(200,168,75,0.08)' }}
+        style={{ boxShadow: '0 0 60px rgba(238,183,101,0.08)' }}
       >
         <div className="text-micro mono uppercase tracking-[0.4em] text-text-secondary">
           Mandatory Rest Period

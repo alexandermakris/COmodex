@@ -29,7 +29,7 @@ export default function DayTimeline({ phase }) {
   const activeIdx = PHASES.findIndex(p => p.id === activeId)
 
   return (
-    <div className="bg-bg-secondary border-b border-[#1C2333] px-3 py-1.5">
+    <div className="bg-bg-secondary border-b border-[#181D22] px-3 py-1.5">
       <div className="max-w-[1600px] mx-auto flex items-center justify-center gap-0">
         {PHASES.map((p, i) => {
           const isPast   = i < activeIdx
@@ -42,7 +42,7 @@ export default function DayTimeline({ phase }) {
               <div className="flex items-center gap-1 flex-shrink-0">
                 <div className={`
                   w-5 h-5 rounded-full flex items-center justify-center text-[10px] transition-all
-                  ${isActive  ? 'bg-gold text-bg-primary shadow-[0_0_8px_rgba(200,168,75,0.4)]'
+                  ${isActive  ? 'bg-gold text-bg-primary shadow-[0_0_8px_rgba(238,183,101,0.4)]'
                   : isPast    ? 'bg-gold/25 text-gold'
                               : 'bg-bg-primary border border-border text-text-secondary/50'}
                 `}>

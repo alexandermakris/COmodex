@@ -1514,7 +1514,7 @@ export const CAREER_EVENTS = [
 export const CHARACTER_AVATARS = {
   marcus_webb: { emoji: '🦊', color: '#FC8181', label: 'Marcus Webb' },
   sarah_chen:  { emoji: '📊', color: '#63B3ED', label: 'Sarah Chen' },
-  kevin:       { emoji: '💼', color: '#C8A84B', label: 'Kevin (MD)' },
+  kevin:       { emoji: '💼', color: '#EEB765', label: 'Kevin (MD)' },
   james:       { emoji: '☕', color: '#68D391', label: 'James' },
 }
 
@@ -1523,7 +1523,7 @@ export const CATEGORY_META = {
   'DESK LIFE': { label: 'Desk Life',    color: '#9F7AEA' },
   'COLLEAGUE': { label: 'Colleague',   color: '#63B3ED' },
   'CLIENT':    { label: 'Client',      color: '#FC8181' },
-  'MARKET':    { label: 'Market',      color: '#C8A84B' },
+  'MARKET':    { label: 'Market',      color: '#EEB765' },
   'PERSONAL':  { label: 'Personal',    color: '#68D391' },
   'LIFE':      { label: 'Life Event',  color: '#E07A3B' },
 }

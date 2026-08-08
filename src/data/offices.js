@@ -1251,12 +1251,12 @@ export const OFFICE_DISTRICTS = {
     { id: 'paddington',    label: 'Paddington',        x:  70, y: 115, w: 110, h:  75, colour: '#2B4C7E' },
   ],
   GENEVA: [
-    { id: 'quai_berges',   label: 'Quai des Bergues',  x: 330, y: 175, w: 140, h:  80, colour: '#4A5568' },
-    { id: 'rue_rhone',     label: 'Rue du Rhône',      x: 340, y: 210, w: 175, h: 100, colour: '#4A5568' },
-    { id: 'jargonnant',    label: 'Jargonnant / Eaux-Vives', x: 495, y: 240, w: 120, h: 80, colour: '#4A5568' },
-    { id: 'florissant',    label: 'Florissant / Champel',    x: 385, y: 310, w: 145, h: 80, colour: '#4A5568' },
-    { id: 'meyrin',        label: 'Meyrin / Airport',  x:  90, y: 145, w: 145, h:  85, colour: '#4A5568' },
-    { id: 'outer',         label: 'Rolle / Morges',    x:  30, y: 355, w: 100, h:  65, colour: '#4A5568' },
+    { id: 'quai_berges',   label: 'Quai des Bergues',  x: 330, y: 175, w: 140, h:  80, colour: '#565A60' },
+    { id: 'rue_rhone',     label: 'Rue du Rhône',      x: 340, y: 210, w: 175, h: 100, colour: '#565A60' },
+    { id: 'jargonnant',    label: 'Jargonnant / Eaux-Vives', x: 495, y: 240, w: 120, h: 80, colour: '#565A60' },
+    { id: 'florissant',    label: 'Florissant / Champel',    x: 385, y: 310, w: 145, h: 80, colour: '#565A60' },
+    { id: 'meyrin',        label: 'Meyrin / Airport',  x:  90, y: 145, w: 145, h:  85, colour: '#565A60' },
+    { id: 'outer',         label: 'Rolle / Morges',    x:  30, y: 355, w: 100, h:  65, colour: '#565A60' },
   ],
   SINGAPORE: [
     { id: 'beach_road',       label: 'Beach Road / Midtown',     x: 415, y: 175, w: 120, h:  75, colour: '#744210' },

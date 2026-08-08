@@ -16,10 +16,10 @@ import { useStore } from '../state/store.jsx'
 import { COMMODITIES } from '../engine/commodities.js'
 
 function ratingBadge(rating) {
-  if (rating >= 85) return { label: 'Standout', color: '#C8A84B' }
+  if (rating >= 85) return { label: 'Standout', color: '#EEB765' }
   if (rating >= 70) return { label: 'Promising', color: '#48BB78' }
   if (rating >= 55) return { label: 'Coming along', color: '#63B3ED' }
-  if (rating >= 40) return { label: 'Average', color: '#A0AEC0' }
+  if (rating >= 40) return { label: 'Average', color: '#A6A5A9' }
   if (rating >= 25) return { label: 'Struggling', color: '#F6AD55' }
   return { label: 'At risk', color: '#FC8181' }
 }
@@ -54,15 +54,15 @@ export default function ProtegeHub() {
     <div
       className="rounded-2xl p-5"
       style={{
-        background: 'linear-gradient(165deg, #14110A 0%, #0D1220 100%)',
-        border: '1px solid rgba(200,168,75,0.30)',
-        boxShadow: '0 8px 24px -12px rgba(200,168,75,0.20)',
+        background: 'linear-gradient(165deg, #14110A 0%, #071017 100%)',
+        border: '1px solid rgba(238,183,101,0.30)',
+        boxShadow: '0 8px 24px -12px rgba(238,183,101,0.20)',
       }}
     >
       <div className="flex items-baseline justify-between mb-3">
         <div
           style={{
-            color: '#E8C56B',
+            color: '#F2C778',
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: '0.32em',
@@ -71,7 +71,7 @@ export default function ProtegeHub() {
         >
           Your protégé
         </div>
-        <div className="text-[11px]" style={{ color: '#8899AA', fontFamily: "'JetBrains Mono', monospace" }}>
+        <div className="text-[11px]" style={{ color: '#85858A', fontFamily: "'JetBrains Mono', monospace" }}>
           Day {daysAtFirm} at desk
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function ProtegeHub() {
       {/* Name + rating */}
       <div
         style={{
-          color: '#F7FAFC',
+          color: '#FCFBFA',
           fontFamily: "'Playfair Display', Georgia, serif",
           fontSize: 22,
           fontWeight: 500,
@@ -108,20 +108,20 @@ export default function ProtegeHub() {
       </div>
 
       {/* Rating bar */}
-      <div className="h-1.5 rounded-full overflow-hidden mb-4" style={{ background: '#1C2333' }}>
+      <div className="h-1.5 rounded-full overflow-hidden mb-4" style={{ background: '#181D22' }}>
         <motion.div
           className="h-full"
           initial={{ width: 0 }}
           animate={{ width: `${Math.min(100, Math.max(0, jt.rating))}%` }}
           transition={{ type: 'spring', stiffness: 140, damping: 22 }}
-          style={{ background: `linear-gradient(90deg, ${badge.color}, #E8C56B)` }}
+          style={{ background: `linear-gradient(90deg, ${badge.color}, #F2C778)` }}
         />
       </div>
 
       {/* Recent trades */}
       {recent.length > 0 && (
         <div className="mb-4">
-          <div className="text-[10px] mb-2" style={{ color: '#8899AA', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
+          <div className="text-[10px] mb-2" style={{ color: '#85858A', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
             Recent trades
           </div>
           <div className="flex flex-col gap-1.5">
@@ -137,8 +137,8 @@ export default function ProtegeHub() {
                     exit={{ opacity: 0 }}
                     className="flex items-center justify-between px-3 py-2 rounded-lg"
                     style={{
-                      background: '#0A0E1A',
-                      border: '1px solid #1C2333',
+                      background: '#050B13',
+                      border: '1px solid #181D22',
                     }}
                   >
                     <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export default function ProtegeHub() {
                       >
                         {t.direction || 'long'}
                       </span>
-                      <span className="text-[12px]" style={{ color: '#CBD5E0', fontFamily: "'JetBrains Mono', monospace" }}>
+                      <span className="text-[12px]" style={{ color: '#D3D2D2', fontFamily: "'JetBrains Mono', monospace" }}>
                         {sym}
                       </span>
                     </div>
@@ -182,13 +182,13 @@ export default function ProtegeHub() {
           padding: '12px 18px',
           fontSize: 13,
           background: canCoach
-            ? 'linear-gradient(180deg, #E8C56B, #C8A84B)'
-            : '#1C2333',
-          color: canCoach ? '#0A0E1A' : '#5A6878',
+            ? 'linear-gradient(180deg, #F2C778, #EEB765)'
+            : '#181D22',
+          color: canCoach ? '#050B13' : '#5F6165',
           border: 'none',
           cursor: canCoach ? 'pointer' : 'not-allowed',
           boxShadow: canCoach
-            ? '0 8px 24px -8px rgba(200,168,75,0.35)'
+            ? '0 8px 24px -8px rgba(238,183,101,0.35)'
             : 'none',
         }}
       >
@@ -199,7 +199,7 @@ export default function ProtegeHub() {
           : 'Coach today (−10 energy, +2 rating)'}
       </button>
 
-      <div className="text-[11px] mt-3 italic text-center" style={{ color: '#8899AA', fontFamily: "'Playfair Display', Georgia, serif" }}>
+      <div className="text-[11px] mt-3 italic text-center" style={{ color: '#85858A', fontFamily: "'Playfair Display', Georgia, serif" }}>
         {jt.rating >= 80
           ? `${jt.name.split(' ')[0]} is on the senior track. The desk has noticed.`
           : jt.rating >= 60

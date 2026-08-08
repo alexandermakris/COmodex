@@ -8,7 +8,7 @@ export default function CommodityArcCard() {
 
   if (!arc || !arc.active) return null
 
-  const commodColour = COMMODITIES[arc.commodity]?.colour ?? '#C8A84B'
+  const commodColour = COMMODITIES[arc.commodity]?.colour ?? '#EEB765'
   const currentPhase = arc.phases[arc.currentPhase]
 
   return (
@@ -43,7 +43,7 @@ export default function CommodityArcCard() {
               <div
                 key={i}
                 className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: '#C8A84B' }}
+                style={{ backgroundColor: '#EEB765' }}
                 title={phase.title}
               />
             )
@@ -56,8 +56,8 @@ export default function CommodityArcCard() {
                 className="w-3 h-3 rounded-full animate-pulse"
                 style={{
                   backgroundColor: 'transparent',
-                  border: '2px solid #C8A84B',
-                  boxShadow: '0 0 6px #C8A84B88',
+                  border: '2px solid #EEB765',
+                  boxShadow: '0 0 6px #EEB76588',
                 }}
                 title={phase.title}
               />

@@ -118,7 +118,7 @@ function buildSlides(awards, playerName) {
       headline: `Ladies and gentlemen of the desk — ${playerName.split(' ')[0]}.`,
       sub: 'A year on the floor. The numbers are in. The room is full. The MD is at the podium.',
       glyph: '◉',
-      accent: '#C8A84B',
+      accent: '#EEB765',
     },
     {
       key: 'trader_of_year',
@@ -131,7 +131,7 @@ function buildSlides(awards, playerName) {
           : `${playerName} — a year to file.`,
       sub: `${awards.tradeCount} trades closed across the calendar. The MD raises a glass.`,
       glyph: '◆',
-      accent: awards.yearPnL >= 0 ? '#C8A84B' : '#A0AEC0',
+      accent: awards.yearPnL >= 0 ? '#EEB765' : '#A6A5A9',
     },
   ]
 
@@ -179,7 +179,7 @@ function buildSlides(awards, playerName) {
       headline: `${playerName.split(' ')[0]} led the rail all year.`,
       sub: awards.cohortName ? `${awards.cohortName} chased close. ${playerName.split(' ')[0]} stayed ahead.` : 'No one closed the gap.',
       glyph: '★',
-      accent: '#E8C56B',
+      accent: '#F2C778',
     })
   } else if (awards.cohortPosition && awards.cohortPosition <= 2) {
     slides.push({
@@ -188,7 +188,7 @@ function buildSlides(awards, playerName) {
       headline: `${playerName.split(' ')[0]} — second of the rail.`,
       sub: awards.cohortName ? `Just behind ${awards.cohortName} this year. The race is on.` : '',
       glyph: '◆',
-      accent: '#A0AEC0',
+      accent: '#A6A5A9',
     })
   }
   if (awards.steadyHand) {
@@ -218,7 +218,7 @@ function buildSlides(awards, playerName) {
       headline: `${dollars(awards.bonusPaid)} into personal wealth.`,
       sub: awards.cohortPosition ? `Cohort position #${awards.cohortPosition} — the bonus split reflects it.` : 'Year-end pool, settled.',
       glyph: '◆',
-      accent: '#E8C56B',
+      accent: '#F2C778',
     })
   }
 
@@ -228,7 +228,7 @@ function buildSlides(awards, playerName) {
     headline: 'Glasses up. Back at the desk tomorrow.',
     sub: 'The cycle starts again.',
     glyph: '◉',
-    accent: '#C8A84B',
+    accent: '#EEB765',
   })
 
   return slides
@@ -283,7 +283,7 @@ export default function AnnualGala() {
       transition={{ duration: 0.45 }}
       className="fixed inset-0 z-[92] flex flex-col select-none cursor-pointer"
       style={{
-        background: `radial-gradient(ellipse at center, ${slide.accent}24 0%, #0A0E1A 55%, #050810 100%)`,
+        background: `radial-gradient(ellipse at center, ${slide.accent}24 0%, #050B13 55%, #050810 100%)`,
       }}
       onClick={next}
     >
@@ -350,7 +350,7 @@ export default function AnnualGala() {
               transition={{ delay: 0.55, duration: 0.7 }}
               style={{
                 fontFamily: "'Playfair Display', Georgia, serif",
-                color: '#F7FAFC',
+                color: '#FCFBFA',
                 fontSize: 'clamp(28px, 5vw, 52px)',
                 lineHeight: 1.15,
                 fontWeight: 500,

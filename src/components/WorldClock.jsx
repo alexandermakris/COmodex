@@ -67,7 +67,7 @@ function fmtHour(h) {
 const PHASE_STYLES = {
   open:   { dot: '#48BB78', label: 'Open',     glow: '0 0 6px #48BB78' },
   pre:    { dot: '#F6AD55', label: 'Pre-open', glow: '0 0 6px #F6AD55' },
-  closed: { dot: '#4A5568', label: 'Closed',   glow: 'none' }
+  closed: { dot: '#565A60', label: 'Closed',   glow: 'none' }
 }
 
 export default function WorldClock({ compact = false }) {

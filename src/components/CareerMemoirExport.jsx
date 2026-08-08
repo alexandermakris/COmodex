@@ -119,7 +119,7 @@ export default function CareerMemoirExport({ onClose }) {
         <div className="no-print flex items-center justify-between mb-4">
           <button
             onClick={onClose}
-            className="text-[13px] text-[#A0AEC0] hover:text-[#C8A84B]"
+            className="text-[13px] text-[#A6A5A9] hover:text-[#EEB765]"
           >
             ← Back
           </button>
@@ -127,10 +127,10 @@ export default function CareerMemoirExport({ onClose }) {
             onClick={printMemoir}
             className="rounded-full px-5 py-2.5 font-semibold text-[14px]"
             style={{
-              background: 'linear-gradient(180deg, #E8C56B, #C8A84B)',
-              color: '#0A0E1A',
+              background: 'linear-gradient(180deg, #F2C778, #EEB765)',
+              color: '#050B13',
               border: 'none',
-              boxShadow: '0 8px 24px -8px rgba(200,168,75,0.40)',
+              boxShadow: '0 8px 24px -8px rgba(238,183,101,0.40)',
             }}
           >
             Print / Save as PDF
@@ -141,8 +141,8 @@ export default function CareerMemoirExport({ onClose }) {
         <div
           className="memoir-doc rounded-3xl p-10 sm:p-14"
           style={{
-            background: 'linear-gradient(180deg, #14110a 0%, #0D1220 100%)',
-            border: '1px solid rgba(200,168,75,0.30)',
+            background: 'linear-gradient(180deg, #14110a 0%, #071017 100%)',
+            border: '1px solid rgba(238,183,101,0.30)',
             boxShadow: '0 24px 60px -16px rgba(0,0,0,0.5)',
           }}
         >
@@ -150,13 +150,13 @@ export default function CareerMemoirExport({ onClose }) {
           <div className="text-center mb-12">
             <div
               className="memoir-accent mb-2"
-              style={{ color: '#E8C56B', fontSize: 11, fontWeight: 700, letterSpacing: '0.36em', textTransform: 'uppercase' }}
+              style={{ color: '#F2C778', fontSize: 11, fontWeight: 700, letterSpacing: '0.36em', textTransform: 'uppercase' }}
             >
               The career of
             </div>
             <h1
               style={{
-                color: '#F7FAFC',
+                color: '#FCFBFA',
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontSize: 'clamp(40px, 6vw, 64px)',
                 lineHeight: 1.05,
@@ -167,10 +167,10 @@ export default function CareerMemoirExport({ onClose }) {
             >
               {m.name}
             </h1>
-            <div style={{ color: '#CBD5E0', fontStyle: 'italic', fontFamily: "'Playfair Display', serif", fontSize: 16 }}>
+            <div style={{ color: '#D3D2D2', fontStyle: 'italic', fontFamily: "'Playfair Display', serif", fontSize: 16 }}>
               {m.daysPlayed} days on the desk · {m.cityName}{m.era ? ` · ${m.era.name}` : ''}
             </div>
-            <div className="memoir-accent mt-4" style={{ height: 1, background: '#C8A84B', maxWidth: 100, margin: '24px auto 0' }} />
+            <div className="memoir-accent mt-4" style={{ height: 1, background: '#EEB765', maxWidth: 100, margin: '24px auto 0' }} />
           </div>
 
           {/* The numbers */}
@@ -179,7 +179,7 @@ export default function CareerMemoirExport({ onClose }) {
               <Stat label="Total P&L" value={dollars(m.totalPnL)} accent={m.totalPnL >= 0 ? '#48BB78' : '#FC8181'} />
               <Stat label="Trades" value={m.tradeCount.toString()} />
               <Stat label="Win rate" value={`${m.winRate}%`} />
-              <Stat label="Peak equity" value={dollars(m.peakEquity - m.initialCash)} accent="#C8A84B" />
+              <Stat label="Peak equity" value={dollars(m.peakEquity - m.initialCash)} accent="#EEB765" />
             </div>
           </Section>
 
@@ -224,9 +224,9 @@ export default function CareerMemoirExport({ onClose }) {
                     key={cid}
                     className="rounded-full px-3 py-1"
                     style={{
-                      background: 'rgba(200,168,75,0.10)',
-                      border: '1px solid rgba(200,168,75,0.30)',
-                      color: '#E8C56B',
+                      background: 'rgba(238,183,101,0.10)',
+                      border: '1px solid rgba(238,183,101,0.30)',
+                      color: '#F2C778',
                       fontSize: 12,
                       fontFamily: "'JetBrains Mono', monospace",
                     }}
@@ -257,20 +257,20 @@ export default function CareerMemoirExport({ onClose }) {
           )}
 
           {/* Closing */}
-          <div className="text-center mt-14 pt-8" style={{ borderTop: '1px solid rgba(200,168,75,0.20)' }}>
+          <div className="text-center mt-14 pt-8" style={{ borderTop: '1px solid rgba(238,183,101,0.20)' }}>
             <div
               className="memoir-accent"
-              style={{ color: '#E8C56B', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 17, fontStyle: 'italic' }}
+              style={{ color: '#F2C778', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 17, fontStyle: 'italic' }}
             >
               "A career is a thousand decisions. These were yours."
             </div>
-            <div className="mt-3" style={{ color: '#8899AA', fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase' }}>
+            <div className="mt-3" style={{ color: '#85858A', fontSize: 11, letterSpacing: '0.32em', textTransform: 'uppercase' }}>
               COmodex · the trading desk
             </div>
           </div>
         </div>
 
-        <div className="no-print text-center text-[11px] mt-6" style={{ color: '#8899AA' }}>
+        <div className="no-print text-center text-[11px] mt-6" style={{ color: '#85858A' }}>
           Tip: in the print dialog, choose "Save as PDF" as the destination.
         </div>
       </div>
@@ -284,7 +284,7 @@ function Section({ title, children }) {
       <div
         className="memoir-accent mb-4"
         style={{
-          color: '#C8A84B',
+          color: '#EEB765',
           fontSize: 10,
           fontWeight: 700,
           letterSpacing: '0.36em',
@@ -298,13 +298,13 @@ function Section({ title, children }) {
   )
 }
 
-function Stat({ label, value, accent = '#F7FAFC' }) {
+function Stat({ label, value, accent = '#FCFBFA' }) {
   return (
     <div
       className="rounded-xl px-4 py-3 text-center"
-      style={{ background: '#0A0E1A', border: '1px solid #2D3748' }}
+      style={{ background: '#050B13', border: '1px solid #282D33' }}
     >
-      <div style={{ color: '#8899AA', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 6 }}>
+      <div style={{ color: '#85858A', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 6 }}>
         {label}
       </div>
       <div
@@ -321,7 +321,7 @@ function Bullet({ children }) {
   return (
     <div
       className="mb-2"
-      style={{ color: '#CBD5E0', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 15, lineHeight: 1.55 }}
+      style={{ color: '#D3D2D2', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 15, lineHeight: 1.55 }}
     >
       {children}
     </div>

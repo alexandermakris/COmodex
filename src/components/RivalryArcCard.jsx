@@ -31,7 +31,7 @@ export default function RivalryArcCard() {
         </div>
       </div>
       <div className="px-3 py-3">
-        <div className="text-[12px] italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif', lineHeight: 1.5 }}>
+        <div className="text-[12px] italic" style={{ color: '#D3D2D2', fontFamily: 'Playfair Display, serif', lineHeight: 1.5 }}>
           {arc.text}
         </div>
         <div className="mt-2 text-[10px]" style={{ color: '#FEB2B2', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.1em', textTransform: 'uppercase' }}>

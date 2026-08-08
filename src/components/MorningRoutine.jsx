@@ -105,20 +105,20 @@ export default function MorningRoutine() {
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl overflow-hidden"
-      style={{ background: '#0D1220', border: '1px solid #2D3748' }}
+      style={{ background: '#071017', border: '1px solid #282D33' }}
     >
-      <div className="px-3 py-2.5" style={{ borderBottom: '1px solid #1C2333' }}>
-        <span style={{ color: '#E8C56B', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
+      <div className="px-3 py-2.5" style={{ borderBottom: '1px solid #181D22' }}>
+        <span style={{ color: '#F2C778', fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace' }}>
           Morning routine
         </span>
       </div>
       <div className="p-2.5 flex flex-col gap-2">
         {/* Mentor's tip */}
-        <div className="px-3 py-2 rounded-xl" style={{ background: 'rgba(200,168,75,0.08)', border: '1px solid rgba(200,168,75,0.30)' }}>
-          <div style={{ color: '#E8C56B', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
+        <div className="px-3 py-2 rounded-xl" style={{ background: 'rgba(238,183,101,0.08)', border: '1px solid rgba(238,183,101,0.30)' }}>
+          <div style={{ color: '#F2C778', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
             Mentor's tip
           </div>
-          <div className="text-[12px] italic mb-2" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif' }}>
+          <div className="text-[12px] italic mb-2" style={{ color: '#D3D2D2', fontFamily: 'Playfair Display, serif' }}>
             "{tip}"
           </div>
           {tipClaimedToday ? (
@@ -129,7 +129,7 @@ export default function MorningRoutine() {
             <button
               onClick={() => { dispatch({ type: 'CLAIM_MENTOR_TIP' }); sfx.achievement() }}
               className="text-[10px] px-2 py-1 rounded uppercase"
-              style={{ background: '#C8A84B', color: '#0A0E1A', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}
+              style={{ background: '#EEB765', color: '#050B13', fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.08em' }}
             >
               Claim £250 + lock in
             </button>
@@ -142,7 +142,7 @@ export default function MorningRoutine() {
             <div style={{ color: '#63B3ED', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
               Prediction · today
             </div>
-            <div className="text-[12px] mb-2" style={{ color: '#CBD5E0' }}>
+            <div className="text-[12px] mb-2" style={{ color: '#D3D2D2' }}>
               Will <strong>{predictionTarget.name}</strong> outperform you today?
             </div>
             {predictionPlaced ? (
@@ -167,7 +167,7 @@ export default function MorningRoutine() {
           <div style={{ color: '#9F7AEA', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
             The wire
           </div>
-          <div className="text-[12px] italic" style={{ color: '#CBD5E0', fontFamily: 'Playfair Display, serif' }}>
+          <div className="text-[12px] italic" style={{ color: '#D3D2D2', fontFamily: 'Playfair Display, serif' }}>
             {gossip}
           </div>
         </div>
@@ -177,18 +177,18 @@ export default function MorningRoutine() {
           <div style={{ color: '#48BB78', fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 }}>
             Judgment · today
           </div>
-          <div className="text-[12px] mb-2" style={{ color: '#CBD5E0' }}>
+          <div className="text-[12px] mb-2" style={{ color: '#D3D2D2' }}>
             {question.q}
           </div>
           {answeredId ? (
-            <div className="text-[11px] italic" style={{ color: '#A0AEC0', fontFamily: 'Playfair Display, serif' }}>
+            <div className="text-[11px] italic" style={{ color: '#A6A5A9', fontFamily: 'Playfair Display, serif' }}>
               {question.options.find(o => o.id === answeredId)?.right ? '✓ ' : '✗ '}
               {question.options.find(o => o.id === answeredId)?.learn}
             </div>
           ) : (
             <div className="flex flex-col gap-1">
               {question.options.map(opt => (
-                <button key={opt.id} onClick={() => { setAnsweredId(opt.id); sfx.click() }} className="text-left text-[11px] px-2 py-1 rounded" style={{ background: 'rgba(0,0,0,0.18)', color: '#CBD5E0', fontFamily: 'Playfair Display, serif' }}>
+                <button key={opt.id} onClick={() => { setAnsweredId(opt.id); sfx.click() }} className="text-left text-[11px] px-2 py-1 rounded" style={{ background: 'rgba(0,0,0,0.18)', color: '#D3D2D2', fontFamily: 'Playfair Display, serif' }}>
                   {opt.text}
                 </button>
               ))}

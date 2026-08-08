@@ -97,13 +97,13 @@ function AvatarGallery() {
   }, [seed])
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] p-8">
+    <div className="min-h-screen bg-[#050B13] p-8">
       <div className="flex items-baseline gap-4 mb-6">
-        <h1 className="text-[#C8A84B] text-xl" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+        <h1 className="text-[#EEB765] text-xl" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
           Avatar gallery
         </h1>
-        <span className="text-[#5A6878] font-mono text-xs">seed={seed} · &seed=N to reroll</span>
-        <label className="ml-auto text-[#8899AA] font-mono text-xs flex items-center gap-2">
+        <span className="text-[#5F6165] font-mono text-xs">seed={seed} · &seed=N to reroll</span>
+        <label className="ml-auto text-[#85858A] font-mono text-xs flex items-center gap-2">
           size
           <input type="range" min="48" max="240" value={size} onChange={e => setSize(Number(e.target.value))} />
           {size}px
@@ -111,9 +111,9 @@ function AvatarGallery() {
       </div>
       <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size + 24}px, 1fr))` }}>
         {people.map(p => (
-          <div key={p.id} className="rounded-xl border border-[#1C2333] bg-[#0D1220] p-3 flex flex-col items-center gap-2">
+          <div key={p.id} className="rounded-xl border border-[#181D22] bg-[#071017] p-3 flex flex-col items-center gap-2">
             <CharacterAvatar appearance={p.appearance} style={p.style} size={size} />
-            <div className="text-[9px] font-mono text-[#5A6878] text-center leading-tight">
+            <div className="text-[9px] font-mono text-[#5F6165] text-center leading-tight">
               {p.appearance.hairstyle} · {p.style.garment} · {p.style.garmentColour}
               {p.style.pattern !== 'solid' ? ` · ${p.style.pattern}` : ''}
             </div>
@@ -184,17 +184,17 @@ const REGISTRY = {
 
 function Index() {
   return (
-    <div className="min-h-screen bg-[#0A0E1A] p-10">
-      <h1 className="text-[#C8A84B] text-2xl mb-1" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+    <div className="min-h-screen bg-[#050B13] p-10">
+      <h1 className="text-[#EEB765] text-2xl mb-1" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
         Preview harness
       </h1>
-      <p className="text-[#8899AA] font-mono text-xs mb-8">dev-only · ?preview=&lt;key&gt;</p>
+      <p className="text-[#85858A] font-mono text-xs mb-8">dev-only · ?preview=&lt;key&gt;</p>
       <div className="grid gap-2 max-w-lg">
         {Object.entries(REGISTRY).map(([key, { label }]) => (
           <a key={key} href={`?preview=${key}`}
-            className="px-4 py-3 rounded-lg border border-[#1C2333] bg-[#0D1220] text-[#CBD5E0] hover:border-[#C8A84B]/40 transition-colors flex justify-between">
+            className="px-4 py-3 rounded-lg border border-[#181D22] bg-[#071017] text-[#D3D2D2] hover:border-[#EEB765]/40 transition-colors flex justify-between">
             <span>{label}</span>
-            <span className="font-mono text-xs text-[#5A6878]">{key}</span>
+            <span className="font-mono text-xs text-[#5F6165]">{key}</span>
           </a>
         ))}
       </div>
@@ -206,7 +206,7 @@ export default function PreviewHarness() {
   const key = new URLSearchParams(window.location.search).get('preview')
   const entry = REGISTRY[key]
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0A0E1A]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#050B13]" />}>
       {entry ? entry.render() : <Index />}
     </Suspense>
   )

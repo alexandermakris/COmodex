@@ -43,8 +43,8 @@ export default function EquitySparkline({ dailyPnLHistory, initialCash }) {
         <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="equityFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={up ? '#C8A84B' : '#FC8181'} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={up ? '#C8A84B' : '#FC8181'} stopOpacity={0} />
+              <stop offset="0%" stopColor={up ? '#EEB765' : '#FC8181'} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={up ? '#EEB765' : '#FC8181'} stopOpacity={0} />
             </linearGradient>
           </defs>
           <XAxis dataKey="dayIndex" hide />
@@ -53,7 +53,7 @@ export default function EquitySparkline({ dailyPnLHistory, initialCash }) {
           <Area
             type="monotone"
             dataKey="equity"
-            stroke={up ? '#C8A84B' : '#FC8181'}
+            stroke={up ? '#EEB765' : '#FC8181'}
             strokeWidth={2}
             fill="url(#equityFill)"
             dot={false}

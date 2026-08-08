@@ -65,7 +65,7 @@ export default function WeeklyPeerComparison() {
                   className="h-full rounded-full"
                   style={{
                     width: `${pct}%`,
-                    backgroundColor: row.highlight ? '#C8A84B' : (positive ? '#48BB78' : '#FC8181')
+                    backgroundColor: row.highlight ? '#EEB765' : (positive ? '#48BB78' : '#FC8181')
                   }}
                 />
               </div>

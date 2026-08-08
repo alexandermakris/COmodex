@@ -99,11 +99,11 @@ export const TIE_OPTIONS = [
   { key: 'none',     value: null,        label: 'Open collar' },
   { key: 'crimson',  value: '#8E1F2C',   label: 'Crimson' },
   { key: 'navy',     value: '#1B2C4A',   label: 'Navy' },
-  { key: 'gold',     value: '#C8A84B',   label: 'Gold' },
+  { key: 'gold',     value: '#EEB765',   label: 'Gold' },
   { key: 'forest',   value: '#2F4A33',   label: 'Forest' },
   { key: 'silver',   value: '#A8AEB8',   label: 'Silver' },
   { key: 'plum',     value: '#5A2E4A',   label: 'Plum' },
-  { key: 'pocket',   value: '#C8A84B',   label: 'Pocket square', isSquare: true },
+  { key: 'pocket',   value: '#EEB765',   label: 'Pocket square', isSquare: true },
 ]
 
 export const WATCH_OPTIONS = ['none', 'simple', 'classic', 'statement']
@@ -178,7 +178,7 @@ export default function CharacterAvatar({
       <defs>
         <radialGradient id={bgId} cx="50%" cy="40%" r="70%">
           <stop offset="0%" stopColor="#1A2236" />
-          <stop offset="100%" stopColor="#0A0E1A" />
+          <stop offset="100%" stopColor="#050B13" />
         </radialGradient>
         <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor={shade(garment, 12)} />
@@ -575,8 +575,8 @@ function Garment({ def, garment, grad, clip, pattern, shirt, tie }) {
           <path d="M 88 164 L 86 200" stroke={shade(garment, -14)} strokeWidth="0.9" opacity="0.5" />
           <path d="M 112 164 L 114 200" stroke={shade(garment, -14)} strokeWidth="0.9" opacity="0.5" />
           {/* Fine necklace */}
-          <path d="M 90 150 Q 100 162 110 150" stroke="#C8A84B" strokeWidth="0.9" fill="none" />
-          <circle cx="100" cy="161" r="1.4" fill="#C8A84B" />
+          <path d="M 90 150 Q 100 162 110 150" stroke="#EEB765" strokeWidth="0.9" fill="none" />
+          <circle cx="100" cy="161" r="1.4" fill="#EEB765" />
         </>
       )
 
@@ -1014,9 +1014,9 @@ function Watch({ kind }) {
   // statement
   return (
     <g>
-      <circle cx={cx} cy={cy} r="7" fill="#C8A84B" stroke="#1a1410" strokeWidth="1" />
+      <circle cx={cx} cy={cy} r="7" fill="#EEB765" stroke="#1a1410" strokeWidth="1" />
       <circle cx={cx} cy={cy} r="4.5" fill="#15171C" />
-      <circle cx={cx} cy={cy} r="1" fill="#C8A84B" />
+      <circle cx={cx} cy={cy} r="1" fill="#EEB765" />
     </g>
   )
 }

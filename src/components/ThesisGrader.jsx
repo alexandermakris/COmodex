@@ -52,7 +52,7 @@ export default function ThesisGrader({ prevPrices }) {
               <span className="mono text-micro" style={{ color: g.pct >= 0 ? '#48BB78' : '#FC8181' }}>
                 {g.pct >= 0 ? '+' : ''}{g.pct.toFixed(2)}%
               </span>
-              <span style={{ color: g.correct ? '#C8A84B' : '#FC8181' }}>{g.stars}</span>
+              <span style={{ color: g.correct ? '#EEB765' : '#FC8181' }}>{g.stars}</span>
             </div>
           </div>
         ))}

@@ -17,14 +17,14 @@ const ARCS = {
     id: 'ceo',
     label: 'CEO Track',
     blurb: 'You\'re building the book and the politics. Partners are watching.',
-    accent: '#C8A84B',
+    accent: '#EEB765',
     glyph: '◆',
   },
   star: {
     id: 'star',
     label: 'Star Trader',
     blurb: 'The numbers will outrun the title. The desk will follow.',
-    accent: '#E8C56B',
+    accent: '#F2C778',
     glyph: '★',
   },
   professor: {
@@ -38,7 +38,7 @@ const ARCS = {
     id: 'veteran',
     label: 'The Lifer',
     blurb: 'Steady, durable, low-drama. The kind of trader the floor builds around.',
-    accent: '#A0AEC0',
+    accent: '#A6A5A9',
     glyph: '◯',
   },
   burnout: {
@@ -52,7 +52,7 @@ const ARCS = {
     id: 'sabbatical',
     label: 'Early Exit',
     blurb: 'Energy says you\'ll trade for the love of it, not the lifestyle. Quieter ending.',
-    accent: '#A0AEC0',
+    accent: '#A6A5A9',
     glyph: '◇',
   },
 }

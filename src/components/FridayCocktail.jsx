@@ -49,7 +49,7 @@ export default function FridayCocktail({ onClose }) {
       className="fixed inset-0 z-[80] overflow-y-auto"
       style={{
         background:
-          `radial-gradient(ellipse at top, ${pnlAccent}14 0%, #0A0E1A 50%, #050810 100%)`,
+          `radial-gradient(ellipse at top, ${pnlAccent}14 0%, #050B13 50%, #050810 100%)`,
       }}
     >
       <div className="max-w-xl mx-auto px-6 py-12 sm:py-16">
@@ -59,7 +59,7 @@ export default function FridayCocktail({ onClose }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.4 }}
           style={{
-            color: '#E8C56B',
+            color: '#F2C778',
             fontSize: 11,
             fontWeight: 600,
             letterSpacing: '0.36em',
@@ -77,7 +77,7 @@ export default function FridayCocktail({ onClose }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25, duration: 0.55 }}
           style={{
-            color: '#C8A84B',
+            color: '#EEB765',
             fontFamily: "'Playfair Display', Georgia, serif",
             fontSize: 'clamp(36px, 6vw, 56px)',
             lineHeight: 1.05,
@@ -96,7 +96,7 @@ export default function FridayCocktail({ onClose }) {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
           style={{
-            color: '#CBD5E0',
+            color: '#D3D2D2',
             fontSize: 16,
             fontFamily: "'Playfair Display', Georgia, serif",
             fontStyle: 'italic',
@@ -115,7 +115,7 @@ export default function FridayCocktail({ onClose }) {
           transition={{ delay: 0.7, type: 'spring', stiffness: 220, damping: 22 }}
           style={{ textAlign: 'center', marginBottom: 48 }}
         >
-          <div style={{ color: '#A0AEC0', fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 12 }}>
+          <div style={{ color: '#A6A5A9', fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 12 }}>
             P&L this week
           </div>
           <div
@@ -131,7 +131,7 @@ export default function FridayCocktail({ onClose }) {
           >
             {digest.weekPnLLabel}
           </div>
-          <div style={{ color: '#A0AEC0', fontSize: 13, marginTop: 12, fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
+          <div style={{ color: '#A6A5A9', fontSize: 13, marginTop: 12, fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
             {digest.tradeCount} trade{digest.tradeCount === 1 ? '' : 's'} closed
           </div>
         </motion.div>
@@ -151,14 +151,14 @@ export default function FridayCocktail({ onClose }) {
             <div style={{ color: '#48BB78', fontSize: 11, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 10 }}>
               Best trade
             </div>
-            <div style={{ color: '#F7FAFC', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 500, marginBottom: 4 }}>
+            <div style={{ color: '#FCFBFA', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 500, marginBottom: 4 }}>
               {digest.bestTrade.direction === 'long' ? 'Long' : 'Short'} {digest.bestTrade.commodityId}
             </div>
             <div style={{ color: '#48BB78', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 28, fontWeight: 700, marginBottom: 8 }}>
               {digest.bestTrade.pnlLabel}
             </div>
             {digest.bestTrade.thesis && (
-              <div style={{ color: '#CBD5E0', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 14, fontStyle: 'italic', lineHeight: 1.5 }}>
+              <div style={{ color: '#D3D2D2', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 14, fontStyle: 'italic', lineHeight: 1.5 }}>
                 "{digest.bestTrade.thesis}"
               </div>
             )}
@@ -180,7 +180,7 @@ export default function FridayCocktail({ onClose }) {
             <div style={{ color: '#FC8181', fontSize: 11, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 10 }}>
               Worst trade
             </div>
-            <div style={{ color: '#F7FAFC', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 500, marginBottom: 4 }}>
+            <div style={{ color: '#FCFBFA', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 500, marginBottom: 4 }}>
               {digest.worstTrade.direction === 'long' ? 'Long' : 'Short'} {digest.worstTrade.commodityId}
             </div>
             <div style={{ color: '#FC8181', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 28, fontWeight: 700 }}>
@@ -199,14 +199,14 @@ export default function FridayCocktail({ onClose }) {
           <div
             className="rounded-2xl p-5"
             style={{
-              background: 'rgba(200,168,75,0.06)',
-              border: '1px solid rgba(200,168,75,0.30)',
+              background: 'rgba(238,183,101,0.06)',
+              border: '1px solid rgba(238,183,101,0.30)',
             }}
           >
-            <div style={{ color: '#E8C56B', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 8 }}>
+            <div style={{ color: '#F2C778', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 8 }}>
               MD's take
             </div>
-            <div style={{ color: '#F7FAFC', fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontSize: 15, lineHeight: 1.45 }}>
+            <div style={{ color: '#FCFBFA', fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontSize: 15, lineHeight: 1.45 }}>
               "{digest.mdTake}"
             </div>
           </div>
@@ -217,19 +217,19 @@ export default function FridayCocktail({ onClose }) {
               border: '1px solid rgba(160,174,192,0.20)',
             }}
           >
-            <div style={{ color: '#A0AEC0', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 8 }}>
+            <div style={{ color: '#A6A5A9', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 8 }}>
               The desk
             </div>
-            <div style={{ color: '#CBD5E0', fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontSize: 15, lineHeight: 1.45 }}>
+            <div style={{ color: '#D3D2D2', fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontSize: 15, lineHeight: 1.45 }}>
               "{digest.deskTake}"
             </div>
           </div>
           {digest.cohortDelta && (
-            <div className="mt-3 px-3 py-2 rounded-lg" style={{ background: 'rgba(200,168,75,0.08)', border: '1px solid rgba(200,168,75,0.30)' }}>
-              <div style={{ color: '#E8C56B', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 6 }}>
+            <div className="mt-3 px-3 py-2 rounded-lg" style={{ background: 'rgba(238,183,101,0.08)', border: '1px solid rgba(238,183,101,0.30)' }}>
+              <div style={{ color: '#F2C778', fontSize: 10, fontWeight: 600, letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 6 }}>
                 Cohort · this week
               </div>
-              <div style={{ color: '#CBD5E0', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 13, lineHeight: 1.45 }}>
+              <div style={{ color: '#D3D2D2', fontFamily: "'Playfair Display', Georgia, serif", fontSize: 13, lineHeight: 1.45 }}>
                 {digest.cohortDelta.line}
               </div>
             </div>
@@ -248,9 +248,9 @@ export default function FridayCocktail({ onClose }) {
             className="flex-1 rounded-full font-semibold transition-colors"
             style={{
               padding: '14px 22px',
-              background: 'rgba(200,168,75,0.12)',
-              color: '#E8C56B',
-              border: '1px solid rgba(200,168,75,0.40)',
+              background: 'rgba(238,183,101,0.12)',
+              color: '#F2C778',
+              border: '1px solid rgba(238,183,101,0.40)',
               fontSize: 14,
             }}
           >
@@ -261,11 +261,11 @@ export default function FridayCocktail({ onClose }) {
             className="flex-1 rounded-full font-semibold"
             style={{
               padding: '14px 22px',
-              background: 'linear-gradient(180deg, #E8C56B, #C8A84B)',
-              color: '#0A0E1A',
+              background: 'linear-gradient(180deg, #F2C778, #EEB765)',
+              color: '#050B13',
               border: 'none',
               fontSize: 14,
-              boxShadow: '0 12px 36px -8px rgba(200,168,75,0.40)',
+              boxShadow: '0 12px 36px -8px rgba(238,183,101,0.40)',
             }}
           >
             Onwards →

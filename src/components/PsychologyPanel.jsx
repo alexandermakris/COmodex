@@ -188,7 +188,7 @@ export default function PsychologyPanel() {
       )}
 
       {/* About Behavioural Finance */}
-      <div className="card p-5 space-y-2 border-l-2" style={{ borderLeftColor: '#C8A84B' }}>
+      <div className="card p-5 space-y-2 border-l-2" style={{ borderLeftColor: '#EEB765' }}>
         <h2 className="text-data font-semibold text-gold">About Behavioural Finance</h2>
         <p className="text-data text-text-secondary leading-relaxed">
           Every trader has biases — including professionals at the world's top commodity desks. The goal of
@@ -221,7 +221,7 @@ function PatternCard({ pattern }) {
       </div>
       <div className="text-micro text-text-secondary">{evidence}</div>
       <div className="text-micro italic text-text-secondary leading-relaxed px-3 py-2 rounded"
-        style={{ borderLeft: '2px solid #C8A84B', color: '#C8A84B', background: 'rgba(200,168,75,0.07)' }}>
+        style={{ borderLeft: '2px solid #EEB765', color: '#EEB765', background: 'rgba(238,183,101,0.07)' }}>
         {antidote}
       </div>
     </div>

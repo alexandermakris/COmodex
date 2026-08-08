@@ -72,18 +72,18 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
         {/* Shareable card */}
         <div
           style={{
-            background: 'linear-gradient(160deg, #0D1117 0%, #111827 100%)',
-            border: '1px solid #C8A84B',
+            background: 'linear-gradient(160deg, #0D1117 0%, #0C141C 100%)',
+            border: '1px solid #EEB765',
             borderRadius: 12,
             overflow: 'hidden',
-            boxShadow: '0 0 40px rgba(200,168,75,0.15), 0 20px 60px rgba(0,0,0,0.6)',
+            boxShadow: '0 0 40px rgba(238,183,101,0.15), 0 20px 60px rgba(0,0,0,0.6)',
           }}
         >
           {/* Header */}
           <div
             style={{
               background: 'linear-gradient(90deg, #1a1408 0%, #221c0a 100%)',
-              borderBottom: '1px solid rgba(200,168,75,0.3)',
+              borderBottom: '1px solid rgba(238,183,101,0.3)',
               padding: '12px 16px',
               display: 'flex',
               alignItems: 'center',
@@ -91,7 +91,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             }}
           >
             <span style={{ fontSize: 20 }}>🏆</span>
-            <span style={{ color: '#C8A84B', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em' }}>
+            <span style={{ color: '#EEB765', fontWeight: 700, fontSize: 13, letterSpacing: '0.08em' }}>
               COmodex Trading
             </span>
           </div>
@@ -109,27 +109,27 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             {/* Trade details */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#718096', fontSize: 12 }}>Direction</span>
-                <span style={{ color: '#E2E8F0', fontSize: 12, fontWeight: 600, fontFamily: 'monospace' }}>{directionLabel}</span>
+                <span style={{ color: '#7C8085', fontSize: 12 }}>Direction</span>
+                <span style={{ color: '#E6E4E2', fontSize: 12, fontWeight: 600, fontFamily: 'monospace' }}>{directionLabel}</span>
               </div>
               {trade.entryPrice && trade.exitPrice && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#718096', fontSize: 12 }}>Entry → Exit</span>
-                  <span style={{ color: '#E2E8F0', fontSize: 12, fontFamily: 'monospace' }}>
+                  <span style={{ color: '#7C8085', fontSize: 12 }}>Entry → Exit</span>
+                  <span style={{ color: '#E6E4E2', fontSize: 12, fontFamily: 'monospace' }}>
                     £{trade.entryPrice.toFixed(2)} → £{trade.exitPrice.toFixed(2)}
                   </span>
                 </div>
               )}
               {returnPct !== 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#718096', fontSize: 12 }}>Return</span>
+                  <span style={{ color: '#7C8085', fontSize: 12 }}>Return</span>
                   <span style={{ color: '#68D391', fontSize: 12, fontWeight: 700, fontFamily: 'monospace' }}>
                     {formatPct(returnPct)} in {daysLabel}
                   </span>
                 </div>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid rgba(200,168,75,0.2)' }}>
-                <span style={{ color: '#A0AEC0', fontSize: 13, fontWeight: 600 }}>P&L</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid rgba(238,183,101,0.2)' }}>
+                <span style={{ color: '#A6A5A9', fontSize: 13, fontWeight: 600 }}>P&L</span>
                 <span style={{ color: '#68D391', fontSize: 16, fontWeight: 800, fontFamily: 'monospace' }}>
                   {formatCurrency(pnl)}
                 </span>
@@ -139,12 +139,12 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             {/* Thesis quote */}
             {thesis && (
               <div style={{
-                borderTop: '1px solid rgba(200,168,75,0.2)',
-                borderBottom: '1px solid rgba(200,168,75,0.2)',
+                borderTop: '1px solid rgba(238,183,101,0.2)',
+                borderBottom: '1px solid rgba(238,183,101,0.2)',
                 padding: '12px 0',
                 marginBottom: 16,
               }}>
-                <p style={{ color: '#A0AEC0', fontSize: 12, fontStyle: 'italic', lineHeight: 1.5 }}>
+                <p style={{ color: '#A6A5A9', fontSize: 12, fontStyle: 'italic', lineHeight: 1.5 }}>
                   "{thesis}"
                 </p>
               </div>
@@ -153,15 +153,15 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             {/* Footer */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <div style={{ color: '#718096', fontSize: 11 }}>
+                <div style={{ color: '#7C8085', fontSize: 11 }}>
                   {rankLabel}{trade.exitDay ? ` · Week ${Math.ceil(trade.exitDay / 5)}` : ''}
                 </div>
-                <div style={{ color: '#C8A84B', fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', marginTop: 2 }}>
+                <div style={{ color: '#EEB765', fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', marginTop: 2 }}>
                   comodex.app
                 </div>
               </div>
               {playerName && (
-                <div style={{ color: '#4A5568', fontSize: 11 }}>{playerName}</div>
+                <div style={{ color: '#565A60', fontSize: 11 }}>{playerName}</div>
               )}
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
             </button>
           </div>
           {shareStatus && (
-            <div className="text-center text-micro" style={{ color: '#A0AEC0' }}>{shareStatus}</div>
+            <div className="text-center text-micro" style={{ color: '#A6A5A9' }}>{shareStatus}</div>
           )}
         </div>
       </motion.div>

@@ -12,29 +12,29 @@
 // ─── Palette ─────────────────────────────────────────────────────────────────
 
 export const gold = {
-  base:    '#C8A84B',    // brand gold — primary CTAs, hero numerals
-  warm:    '#E8C56B',    // hover / hero-on-hover
+  base:    '#EEB765',    // brand gold — primary CTAs, hero numerals
+  warm:    '#F2C778',    // hover / hero-on-hover
   bright:  '#FFE066',    // win-state, badge unlocked
-  glow:    'rgba(200, 168, 75, 0.18)',  // soft outer shadow / focus ring
-  faint:   'rgba(200, 168, 75, 0.08)',  // panel tint
-  edge:    'rgba(200, 168, 75, 0.30)',  // border accent
+  glow:    'rgba(238,183,101, 0.18)',  // soft outer shadow / focus ring
+  faint:   'rgba(238,183,101, 0.08)',  // panel tint
+  edge:    'rgba(238,183,101, 0.30)',  // border accent
 }
 
 export const surface = {
-  deep:     '#0A0E1A',   // page background
-  raised:   '#0D1220',   // card background
-  raisedHi: '#111827',   // card hover
+  deep:     '#050B13',   // page background
+  raised:   '#071017',   // card background
+  raisedHi: '#0C141C',   // card hover
   warm:     '#14110A',   // warm-dark for ceremonial moments (end card hero)
-  border:   '#1C2333',   // subtle hairline
-  borderHi: '#2D3748',   // standard divider
+  border:   '#181D22',   // subtle hairline
+  borderHi: '#282D33',   // standard divider
 }
 
 export const text = {
-  hi:       '#F7FAFC',   // headline / number
-  body:     '#CBD5E0',   // primary body copy
-  muted:    '#A0AEC0',   // secondary copy
-  faint:    '#8899AA',   // tertiary / metadata
-  ghost:    '#5A6878',   // far-back labels
+  hi:       '#FCFBFA',   // headline / number
+  body:     '#D3D2D2',   // primary body copy
+  muted:    '#A6A5A9',   // secondary copy
+  faint:    '#85858A',   // tertiary / metadata
+  ghost:    '#5F6165',   // far-back labels
 }
 
 export const status = {
@@ -158,26 +158,26 @@ export const motion = {
 const insetHighlight = 'shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]'
 
 export const cls = {
-  page: 'min-h-screen bg-[#0A0E1A] text-[#F7FAFC]',
+  page: 'min-h-screen bg-[#050B13] text-[#FCFBFA]',
 
   insetHighlight,
 
-  card: 'bg-[#0D1220] border border-[#2D3748] rounded-2xl ' + insetHighlight,
+  card: 'bg-[#071017] border border-[#282D33] rounded-2xl ' + insetHighlight,
 
   cardHover:
-    'bg-[#0D1220] border border-[#2D3748] rounded-2xl ' +
+    'bg-[#071017] border border-[#282D33] rounded-2xl ' +
     'transition-all duration-300 ' +
-    'hover:bg-[#111827] hover:border-[#C8A84B]/45 ' +
-    'hover:shadow-[0_8px_28px_-12px_rgba(200,168,75,0.25)]',
+    'hover:bg-[#0C141C] hover:border-[#EEB765]/45 ' +
+    'hover:shadow-[0_8px_28px_-12px_rgba(238,183,101,0.25)]',
 
   // Primary pill button — the "Place trade" / hero CTA.
   ctaPrimary:
     'inline-flex items-center justify-center gap-2 ' +
     'px-6 py-3.5 rounded-full ' +
-    'bg-gradient-to-b from-[#E8C56B] to-[#C8A84B] ' +
-    'text-[#0A0E1A] font-semibold text-[15px] tracking-tight ' +
-    'shadow-[0_4px_24px_-4px_rgba(200,168,75,0.45),0_0_0_1px_rgba(255,224,102,0.30)_inset] ' +
-    'hover:from-[#FFE066] hover:to-[#E8C56B] ' +
+    'bg-gradient-to-b from-[#F2C778] to-[#EEB765] ' +
+    'text-[#050B13] font-semibold text-[15px] tracking-tight ' +
+    'shadow-[0_4px_24px_-4px_rgba(238,183,101,0.45),0_0_0_1px_rgba(255,224,102,0.30)_inset] ' +
+    'hover:from-[#FFE066] hover:to-[#F2C778] ' +
     'transition-all duration-200 ' +
     'disabled:opacity-40 disabled:cursor-not-allowed disabled:from-[#6B5B2B] disabled:to-[#6B5B2B] ' +
     'disabled:shadow-none',
@@ -186,9 +186,9 @@ export const cls = {
   ctaSecondary:
     'inline-flex items-center justify-center gap-2 ' +
     'px-4 py-2.5 rounded-xl ' +
-    'bg-[#C8A84B]/10 border border-[#C8A84B]/35 ' +
-    'text-[#E8C56B] font-medium text-sm ' +
-    'hover:bg-[#C8A84B]/18 hover:border-[#C8A84B]/55 ' +
+    'bg-[#EEB765]/10 border border-[#EEB765]/35 ' +
+    'text-[#F2C778] font-medium text-sm ' +
+    'hover:bg-[#EEB765]/18 hover:border-[#EEB765]/55 ' +
     'transition-colors duration-200',
 
   // Quiet inline link — text-only affordance (demo link, forgot password,
@@ -196,40 +196,40 @@ export const cls = {
   // the text.faint / gold.base token values; Tailwind's arbitrary-value
   // syntax needs literals rather than JS refs, so they're spelled out here
   // once instead of per component.
-  linkQuiet: 'transition-colors duration-200 text-[#8899AA] hover:text-[#C8A84B]',
+  linkQuiet: 'transition-colors duration-200 text-[#85858A] hover:text-[#EEB765]',
 
   // Tertiary / quiet button.
   ctaQuiet:
     'inline-flex items-center justify-center gap-2 ' +
     'px-3.5 py-2 rounded-xl ' +
-    'text-[#A0AEC0] font-medium text-sm ' +
-    'hover:text-[#E8C56B] hover:bg-white/[0.03] ' +
+    'text-[#A6A5A9] font-medium text-sm ' +
+    'hover:text-[#F2C778] hover:bg-white/[0.03] ' +
     'transition-colors duration-200',
 
   // Segmented toggle (Long / Short, etc).
   segmentGroup:
-    'inline-flex p-1 rounded-full bg-[#0A0E1A] border border-[#1C2333]',
+    'inline-flex p-1 rounded-full bg-[#050B13] border border-[#181D22]',
   segmentItem:
     'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
 
   // Input + numeric input.
   input:
     'w-full px-4 py-2.5 rounded-xl ' +
-    'bg-[#0A0E1A] border border-[#2D3748] ' +
-    'text-[#F7FAFC] text-[15px] ' +
-    'focus:outline-none focus:border-[#C8A84B]/60 focus:ring-2 focus:ring-[#C8A84B]/15 ' +
+    'bg-[#050B13] border border-[#282D33] ' +
+    'text-[#FCFBFA] text-[15px] ' +
+    'focus:outline-none focus:border-[#EEB765]/60 focus:ring-2 focus:ring-[#EEB765]/15 ' +
     'transition-colors duration-150',
 
   // Headline serif.
-  hSerif: "font-serif text-[#C8A84B]",
+  hSerif: "font-serif text-[#EEB765]",
 
   // Sentence-case section label (replaces ALL-CAPS tracking-widest).
   sectionLabel:
-    'text-[12px] font-medium text-[#A0AEC0]',
+    'text-[12px] font-medium text-[#A6A5A9]',
 
   // Ceremonial label (rare — section dividers only).
   ceremonialLabel:
-    'text-[10px] uppercase tracking-[0.32em] text-[#C8A84B]/60',
+    'text-[10px] uppercase tracking-[0.32em] text-[#EEB765]/60',
 }
 
 // ─── Format colour tokens ────────────────────────────────────────────────────

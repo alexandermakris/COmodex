@@ -84,7 +84,7 @@ export default function WorldMap() {
               if (!a || !b) return null
               const [x1, y1] = project(a.lat, a.lon)
               const [x2, y2] = project(b.lat, b.lon)
-              const colour = COMMODITIES[r.commodities[0]]?.colour || '#A0AEC0'
+              const colour = COMMODITIES[r.commodities[0]]?.colour || '#A6A5A9'
               return (
                 <line key={r.id} x1={x1} y1={y1} x2={x2} y2={y2}
                   stroke={colour} strokeOpacity="0.25" strokeWidth={1 + r.volume / 40} strokeDasharray="6 4"
@@ -94,21 +94,21 @@ export default function WorldMap() {
             })}
             {PORTS.map(p => {
               const [x, y] = project(p.lat, p.lon)
-              const colour = COMMODITIES[p.commodities[0]]?.colour || '#A0AEC0'
+              const colour = COMMODITIES[p.commodities[0]]?.colour || '#A6A5A9'
               return (
                 <g key={p.id} className="cursor-pointer" onClick={() => setSelected({ kind: 'port', data: p })}>
                   <circle cx={x} cy={y} r={4 + p.size * 4} fill={colour} fillOpacity="0.85"
                     style={{ filter: `drop-shadow(0 0 6px ${colour})` }} />
-                  <text x={x + 8} y={y - 6} fill="#A0AEC0" fontSize="9" fontFamily="JetBrains Mono">{p.name}</text>
+                  <text x={x + 8} y={y - 6} fill="#A6A5A9" fontSize="9" fontFamily="JetBrains Mono">{p.name}</text>
                 </g>
               )
             })}
             {visibleVessels.map(v => {
               const pos = vesselPosition(v, state.dayIndex)
               const [x, y] = project(pos.lat, pos.lon)
-              const colour = COMMODITIES[v.cargo?.commodity]?.colour || '#A0AEC0'
+              const colour = COMMODITIES[v.cargo?.commodity]?.colour || '#A6A5A9'
               const status = vesselStatus(v, state.dayIndex)
-              const stroke = status === 'diverted' ? '#FC8181' : status === 'delayed' ? '#F59E0B' : '#0A0E1A'
+              const stroke = status === 'diverted' ? '#FC8181' : status === 'delayed' ? '#F59E0B' : '#050B13'
               return (
                 <g key={v.id} className="cursor-pointer" onClick={() => setSelected({ kind: 'vessel', data: v })}>
                   <rect x={x - 3} y={y - 2} width="6" height="3" fill={colour} stroke={stroke} strokeWidth="0.5" />
@@ -221,7 +221,7 @@ function PortPanel({ port }) {
 
 function VesselPanel({ vessel }) {
   const { state } = useStore()
-  const c = COMMODITIES[vessel.cargo?.commodity] || { symbol: '?', unit: '?', colour: '#A0AEC0', id: vessel.cargo?.commodity }
+  const c = COMMODITIES[vessel.cargo?.commodity] || { symbol: '?', unit: '?', colour: '#A6A5A9', id: vessel.cargo?.commodity }
   const cur = state.prices?.[c.id] ?? 0
   const hist = state.history?.priceHistory?.[c.id] || []
   const loadPrice = hist.find(h => h.day === vessel.loadPriceSnapshotDay)?.price ?? cur
@@ -361,7 +361,7 @@ function WorldOutline() {
   }, [])
   if (!countries) return null
   return (
-    <g fill="#1C2333" stroke="#2D3748" strokeWidth="0.4">
+    <g fill="#181D22" stroke="#282D33" strokeWidth="0.4">
       {countries.features.map((f, i) => (
         <path key={f.id || i} d={d3Path(f)} />
       ))}

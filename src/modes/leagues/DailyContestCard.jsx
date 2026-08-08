@@ -171,7 +171,7 @@ export default function DailyContestCard() {
       style={{
         background: `linear-gradient(165deg, ${gold.faint} 0%, ${surface.raised} 60%, ${surface.deep} 100%)`,
         border: `1px solid ${gold.edge}`,
-        boxShadow: '0 16px 40px -20px rgba(200,168,75,0.30)',
+        boxShadow: '0 16px 40px -20px rgba(238,183,101,0.30)',
       }}
     >
       <div

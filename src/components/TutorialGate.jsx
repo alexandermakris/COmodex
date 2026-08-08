@@ -59,7 +59,7 @@ export default function TutorialGate({ id, children }) {
         className="fixed inset-0 z-40 bg-black/70 flex items-center justify-center px-4">
         <motion.div
           initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-          className="card max-w-lg w-full p-6 border-gold/50" style={{ boxShadow: '0 0 30px rgba(200,168,75,0.15)' }}>
+          className="card max-w-lg w-full p-6 border-gold/50" style={{ boxShadow: '0 0 30px rgba(238,183,101,0.15)' }}>
           <div className="text-text-secondary text-micro uppercase tracking-[0.25em]">Learn the ropes</div>
           <div className="text-h font-semibold mt-1">{tut.title}</div>
           <p className="mt-3 text-body whitespace-pre-line leading-relaxed text-text-primary">{tut.body}</p>

@@ -65,7 +65,7 @@ function project(cityId, lat, lon) {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const STAR_COLOURS = { 5: '#C8A84B', 4: '#63B3ED', 3: '#9AE6B4', 2: '#A0AEC0', 1: '#4A5568' }
+const STAR_COLOURS = { 5: '#EEB765', 4: '#63B3ED', 3: '#9AE6B4', 2: '#A6A5A9', 1: '#565A60' }
 const CONF_STROKE  = { exact: 2.2, approximate: 1.2, hub: 0 }
 const CONF_DASH    = { exact: 'none', approximate: '3 2', hub: 'none' }
 
@@ -146,7 +146,7 @@ const OfficeMarker = memo(function OfficeMarker({ cityId, office, isSelected, on
   if (!coord) return null
 
   const [cx, cy] = project(cityId, coord.lat, coord.lon)
-  const col      = STAR_COLOURS[office.stars] || '#A0AEC0'
+  const col      = STAR_COLOURS[office.stars] || '#A6A5A9'
   const strokeW  = CONF_STROKE[office.confidence] || 1.2
   const dash     = CONF_DASH[office.confidence]   || 'none'
   const highlight = isSelected || isCurrent
@@ -170,12 +170,12 @@ const OfficeMarker = memo(function OfficeMarker({ cityId, office, isSelected, on
         stroke={col} strokeWidth={strokeW * scale} strokeDasharray={dash}/>
       <text x={cx} y={cy + fSize * 0.45} textAnchor="middle"
         fontSize={fSize} fontFamily="JetBrains Mono, monospace"
-        fill={highlight ? '#0A0E1A' : col} fontWeight="bold">
+        fill={highlight ? '#050B13' : col} fontWeight="bold">
         {'★'.repeat(Math.min(office.stars, 3))}{office.stars > 3 ? '+' : ''}
       </text>
       {isCurrent && (
         <circle cx={cx + r - scale} cy={cy - r + scale} r={3.5 * scale}
-          fill="#C8A84B" stroke="#0A0E1A" strokeWidth={scale}/>
+          fill="#EEB765" stroke="#050B13" strokeWidth={scale}/>
       )}
     </g>
   )
@@ -438,7 +438,7 @@ export default function CityMap() {
                 ${minStars === s
                   ? 'text-bg-primary'
                   : 'text-text-secondary hover:text-text-primary bg-bg-secondary'}`}
-              style={minStars === s ? { background: s > 0 ? STAR_COLOURS[s] : '#C8A84B' } : {}}>
+              style={minStars === s ? { background: s > 0 ? STAR_COLOURS[s] : '#EEB765' } : {}}>
               {s === 0 ? 'All' : `${'★'.repeat(s)}${s < 5 ? '+' : ''}`}
             </button>
           ))}
@@ -461,7 +461,7 @@ export default function CityMap() {
       {/* Map + sidebar */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-0 min-h-0 overflow-hidden">
         {/* Map viewport */}
-        <div className="relative overflow-hidden bg-[#0A0E1A]">
+        <div className="relative overflow-hidden bg-[#050B13]">
           <svg ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             className="w-full h-full select-none touch-none"
@@ -520,7 +520,7 @@ export default function CityMap() {
                   <rect width="36" height="26" rx="4"
                     fill="rgba(10,14,26,0.82)" stroke="rgba(255,255,255,0.12)" strokeWidth="0.8"/>
                   <text x="18" y="17" textAnchor="middle" fontSize="14"
-                    fontFamily="JetBrains Mono, monospace" fill="#A0AEC0">{label}</text>
+                    fontFamily="JetBrains Mono, monospace" fill="#A6A5A9">{label}</text>
                 </g>
               ))}
               {/* Zoom level — updated imperatively via ref */}
@@ -580,7 +580,7 @@ export default function CityMap() {
                 const firm       = office.firmId ? FIRMS[office.firmId] : null
                 const isEligible = firm ? canApplyToFirm(firm, rankId) : false
                 const isCurrent  = office.firmId === currentFirmId
-                const col        = STAR_COLOURS[office.stars] || '#A0AEC0'
+                const col        = STAR_COLOURS[office.stars] || '#A6A5A9'
                 return (
                   <button key={office.id}
                     onClick={() => { setSelectedId(office.id); resetView() }}
@@ -622,8 +622,8 @@ function OfficeDetailCard({ office, rankId, currentFirmId, confirming, setConfir
   const isEligible = firm ? canApplyToFirm(firm, rankId) : false
   const isCurrent  = office.firmId === currentFirmId
   const isApplied  = firm && firm.id === applied
-  const col        = STAR_COLOURS[office.stars] || '#A0AEC0'
-  const FOCUS_COLS = { CRUDE: '#FC8181', NATGAS: '#63B3ED', GOLD: '#C8A84B', COPPER: '#F6AD55', WHEAT: '#9AE6B4' }
+  const col        = STAR_COLOURS[office.stars] || '#A6A5A9'
+  const FOCUS_COLS = { CRUDE: '#FC8181', NATGAS: '#63B3ED', GOLD: '#EEB765', COPPER: '#F6AD55', WHEAT: '#9AE6B4' }
 
   return (
     <div className="space-y-3">
@@ -645,7 +645,7 @@ function OfficeDetailCard({ office, rankId, currentFirmId, confirming, setConfir
         <div className="flex flex-wrap gap-1">
           {office.focus.map(f => (
             <span key={f} className="text-micro mono px-1.5 py-0.5 rounded"
-              style={{ background: `${FOCUS_COLS[f] || '#A0AEC0'}22`, color: FOCUS_COLS[f] || '#A0AEC0' }}>
+              style={{ background: `${FOCUS_COLS[f] || '#A6A5A9'}22`, color: FOCUS_COLS[f] || '#A6A5A9' }}>
               {f}
             </span>
           ))}

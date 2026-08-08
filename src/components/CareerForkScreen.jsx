@@ -59,7 +59,7 @@ const PATHS = [
       'No specialist bonuses',
       'Slower at extremes than the specialist paths',
     ],
-    colour: '#C8A84B',
+    colour: '#EEB765',
   },
 ]
 
@@ -84,7 +84,7 @@ export default function CareerForkScreen() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
         className="card max-w-2xl w-full mx-auto p-8 space-y-6"
-        style={{ boxShadow: '0 0 80px rgba(200,168,75,0.18)' }}
+        style={{ boxShadow: '0 0 80px rgba(238,183,101,0.18)' }}
       >
         {/* Header */}
         <div className="text-center space-y-2">

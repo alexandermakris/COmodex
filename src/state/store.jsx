@@ -1938,6 +1938,18 @@ export function reducer(state, action) {
     case 'DISMISS_ANNUAL_REVIEW':
       return { ...state, annualReviewPending: null }
 
+    case 'APPLY_ANNUAL_REVIEW_BONUS': {
+      // F9 annual review bonus — personal comp, not book capital, so it
+      // accumulates into personalWealth like the gala payout does.
+      const amt = Math.max(0, Math.round(action.amount || 0))
+      if (!amt) return state
+      const journal = [...state.journal, {
+        day: state.dayIndex, kind: 'bonus',
+        text: `Annual review bonus banked: $${amt.toLocaleString('en-US')}`,
+      }]
+      return { ...state, personalWealth: (state.personalWealth || 0) + amt, journal }
+    }
+
     case 'SET_CLIENT_REQUEST':
       return { ...state, clientRequest: action.request }
 
@@ -2994,8 +3006,11 @@ export { currentPnL, totalEquity }
 // Retrospective: did the variable cited in reasoning actually move the predicted way?
 function variableRetrospective(state, pos) {
   const r = pos.reasoning?.toLowerCase() || ''
-  const vars = state.variables
+  const vars = state.variables || {}
+  // Positions from older saves (or synthetic/migrated ones) may not carry
+  // a recordedVars snapshot — no snapshot means no retrospective.
   const oldVars = pos.recordedVars
+  if (!oldVars) return null
   // try to match a known variable in the reasoning
   const keys = Object.keys(oldVars)
   const matched = keys.find(k => r.includes(k.toLowerCase()))
@@ -3223,6 +3238,17 @@ export function migrateCareer(c) {
   if (!('completedGeopoliticalCrises' in c))  c.completedGeopoliticalCrises = []
   if (!('deskCultureEvent' in c))             c.deskCultureEvent = null
   if (!('annualReport' in c))                 c.annualReport = null
+  // Position normalization: imported/legacy saves can carry positions
+  // without the fields the reducer always stamps (direction, qty,
+  // notional). Renderers assume them (e.g. direction.toUpperCase()).
+  if (Array.isArray(c.positions)) {
+    c.positions = c.positions.map(p => ({
+      direction: 'long',
+      qty: p?.qty ?? p?.size ?? 0,
+      notional: p?.notional ?? Math.abs((p?.qty ?? p?.size ?? 0) * (p?.entryPrice ?? 0)),
+      ...p,
+    }))
+  }
   if (!('showTradeBuilder' in c))             c.showTradeBuilder = false
   // Bankruptcy / equity tracking migration
   if (!('bankrupt' in c))            c.bankrupt = false

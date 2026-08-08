@@ -422,8 +422,8 @@ export default function CreateLeague({ onCancel, onCreate }) {
                     onClick={() => update({ theme_id: t.id })}
                     className="text-left rounded-xl p-4 transition-all"
                     style={{
-                      background: active ? `${t.accent}1a` : '#0A0E1A',
-                      border: `1px solid ${active ? t.accent : '#2D3748'}`,
+                      background: active ? `${t.accent}1a` : '#050B13',
+                      border: `1px solid ${active ? t.accent : '#282D33'}`,
                       boxShadow: active ? `0 0 0 1px ${t.accent}88 inset` : 'none',
                     }}
                   >
@@ -431,7 +431,7 @@ export default function CreateLeague({ onCancel, onCreate }) {
                       <span style={{ color: t.accent, fontSize: 18, lineHeight: 1 }}>{t.glyph}</span>
                       <span
                         style={{
-                          color: active ? t.accent : '#F7FAFC',
+                          color: active ? t.accent : '#FCFBFA',
                           fontFamily: "'Playfair Display', Georgia, serif",
                           fontSize: 16,
                           fontWeight: 500,
@@ -441,12 +441,12 @@ export default function CreateLeague({ onCancel, onCreate }) {
                         {t.name}
                       </span>
                     </div>
-                    <div style={{ color: '#8899AA', fontSize: 12, lineHeight: 1.4, marginBottom: 6 }}>
+                    <div style={{ color: '#85858A', fontSize: 12, lineHeight: 1.4, marginBottom: 6 }}>
                       {t.vibe}
                     </div>
                     <div
                       style={{
-                        color: '#A0AEC0',
+                        color: '#A6A5A9',
                         fontSize: 11,
                         fontStyle: 'italic',
                         fontFamily: "'Playfair Display', serif",

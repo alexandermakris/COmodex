@@ -112,7 +112,7 @@ export default function PromotionCeremony({ promotion, onComplete }) {
       {step >= 1 && step < 4 && (
         <button
           onClick={handleSkip}
-          className="absolute top-4 right-4 text-[11px] text-[#8899AA] hover:text-[#C8A84B] transition-colors z-[101]"
+          className="absolute top-4 right-4 text-[11px] text-[#85858A] hover:text-[#EEB765] transition-colors z-[101]"
         >
           Skip ceremony →
         </button>

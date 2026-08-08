@@ -42,7 +42,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ delay: 0.2, duration: 0.2 }}
-                className="text-micro uppercase tracking-[0.4em] text-[#C8A84B]"
+                className="text-micro uppercase tracking-[0.4em] text-[#EEB765]"
               >
                 Market Close
               </motion.div>
@@ -53,7 +53,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
-                className="text-micro uppercase tracking-[0.4em] text-[#C8A84B]"
+                className="text-micro uppercase tracking-[0.4em] text-[#EEB765]"
               >
                 Market Open
               </motion.div>
@@ -88,7 +88,7 @@ export default function DayTransition({ isVisible, date, dayIndex, prices, prevP
                   transition={{ delay: 0.25 + i * 0.04, duration: 0.15 }}
                   className="flex flex-col items-center gap-0.5"
                 >
-                  <span className="text-micro uppercase tracking-widest text-[#A0AEC0]">{symbol}</span>
+                  <span className="text-micro uppercase tracking-widest text-[#A6A5A9]">{symbol}</span>
                   <span className="mono text-data text-white">
                     {cur !== undefined ? cur.toFixed(2) : '—'}
                   </span>

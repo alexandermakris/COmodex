@@ -79,7 +79,7 @@ export default function BurnoutWarning() {
 
           <div
             style={{
-              color: '#F7FAFC',
+              color: '#FCFBFA',
               fontFamily: "'Playfair Display', Georgia, serif",
               fontSize: 18,
               lineHeight: 1.4,
@@ -94,7 +94,7 @@ export default function BurnoutWarning() {
 
           <div
             style={{
-              color: '#CBD5E0',
+              color: '#D3D2D2',
               fontSize: 13,
               lineHeight: 1.5,
               marginBottom: 14,
@@ -116,7 +116,7 @@ export default function BurnoutWarning() {
               <div style={{ color: '#48BB78', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
                 Take a sabbatical
               </div>
-              <div style={{ color: '#CBD5E0', fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ color: '#D3D2D2', fontSize: 12, lineHeight: 1.4 }}>
                 4 days off, on your terms. Energy + wellbeing restore.
               </div>
             </button>
@@ -124,14 +124,14 @@ export default function BurnoutWarning() {
               onClick={() => choose('gear_down')}
               className="rounded-lg px-3 py-2.5 text-left transition-colors"
               style={{
-                background: 'rgba(200,168,75,0.10)',
-                border: '1px solid rgba(200,168,75,0.30)',
+                background: 'rgba(238,183,101,0.10)',
+                border: '1px solid rgba(238,183,101,0.30)',
               }}
             >
-              <div style={{ color: '#C8A84B', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
+              <div style={{ color: '#EEB765', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
                 Gear down this week
               </div>
-              <div style={{ color: '#CBD5E0', fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ color: '#D3D2D2', fontSize: 12, lineHeight: 1.4 }}>
                 Trade smaller. Slower energy bleed. No forced rest.
               </div>
             </button>
@@ -146,7 +146,7 @@ export default function BurnoutWarning() {
               <div style={{ color: '#FC8181', fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
                 Push through
               </div>
-              <div style={{ color: '#CBD5E0', fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ color: '#D3D2D2', fontSize: 12, lineHeight: 1.4 }}>
                 Carry on. HR may step in at 5 days. You know yourself.
               </div>
             </button>

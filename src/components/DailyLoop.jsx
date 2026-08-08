@@ -35,7 +35,6 @@ import { calendarFor } from '../state/calendar.js'
 import MarketRegime from './MarketRegime.jsx'
 import DeskBanter from './DeskBanter.jsx'
 import BreakingNews from './BreakingNews.jsx'
-import AnnualReview from './AnnualReview.jsx'
 import ClientRequestCard from './ClientRequestCard.jsx'
 import CrisisOverlay from './CrisisOverlay.jsx'
 import ResearchPanel from './ResearchPanel.jsx'
@@ -692,7 +691,6 @@ function DailyLoopInner() {
   } catch {}
 
   // F9: Annual review blocks the desk (like promotions)
-  if (state.annualReviewPending) return <AnnualReview />
   // Year-end bonus — full-screen before returning to desk
   if (state.yearEndBonus) return <YearEndBonus />
   // Regime transition — dramatic full-screen notification
@@ -947,7 +945,7 @@ function DailyLoopInner() {
                 <div className="flex-1 min-w-0 h-px" style={{ background: gold.edge }} />
                 <div className="flex items-center gap-1 flex-wrap">
                   {deskPoolForFirm(state.firmId).map(c => (
-                    <span key={c} className="text-[9px] mono uppercase tracking-wider text-gold px-1.5 py-0.5 rounded" style={{ background: 'rgba(200,168,75,0.14)' }}>{c}</span>
+                    <span key={c} className="text-[9px] mono uppercase tracking-wider text-gold px-1.5 py-0.5 rounded" style={{ background: 'rgba(238,183,101,0.14)' }}>{c}</span>
                   ))}
                 </div>
               </div>
@@ -1369,7 +1367,7 @@ function DailyLoopInner() {
         style={{
           background: 'rgba(13,18,32,0.85)',
           color: gold.warm,
-          border: '1px solid rgba(200,168,75,0.45)',
+          border: '1px solid rgba(238,183,101,0.45)',
           fontFamily: 'JetBrains Mono, monospace',
           letterSpacing: '0.08em',
           textTransform: 'uppercase',
@@ -1401,15 +1399,15 @@ function DailyLoopInner() {
             transform: phase === 'trading' ? 'translateX(50%)' : 'translateX(0)',
             background: phase === 'trading'
               ? `linear-gradient(135deg, ${gold.base} 0%, ${gold.warm} 100%)`
-              : 'linear-gradient(135deg, rgba(200,168,75,0.85) 0%, rgba(232,197,107,0.85) 100%)',
+              : 'linear-gradient(135deg, rgba(238,183,101,0.85) 0%, rgba(232,197,107,0.85) 100%)',
             color: surface.deep,
             fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: phase === 'trading' ? 13 : 11,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
             boxShadow: phase === 'trading'
-              ? '0 12px 28px -8px rgba(200,168,75,0.55), 0 2px 0 rgba(0,0,0,0.2)'
-              : '0 8px 20px -8px rgba(200,168,75,0.35)',
+              ? '0 12px 28px -8px rgba(238,183,101,0.55), 0 2px 0 rgba(0,0,0,0.2)'
+              : '0 8px 20px -8px rgba(238,183,101,0.35)',
             border: '1px solid rgba(255,255,255,0.15)',
             opacity: (phase === 'situation' || phase === 'event') ? 0.7 : 1,
           }}
@@ -1793,7 +1791,7 @@ function categoriseCard(card) {
   if (hasRisk)       return { label: 'Risk Call',        colour: status.warn }
   if (hasSocial)     return { label: 'Floor Life',       colour: '#9AE6B4' }
   if (id.startsWith('u_')) return { label: 'Desk Moment', colour: ink.muted }
-  return { label: 'Situation', colour: '#A0AEC0' }
+  return { label: 'Situation', colour: '#A6A5A9' }
 }
 
 function effectTone(e) {
@@ -2054,7 +2052,7 @@ function PromotionScreen() {
       <motion.div key={stage}
         initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
         className="card max-w-xl w-full p-8 text-center border-gold/60"
-        style={{ boxShadow: '0 0 50px rgba(200,168,75,0.25)' }}>
+        style={{ boxShadow: '0 0 50px rgba(238,183,101,0.25)' }}>
         {stage === 'knock' && (
           <>
             <div className="text-text-secondary text-micro uppercase tracking-[0.3em]">End of day</div>

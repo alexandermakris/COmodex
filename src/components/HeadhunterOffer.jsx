@@ -40,7 +40,7 @@ export default function HeadhunterOffer() {
         initial={{ scale: 0.90, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         className="card w-full max-w-lg p-8 space-y-5 border-gold/40"
-        style={{ boxShadow: '0 0 50px rgba(200,168,75,0.20)' }}
+        style={{ boxShadow: '0 0 50px rgba(238,183,101,0.20)' }}
       >
         {!decided ? (
           <>

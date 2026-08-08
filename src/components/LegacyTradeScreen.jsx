@@ -7,11 +7,11 @@ import { useStore } from '../state/store.jsx'
 import { COMMODITIES } from '../engine/commodities.js'
 import { fmtUSD, fmtPct } from '../utils/format.js'
 
-const BG_GRADIENT = 'radial-gradient(ellipse at 50% 30%, rgba(200,168,75,0.30), rgba(0,0,0,0.95))'
+const BG_GRADIENT = 'radial-gradient(ellipse at 50% 30%, rgba(238,183,101,0.30), rgba(0,0,0,0.95))'
 
 const GOLD_GLOW = {
-  boxShadow: '0 0 48px rgba(200,168,75,0.25), 0 0 120px rgba(200,168,75,0.10)',
-  borderColor: 'rgba(200,168,75,0.60)',
+  boxShadow: '0 0 48px rgba(238,183,101,0.25), 0 0 120px rgba(238,183,101,0.10)',
+  borderColor: 'rgba(238,183,101,0.60)',
 }
 
 // ---- Offer Phase ----
@@ -32,7 +32,7 @@ function OfferPhase({ offer, dispatch }) {
       {/* Ambient particles / glow strip */}
       <div
         className="absolute inset-x-0 top-0 h-1"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(200,168,75,0.6), transparent)' }}
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(238,183,101,0.6), transparent)' }}
       />
 
       <motion.div
@@ -75,7 +75,7 @@ function OfferPhase({ offer, dispatch }) {
         {/* Stake */}
         <div
           className="rounded-lg border p-4 text-center"
-          style={{ borderColor: 'rgba(200,168,75,0.30)', background: 'rgba(200,168,75,0.07)' }}
+          style={{ borderColor: 'rgba(238,183,101,0.30)', background: 'rgba(238,183,101,0.07)' }}
         >
           <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">At stake</div>
           <div className="text-h font-bold text-gold">
@@ -128,7 +128,7 @@ function ResultPhase({ result, dispatch }) {
     >
       <div
         className="absolute inset-x-0 top-0 h-1"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(200,168,75,0.6), transparent)' }}
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(238,183,101,0.6), transparent)' }}
       />
 
       <motion.div
@@ -174,9 +174,9 @@ function ResultPhase({ result, dispatch }) {
               transition={{ delay: 0.4, duration: 0.9, ease: 'easeOut' }}
               style={{
                 background: result.legacyScore >= 70
-                  ? 'linear-gradient(90deg, #C8A84B, #F0D080)'
+                  ? 'linear-gradient(90deg, #EEB765, #F0D080)'
                   : result.legacyScore >= 40
-                  ? 'linear-gradient(90deg, #ED8936, #C8A84B)'
+                  ? 'linear-gradient(90deg, #ED8936, #EEB765)'
                   : 'linear-gradient(90deg, #FC8181, #ED8936)',
               }}
             />

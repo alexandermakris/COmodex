@@ -4,9 +4,9 @@ import { VARIABLES } from '../engine/variables.js'
 const ZONES = [
   { max: 25,  label: 'Extreme Fear',  color: '#FC8181', textClass: 'text-loss',           interpretation: 'Panic selling dominates — contrarian opportunities may be forming.' },
   { max: 45,  label: 'Fear',          color: '#F6AD55', textClass: 'text-amber-400',       interpretation: 'Bearish bias prevails — risk-off positioning is rewarded.' },
-  { max: 55,  label: 'Neutral',       color: '#A0AEC0', textClass: 'text-text-secondary',  interpretation: 'Markets lack conviction — wait for a clearer directional signal.' },
+  { max: 55,  label: 'Neutral',       color: '#A6A5A9', textClass: 'text-text-secondary',  interpretation: 'Markets lack conviction — wait for a clearer directional signal.' },
   { max: 75,  label: 'Greed',         color: '#68D391', textClass: 'text-profit',           interpretation: 'Bullish momentum intact — trend-following strategies are working.' },
-  { max: 100, label: 'Extreme Greed', color: '#C8A84B', textClass: 'text-gold',            interpretation: 'Euphoria risk elevated — tighten stops and watch for reversals.' },
+  { max: 100, label: 'Extreme Greed', color: '#EEB765', textClass: 'text-gold',            interpretation: 'Euphoria risk elevated — tighten stops and watch for reversals.' },
 ]
 
 function getZone(score) {
@@ -71,7 +71,7 @@ export default function SentimentGauge() {
       <div className="space-y-1">
         {/* Gradient bar */}
         <div className="relative h-3 rounded-full overflow-visible"
-             style={{ background: 'linear-gradient(to right, #FC8181, #F6AD55, #A0AEC0, #68D391, #C8A84B)' }}>
+             style={{ background: 'linear-gradient(to right, #FC8181, #F6AD55, #A6A5A9, #68D391, #EEB765)' }}>
           {/* Needle */}
           <div
             className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 border-bg-primary shadow-md transition-all duration-700"

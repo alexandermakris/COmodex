@@ -70,7 +70,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-[#718096] text-xs tracking-widest uppercase mb-2"
+            className="text-[#7C8085] text-xs tracking-widest uppercase mb-2"
           >
             Welcome back
           </motion.div>
@@ -78,7 +78,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.5 }}
-            className="text-2xl font-bold text-[#E2E8F0]"
+            className="text-2xl font-bold text-[#E6E4E2]"
           >
             You were gone {daysMissed} {dayWord}.
           </motion.h1>
@@ -91,7 +91,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
           transition={{ delay: 0.5, duration: 0.5 }}
           className="card p-4 mb-4"
         >
-          <div className="text-xs text-[#718096] uppercase tracking-widest font-semibold mb-3">
+          <div className="text-xs text-[#7C8085] uppercase tracking-widest font-semibold mb-3">
             Here's what you missed:
           </div>
           <ul className="space-y-2">
@@ -101,9 +101,9 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.6 + i * 0.1, duration: 0.4 }}
-                className="flex items-start gap-2 text-sm text-[#A0AEC0]"
+                className="flex items-start gap-2 text-sm text-[#A6A5A9]"
               >
-                <span className="text-[#C8A84B] mt-0.5 shrink-0">•</span>
+                <span className="text-[#EEB765] mt-0.5 shrink-0">•</span>
                 <span>{event}</span>
               </motion.li>
             ))}
@@ -118,7 +118,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
             transition={{ delay: 0.75, duration: 0.5 }}
             className="card p-4 mb-4"
           >
-            <div className="text-xs text-[#718096] uppercase tracking-widest font-semibold mb-2">
+            <div className="text-xs text-[#7C8085] uppercase tracking-widest font-semibold mb-2">
               Your positions
             </div>
             {openPositions.slice(0, 3).map((pos, i) => {
@@ -127,8 +127,8 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
               const posPnl = pos.unrealisedPnl || pos.pnl || 0
               return (
                 <div key={i} className="flex justify-between items-center py-1.5 border-b border-[#1a2030] last:border-0">
-                  <span className="text-sm text-[#E2E8F0]">
-                    {posName} <span className="text-[#718096] text-xs">({dir})</span>
+                  <span className="text-sm text-[#E6E4E2]">
+                    {posName} <span className="text-[#7C8085] text-xs">({dir})</span>
                   </span>
                   <span className={`text-sm font-mono font-semibold ${posPnl >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}`}>
                     {formatCurrency(posPnl)}
@@ -137,11 +137,11 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
               )
             })}
             {openPositions.length > 3 && (
-              <div className="text-xs text-[#718096] mt-1">
+              <div className="text-xs text-[#7C8085] mt-1">
                 +{openPositions.length - 3} more positions
               </div>
             )}
-            <div className="text-xs text-[#A0AEC0] mt-3 italic">
+            <div className="text-xs text-[#A6A5A9] mt-3 italic">
               The market waits for no one — but your positions were held.
             </div>
           </motion.div>
@@ -155,7 +155,7 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
             transition={{ delay: 0.75, duration: 0.5 }}
             className="card p-4 mb-4"
           >
-            <div className="text-sm text-[#A0AEC0] italic">
+            <div className="text-sm text-[#A6A5A9] italic">
               No open positions — the market waits for no one, but you're flat and ready.
             </div>
           </motion.div>
@@ -168,13 +168,13 @@ export default function WhileYouWereAway({ daysMissed, state, onDismiss }) {
           transition={{ delay: 0.9, duration: 0.5 }}
           className="card p-4 mb-6"
         >
-          <div className="text-xs text-[#718096] uppercase tracking-widest font-semibold mb-3">
+          <div className="text-xs text-[#7C8085] uppercase tracking-widest font-semibold mb-3">
             What do I need to know?
           </div>
           <ul className="space-y-2">
             {priorities.map((p, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-[#E2E8F0]">
-                <span className="text-[#C8A84B] font-bold shrink-0">{i + 1}.</span>
+              <li key={i} className="flex items-start gap-2 text-sm text-[#E6E4E2]">
+                <span className="text-[#EEB765] font-bold shrink-0">{i + 1}.</span>
                 <span>{p}</span>
               </li>
             ))}

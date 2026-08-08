@@ -53,7 +53,7 @@ export const RIVAL_TEMPLATES = [
     startAum: 720_000_000,
     growthPerSec: 9_500,
     flavour: 'Houston crude. Drinks bourbon at 9.',
-    color: '#C8A84B',
+    color: '#EEB765',
   },
   {
     id: 'polestar',
@@ -63,7 +63,7 @@ export const RIVAL_TEMPLATES = [
     startAum: 180_000_000,
     growthPerSec: 6_500,
     flavour: 'Singapore upstart. Annoying you.',
-    color: '#A0AEC0',
+    color: '#A6A5A9',
   },
 
   // ─── ADDED PASS ─────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ export const RIVAL_TEMPLATES = [
     startAum: 920_000_000,
     growthPerSec: 10_000,
     flavour: 'London metals shop. Quiet, well-shod.',
-    color: '#C8A84B',
+    color: '#EEB765',
   },
   {
     id: 'northford',
@@ -137,7 +137,7 @@ export const RIVAL_TEMPLATES = [
     startAum: 2_900_000_000,
     growthPerSec: 13_500,
     flavour: 'Zürich gold and FX. Lights off by six.',
-    color: '#A0AEC0',
+    color: '#A6A5A9',
   },
   // Large (£3b–£10b)
   {

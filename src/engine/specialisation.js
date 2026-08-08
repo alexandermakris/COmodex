@@ -27,7 +27,7 @@ export function playerSpecialisation(state) {
     // Decision bonus per close in this commodity
     decisionBonus: tier * 0.8,
     label: tier === 3 ? 'Expert' : tier === 2 ? 'Specialist' : 'Developing Edge',
-    colour: commodity?.colour || '#A0AEC0'
+    colour: commodity?.colour || '#A6A5A9'
   }
 }
 

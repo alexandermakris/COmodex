@@ -50,14 +50,14 @@ export default function DeskCultureEvent() {
         exit={{ opacity: 0, x: 24 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
         className="card overflow-hidden"
-        style={{ borderLeft: '4px solid #C8A84B' }}
+        style={{ borderLeft: '4px solid #EEB765' }}
       >
         {/* Header row */}
         <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className="mono text-micro leading-none flex-shrink-0 rounded px-1.5 py-0.5 font-semibold"
-              style={{ background: '#C8A84B22', color: '#C8A84B' }}
+              style={{ background: '#EEB76522', color: '#EEB765' }}
             >
               {typeTag}
             </span>
@@ -69,7 +69,7 @@ export default function DeskCultureEvent() {
           {event.timeLabel && (
             <span
               className="mono text-micro flex-shrink-0 rounded px-2 py-0.5 font-semibold"
-              style={{ background: '#C8A84B22', color: '#C8A84B' }}
+              style={{ background: '#EEB76522', color: '#EEB765' }}
             >
               {event.timeLabel}
             </span>
@@ -115,7 +115,7 @@ export default function DeskCultureEvent() {
                     <span
                       key={key}
                       className="mono text-xs font-semibold"
-                      style={{ color: '#C8A84B' }}
+                      style={{ color: '#EEB765' }}
                     >
                       {formatDelta(key, val)}
                     </span>

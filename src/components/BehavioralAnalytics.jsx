@@ -14,12 +14,12 @@ function tradingStyle(avgHold) {
 }
 
 function tradingBias(trades) {
-  if (trades.length === 0) return { label: 'Balanced', color: '#C8A84B' }
+  if (trades.length === 0) return { label: 'Balanced', color: '#EEB765' }
   const longs  = trades.filter(t => t.direction === 'long').length
   const pctL   = longs / trades.length
   if (pctL > 0.6)      return { label: 'Trend Follower', color: '#68D391' }
   if (pctL < 0.4)      return { label: 'Contrarian',     color: '#FC8181' }
-  return                      { label: 'Balanced',        color: '#C8A84B' }
+  return                      { label: 'Balanced',        color: '#EEB765' }
 }
 
 function StatChip({ label, value, sub, highlight }) {
@@ -189,7 +189,7 @@ export default function BehavioralAnalytics() {
         {bestComm && (
           <span
             className="text-micro font-semibold px-2 py-0.5 rounded"
-            style={{ backgroundColor: '#C8A84B22', color: '#C8A84B', border: '1px solid #C8A84B44' }}
+            style={{ backgroundColor: '#EEB76522', color: '#EEB765', border: '1px solid #EEB76544' }}
           >
             Best: {bestComm.id}
           </span>

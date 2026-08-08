@@ -85,7 +85,7 @@ export default function BenchmarkChart() {
 
           <XAxis
             dataKey="dayIndex"
-            tick={{ fill: '#718096', fontSize: 10 }}
+            tick={{ fill: '#7C8085', fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             interval={14}
@@ -93,7 +93,7 @@ export default function BenchmarkChart() {
           />
 
           <YAxis
-            tick={{ fill: '#718096', fontSize: 10 }}
+            tick={{ fill: '#7C8085', fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(v) => `${v}%`}
@@ -109,27 +109,27 @@ export default function BenchmarkChart() {
             }
           />
 
-          <ReferenceLine y={0} stroke="#4A5568" strokeDasharray="2 2" />
+          <ReferenceLine y={0} stroke="#565A60" strokeDasharray="2 2" />
 
           <Line
             type="monotone"
             dataKey="portfolio"
             name="portfolio"
-            stroke="#C8A84B"
+            stroke="#EEB765"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 3, fill: '#C8A84B' }}
+            activeDot={{ r: 3, fill: '#EEB765' }}
           />
 
           <Line
             type="monotone"
             dataKey="index"
             name="index"
-            stroke="#718096"
+            stroke="#7C8085"
             strokeWidth={1}
             strokeDasharray="4 4"
             dot={false}
-            activeDot={{ r: 3, fill: '#718096' }}
+            activeDot={{ r: 3, fill: '#7C8085' }}
           />
         </LineChart>
       )}

@@ -4,10 +4,10 @@
 // AUM peaks + League wins + Competition placements a single visible payoff.
 
 const TIERS = [
-  { id: 'cadet',   label: 'Cadet',   minPoints: 0,    accent: '#8899AA', tagline: 'Just signed in.' },
+  { id: 'cadet',   label: 'Cadet',   minPoints: 0,    accent: '#85858A', tagline: 'Just signed in.' },
   { id: 'trader',  label: 'Trader',  minPoints: 50,   accent: '#94A3B8', tagline: 'You know your way around a brief.' },
-  { id: 'senior',  label: 'Senior',  minPoints: 200,  accent: '#C8A84B', tagline: 'Seasoned. The MD remembers your name.' },
-  { id: 'partner', label: 'Partner', minPoints: 500,  accent: '#E8C56B', tagline: 'You\'ve made the cycle work for you.' },
+  { id: 'senior',  label: 'Senior',  minPoints: 200,  accent: '#EEB765', tagline: 'Seasoned. The MD remembers your name.' },
+  { id: 'partner', label: 'Partner', minPoints: 500,  accent: '#F2C778', tagline: 'You\'ve made the cycle work for you.' },
   { id: 'legend',  label: 'Legend',  minPoints: 1500, accent: '#FFE066', tagline: 'Society talks about you in the past tense, with respect.' },
 ]
 

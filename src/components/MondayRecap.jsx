@@ -90,7 +90,7 @@ function TradeCard({ trade, label, positive }) {
   return (
     <div className={`flex-1 rounded-lg border ${borderColour} bg-bg-secondary p-3`}>
       <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">{label}</div>
-      <div className="text-data font-semibold text-[#E2E8F0]">
+      <div className="text-data font-semibold text-[#E6E4E2]">
         {trade.commodity} <span className="text-text-secondary font-normal">{trade.direction}</span>
       </div>
       <div className={`mono text-data font-semibold ${pnlColour} mt-1`}>
@@ -110,7 +110,7 @@ function OpenPositionRow({ pos }) {
   const pnl = pos.unrealisedPnl ?? null
   return (
     <div className="flex items-center justify-between text-data py-1 border-b border-border/40 last:border-0">
-      <span className="text-[#E2E8F0] font-medium">{pos.commodity}</span>
+      <span className="text-[#E6E4E2] font-medium">{pos.commodity}</span>
       <span className="text-text-secondary">{pos.direction}</span>
       {notional > 0 && (
         <span className="mono text-text-secondary">£{Math.round(notional).toLocaleString()}</span>
@@ -171,14 +171,14 @@ export default function MondayRecap({ onDismiss }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 16 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="w-full max-w-lg bg-[#0D1117] rounded-xl border border-[#C8A84B]/40 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-[#0D1117] rounded-xl border border-[#EEB765]/40 shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="bg-[#C8A84B]/10 border-b border-[#C8A84B]/30 px-6 py-4">
-          <div className="text-micro uppercase tracking-[0.18em] text-[#C8A84B] font-semibold">
+        <div className="bg-[#EEB765]/10 border-b border-[#EEB765]/30 px-6 py-4">
+          <div className="text-micro uppercase tracking-[0.18em] text-[#EEB765] font-semibold">
             Week {week} Morning Brief
           </div>
-          <div className="text-h font-semibold text-[#E2E8F0] mt-0.5">
+          <div className="text-h font-semibold text-[#E6E4E2] mt-0.5">
             Monday, Week {week}
           </div>
           <div className="text-micro text-text-secondary mt-0.5">
@@ -192,7 +192,7 @@ export default function MondayRecap({ onDismiss }) {
           {closedLastWeek.length > 0 && (
             <div className="rounded-lg bg-bg-secondary border border-border p-3">
               <div className="text-micro text-text-secondary uppercase tracking-wider mb-1">Last week</div>
-              <div className="text-data font-semibold text-[#E2E8F0]">
+              <div className="text-data font-semibold text-[#E6E4E2]">
                 Week {week - 1} closed{' '}
                 <span className={pnlColour}>
                   {pnlPositive ? '+' : ''}£{Math.round(Math.abs(totalPnl)).toLocaleString()}{' '}
@@ -227,7 +227,7 @@ export default function MondayRecap({ onDismiss }) {
             <div className="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary p-3">
               <div className="flex-1">
                 <div className="text-micro text-text-secondary uppercase tracking-wider">Biggest weekly move</div>
-                <div className="text-data font-semibold text-[#E2E8F0] mt-0.5">{mover.symbol}</div>
+                <div className="text-data font-semibold text-[#E6E4E2] mt-0.5">{mover.symbol}</div>
               </div>
               <div className={`mono text-data font-semibold ${mover.pct >= 0 ? 'text-[#68D391]' : 'text-[#FC8181]'}`}>
                 {mover.pct >= 0 ? '▲ +' : '▼ '}{Math.abs(mover.pct).toFixed(1)}%
@@ -251,12 +251,12 @@ export default function MondayRecap({ onDismiss }) {
 
           {/* This week's outlook */}
           {state.eventQueue?.length > 0 && (
-            <div className="rounded-lg border border-[#C8A84B]/20 bg-[#C8A84B]/5 p-3">
-              <div className="text-micro text-[#C8A84B] uppercase tracking-wider mb-1">This week — watch for</div>
+            <div className="rounded-lg border border-[#EEB765]/20 bg-[#EEB765]/5 p-3">
+              <div className="text-micro text-[#EEB765] uppercase tracking-wider mb-1">This week — watch for</div>
               <ul className="space-y-1">
                 {state.eventQueue.slice(0, 3).map((ev, i) => (
-                  <li key={i} className="text-data text-[#E2E8F0] flex items-start gap-2">
-                    <span className="text-[#C8A84B] mt-px">›</span>
+                  <li key={i} className="text-data text-[#E6E4E2] flex items-start gap-2">
+                    <span className="text-[#EEB765] mt-px">›</span>
                     <span>{ev.headline || ev.type}</span>
                   </li>
                 ))}
@@ -270,7 +270,7 @@ export default function MondayRecap({ onDismiss }) {
         <div className="px-6 pb-6">
           <button
             onClick={onDismiss}
-            className="w-full py-3 rounded-lg bg-[#C8A84B] text-[#0D1117] font-semibold text-data tracking-wide hover:bg-[#D4B85A] transition-colors"
+            className="w-full py-3 rounded-lg bg-[#EEB765] text-[#0D1117] font-semibold text-data tracking-wide hover:bg-[#D4B85A] transition-colors"
           >
             Start the week →
           </button>

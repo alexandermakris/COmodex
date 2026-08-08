@@ -84,14 +84,14 @@ export default function CareerCardExport() {
         className="w-full max-w-sm rounded-2xl overflow-hidden relative"
         style={{
           background: 'linear-gradient(145deg, #141824 0%, #1A1F2E 60%, #1e2438 100%)',
-          boxShadow: '0 0 0 1px rgba(200,168,75,0.35), 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(200,168,75,0.15)',
+          boxShadow: '0 0 0 1px rgba(238,183,101,0.35), 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(238,183,101,0.15)',
         }}
       >
         {/* Subtle gradient shimmer bar at top */}
         <div
           style={{
             height: 3,
-            background: 'linear-gradient(90deg, transparent 0%, #C8A84B 40%, #e5c96b 60%, #C8A84B 80%, transparent 100%)',
+            background: 'linear-gradient(90deg, transparent 0%, #EEB765 40%, #e5c96b 60%, #EEB765 80%, transparent 100%)',
           }}
         />
 
@@ -101,7 +101,7 @@ export default function CareerCardExport() {
             <div>
               <div
                 className="text-lg font-bold tracking-tight"
-                style={{ color: '#C8A84B', letterSpacing: '-0.02em' }}
+                style={{ color: '#EEB765', letterSpacing: '-0.02em' }}
               >
                 COmodex
               </div>
@@ -109,7 +109,7 @@ export default function CareerCardExport() {
             </div>
             <div
               className="px-2.5 py-1 rounded text-micro font-semibold mono tracking-wider"
-              style={{ background: 'rgba(200,168,75,0.15)', color: '#C8A84B', border: '1px solid rgba(200,168,75,0.3)' }}
+              style={{ background: 'rgba(238,183,101,0.15)', color: '#EEB765', border: '1px solid rgba(238,183,101,0.3)' }}
             >
               {rankLabel}
             </div>
@@ -194,7 +194,7 @@ export default function CareerCardExport() {
                     <div key={i} className="flex items-start gap-2">
                       <span
                         className="text-micro mt-0.5 shrink-0"
-                        style={{ color: entry.kind === 'promotion' ? '#C8A84B' : '#63B3ED' }}
+                        style={{ color: entry.kind === 'promotion' ? '#EEB765' : '#63B3ED' }}
                       >
                         {entry.kind === 'promotion' ? '▲' : '→'}
                       </span>
@@ -223,7 +223,7 @@ export default function CareerCardExport() {
         <div
           style={{
             height: 2,
-            background: 'linear-gradient(90deg, transparent 0%, #C8A84B 50%, transparent 100%)',
+            background: 'linear-gradient(90deg, transparent 0%, #EEB765 50%, transparent 100%)',
             opacity: 0.5,
           }}
         />

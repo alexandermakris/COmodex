@@ -41,6 +41,7 @@ import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shock
 import { themeShockEvents } from '../engine/themeEvents.js'
 import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
+import { VARIABLES, VARIABLE_KEYS } from '../engine/variables.js'
 import { generateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { rankById } from '../engine/ranks.js'
 import { FIRMS, defaultFirmForCity, deskPoolForFirm } from '../data/firms.js'
@@ -3238,6 +3239,19 @@ export function migrateCareer(c) {
   if (!('completedGeopoliticalCrises' in c))  c.completedGeopoliticalCrises = []
   if (!('deskCultureEvent' in c))             c.deskCultureEvent = null
   if (!('annualReport' in c))                 c.annualReport = null
+  // Calendar normalization: old/partial saves can carry a calendar with
+  // just {day} — consumers read label/dayOfWeek and render "undefined".
+  if (!c.calendar || c.calendar.label == null || c.calendar.dayOfWeek == null) {
+    c.calendar = calendarFor(c.dayIndex || 0)
+  }
+  // Variables normalization: sparse variable sets (old saves) leave
+  // consumers interpolating undefined/NaN — backfill every engine
+  // variable at its long-run mean.
+  {
+    const vars = { ...(c.variables || {}) }
+    for (const k of VARIABLE_KEYS) if (vars[k] == null) vars[k] = VARIABLES[k].mean
+    c.variables = vars
+  }
   // Position normalization: imported/legacy saves can carry positions
   // without the fields the reducer always stamps (direction, qty,
   // notional). Renderers assume them (e.g. direction.toUpperCase()).

@@ -16,9 +16,10 @@
 // standing and book numbers. Placeholder-free where the engine has data;
 // graceful defaults where a fresh profile has no save yet.
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { RefIcon, BarsGlyph, ref } from './shared/RefKit.jsx'
+import { NavDrawer } from './TopBar.jsx'
 import { sfx } from '../utils/sound.js'
 import { listSlots, loadSlot } from '../state/store.jsx'
 import { rankById, RANKS } from '../engine/ranks.js'
@@ -127,7 +128,9 @@ export default function CareerHub({
   onNewCareer,     // (slotIndex) => void
   onCustomCareer,  // (slotIndex) => void
   onLoadSlot,      // (slotIndex) => void
+  onMode,          // (viewKey) => void — 'online-competitive' | 'competitions'
 }) {
+  const [menuOpen, setMenuOpen] = useState(false)
   // Most recent save + full state (objectives, book, standing).
   const recent = useMemo(() => {
     const slots = listSlots()
@@ -236,6 +239,9 @@ export default function CareerHub({
 
   return (
     <div className="min-h-screen flex flex-col items-center" style={{ background: ref.bg }}>
+      {menuOpen && (
+        <NavDrawer current="hub" onExit={onBack} onMode={onMode} onClose={() => setMenuOpen(false)} />
+      )}
       <div className="w-full max-w-[1448px] flex-1 flex flex-col">
 
         {/* ── Nav + hero canvas (fixed 474px, reference coordinates) ───── */}
@@ -256,7 +262,7 @@ export default function CareerHub({
           />
 
           {/* Hamburger — three 23×2 lines, pitch 7.5, at x31 centre y46 */}
-          <button onClick={() => { sfx.click(); onBack && onBack() }} title="Menu"
+          <button onClick={() => { sfx.click(); setMenuOpen(true) }} title="Menu"
             className="absolute flex flex-col" style={{ left: 31, top: 37, gap: 5.5, padding: 4, margin: -4 }}>
             {[0, 1, 2].map(i => <span key={i} style={{ width: 23, height: 2, background: hub.navItem, borderRadius: 1 }} />)}
           </button>

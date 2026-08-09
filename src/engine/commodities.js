@@ -437,6 +437,19 @@ export const COMMODITIES = {
 
 export const COMMODITY_LIST = Object.values(COMMODITIES)
 
+// Real-world listing venue per contract — descriptive metadata for the
+// market screens (no gameplay effect).
+export const EXCHANGES = {
+  CRUDE: 'NYMEX', BRENT: 'ICE', NATGAS: 'NYMEX', TTF_GAS: 'ICE ENDEX',
+  GASOLINE: 'NYMEX', HEATING_OIL: 'NYMEX', COAL: 'ICE', URANIUM: 'NYMEX',
+  CARBON: 'ICE', GOLD: 'COMEX', SILVER: 'COMEX', PLATINUM: 'NYMEX',
+  PALLADIUM: 'NYMEX', COPPER: 'COMEX', ALUMINIUM: 'LME', NICKEL: 'LME',
+  ZINC: 'LME', IRON_ORE: 'SGX', LITHIUM: 'CME', COBALT: 'LME',
+  WHEAT: 'CBOT', WHEAT_KS: 'KCBT', CORN: 'CBOT', SOYBEAN: 'CBOT',
+  RICE: 'CBOT', COFFEE: 'ICE', COCOA: 'ICE', SUGAR: 'ICE', COTTON: 'ICE',
+  PALM_OIL: 'BURSA',
+}
+
 // Group helpers for the markets page and filters.
 export const COMMODITY_GROUPS = [
   { id: 'energy',  label: 'Energy'  },

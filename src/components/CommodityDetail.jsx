@@ -13,7 +13,7 @@ import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { RefIcon, ref, RefLabel, RefRing, RefCard, RefLinkRow, RefFooter } from './shared/RefKit.jsx'
 import { sfx } from '../utils/sound.js'
-import { COMMODITIES, } from '../engine/commodities.js'
+import { COMMODITIES, EXCHANGES } from '../engine/commodities.js'
 import { extractSignal } from '../engine/brief.js'
 import { isMarketOpen } from '../data/citiesV2.js'
 import { rankById } from '../engine/ranks.js'
@@ -23,11 +23,6 @@ const GREEN = '#52BD82'
 const RED = '#E0564C'
 const GROUP_LABEL = { energy: 'Energy', metals: 'Metals', grains: 'Agriculture', softs: 'Softs' }
 const GROUP_ICONS = { energy: 'flame', metals: 'ingot', grains: 'leaf', softs: 'leaf' }
-const EXCHANGES = {
-  CRUDE: 'NYMEX', BRENT: 'ICE', NATGAS: 'NYMEX', GOLD: 'COMEX', SILVER: 'COMEX',
-  COPPER: 'COMEX', NICKEL: 'LME', ZINC: 'LME', WHEAT: 'CBOT', CORN: 'CBOT',
-  SOYBEAN: 'CBOT', COFFEE: 'ICE', COCOA: 'ICE', SUGAR: 'ICE', COTTON: 'ICE',
-}
 
 function stdev(xs) {
   if (xs.length < 2) return 0

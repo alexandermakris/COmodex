@@ -97,14 +97,18 @@ function NavMenu({ items, current, onPick, onExit, onClose }) {
 // Slide-over menu drawer, per design/references/16_Menu_Drawer.png.
 // Quick-access cards are live (next scheduled event, open book);
 // every row maps to a real route or action — nothing decorative.
-function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
-  const { state } = useStore()
+// Also mounts on the Career Hub, which lives outside the career
+// StoreProvider: there useStore() is null, so the in-game rows and
+// quick-access cards drop away and the hub/mode/home rows remain.
+export function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
+  const store = useStore()
+  const state = store?.state || null
   const [soundOn, setSoundOn] = useState(() => !sfx.isMuted())
 
   // Next scheduled event within the calendar month, same probe RoutineDay
   // uses: replay each upcoming calendar day through every event's fires().
   const nextEvent = useMemo(() => {
-    const today = state.calendar?.day
+    const today = state?.calendar?.day
     if (!today) return null
     for (let offset = 1; offset <= 31; offset++) {
       const day = ((today - 1 + offset) % 31) + 1
@@ -119,28 +123,29 @@ function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
     return null
   }, [state])
 
-  const posCount = (state.positions || []).length
-  const openPnlRaw = currentPnL(state)
+  const inGame = !!(state && onNav)
+  const posCount = (state?.positions || []).length
+  const openPnlRaw = state ? currentPnL(state) : 0
   const openPnl = Number.isFinite(openPnlRaw) ? openPnlRaw : 0
   const pick = (route) => { onClose(); onNav(route) }
 
   const SECTIONS = [
-    { label: 'Desk', items: [
+    inGame && { label: 'Desk', items: [
       { icon: 'doc', label: 'Standard Briefing', act: () => pick('day'), route: 'day' },
       { icon: 'people', label: 'People & Desk', act: () => pick('me'), route: 'me' },
       { icon: 'target', label: 'Objectives', act: () => pick('objectives'), route: 'objectives' },
     ] },
-    { label: 'Markets', items: [
+    inGame && { label: 'Markets', items: [
       { icon: 'globe', label: 'Markets Overview', act: () => pick('markets'), route: 'markets' },
       { icon: 'droplet', label: 'Commodity Detail', act: () => pick('markets') },
       { icon: 'trend', label: 'Book / Portfolio', act: () => pick('stats'), route: 'stats' },
     ] },
     { label: 'Career', items: [
-      { icon: 'briefcase', label: 'Career Hub', act: () => { onClose(); (onHub || onExit)() } },
+      { icon: 'briefcase', label: 'Career Hub', act: () => { onClose(); if (current !== 'hub') (onHub || onExit)() }, route: 'hub' },
       { icon: 'medal', label: 'Leagues', act: () => { onClose(); onMode ? onMode('online-competitive') : onExit() } },
       { icon: 'trophy', label: 'Competitions', act: () => { onClose(); onMode ? onMode('competitions') : onExit() } },
     ] },
-    { label: 'Record', items: [
+    inGame && { label: 'Record', items: [
       { icon: 'doc', label: 'Trade Archive', act: () => pick('trade-archive'), route: 'trade-archive' },
       { icon: 'book', label: 'Journal', act: () => pick('journal'), route: 'journal' },
       { icon: 'calendar', label: 'Annual Review', act: () => pick('annual-letter'), route: 'annual-letter' },
@@ -148,7 +153,7 @@ function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
     { label: 'Settings', items: [
       { icon: 'gear', label: `Sound ${soundOn ? 'on' : 'off'}`, act: () => { const m = sfx.toggleMuted(); setSoundOn(!m); } },
     ] },
-  ]
+  ].filter(Boolean)
 
   const quickCard = (top, icon, title, sub, right, rightColor, act) => (
     <button onClick={act} className="absolute text-left flex items-center transition-colors"
@@ -170,9 +175,12 @@ function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
   // Row rhythm from the reference (×0.913 canvas scale).
   let y = 87
   const blocks = []
-  blocks.push({ kind: 'label', text: 'Quick access', top: y }); y += 17
-  const qa1Top = y; y += 57
-  const qa2Top = y; y += 68
+  let qa1Top = 0, qa2Top = 0
+  if (state) {
+    blocks.push({ kind: 'label', text: 'Quick access', top: y }); y += 17
+    qa1Top = y; y += 57
+    qa2Top = y; y += 68
+  }
   for (const sec of SECTIONS) {
     blocks.push({ kind: 'label', text: sec.label, top: y }); y += 24
     for (const it of sec.items) { blocks.push({ kind: 'item', ...it, top: y }); y += 36 }
@@ -215,9 +223,9 @@ function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
             </button>
           ))}
 
-          {quickCard(qa1Top, 'calendar', 'Next Event', nextEvent ? nextEvent.title : 'No scheduled events ahead',
+          {state && quickCard(qa1Top, 'calendar', 'Next Event', nextEvent ? nextEvent.title : 'No scheduled events ahead',
             nextEvent ? nextEvent.when : '—', ref.gold, () => pick('day'))}
-          {quickCard(qa2Top, 'trend', 'Open Positions', `${posCount} position${posCount === 1 ? '' : 's'}`,
+          {state && quickCard(qa2Top, 'trend', 'Open Positions', `${posCount} position${posCount === 1 ? '' : 's'}`,
             `${openPnl >= 0 ? '+' : '−'}$${Math.round(Math.abs(openPnl)).toLocaleString('en-US')}`, openPnl >= 0 ? '#52BD82' : '#E0564C', () => pick('stats'))}
 
           <span className="absolute" style={{ left: 26, top: divTop, width: 300, height: 1, background: 'rgba(255,255,255,0.08)' }} />

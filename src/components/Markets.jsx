@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useStore } from '../state/store.jsx'
 import { COMMODITY_LIST } from '../engine/commodities.js'
+import { VARIABLE_DEFAULTS } from '../engine/brief.js'
 import Sparkline from './Sparkline.jsx'
 import { fmtPct, fmtUSD } from '../utils/format.js'
 import TradeModal from './TradeModal.jsx'
@@ -103,7 +104,7 @@ export default function Markets({ compact = false }) {
           ? (currentPrice - openPos.entryPrice) * (openPos.direction === 'long' ? 1 : -1) * (openPos.units || 1)
           : null
 
-        const context = getTodayContext(c.id, state.variables, trend)
+        const context = getTodayContext(c.id, { ...VARIABLE_DEFAULTS, ...(state.variables || {}) }, trend)
 
         return (
           <div key={c.id} className="card overflow-hidden">

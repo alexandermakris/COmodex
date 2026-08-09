@@ -12,20 +12,14 @@ import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { RefIcon, ref, RefLabel, RefCard, RefLinkRow, RefFooter } from './shared/RefKit.jsx'
 import { sfx } from '../utils/sound.js'
-import { COMMODITIES } from '../engine/commodities.js'
-import { commodityPoolForFirm, deskPoolForFirm } from '../data/firms.js'
+import { COMMODITIES, COMMODITY_LIST, EXCHANGES } from '../engine/commodities.js'
+import { deskPoolForFirm } from '../data/firms.js'
 import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { motion as mo } from '../styles/tokens.js'
 
 const GREEN = '#52BD82'
 const RED = '#E0564C'
 const GROUP_ICONS = { energy: 'flame', metals: 'ingot', grains: 'leaf', softs: 'leaf' }
-// Real-world listing venues per contract — descriptive metadata only.
-const EXCHANGES = {
-  CRUDE: 'NYMEX', BRENT: 'ICE', NATGAS: 'NYMEX', GOLD: 'COMEX', SILVER: 'COMEX',
-  COPPER: 'COMEX', NICKEL: 'LME', ZINC: 'LME', WHEAT: 'CBOT', CORN: 'CBOT',
-  SOYBEAN: 'CBOT', COFFEE: 'ICE', COCOA: 'ICE', SUGAR: 'ICE', COTTON: 'ICE',
-}
 const GROUP_LABEL = { energy: 'Energy', metals: 'Metals', grains: 'Agriculture', softs: 'Softs' }
 
 function pearson(a, b) {
@@ -60,9 +54,11 @@ export default function MarketsOverview({ onOpenDetail, onOpenDesk, onOpenFlows,
   const { state } = useStore()
   const [filter, setFilter] = useState('All')
 
-  // Market rows from the firm's pool, with live stats.
+  // Market rows: every listed market the engine simulates, with live
+  // stats. The desk's own pool stays surfaced via the watchlist and
+  // quick filters.
   const rows = useMemo(() => {
-    const pool = commodityPoolForFirm(state.firmId)
+    const pool = COMMODITY_LIST.map(c => c.id)
     return pool.map(id => {
       const cm = COMMODITIES[id] || {}
       const h = (state.history?.priceHistory?.[id] || []).map(p => p.price)
@@ -93,10 +89,13 @@ export default function MarketsOverview({ onOpenDetail, onOpenDesk, onOpenFlows,
   // Watchlist = the desk's own markets.
   const watch = deskPoolForFirm(state.firmId).slice(0, 5).map(id => rows.find(r => r.id === id)).filter(Boolean)
 
-  // 30-day correlations between the desk's lead markets and the wider pool.
+  // 30-day correlations between the desk's lead markets and the wider
+  // board (biggest movers outside the desk).
   const corr = useMemo(() => {
-    const lead = rows.slice(0, 3)
-    const others = rows.slice(3, 8)
+    const lead = (watch.length >= 3 ? watch : rows).slice(0, 3)
+    const leadIds = new Set(lead.map(l => l.id))
+    const others = [...rows].filter(r => !leadIds.has(r.id))
+      .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 5)
     const series = (id) => (state.history?.priceHistory?.[id] || []).slice(-30).map(p => p.price)
     return {
       cols: lead,
@@ -105,7 +104,7 @@ export default function MarketsOverview({ onOpenDetail, onOpenDesk, onOpenFlows,
         vals: lead.map(l => pearson(series(o.id), series(l.id))),
       })),
     }
-  }, [rows, state.history])
+  }, [rows, watch, state.history])
 
   // Group indices: average of pool prices normalized to 1,000 thirty days back.
   const indices = useMemo(() => {
@@ -156,9 +155,10 @@ export default function MarketsOverview({ onOpenDetail, onOpenDesk, onOpenFlows,
   const open = (id) => { sfx.click(); onOpenDetail && onOpenDetail(id) }
 
   const ROW_H = 32.5
+  const bottomTop = Math.max(244 + visible.length * ROW_H + 74, 674) + 24
 
   return (
-    <div className="relative mx-auto w-full" style={{ maxWidth: 1448, minHeight: 900, background: ref.bg }}>
+    <div className="relative mx-auto w-full" style={{ maxWidth: 1448, minHeight: Math.max(900, bottomTop + 186 + 110), background: ref.bg }}>
       <motion.div {...mo.fadeUp} className="absolute inset-0">
         <RefLabel top={92} left={58}>Career mode</RefLabel>
         <h1 className="absolute" style={{ top: 112, left: 57, fontFamily: ref.serif, color: '#FCFBFA', fontSize: 42, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }}>

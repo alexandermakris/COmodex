@@ -53,7 +53,7 @@ function trendVerb(t) {
 // defaults. Older or partially-migrated saves can miss entries in
 // state.variables; without these, template interpolation crashes on
 // undefined.toFixed (seen as "[DailyLoop] render error" on fresh saves).
-const VARIABLE_DEFAULTS = {
+export const VARIABLE_DEFAULTS = {
   opec: 85, geo: 5, refinery: 90, eia: 0, storage: 0, hdd: 20, lng: 85,
   indDemand: 100, realRate: 1.5, cbBuying: 800, inflation: 2.5, usd: 100,
   pmi: 50, mineDisrupt: 2, infra: 100, blackSea: 3, harvest: 100, foodAlert: 1,

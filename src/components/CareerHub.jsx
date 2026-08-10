@@ -264,13 +264,16 @@ export default function CareerHub({
     { ring: 1085, text: 1144, label: 'Risk usage', num: `${riskUsage}%`, sub: 'VaR within limit', icon: 'shield', color: hub.titleWhite },
   ]
 
+  // Each destination enters the career at its own route. These all called
+  // `play` before, which loads the save with no route and therefore always
+  // landed on the day screen — so every item in this nav went to Desk.
   const navItems = [
     { label: 'Career Mode', left: 448, onClick: onBack },
     { label: 'Hub', left: 578, active: true },
-    { label: 'Desk', left: 653, onClick: play },
-    { label: 'Markets', left: 730, onClick: play },
-    { label: 'Career', left: 822, onClick: play },
-    { label: 'Record', left: 907, onClick: play },
+    { label: 'Desk', left: 653, onClick: () => enter('day') },
+    { label: 'Markets', left: 730, onClick: () => enter('markets') },
+    { label: 'Career', left: 822, onClick: () => enter('me') },
+    { label: 'Record', left: 907, onClick: () => enter('stats') },
   ]
 
   return (

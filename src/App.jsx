@@ -215,6 +215,9 @@ function AuthedApp() {
   // Returning players with a profile go straight to the menu.
   const [profile, setProfile] = useState(() => loadProfile())
   const [pendingSlot, setPendingSlot] = useState(null)
+  // Route the game should open on when entered from a deep link (e.g. the
+  // Career Hub's "View all objectives"). Cleared once Game has mounted.
+  const [entryRoute, setEntryRoute] = useState(null)
   const [career, setCareer] = useState(() => {
     // If brand-new, mint a default career immediately so the game can
     // mount in 'game' view without another state hop.
@@ -236,6 +239,10 @@ function AuthedApp() {
 
   // Leave the current career and open Competitions, optionally on a specific
   // contest. The career auto-saves via its store slot before we navigate away.
+  // Set when a player joins an open (league-backed) contest from
+  // Competitions — Leagues then opens straight onto that league's desk.
+  const [pendingLeagueId, setPendingLeagueId] = useState(null)
+
   const launchCompetition = (scenarioId = null) => {
     setCareer(null)
     setPendingCompetitionId(scenarioId)
@@ -339,9 +346,10 @@ function AuthedApp() {
     setView('game')
   }
 
-  const loadCareer = (slot) => {
+  const loadCareer = (slot, route = null) => {
     const c = loadSlot(slot)
     if (c) {
+      setEntryRoute(route)
       // Check how long they've been away before stamping a fresh timestamp
       const lastPlayed = c.lastPlayedTimestamp // may be undefined for old saves
       const now = Date.now()
@@ -433,6 +441,7 @@ function AuthedApp() {
         profile={profile}
         onEditProfile={() => setView('profile-setup')}
         onCareerHub={() => setView('career-hub')}
+        onContinueCareer={loadCareer}
         onLeagues={() => setView('online-competitive')}
         onCompetitions={() => launchCompetition(null)}
         onProfile={() => setView('profile')}
@@ -485,6 +494,7 @@ function AuthedApp() {
         onExit={exitToMenu}
         initialPhase={prefilledInvite ? 'join' : 'landing'}
         initialInviteCode={prefilledInvite}
+        initialLeagueId={pendingLeagueId}
       />
     </Suspense>
   )
@@ -492,6 +502,7 @@ function AuthedApp() {
     <Suspense fallback={<LoadingScreen />}>
       <CompetitionsMode
         onExit={() => { setPendingCompetitionId(null); exitToMenu() }}
+        onOpenLeague={(leagueId) => { setPendingCompetitionId(null); setPendingLeagueId(leagueId); setView('online-competitive') }}
         initialScenarioId={pendingCompetitionId}
       />
     </Suspense>
@@ -507,7 +518,7 @@ function AuthedApp() {
   )
   if (view === 'game' && career) return (
     <StoreProvider initial={career}>
-      <Game onExit={exitToMenu} onHub={() => { setCareer(null); setView('career-hub') }} onMode={(m) => { setCareer(null); setView(m) }} />
+      <Game initialRoute={entryRoute} onExit={exitToMenu} onHub={() => { setCareer(null); setView('career-hub') }} onMode={(m) => { setCareer(null); setView(m) }} />
       {/* Career Feature 1: name-capture after the player's first trade closes.
           Self-gates via state.firstTradeNamed / state.closedTrades.length, so
           mounting it on every game render is safe — it stays hidden for
@@ -559,10 +570,10 @@ function useIsDesktop() {
   return isDesktop
 }
 
-function Game({ onExit, onHub, onMode }) {
+function Game({ onExit, onHub, onMode, initialRoute = null }) {
   const { state, dispatch } = useStore()
   const isDesktop = useIsDesktop()
-  const [route, setRouteRaw] = useState('day')
+  const [route, setRouteRaw] = useState(initialRoute || 'day')
   // Re-clicking the active nav item should reset that route's inner state
   // (e.g. Markets hub deep views) — bump an epoch so the route remounts.
   const [navEpoch, setNavEpoch] = useState(0)

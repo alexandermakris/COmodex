@@ -143,7 +143,7 @@ export default function CareerHub({
   onBack,
   onNewCareer,     // (slotIndex) => void
   onCustomCareer,  // (slotIndex) => void
-  onLoadSlot,      // (slotIndex) => void
+  onLoadSlot,      // (slotIndex, route?) => void — route deep-links the entry screen
   onMode,          // (viewKey) => void — 'online-competitive' | 'competitions'
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -234,8 +234,19 @@ export default function CareerHub({
     { day: 'FRI', name: 'Review', time: '16:00', icon: 'pie' },
   ]
 
+  // `play` enters the career; `enter(route)` enters it at a specific
+  // destination so the info-card links land where their label promises
+  // instead of all dropping the player on the day screen.
   const play = () => { sfx.click(); recent ? onLoadSlot(recent.slot) : onNewCareer(firstEmpty === -1 ? 0 : firstEmpty) }
-  const advance = () => { sfx.click(); recent ? onLoadSlot(recent.slot) : (onCustomCareer && onCustomCareer(firstEmpty === -1 ? 0 : firstEmpty)) }
+  const enter = (route) => { sfx.click(); recent ? onLoadSlot(recent.slot, route) : onNewCareer(firstEmpty === -1 ? 0 : firstEmpty) }
+  // Secondary hero action. Previously "Advance to event", which ran exactly
+  // the same code as `play` — now it opens save management, the thing this
+  // screen is actually for once Home owns "continue".
+  const advance = () => {
+    sfx.click()
+    if (recent) setShowSlots(true)
+    else if (onCustomCareer) onCustomCareer(firstEmpty === -1 ? 0 : firstEmpty)
+  }
   const initials = (profile?.name || save?.name || 'T').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
   // Column centres + separators of the week strip (card-relative, measured).
@@ -338,7 +349,7 @@ export default function CareerHub({
           {/* Hero copy — measured cap-tops */}
           <motion.div {...mo.fadeUp} className="absolute inset-0 pointer-events-none">
             <div className="absolute" style={{ top: 157.5, left: 100, fontFamily: ref.sans, fontSize: 14, fontWeight: 600, letterSpacing: '0.085em', textTransform: 'uppercase', color: ref.gold, lineHeight: 1 }}>
-              {summary ? 'Continue your career' : 'Start your career'}
+              {summary ? 'Your active career' : 'Start your career'}
             </div>
             <h1 className="absolute" style={{ top: 187.4, left: 103.5, fontFamily: ref.serif, color: '#FFFFFF', fontSize: 46, fontWeight: 600, letterSpacing: '-0.001em', lineHeight: 1, whiteSpace: 'nowrap' }}>
               {summary ? `Year ${careerYear} · ${deskLabel}` : 'Your first seat on the desk'}
@@ -369,7 +380,7 @@ export default function CareerHub({
             <button onClick={advance}
               className="absolute pointer-events-auto"
               style={{ top: 391.5, left: 322, fontFamily: ref.sans, fontSize: 15.5, letterSpacing: '0.02em', color: hub.quiet, lineHeight: 1, borderBottom: `1px solid rgba(255,255,255,0.28)`, paddingBottom: 7 }}>
-              {summary ? 'Advance to event' : 'Customise run'}
+              {summary ? 'Manage careers' : 'Customise run'}
             </button>
           </motion.div>
         </section>
@@ -397,7 +408,7 @@ export default function CareerHub({
             <div className="absolute" style={{ left: 0, right: 0, top: 269, height: 1, background: hub.rule }} />
             <div className="absolute" style={{ left: 28, top: 286, fontSize: 13.5, color: hub.dayTime, lineHeight: 1 }}>All times in {city?.name || 'London'} time</div>
             <div className="absolute flex" style={{ right: 30, top: 282 }}>
-              <HubLink onClick={play} size={16} gap={10} arrow={24}>Weekly calendar</HubLink>
+              <HubLink onClick={() => enter('weekly')} size={16} gap={10} arrow={24}>Weekly calendar</HubLink>
             </div>
           </motion.div>
 
@@ -414,7 +425,7 @@ export default function CareerHub({
               </React.Fragment>
             ))}
             <div className="absolute flex" style={{ left: 30, top: 285 }}>
-              <HubLink onClick={play} size={16} gap={10} arrow={24}>View all objectives</HubLink>
+              <HubLink onClick={() => enter('me')} size={16} gap={10} arrow={24}>View all objectives</HubLink>
             </div>
           </motion.div>
 
@@ -439,7 +450,7 @@ export default function CareerHub({
               </React.Fragment>
             ))}
             <div className="absolute flex" style={{ left: 31, top: 285 }}>
-              <HubLink onClick={play} size={16} gap={10} arrow={24}>View career progression</HubLink>
+              <HubLink onClick={() => enter('me')} size={16} gap={10} arrow={24}>View career progression</HubLink>
             </div>
           </motion.div>
         </div>

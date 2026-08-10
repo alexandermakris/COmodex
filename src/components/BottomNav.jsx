@@ -2,18 +2,16 @@ import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
-import { CAREER_NAV, BOTTOM_PRIMARY_KEYS } from '../data/careerNav.js'
+import { PRIMARY_NAV, secondaryBySection } from '../data/careerNav.js'
 import NavIcon from './shared/NavIcon.jsx'
 
-// NavIcon has a fixed vocabulary; 'me' reuses the person glyph ('career').
-const TAB_ICONS = { day: 'day', markets: 'markets', intel: 'intel', me: 'career' }
+// NavIcon has a fixed vocabulary; 'me' reuses the person glyph ('career')
+// and 'stats' the markets glyph.
+const TAB_ICONS = { day: 'day', markets: 'markets', me: 'career', stats: 'intel' }
 
-const PRIMARY_TAB_KEYS = new Set(BOTTOM_PRIMARY_KEYS)
+// The same four permanent destinations the desktop nav shows, plus More.
 const PRIMARY_TABS = [
-  ...BOTTOM_PRIMARY_KEYS.map(key => {
-    const item = CAREER_NAV.find(n => n.key === key)
-    return { key, icon: TAB_ICONS[key], label: item.label }
-  }),
+  ...PRIMARY_NAV.map(n => ({ key: n.key, icon: TAB_ICONS[n.key] || 'more', label: n.label })),
   { key: 'more', icon: 'more', label: 'More' },
 ]
 
@@ -42,8 +40,10 @@ export default function BottomNav({ current, onNav, onExit }) {
   const { state } = useStore()
   const unlocked = getUnlockedFeatures(state)
 
-  // Everything not pinned as a primary tab lives in the More sheet (unlock-gated).
-  const moreItems = CAREER_NAV.filter(item => unlocked.has(item.key) && !PRIMARY_TAB_KEYS.has(item.key))
+  // Everything not pinned as a primary tab lives in the More sheet, grouped
+  // under the destination it belongs to — same structure as the desktop
+  // menu drawer, from the same source of truth.
+  const moreSections = secondaryBySection(k => unlocked.has(k))
 
   const handleTab = (key) => {
     if (key === 'more') {
@@ -92,7 +92,12 @@ export default function BottomNav({ current, onNav, onExit }) {
                   </button>
                 )}
               </div>
-              <NavList items={moreItems} current={current} onPick={handleMore} />
+              {moreSections.map(sec => (
+                <div key={sec.key} className="mb-4 last:mb-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#EEB765] mb-2">{sec.label}</div>
+                  <NavList items={sec.items} current={current} onPick={handleMore} />
+                </div>
+              ))}
             </motion.div>
           </>
         )}

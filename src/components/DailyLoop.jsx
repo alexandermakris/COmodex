@@ -143,6 +143,10 @@ import PWAInstallPrompt from './PWAInstallPrompt.jsx'
 import DayCloseSummary from './DayCloseSummary.jsx'
 import ExpertTake from './ExpertTake.jsx'
 import WeeklyQuiz from './WeeklyQuiz.jsx'
+// Monday rituals — these used to be reachable only by navigating to
+// Weekly → MD Review / Mentor. They now come to the player on Monday.
+import MDWeeklyConversation from './MDWeeklyConversation.jsx'
+import MentorLetter from './MentorLetter.jsx'
 import EventDebrief from './EventDebrief.jsx'
 import RegimeOnboardingCard from './RegimeOnboardingCard.jsx'
 import ThesisGrader from './ThesisGrader.jsx'
@@ -167,6 +171,31 @@ import WhereWereYouCard from './WhereWereYouCard.jsx'
 import BurnoutWarning from './BurnoutWarning.jsx'
 // Career bible Feature 14 — Annual Gala year-end ceremony.
 import AnnualGala from './AnnualGala.jsx'
+
+// A Monday ritual that announces itself in the day flow and opens in
+// place — so the player is told something is waiting rather than having
+// to go looking for it, without a full-screen interruption for content
+// that is a read rather than a decision.
+function FoldedRitual({ title, sub, children }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="card overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full px-4 py-3 flex items-center justify-between text-left hover:border-gold/40 transition-colors"
+      >
+        <span>
+          <span className="block text-data font-semibold text-text-primary">{title}</span>
+          <span className="block text-micro text-text-secondary mt-0.5">{sub}</span>
+        </span>
+        <span className="text-micro mono uppercase tracking-widest text-gold whitespace-nowrap ml-4">
+          {open ? 'Close' : 'Read →'}
+        </span>
+      </button>
+      {open && <div className="px-1 pb-1">{children}</div>}
+    </div>
+  )
+}
 
 const PHASES = ['weekly', 'brief', 'situation', 'event', 'trading', 'eod']
 
@@ -809,7 +838,7 @@ function DailyLoopInner() {
 
         <AnimatePresence mode="wait">
           {phase === 'weekly' && showMondayRecap && (
-            <MondayRecap onDismiss={() => setShowMondayRecap(false)} />
+            <MondayRecap key="monday-recap" onDismiss={() => setShowMondayRecap(false)} />
           )}
 
           {phase === 'weekly' && !showMondayRecap && (
@@ -824,6 +853,23 @@ function DailyLoopInner() {
                   else advancePhase()
                 }} className="btn-primary">Read the report →</button>
               </div>
+            </motion.div>
+          )}
+
+          {/* Monday desk rituals. The MD's read on your week and your
+              mentor's letter are the kind of thing a career game should
+              deliver to you, not bury behind a menu the player has to
+              think to open — so on Monday they simply arrive, folded, in
+              the flow. Both remain reachable any time under Career →
+              Weekly Review for anyone who wants to re-read them. */}
+          {phase === 'weekly' && !showMondayRecap && (
+            <motion.div key="monday-rituals" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+              <FoldedRitual title="Your MD wants a word" sub="The desk head's read on your week">
+                <MDWeeklyConversation />
+              </FoldedRitual>
+              <FoldedRitual title="A letter from your mentor" sub="Notes on how you've been trading">
+                <MentorLetter />
+              </FoldedRitual>
             </motion.div>
           )}
 
@@ -894,7 +940,7 @@ function DailyLoopInner() {
           )}
 
           {phase === 'brief' && !activeInterruption && daysPlayed === 0 && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            <motion.div key="tutorial-day1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
               className="card p-4 border-l-4 border-gold">
               <div className="text-micro uppercase tracking-wider text-gold mb-2">Day 1 — Your first day on the desk</div>
               <div className="text-data text-text-primary leading-relaxed">
@@ -904,7 +950,7 @@ function DailyLoopInner() {
             </motion.div>
           )}
           {phase === 'brief' && !activeInterruption && daysPlayed === 1 && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            <motion.div key="tutorial-day2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
               className="card p-4 border-l-4 border-gold">
               <div className="text-micro uppercase tracking-wider text-gold mb-2">Day 2 — Watch the market respond</div>
               <div className="text-data text-text-primary leading-relaxed">
@@ -1230,17 +1276,35 @@ function DailyLoopInner() {
         )}
         {state.clientRequest?.accepted && <ActiveClientRequest />}
 
-        {/* CONTEXTUAL — only relevant at certain career stages */}
+        {/* CONTEXTUAL — only what the current phase actually needs.
+            These eight panels used to render permanently, which buried the
+            phase loop they surround: the middle column is the game, and the
+            rail should answer the question the player is being asked right
+            now. Everything still renders in its relevant phase, and the
+            complete set stays one tap away under Deep desk below, so
+            nothing became unreachable. */}
         {state.rank === 'partner' && <RetirementCountdownWidget />}
-        <RiskDashboard />
-        <MarketRegime />
-        <CatalystCalendar />
-        <ForecastGame />
-        <RumourMill />
-        <PriceAlertPanel />
-        <DeskBanter />
-        <DeskPulse />
-        <DeskVoice />
+        {/* Reading the market: regime + what's coming. */}
+        {(phase === 'weekly' || phase === 'brief') && <>
+          <MarketRegime />
+          <CatalystCalendar />
+        </>}
+        {/* Calling it: your forecast and the desk's chatter. */}
+        {(phase === 'situation' || phase === 'event') && <>
+          <ForecastGame />
+          <RumourMill />
+        </>}
+        {/* Trading: risk first, alerts next to the ticket. */}
+        {phase === 'trading' && <>
+          <RiskDashboard />
+          <PriceAlertPanel />
+        </>}
+        {/* Winding down: how the room reacted. */}
+        {phase === 'eod' && <>
+          <RiskDashboard />
+          <DeskPulse />
+          <DeskBanter />
+        </>}
 
         {/* Deep desk — every advanced/discovery panel, collapsed by default.
             Nothing here was deleted; it's one tap away instead of always on. */}
@@ -1252,6 +1316,18 @@ function DailyLoopInner() {
           <span className="text-micro mono text-text-secondary">{deepDeskOpen ? 'Fold' : 'Open'}</span>
         </button>
         {deepDeskOpen && <>
+          {/* The phase-rail panels above, always available here regardless
+              of which phase the player is in. */}
+          <MarketRegime />
+          <CatalystCalendar />
+          <ForecastGame />
+          <RumourMill />
+          <RiskDashboard />
+          <PriceAlertPanel />
+          <DeskPulse />
+          <DeskBanter />
+          <DeskVoice />
+
           {/* DISCOVERY — advanced tools, shown after early ranks */}
           {!['intern','graduate'].includes(state.rank) && <>
             <SuperCycleIndicator />

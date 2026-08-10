@@ -98,6 +98,7 @@ export default function MainMenu({
   profile,
   onEditProfile,
   onCareerHub,
+  onContinueCareer,  // (slotIndex) => void — straight back into a save
   onLeagues,
   onCompetitions,
   onMail,
@@ -178,9 +179,16 @@ export default function MainMenu({
                 ? (nextEvent ? `Next decision: ${nextEvent.title}` : `${recentRank?.label || 'Trader'} · pick up where you left off`)
                 : 'Build a trading career, one decision at a time.'}
             </div>
-            {onCareerHub && (
+            {/* One click straight back to the desk. Previously this routed
+                to the Career Hub, so "Continue career" didn't continue
+                anything — it opened a save picker the player then had to
+                click through. Managing saves lives on the Career Mode card
+                below; this is the fast path back into the most recent one. */}
+            {(summary ? onContinueCareer : onCareerHub) && (
               <div className="absolute pointer-events-auto flex" style={{ top: 462.5, left: 101 }}>
-                <GoldLink onClick={onCareerHub}>{summary ? 'Continue career' : 'Start career'}</GoldLink>
+                <GoldLink onClick={() => (summary ? onContinueCareer(summary.slot) : onCareerHub())}>
+                  {summary ? 'Continue career' : 'Start career'}
+                </GoldLink>
               </div>
             )}
           </motion.div>
@@ -190,19 +198,22 @@ export default function MainMenu({
         <div className="grid grid-cols-1 md:grid-cols-3" style={{ gridTemplateColumns: '443fr 418fr 444fr', gap: 22, padding: '0 50px 0 49px' }}>
           {/* Card art is extracted 1:1 from the reference (each interior
               region), so it renders unscaled with no scrim on top. */}
+          {/* With the hero handling "continue", this card is the deliberate
+              route to save management — the only place that should ask the
+              player which career they mean. */}
           {onCareerHub && (
-            <ModeCard title="Career Mode" cta="Enter Career Mode" delay={0.05}
-              lines={["The trader's path.", 'One decision at a time.']}
+            <ModeCard title="Career Mode" cta={summary ? 'Manage careers' : 'Enter Career Mode'} delay={0.05}
+              lines={summary ? ['Your saves, your seats.', 'Start, switch or retire a career.'] : ["The trader's path.", 'One decision at a time.']}
               photo="/home/career.jpg" scrim={false} onClick={onCareerHub} />
           )}
           {onLeagues && (
             <ModeCard title="Leagues" cta="Enter Leagues" delay={0.1}
-              lines={['Compete with your circle.', 'Climb the ranks.']}
+              lines={['Private leagues with friends.', 'Invite, create, climb.']}
               photo="/home/leagues.jpg" scrim={false} padLeft={38} onClick={onLeagues} />
           )}
           {onCompetitions && (
             <ModeCard title="Competitions" cta="Enter Competitions" delay={0.15}
-              lines={['Real markets.', 'Real edge.']}
+              lines={['Official contests.', 'Everyone trades the same book.']}
               photo="/home/competitions.jpg" scrim={false} padLeft={36} onClick={onCompetitions} />
           )}
         </div>

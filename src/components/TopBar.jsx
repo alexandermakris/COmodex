@@ -22,18 +22,12 @@ import { isMarketOpen, marketHoursForCity } from '../data/citiesV2.js'
 import { fmtUSD, fmtPct, pnlColour } from '../utils/format.js'
 import { getUnlockedFeatures } from '../engine/unlocks.js'
 import { getEra } from '../data/eras.js'
-import { CAREER_NAV } from '../data/careerNav.js'
+import { PRIMARY_NAV, NAV_SECTIONS, secondaryBySection } from '../data/careerNav.js'
 import { RefIcon, BarsGlyph, ref } from './shared/RefKit.jsx'
 import { gold, status, text as ink } from '../styles/tokens.js'
 
-// Reference nav item keys → game routes.
-const NAV_ROUTES = [
-  { label: 'Desk', route: 'day' },
-  { label: 'Markets', route: 'markets' },
-  { label: 'Career', route: 'me' },
-  { label: 'Record', route: 'stats' },
-]
-const PRIMARY_ROUTES = NAV_ROUTES.map(n => n.route)
+// The four permanent destinations, straight from the nav source of truth.
+const NAV_ROUTES = PRIMARY_NAV.map(n => ({ label: n.label, route: n.key }))
 
 function MarketOpenBadge({ cityId }) {
   const [, setTick] = useState(0)
@@ -57,39 +51,6 @@ function MarketOpenBadge({ cityId }) {
       <span className="w-1 h-1 rounded-full" style={{ background: open ? status.profit : ink.ghost }} />
       {open ? 'Open' : 'Closed'}
     </span>
-  )
-}
-
-// Dropdown panel shared by the hamburger and the chevron.
-function NavMenu({ items, current, onPick, onExit, onClose }) {
-  return (
-    <>
-      <button className="fixed inset-0 z-[190]" style={{ cursor: 'default' }} onClick={onClose} aria-label="Close menu" />
-      <div className="absolute left-0 top-full mt-2 z-[200] rounded-xl overflow-hidden py-1"
-        style={{ minWidth: 190, background: ref.card, border: `1px solid ${ref.border}`, boxShadow: '0 20px 60px rgba(0,0,0,0.55)' }}>
-        {items.map(({ key, label }) => (
-          <button key={key} onClick={() => { onPick(key); onClose() }}
-            className="w-full text-left px-4 py-2.5 text-[13px] transition-colors"
-            style={{ color: current === key ? ref.gold : ref.body }}
-            onMouseEnter={e => (e.currentTarget.style.background = ref.bg)}
-            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-            {label}
-          </button>
-        ))}
-        {onExit && (
-          <>
-            <div style={{ height: 1, background: ref.rule || 'rgba(255,255,255,0.12)', margin: '4px 0' }} />
-            <button onClick={() => { onClose(); onExit() }}
-              className="w-full text-left px-4 py-2.5 text-[13px] transition-colors"
-              style={{ color: ref.faint }}
-              onMouseEnter={e => (e.currentTarget.style.background = ref.bg)}
-              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-              ← Main menu (auto-saved)
-            </button>
-          </>
-        )}
-      </div>
-    </>
   )
 }
 
@@ -123,37 +84,43 @@ export function NavDrawer({ current, onNav, onExit, onHub, onMode, onSwitchSave,
   // established "hidden, not just locked" convention.
   const unlocked = state ? getUnlockedFeatures(state) : new Set()
 
+  // Drawer sections are generated from the single nav source of truth
+  // (data/careerNav.js) so the desktop nav, the mobile More sheet and this
+  // drawer can never drift apart — they previously listed different things.
+  // Each of the four permanent destinations heads a section; its secondary
+  // routes sit underneath it rather than competing for top-level space.
+  const ROUTE_ICONS = {
+    day: 'doc', markets: 'globe', me: 'target', stats: 'trend',
+    intel: 'chat', times: 'doc', map: 'globe',
+    people: 'people', weekly: 'calendar',
+    journal: 'book', historical: 'flame', guide: 'doc',
+  }
+
   const SECTIONS = [
-    inGame && { label: 'Desk', items: [
-      { icon: 'doc', label: 'Standard Briefing', act: () => pick('day'), route: 'day', feature: 'day' },
-      { icon: 'people', label: 'People & Desk', act: () => pick('people'), route: 'people', feature: 'me' },
-      // Routes to CareerPathHub's default view (the reference Objectives &
-      // Promotion Path screen), not the legacy standalone 'objectives'
-      // route — two drawer rows landing on two different objectives
-      // screens was itself part of the confusion this fixes.
-      { icon: 'target', label: 'Objectives', act: () => pick('me'), route: 'me', feature: 'objectives' },
-    ] },
-    inGame && { label: 'Markets', items: [
-      { icon: 'globe', label: 'Markets Overview', act: () => pick('markets'), route: 'markets', feature: 'markets' },
-      { icon: 'droplet', label: 'Commodity Detail', act: () => pick('markets'), feature: 'markets' },
-      { icon: 'trend', label: 'Book / Portfolio', act: () => pick('stats'), route: 'stats', feature: 'stats' },
-    ] },
-    { label: 'Career', items: [
+    // Every destination heads its own section, even when it has no
+    // secondary routes yet (Desk usually doesn't) — otherwise the section
+    // and its primary would both vanish from the menu.
+    ...(inGame ? NAV_SECTIONS.map(sec => {
+      const head = PRIMARY_NAV.find(p => p.section === sec.key)
+      const subs = secondaryBySection(k => unlocked.has(k)).find(s => s.key === sec.key)?.items || []
+      return {
+        label: sec.label,
+        items: [
+          head && { icon: ROUTE_ICONS[head.key], label: head.label, act: () => pick(head.key), route: head.key },
+          ...subs.map(it => ({ icon: ROUTE_ICONS[it.key] || 'doc', label: it.label, act: () => pick(it.key), route: it.key })),
+        ].filter(Boolean),
+      }
+    }) : []),
+    { label: 'Modes', items: [
       { icon: 'briefcase', label: 'Career Hub', act: () => { onClose(); if (current !== 'hub') (onHub || onExit)() }, route: 'hub' },
       !inGame && onSwitchSave && { icon: 'people', label: 'Switch save', act: () => { onClose(); onSwitchSave() } },
       { icon: 'medal', label: 'Leagues', act: () => { onClose(); onMode ? onMode('online-competitive') : onExit() } },
       { icon: 'trophy', label: 'Competitions', act: () => { onClose(); onMode ? onMode('competitions') : onExit() } },
     ].filter(Boolean) },
-    inGame && { label: 'Record', items: [
-      { icon: 'doc', label: 'Trade Archive', act: () => pick('trade-archive'), route: 'trade-archive', feature: 'archive' },
-      { icon: 'book', label: 'Journal', act: () => pick('journal'), route: 'journal', feature: 'journal' },
-      { icon: 'calendar', label: 'Annual Review', act: () => pick('annual-letter'), route: 'annual-letter', feature: 'annual-letter' },
-    ] },
     { label: 'Settings', items: [
       { icon: 'gear', label: `Sound ${soundOn ? 'on' : 'off'}`, act: () => { const m = sfx.toggleMuted(); setSoundOn(!m); } },
     ] },
-  ].filter(Boolean).map(sec => ({ ...sec, items: sec.items.filter(it => !it.feature || unlocked.has(it.feature)) }))
-    .filter(sec => sec.items.length > 0)
+  ].filter(sec => sec.items.length > 0)
 
   const quickCard = (top, icon, title, sub, right, rightColor, act) => (
     <button onClick={act} className="absolute text-left flex items-center transition-colors"
@@ -254,11 +221,8 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
   const eRet = (equity - state.initialCash) / state.initialCash
 
   const unlocked = getUnlockedFeatures(state)
-  const visibleNav = CAREER_NAV.filter(item => unlocked.has(item.key))
-  const menuItems = visibleNav.filter(item => !PRIMARY_ROUTES.includes(item.key))
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [chevOpen, setChevOpen] = useState(false)
   const initials = (state.name || 'T').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
   const navBtn = (label, route) => {
@@ -327,16 +291,12 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
             style={{ width: 43, height: 43, border: `1px solid ${ref.goldDim}` }}>
             <span style={{ fontFamily: ref.serif, fontWeight: 600, fontSize: 18.5, letterSpacing: '0.02em', color: ref.gold, lineHeight: 1 }}>{initials}</span>
           </button>
-          <div className="relative">
-            <button onClick={() => setChevOpen(o => !o)} title="More" style={{ color: '#A6A5A9', display: 'flex' }}>
-              <RefIcon name="chevron-down" size={15} stroke={1.8} />
-            </button>
-            {chevOpen && (
-              <div style={{ position: 'absolute', right: 0 }}>
-                <NavMenu items={menuItems} current={current} onPick={onNav} onExit={onExit} onClose={() => setChevOpen(false)} />
-              </div>
-            )}
-          </div>
+          {/* Opens the same menu drawer as the hamburger. It used to open a
+              separate dropdown listing different routes, so the game had two
+              "more" menus that disagreed with each other. */}
+          <button onClick={() => setMenuOpen(true)} title="Menu" style={{ color: '#A6A5A9', display: 'flex' }}>
+            <RefIcon name="chevron-down" size={15} stroke={1.8} />
+          </button>
         </div>
       </div>
 

@@ -209,7 +209,7 @@ function SponsoredCard({ card, i, onJoin }) {
   )
 }
 
-export default function CompetitionsLanding({ onJoin, onExit }) {
+export default function CompetitionsLanding({ onJoin, onExit, onOpenContests, openCount = 0 }) {
   return (
     <div className={cls.page}>
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
@@ -271,6 +271,41 @@ export default function CompetitionsLanding({ onJoin, onExit }) {
             ))}
           </div>
         </section>
+
+        {/* Open contests — league-backed public contests with prizes.
+            These moved here from Leagues so "official contest" has exactly
+            one home; Leagues is now purely private/social. */}
+        {onOpenContests && openCount > 0 && (
+          <section className="mb-12">
+            <button
+              onClick={onOpenContests}
+              className="w-full text-left rounded-2xl p-5 transition-colors"
+              style={{ background: surface.raised, border: `1px solid ${surface.borderHi}` }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = gold.edge)}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = surface.borderHi)}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-baseline gap-3">
+                    <h2 style={{ color: ink.hi, fontFamily: type_.serif, fontSize: 22, fontWeight: 500 }}>
+                      Open contests
+                    </h2>
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[10px] font-medium"
+                      style={{ color: gold.warm, background: gold.faint, border: `1px solid ${gold.edge}`, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+                    >
+                      Prizes
+                    </span>
+                  </div>
+                  <p className="mt-1" style={{ color: ink.body, fontSize: 14 }}>
+                    Public contests against every other trader. {openCount} running now.
+                  </p>
+                </div>
+                <span style={{ color: gold.warm, fontSize: 14, whiteSpace: 'nowrap' }}>View all →</span>
+              </div>
+            </button>
+          </section>
+        )}
 
         {/* All scenarios */}
         <section>

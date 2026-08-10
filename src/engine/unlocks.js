@@ -8,7 +8,7 @@ export const ALL_FEATURES = [
   // Tabbed hub destinations — always available; each unlocks as early as its
   // earliest-unlocking child tab (Weekly: md/mentor/classroom; Me: objectives/
   // achievements). Their child surfaces stay in this list for in-hub gating.
-  'weekly', 'me',
+  'weekly', 'me', 'people',
   // Always available
   'day', 'markets', 'journal', 'stats', 'objectives',
   // Unlocked early (day 3+)
@@ -53,7 +53,7 @@ export function getUnlockedFeatures(state) {
   // 'weekly' and 'me' are the tabbed hubs; both host always-available child
   // tabs, so the destination itself is always reachable from day one.
   ;['day', 'markets', 'journal', 'stats', 'objectives', 'md', 'achievements', 'classroom', 'mentor',
-    'map', 'city', 'times', 'archive', 'weekly', 'me'].forEach(f => unlocked.add(f))
+    'map', 'city', 'times', 'archive', 'weekly', 'me', 'people'].forEach(f => unlocked.add(f))
 
   // Early unlocks (day 3+) — visual / discoverable features
   if (days >= 3) {

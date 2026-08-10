@@ -145,6 +145,8 @@ export default function CareerHub({
   onCustomCareer,  // (slotIndex) => void
   onLoadSlot,      // (slotIndex, route?) => void — route deep-links the entry screen
   onMode,          // (viewKey) => void — 'online-competitive' | 'competitions'
+  onMail,          // () => void — notifications, same destination as Home's bell
+  onProfile,       // () => void — trader profile, same destination as Home's monogram
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showSlots, setShowSlots] = useState(false)
@@ -334,17 +336,29 @@ export default function CareerHub({
             className="absolute" style={{ left: 1231, top: 33, color: hub.navItem }}>
             <RefIcon name="home" size={24} stroke={1.5} />
           </button>
-          <span className="absolute" style={{ left: 1290, top: 31, color: hub.navItem }}>
+          {/* These three were decorative <span>s — they looked like the live
+              controls they mirror on Home and in the in-game top bar, but
+              nothing happened on click. Now wired to the same destinations. */}
+          <button onClick={() => { sfx.click(); onMail && onMail() }} title="Notifications"
+            className="absolute transition-colors" style={{ left: 1290, top: 31, color: hub.navItem }}
+            onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
+            onMouseLeave={e => (e.currentTarget.style.color = hub.navItem)}>
             <RefIcon name="bell" size={26} stroke={1.5} />
             <span className="absolute rounded-full" style={{ top: -1, right: -3, width: 8, height: 8, background: ref.gold }} />
-          </span>
-          <span className="absolute rounded-full flex items-center justify-center"
-            style={{ left: 1343, top: 24, width: 43, height: 43, border: `1px solid ${ref.goldDim}` }}>
+          </button>
+          <button onClick={() => { sfx.click(); onProfile && onProfile() }} title="Your profile"
+            className="absolute rounded-full flex items-center justify-center transition-colors"
+            style={{ left: 1343, top: 24, width: 43, height: 43, border: `1px solid ${ref.goldDim}` }}
+            onMouseEnter={e => (e.currentTarget.style.borderColor = ref.gold)}
+            onMouseLeave={e => (e.currentTarget.style.borderColor = ref.goldDim)}>
             <span style={{ fontFamily: ref.serif, fontWeight: 600, fontSize: 18.5, letterSpacing: '0.02em', color: ref.gold, lineHeight: 1 }}>{initials}</span>
-          </span>
-          <span className="absolute" style={{ left: 1399, top: 39, color: hub.navItem }}>
+          </button>
+          <button onClick={() => { sfx.click(); setMenuOpen(true) }} title="Menu"
+            className="absolute transition-colors" style={{ left: 1399, top: 39, color: hub.navItem }}
+            onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
+            onMouseLeave={e => (e.currentTarget.style.color = hub.navItem)}>
             <RefIcon name="chevron-down" size={15} stroke={1.8} />
-          </span>
+          </button>
 
           {/* Hero copy — measured cap-tops */}
           <motion.div {...mo.fadeUp} className="absolute inset-0 pointer-events-none">
@@ -472,7 +486,11 @@ export default function CareerHub({
         <div className="flex-1" />
 
         {/* ── Footer — flanking rules y1042, glyph + centred copy ───────── */}
-        <footer className="flex items-center" style={{ margin: '0 58px 0 55px', paddingBottom: 35.5 }}>
+        {/* The footer sat flush under the Portfolio Pulse band with only the
+            page's own bottom padding beneath it, so the rule and strapline
+            read as cramped against the card above and the viewport edge
+            below. Given room on both sides now. */}
+        <footer className="flex items-center" style={{ margin: '56px 58px 0 55px', paddingBottom: 64 }}>
           <span className="flex-1" style={{ height: 1, background: hub.rule }} />
           <span className="flex items-center justify-center" style={{ height: 16, overflow: 'visible', margin: '0 23px' }}>
             <BarsGlyph height={20} />

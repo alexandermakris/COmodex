@@ -466,6 +466,8 @@ function AuthedApp() {
         onCustomCareer={startNewCustom}
         onLoadSlot={loadCareer}
         onMode={(m) => setView(m)}
+        onMail={() => setView('mail')}
+        onProfile={() => setView('profile')}
         // Leagues moved out of Career Hub into Online Competitive Mode.
         // CareerHub hides the door when onLeagues is undefined.
       />

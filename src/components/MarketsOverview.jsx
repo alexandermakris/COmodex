@@ -14,7 +14,6 @@ import { RefIcon, ref, RefLabel, RefCard, RefLinkRow, RefFooter } from './shared
 import { sfx } from '../utils/sound.js'
 import { COMMODITIES, COMMODITY_LIST, EXCHANGES } from '../engine/commodities.js'
 import { deskPoolForFirm } from '../data/firms.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { motion as mo } from '../styles/tokens.js'
 
 const GREEN = '#52BD82'
@@ -86,8 +85,12 @@ export default function MarketsOverview({ onOpenDetail, onOpenDesk, onOpenFlows,
   const gainers = movers.filter(m => m.d > 0).slice(0, 4)
   const losers = movers.filter(m => m.d < 0).slice(-3).reverse()
 
-  // Watchlist = the desk's own markets.
-  const watch = deskPoolForFirm(state.firmId).slice(0, 5).map(id => rows.find(r => r.id === id)).filter(Boolean)
+  // Watchlist = the desk's own markets. Memoized so its array identity is
+  // stable across renders — otherwise it's a fresh array every time,
+  // permanently defeating the `corr` memo below (which lists it as a dep).
+  const watch = useMemo(() =>
+    deskPoolForFirm(state.firmId).slice(0, 5).map(id => rows.find(r => r.id === id)).filter(Boolean),
+    [rows, state.firmId])
 
   // 30-day correlations between the desk's lead markets and the wider
   // board (biggest movers outside the desk).
@@ -129,25 +132,22 @@ export default function MarketsOverview({ onOpenDetail, onOpenDesk, onOpenFlows,
     ].filter(Boolean).slice(0, 5)
   }, [rows, state.history])
 
-  // Catalysts: coming scheduled events with a coarse impact read.
+  // Catalysts: the calendar's precomputed lookahead (built once per day
+  // advance), deduped to the first occurrence per title, with a coarse
+  // impact read.
   const catalysts = useMemo(() => {
-    const out = []
-    const today = state.calendar?.day
-    if (today == null) return out
     const times = ['08:30', '10:00', '14:30', '15:45', '20:30']
-    for (let offset = 0; offset <= 31 && out.length < 5; offset++) {
-      const probe = { ...state, calendar: { ...state.calendar, day: ((today - 1 + offset) % 31) + 1 } }
-      for (const ev of SCHEDULED_EVENTS) {
-        try {
-          if (ev.fires(probe) && !out.some(o => o.title === ev.title)) {
-            const impact = /opec|fed|fomc|rate/i.test(ev.title) ? 'High' : /inventor|storage|pmi/i.test(ev.title) ? 'Medium' : 'Low'
-            out.push({ time: times[out.length], title: ev.title, impact })
-          }
-        } catch { /* needs richer state */ }
-      }
+    const seen = new Set()
+    const out = []
+    for (const u of (state.calendar?.upcoming || [])) {
+      if (seen.has(u.title)) continue
+      seen.add(u.title)
+      const impact = /opec|fed|fomc|rate/i.test(u.title) ? 'High' : /inventor|storage|pmi/i.test(u.title) ? 'Medium' : 'Low'
+      out.push({ time: times[out.length], title: u.title, impact })
+      if (out.length >= 5) break
     }
     return out
-  }, [state.dayIndex])
+  }, [state.calendar])
 
   const fmtP = (n) => n >= 100 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}` : `$${n.toFixed(2)}`
   const pct = (n) => `${n >= 0 ? '+' : ''}${n.toFixed(2)}%`

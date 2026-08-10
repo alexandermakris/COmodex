@@ -17,22 +17,17 @@ import { RefIcon, BarsGlyph, ref } from './shared/RefKit.jsx'
 import { sfx } from '../utils/sound.js'
 import { CITIES } from '../data/cities.js'
 import { COMMODITIES } from '../engine/commodities.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { rankById } from '../engine/ranks.js'
 import { deskPoolForFirm } from '../data/firms.js'
+import { eventsFiringOn, WEEKDAY_NAMES } from '../state/calendar.js'
 import { motion as mo } from '../styles/tokens.js'
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 const GROUP_ICONS = { energy: 'flame', metals: 'ingot', grains: 'leaf', softs: 'leaf' }
 
-// First scheduled event firing on the given calendar day (defensive).
+// First scheduled or city event firing today.
 export function eventFiringToday(state) {
-  const day = state?.calendar?.day
-  if (day == null) return null
-  for (const ev of SCHEDULED_EVENTS) {
-    try { if (ev.fires(state)) return ev } catch { /* needs richer state */ }
-  }
-  return null
+  if (state?.dayIndex == null) return null
+  return eventsFiringOn(state, state.dayIndex)[0] || null
 }
 
 function Label({ top, left, children }) {
@@ -56,7 +51,7 @@ export default function KeyEventOpening({ onContinue, onNav }) {
   const { state } = useStore()
   const city = CITIES[state.cityId]
   const rank = rankById(state.rank)
-  const weekday = WEEKDAYS[(state.dayIndex || 0) % 5]
+  const weekday = WEEKDAY_NAMES[state.calendar?.dayOfWeek ?? 0]
 
   const ev = useMemo(() => eventFiringToday(state), [state.dayIndex])
   const title = ev?.title || 'Scheduled Market Event'
@@ -73,14 +68,15 @@ export default function KeyEventOpening({ onContinue, onNav }) {
 
   // Portfolio exposure card rows.
   const positions = state.positions || []
-  const exposure = positions.reduce((a, p) => a + Math.abs((p.size || 0) * (p.entryPrice || 0)), 0)
+  const posNotional = (p) => Math.abs(p.notional ?? (p.qty || 0) * (p.entryPrice || 0))
+  const exposure = positions.reduce((a, p) => a + posNotional(p), 0)
   const riskPct = state.bookSize ? Math.min(99, Math.round((exposure / (state.bookSize * (rank?.maxLeverage || 1))) * 100)) : 0
   const fmtNotional = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}m` : `$${Math.round(n).toLocaleString('en-US')}`)
   const top = positions[0]
   const topCm = top ? COMMODITIES[top.commodityId] : null
   const rows = [
     top
-      ? { icon: GROUP_ICONS[topCm?.group] || 'droplet', label: `${topCm?.name || top.commodityId} ${top.size >= 0 ? 'Long' : 'Short'}`, sub: 'Core position', value: fmtNotional(Math.abs((top.size || 0) * (top.entryPrice || 0))) }
+      ? { icon: GROUP_ICONS[topCm?.group] || 'droplet', label: `${topCm?.name || top.commodityId} ${top.direction === 'short' ? 'Short' : 'Long'}`, sub: 'Core position', value: fmtNotional(posNotional(top)) }
       : { icon: 'droplet', label: 'No open positions', sub: 'Clean slate today', value: '—' },
     { icon: 'trend', label: 'Gross notional', sub: 'Total exposure', value: fmtNotional(exposure) },
     { icon: 'shield', label: 'Risk limit used', sub: 'Of 100% limit', value: `${riskPct}%` },

@@ -37,7 +37,11 @@ export default function CommodityDetail({ commodityId, onBack, onTrade, onOpenDe
   const [range, setRange] = useState('3M')
 
   const hist = state.history?.priceHistory?.[commodityId] || []
-  const prices = hist.map(p => p.price)
+  // Memoized on [hist] (stable across renders within a day — only the
+  // day-step reducer replaces the array) so vol30/vol7ago/volSpark below,
+  // which key their own memos on this array's identity, actually cache
+  // instead of recomputing their O(N) rolling-stdev work on every render.
+  const prices = useMemo(() => hist.map(p => p.price), [hist])
   const price = state.prices?.[commodityId] ?? prices[prices.length - 1] ?? cm.base ?? 0
   const prev = prices[prices.length - 2] ?? price
   const wk = prices[prices.length - 8] ?? prev

@@ -46,6 +46,11 @@ export default function PhysicalFlows({ onBack, onNav }) {
 
   const projection = useMemo(() => geoNaturalEarth1().fitSize([MAP_W, MAP_H], { type: 'Sphere' }), [])
   const path = useMemo(() => geoPath(projection), [projection])
+  // The country outlines never change once loaded, but re-projecting all
+  // ~177 features through path() is the single most expensive computation
+  // on this screen — memoize it instead of calling path(f) inline in JSX,
+  // which re-ran on every store dispatch while this screen was mounted.
+  const landPaths = useMemo(() => land ? land.features.map((f, i) => ({ key: f.id ?? i, d: path(f) })) : null, [land, path])
   const active = FILTERS.find(f => f.key === filter) || FILTERS[0]
   const shown = fleet.filter(v => active.match(v))
 
@@ -160,9 +165,9 @@ export default function PhysicalFlows({ onBack, onNav }) {
         {/* ── Live map ─────────────────────────────────────────────── */}
         <RefCard left={57} top={248} width={MAP_W + 4} height={MAP_H + 4} />
         <svg className="absolute" style={{ left: 59, top: 250 }} width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`}>
-          {land && (
+          {landPaths && (
             <g fill="#0B1119" stroke="#1C2127" strokeWidth="0.4">
-              {land.features.map((f, i) => <path key={f.id || i} d={path(f)} />)}
+              {landPaths.map(f => <path key={f.key} d={f.d} />)}
             </g>
           )}
           {/* routes for shown vessels */}

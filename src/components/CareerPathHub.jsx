@@ -7,8 +7,8 @@ import ObjectivesPromotion from './ObjectivesPromotion.jsx'
 import MeHub from './MeHub.jsx'
 import PeopleDesk from './PeopleDesk.jsx'
 
-export default function CareerPathHub({ onNav, onExit }) {
-  const [view, setView] = useState('path')
+export default function CareerPathHub({ onNav, onExit, view0 = 'path' }) {
+  const [view, setView] = useState(view0)
 
   if (view === 'profile') {
     return (

@@ -8,11 +8,11 @@
 
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
+import { useStore, currentPnL } from '../state/store.jsx'
 import { RefIcon, ref, RefLabel, RefCard, RefLinkRow, RefFooter } from './shared/RefKit.jsx'
 import { sfx } from '../utils/sound.js'
 import { COMMODITIES } from '../engine/commodities.js'
-import { rankById, RANKS } from '../engine/ranks.js'
+import { rankById } from '../engine/ranks.js'
 import { deskLabelForFirm } from '../data/firms.js'
 import { motion as mo } from '../styles/tokens.js'
 
@@ -185,7 +185,11 @@ export default function BookPortfolio({ onOpenStats, onOpenArchive, onNav }) {
         <RefLabel top={356} left={1103} color="#D3D2D2">Exposure by asset class</RefLabel>
         <svg className="absolute" style={{ left: 1103, top: 386 }} width="120" height="120" viewBox="0 0 120 120">
           {donut.length ? donut.map(g => (
-            <path key={g.label} d={g.d} fill="none" stroke={g.color} strokeWidth="15" />
+            // A single group at 100% has coincident arc endpoints — SVG
+            // draws nothing for those, so render a full ring instead.
+            g.pct >= 100
+              ? <circle key={g.label} cx="60" cy="60" r="52" fill="none" stroke={g.color} strokeWidth="15" />
+              : <path key={g.label} d={g.d} fill="none" stroke={g.color} strokeWidth="15" />
           )) : <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="15" />}
         </svg>
         {byGroup.map((g, i) => (

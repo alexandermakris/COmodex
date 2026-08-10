@@ -13,15 +13,13 @@
 
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
+import { useStore, currentPnL } from '../state/store.jsx'
 import { RefIcon, BarsGlyph, ref } from './shared/RefKit.jsx'
 import { sfx } from '../utils/sound.js'
 import { generateBrief } from '../engine/brief.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { rankById } from '../engine/ranks.js'
+import { WEEKDAY_NAMES } from '../state/calendar.js'
 import { motion as mo } from '../styles/tokens.js'
-
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
 function Label({ top, left, children }) {
   return (
@@ -60,7 +58,7 @@ function GoldLinkRow({ left, top, right, onClick, children }) {
 export default function StandardBriefing({ onContinue, onNav }) {
   const { state } = useStore()
   const rank = rankById(state.rank)
-  const weekday = WEEKDAYS[(state.dayIndex || 0) % 5]
+  const weekday = WEEKDAY_NAMES[state.calendar?.dayOfWeek ?? 0]
   const dayOfYear = ((Math.max(0, (state.dayIndex || 0) - 365)) % 365) + 1
 
   // Brief engine — defensive: it can throw on sparse saves (known issue).
@@ -79,23 +77,19 @@ export default function StandardBriefing({ onContinue, onNav }) {
     ? { head: `${brief.tomorrowEvent.title} is the focus. Watch for any shift in guidance or tone.`, sub: brief.tomorrowEvent.advice || 'Stay nimble into the headline — manage size and risk tightly.' }
     : { head: 'No scheduled headline risk today. Trade the tape in front of you.', sub: 'Liquidity is normal. Keep sizing disciplined and let the book breathe.' }
 
-  // What matters + catalysts from the scheduled-event calendar.
+  // What matters + catalysts from the calendar's precomputed lookahead
+  // (built once per day advance), deduped to the first occurrence per title.
   const upcoming = useMemo(() => {
+    const seen = new Set()
     const out = []
-    const today = state.calendar?.day
-    if (today == null) return out
-    for (let offset = 0; offset <= 31 && out.length < 4; offset++) {
-      const day = ((today - 1 + offset) % 31) + 1
-      for (const ev of SCHEDULED_EVENTS) {
-        try {
-          if (ev.fires({ ...state, calendar: { ...state.calendar, day } }) && !out.some(o => o.title === ev.title)) {
-            out.push({ title: ev.title, offset })
-          }
-        } catch { /* needs richer state */ }
-      }
+    for (const u of (state.calendar?.upcoming || [])) {
+      if (seen.has(u.title)) continue
+      seen.add(u.title)
+      out.push({ title: u.title, offset: u.daysAway })
+      if (out.length >= 4) break
     }
     return out
-  }, [state])
+  }, [state.calendar])
   const matters = [
     upcoming[0] ? `${upcoming[0].title}${upcoming[0].offset === 0 ? ' and press coverage' : ''}` : 'Opening prints across the desk pool',
     upcoming[1]?.title || 'Positioning into the close',
@@ -113,10 +107,9 @@ export default function StandardBriefing({ onContinue, onNav }) {
   })
 
   // Book snapshot.
-  const equity = totalEquity(state)
   const pnlRaw = currentPnL(state)
   const pnl = Number.isFinite(pnlRaw) ? Math.round(pnlRaw) : 0
-  const exposure = (state.positions || []).reduce((a, p) => a + Math.abs((p.size || 0) * (p.entryPrice || 0)), 0)
+  const exposure = (state.positions || []).reduce((a, p) => a + Math.abs(p.notional ?? (p.qty || 0) * (p.entryPrice || 0)), 0)
   const riskPct = state.bookSize ? Math.min(99, Math.round((exposure / (state.bookSize * (rank?.maxLeverage || 1))) * 100)) : 0
   const fmtUSD = (n) => `$${Math.round(Math.abs(Number.isFinite(n) ? n : 0)).toLocaleString('en-US')}`
   const fmtNotional = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}m` : fmtUSD(n))

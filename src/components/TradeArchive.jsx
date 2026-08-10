@@ -30,7 +30,11 @@ export default function TradeArchive({ onOpenBook, onNav }) {
     const reasoning = t.reasoning || ''
     return {
       id: t.id || `${t.commodityId}-${day}`,
-      date: `Day ${day % 252 || day}, Yr ${yr}`,
+      // `day % 252` alone is already correct (0-based within-year day,
+      // matching ObjectivesPromotion's convention) — an `|| day` fallback
+      // here would misfire on exact multiples of 252, since 0 is the
+      // right value there, not a falsy result to paper over.
+      date: `Day ${day % 252}, Yr ${yr}`,
       name: cm.name || t.commodityId,
       icon: GROUP_ICONS[cm.group] || 'droplet',
       group: cm.group,
@@ -54,6 +58,13 @@ export default function TradeArchive({ onOpenBook, onNav }) {
       : t.group === 'metals')
   const pages = Math.max(1, Math.ceil(visible.length / PAGE))
   const shown = visible.slice(page * PAGE, page * PAGE + PAGE)
+  // Sliding window of page-number buttons around the current page — a
+  // hard cap here (the reference showed at most 8 numbers, no prev/next)
+  // made trades beyond page 8 permanently unreachable once a career had
+  // more than 48 trades in the active filter.
+  const PAGE_WINDOW = 5
+  const pageStart = Math.max(0, Math.min(page - Math.floor(PAGE_WINDOW / 2), pages - PAGE_WINDOW))
+  const pageButtons = Array.from({ length: Math.min(PAGE_WINDOW, pages) }, (_, i) => pageStart + i)
 
   const wins = trades.filter(t => t.pnl > 0)
   const losses = trades.filter(t => t.pnl < 0)
@@ -77,7 +88,7 @@ export default function TradeArchive({ onOpenBook, onNav }) {
       return {
         title: KIND_TITLES[e.kind] || 'Career note',
         text: e.text || '',
-        date: `Day ${day % 252 || day}, Yr ${Math.floor(day / 252) + 1}`,
+        date: `Day ${day % 252}, Yr ${Math.floor(day / 252) + 1}`,
       }
     }
     if (latest) return {
@@ -176,12 +187,20 @@ export default function TradeArchive({ onOpenBook, onNav }) {
           Showing {shown.length} of {visible.length} trades
         </span>
         <div className="absolute flex items-center" style={{ right: 460, top: 792, gap: 6 }}>
-          {Array.from({ length: Math.min(pages, 8) }, (_, i) => (
+          <button onClick={() => { sfx.click(); setPage(p => Math.max(0, p - 1)) }} disabled={page === 0}
+            style={{ width: 28, height: 28, borderRadius: 7, fontSize: 12.5, color: page === 0 ? '#454545' : '#A6A5A9', border: '1px solid rgba(255,255,255,0.12)', lineHeight: 1, cursor: page === 0 ? 'default' : 'pointer' }}>
+            ‹
+          </button>
+          {pageButtons.map(i => (
             <button key={i} onClick={() => { sfx.click(); setPage(i) }}
               style={{ width: 28, height: 28, borderRadius: 7, fontSize: 12.5, color: i === page ? ref.gold : '#85858A', border: `1px solid ${i === page ? 'rgba(238,183,101,0.8)' : 'rgba(255,255,255,0.12)'}`, lineHeight: 1 }}>
               {i + 1}
             </button>
           ))}
+          <button onClick={() => { sfx.click(); setPage(p => Math.min(pages - 1, p + 1)) }} disabled={page === pages - 1}
+            style={{ width: 28, height: 28, borderRadius: 7, fontSize: 12.5, color: page === pages - 1 ? '#454545' : '#A6A5A9', border: '1px solid rgba(255,255,255,0.12)', lineHeight: 1, cursor: page === pages - 1 ? 'default' : 'pointer' }}>
+            ›
+          </button>
         </div>
 
         {/* Journal */}

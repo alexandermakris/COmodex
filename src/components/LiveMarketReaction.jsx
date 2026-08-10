@@ -126,7 +126,6 @@ export default function LiveMarketReaction({ onDone }) {
     const endY = h - ((pts[N - 1] - lo) / span) * h
     // sparkline for the P&L card mirrors the same path scaled
     const sw = 190, sh = 64
-    const spark = pts.map((p, i) => `${(i / (N - 1)) * sw},${sh - (((p - lo) / span) * sh * dir + (dir < 0 ? sh * 0 : 0))}`)
     const sparkPath = (dir >= 0 ? pts : pts.map(p => hi - (p - lo))).map((p, i) => `${(i / (N - 1)) * sw},${sh - (((p - lo) / span) * sh)}`).join(' ')
     return { path, endY, lo, hi, w, h, sparkPath, sw, sh }
   }, [prevClose, chg, price, state.seed, state.dayIndex, dir])

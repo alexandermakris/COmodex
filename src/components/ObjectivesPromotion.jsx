@@ -9,7 +9,7 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
-import { RefIcon, ref, RefLabel, RefRing, RefCard, RefLinkRow, RefButton, RefFooter } from './shared/RefKit.jsx'
+import { RefIcon, ref, RefLabel, RefRing, RefCard, RefLinkRow, RefFooter } from './shared/RefKit.jsx'
 import { rankById, RANKS } from '../engine/ranks.js'
 import { COHORT_PROMOTION, checkCohortPromotion } from '../engine/cohortPromotion.js'
 import { deskLabelForFirm, firmById } from '../data/firms.js'

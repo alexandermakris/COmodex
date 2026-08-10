@@ -298,6 +298,7 @@ export function newCareer(opts = {}) {
     ruleStreak: 0,             // consecutive days all rules honoured
     // New features (Blocks 5-7)
     lastTradeDay: dayIndex,    // most recent day a trade was opened/closed
+    eventDecisionMadeDay: null, // dayIndex the event-day decision stage was completed on — lets a reload mid-event-day resume past it instead of replaying the ticket and risking a duplicate position
     weeklyChallenges: [],      // [{id, text, type, target, reward}] — reset each Monday
     completedChallenges: [],   // [{id, weekIndex, rewardStat, rewardAmount, dayIndex}]
     demotionWarningDays: 0,    // consecutive days below current rank stat floor
@@ -656,7 +657,7 @@ export function reducer(state, action) {
       }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
-      const upcoming = upcomingScheduled(state.dayIndex)
+      const upcoming = upcomingScheduled(state)
       const enrichedCalendar = { ...cal, upcoming }
       // Networker archetype ("Inside Track"): once every 5+ days a colleague
       // slips you a directional tip on a commodity from your desk's pool.
@@ -1939,17 +1940,13 @@ export function reducer(state, action) {
     case 'DISMISS_ANNUAL_REVIEW':
       return { ...state, annualReviewPending: null }
 
-    case 'APPLY_ANNUAL_REVIEW_BONUS': {
-      // F9 annual review bonus — personal comp, not book capital, so it
-      // accumulates into personalWealth like the gala payout does.
-      const amt = Math.max(0, Math.round(action.amount || 0))
-      if (!amt) return state
-      const journal = [...state.journal, {
-        day: state.dayIndex, kind: 'bonus',
-        text: `Annual review bonus banked: $${amt.toLocaleString('en-US')}`,
-      }]
-      return { ...state, personalWealth: (state.personalWealth || 0) + amt, journal }
-    }
+    // Marks the event-day decision stage complete (trade opened or stood
+    // aside). App's Game reads this to resume past the decision stage on
+    // a reload instead of re-mounting it — dayStage otherwise lives only
+    // in unpersisted React state, so a reload mid-event-day replayed the
+    // ticket and, with a free position slot, could re-open a duplicate.
+    case 'MARK_EVENT_DECISION':
+      return { ...state, eventDecisionMadeDay: state.dayIndex }
 
     case 'SET_CLIENT_REQUEST':
       return { ...state, clientRequest: action.request }
@@ -3193,6 +3190,7 @@ export function migrateCareer(c) {
   if (!('ruleStreak' in c))            c.ruleStreak = 0
   // Blocks 5-7 migration
   if (!('lastTradeDay' in c))          c.lastTradeDay = c.dayIndex ?? 365
+  if (!('eventDecisionMadeDay' in c))  c.eventDecisionMadeDay = null
   if (!('weeklyChallenges' in c))      c.weeklyChallenges = []
   if (!('completedChallenges' in c))   c.completedChallenges = []
   if (!('demotionWarningDays' in c))   c.demotionWarningDays = 0
@@ -3244,24 +3242,23 @@ export function migrateCareer(c) {
   if (!c.calendar || c.calendar.label == null || c.calendar.dayOfWeek == null) {
     c.calendar = calendarFor(c.dayIndex || 0)
   }
-  // Variables normalization: sparse variable sets (old saves) leave
-  // consumers interpolating undefined/NaN — backfill every engine
-  // variable at its long-run mean.
-  {
-    const vars = { ...(c.variables || {}) }
-    for (const k of VARIABLE_KEYS) if (vars[k] == null) vars[k] = VARIABLES[k].mean
-    c.variables = vars
-  }
   // Position normalization: imported/legacy saves can carry positions
   // without the fields the reducer always stamps (direction, qty,
   // notional). Renderers assume them (e.g. direction.toUpperCase()).
+  // Defaults are applied with `??` against each field directly rather
+  // than via post-spread precedence — an explicit `null` (which, unlike
+  // `undefined`, survives a JSON round-trip) would otherwise win over
+  // the computed default and reintroduce the exact gap this closes.
   if (Array.isArray(c.positions)) {
-    c.positions = c.positions.map(p => ({
-      direction: 'long',
-      qty: p?.qty ?? p?.size ?? 0,
-      notional: p?.notional ?? Math.abs((p?.qty ?? p?.size ?? 0) * (p?.entryPrice ?? 0)),
-      ...p,
-    }))
+    c.positions = c.positions.map(p => {
+      const qty = p?.qty ?? p?.size ?? 0
+      return {
+        ...p,
+        direction: p?.direction ?? 'long',
+        qty,
+        notional: p?.notional ?? Math.abs(qty * (p?.entryPrice ?? 0)),
+      }
+    })
   }
   if (!('showTradeBuilder' in c))             c.showTradeBuilder = false
   // Bankruptcy / equity tracking migration
@@ -3342,6 +3339,17 @@ export function migrateCareer(c) {
     c.history    = history
     c.prices     = c.prices     || history.finalPrices
     c.variables  = c.variables  || history.finalVariables
+  }
+  // Variables normalization: fills any keys still sparse after the above
+  // (saves that had *some* but not all variables set) at each variable's
+  // long-run mean, so consumers never interpolate undefined/NaN. Runs
+  // after the history restoration above so a save missing variables
+  // entirely gets the historically-generated finalVariables, not flat
+  // means for every key.
+  {
+    const vars = { ...(c.variables || {}) }
+    for (const k of VARIABLE_KEYS) if (vars[k] == null) vars[k] = VARIABLES[k].mean
+    c.variables = vars
   }
   // Ensure every commodity has history (forward-compat if new commodities added)
   for (const cm of COMMODITY_LIST) {

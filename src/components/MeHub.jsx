@@ -22,7 +22,7 @@ const AnnualTradingLetter = lazy(() => import('./AnnualTradingLetter.jsx'))
 // "Me" — everything about you as a trader: your archetype (Trader DNA, the
 // hero surface), competence, progression, performance analytics, and
 // keepsakes. Formerly ~13 scattered top-level routes.
-function buildTabs(onExit) {
+function buildTabs(onExit, onNav) {
   const profile = loadProfile()
   return [
     { key: 'dna',          label: 'Trader DNA',  icon: '🧬', section: 'Identity',  always: true, node: <TraderProfilePage profile={profile} onExit={onExit} /> },
@@ -34,7 +34,7 @@ function buildTabs(onExit) {
     { key: 'achievements', label: 'Achievements',icon: '🏆', section: 'Progress',  node: <AchievementPanel /> },
     { key: 'apply',        label: 'Apply',       icon: '📝', section: 'Progress',  node: <ApplyPage /> },
 
-    { key: 'archive',      label: 'Trades',      icon: '📂', section: 'Analytics', node: <TradeArchive /> },
+    { key: 'archive',      label: 'Trades',      icon: '📂', section: 'Analytics', node: <TradeArchive onOpenBook={() => onNav && onNav('stats')} onNav={onNav} /> },
     { key: 'timeline',     label: 'Timeline',    icon: '📅', section: 'Analytics', node: <PortfolioTimeline /> },
     { key: 'benchmark',    label: 'Benchmark',   icon: '📈', section: 'Analytics', node: <BenchmarkTracker /> },
     { key: 'correlations', label: 'Correlations',icon: '🔗', section: 'Analytics', node: <CorrelationMatrix /> },
@@ -45,10 +45,10 @@ function buildTabs(onExit) {
   ]
 }
 
-export default function MeHub({ route, onExit }) {
+export default function MeHub({ route, onExit, onNav }) {
   const { state } = useStore()
   const unlocked = getUnlockedFeatures(state)
-  const tabs = buildTabs(onExit).filter(t => t.always || unlocked.has(t.key))
+  const tabs = buildTabs(onExit, onNav).filter(t => t.always || unlocked.has(t.key))
   const initialKey = route && route !== 'me' ? route : undefined
   return <CareerTabHub tabs={tabs} initialKey={initialKey} />
 }

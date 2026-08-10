@@ -1,13 +1,15 @@
 // AnnualReview.jsx — the year-end review, per design/references/
-// 15_Annual_Review_Promotion.png. Rebuilt from the old three-stage
-// cinematic to the reference layout; all figures are the real F9
-// snapshot (state.annualReviewPending: yearNumber / startEquity /
-// equity / ret / stats / rank / salary), the promotion outcome compares
-// the snapshot rank with the live one, and the MD is the city's real
-// managing director. Confirming banks the real bonus into
-// personalWealth (the old flow dispatched a payload-less OPEN_POSITION
-// as a "cash top-up" stub, which crashed the reducer on any positive
-// bonus) and dismisses the review.
+// 15_Annual_Review_Promotion.png. All figures are the real F9 snapshot
+// (state.annualReviewPending: yearNumber / startEquity / equity / ret /
+// stats / rank / salary); the MD is the city's real managing director.
+//
+// This screen is a pure debrief — it does not pay a bonus. Compensation
+// is the engine's existing year-end mechanic (state.yearEndBonus, queued
+// by the same year-boundary step in socialStep.js and paid out by the
+// separate YearEndBonus screen DailyLoop renders right after this one is
+// dismissed). An earlier version of this screen dispatched its own bonus
+// into personalWealth, which double-paid every year-end alongside that
+// flow — dropped in favor of the one real mechanism.
 
 import React from 'react'
 import { motion } from 'framer-motion'
@@ -22,15 +24,6 @@ import { motion as mo } from '../styles/tokens.js'
 const GREEN = '#52BD82'
 const RED = '#E0564C'
 
-function calcBonus(ret) {
-  // Bonus as % of salary: base uplift by return band (unchanged from F9).
-  if (ret >= 0.3) return { pct: 0.60, label: 'Outstanding' }
-  if (ret >= 0.15) return { pct: 0.35, label: 'Strong' }
-  if (ret >= 0.05) return { pct: 0.15, label: 'Meets expectations' }
-  if (ret >= 0) return { pct: 0.05, label: 'Marginal' }
-  return { pct: 0, label: 'Below target' }
-}
-
 export default function AnnualReview({ onNav }) {
   const { state, dispatch } = useStore()
   const review = state.annualReviewPending
@@ -38,17 +31,23 @@ export default function AnnualReview({ onNav }) {
 
   const city = CITIES[state.cityId]
   const rank = rankById(state.rank)
-  const promoted = review.rank && state.rank !== review.rank
+  // review.rank is state.rank as of the year-boundary tick — by display
+  // time state.rank still equals it (the day route is blocked until this
+  // is confirmed), so comparing the two is never true. A promotion during
+  // the reviewed year is instead detected from when the rank last changed:
+  // lastPromotionDay starts equal to a fresh career's starting dayIndex
+  // (not a real promotion), so a strict `>` excludes that initial value
+  // landing exactly on the window boundary.
+  const yearStartDay = state.dayIndex - 365
+  const promoted = typeof state.lastPromotionDay === 'number' && state.lastPromotionDay > yearStartDay
   const pnl = (review.equity ?? 0) - (review.startEquity ?? 0)
   const ret = Number.isFinite(review.ret) ? review.ret : 0
-  const bonus = calcBonus(ret)
-  const bonusAmt = Math.round((review.salary || state.salary || 0) * bonus.pct)
 
   const s = review.stats || {}
   const riskLabel = (s.risk ?? 65) >= 85 ? 'Strong' : (s.risk ?? 65) >= 60 ? 'Steady' : 'Loose'
   const d = s.decision || 0
   const grade = d >= 60 ? 'A' : d >= 45 ? 'A−' : d >= 32 ? 'B+' : d >= 20 ? 'B' : d >= 10 ? 'B−' : 'C+'
-  const repScore = Math.round((((state.rep ?? 0) + 20) / 40) * 100)
+  const repScore = Math.round((((state.reputation ?? 0) + 20) / 40) * 100)
   const objs = state.rankObjectives?.objectives || []
   const objsDone = objs.filter(o => o.done).length
 
@@ -72,11 +71,10 @@ export default function AnnualReview({ onNav }) {
 
   const confirm = () => {
     sfx.achievement()
-    if (bonusAmt > 0) dispatch({ type: 'APPLY_ANNUAL_REVIEW_BONUS', amount: bonusAmt })
     dispatch({ type: 'ADD_TIMELINE', entry: {
       day: state.dayIndex,
       kind: 'annual_review',
-      text: `Year ${review.yearNumber} review: ${bonus.label}${bonusAmt > 0 ? ` — bonus $${bonusAmt.toLocaleString('en-US')}` : ''}`,
+      text: `Year ${review.yearNumber} review: ${promoted ? `promoted to ${rank?.label || 'new rank'}` : `retained as ${rank?.label || 'trader'}`}`,
     } })
     dispatch({ type: 'DISMISS_ANNUAL_REVIEW' })
   }
@@ -169,7 +167,7 @@ export default function AnnualReview({ onNav }) {
           </button>
         )}
         <div className="absolute" style={{ left: 816, top: 675, fontSize: 12.5, color: '#85858A', lineHeight: 1, whiteSpace: 'nowrap' }}>
-          {bonusAmt > 0 ? `Bonus banked on confirm: $${bonusAmt.toLocaleString('en-US')} — ${bonus.label}` : `Assessment: ${bonus.label} — no bonus this year`}
+          {state.yearEndBonus ? 'Compensation review follows once you confirm.' : ''}
         </div>
 
         <RefFooter top={740} />

@@ -21,7 +21,6 @@ import { deskPoolForFirm } from '../data/firms.js'
 import { eventFiringToday } from './KeyEventOpening.jsx'
 import { motion as mo } from '../styles/tokens.js'
 
-const GROUP_ICONS = { energy: 'flame', metals: 'ingot', grains: 'leaf', softs: 'leaf' }
 const SIZE_STEPS = [0.25, 0.5, 0.75, 1]
 
 function Label({ top, left, children }) {
@@ -63,7 +62,7 @@ function PillRow({ top, options, value, onPick }) {
   )
 }
 
-export default function TradeThesisExecution({ onDone, onNav, commodity = null }) {
+export default function TradeThesisExecution({ onDone, commodity = null }) {
   const { state, dispatch } = useStore()
   const rank = rankById(state.rank)
   const ev = useMemo(() => eventFiringToday(state), [state.dayIndex])
@@ -161,7 +160,7 @@ export default function TradeThesisExecution({ onDone, onNav, commodity = null }
   const cells = [
     { icon: 'wallet', label: 'Position size', value: `${Math.round(qty).toLocaleString('en-US')} ${unit}`, sub: fmtN(notional) },
     { icon: 'trend', label: 'Hedge', value: 'None', sub: 'Outright exposure' },
-    { icon: 'droplet', label: 'Est. downside', value: `$${(direction === 'Bearish' ? target : price * (1 - move2s)).toFixed(2)}`, sub: `(−${fmtN(downside)})` },
+    { icon: 'droplet', label: 'Est. downside', value: `$${(direction === 'Bearish' ? price * (1 + move2s) : price * (1 - move2s)).toFixed(2)}`, sub: `(−${fmtN(downside)})` },
     { icon: 'doc', label: 'Risk limit used', value: `${riskUsed.toFixed(2)}%`, sub: `of ${fmtN(bookCap * (rank?.maxLeverage || 1))}` },
     { icon: 'pie', label: 'Reward / Risk', value: '2 : 1', sub: `Est. target $${target.toFixed(2)}` },
     { icon: 'shield', label: 'Confidence', value: confidence, sub: null, dots: confDots },

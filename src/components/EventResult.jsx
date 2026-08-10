@@ -12,27 +12,20 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../state/store.jsx'
-import { RefIcon, BarsGlyph, ref, RefLabel, RefRing, RefCard, RefLinkRow, RefButton, RefFooter } from './shared/RefKit.jsx'
-import { sfx } from '../utils/sound.js'
+import { RefIcon, ref, RefLabel, RefRing, RefCard, RefLinkRow, RefButton, RefFooter } from './shared/RefKit.jsx'
 import { CITIES } from '../data/cities.js'
-import { COMMODITIES } from '../engine/commodities.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { rankById, RANKS } from '../engine/ranks.js'
 import { firmById } from '../data/firms.js'
+import { eventsFiringOn, calendarFor, WEEKDAY_NAMES } from '../state/calendar.js'
 import { motion as mo } from '../styles/tokens.js'
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 const GREEN = '#52BD82'
 const RED = '#E0564C'
 
-// The scheduled event that fired on the given calendar day (defensive).
-export function eventOnDay(state, day) {
-  if (day == null) return null
-  const probe = { ...state, calendar: { ...(state.calendar || {}), day: ((day - 1 + 31) % 31) + 1 } }
-  for (const ev of SCHEDULED_EVENTS) {
-    try { if (ev.fires(probe)) return ev } catch { /* needs richer state */ }
-  }
-  return null
+// The scheduled or city event that fired on the given absolute day index.
+export function eventOnDay(state, absoluteDay) {
+  if (absoluteDay == null) return null
+  return eventsFiringOn(state, absoluteDay)[0] || null
 }
 
 export default function EventResult({ onContinue, onNav }) {
@@ -40,9 +33,10 @@ export default function EventResult({ onContinue, onNav }) {
   const city = CITIES[state.cityId]
   const rank = rankById(state.rank)
   const firm = firmById(state.firmId)
-  const weekday = WEEKDAYS[(Math.max(0, (state.dayIndex || 1) - 1)) % 5]
+  // Header stamps when the debriefed event happened — yesterday.
+  const weekday = WEEKDAY_NAMES[calendarFor((state.dayIndex || 1) - 1).dayOfWeek]
 
-  const ev = useMemo(() => eventOnDay(state, (state.calendar?.day ?? 1) - 1), [state.dayIndex])
+  const ev = useMemo(() => eventOnDay(state, (state.dayIndex || 1) - 1), [state.dayIndex])
   const title = ev?.title || 'Scheduled Market Event'
 
   // Yesterday's numbers.
@@ -52,8 +46,11 @@ export default function EventResult({ onContinue, onNav }) {
   const before = eqAt(yesterday - 1) ?? state.initialCash
   const after = eqAt(yesterday) ?? before
   const impact = after - before
-  const closedYesterday = (state.closedTrades || []).filter(t => t.exitDay === yesterday)
-  const posYesterday = (state.positions || []).filter(p => p.openedDay <= yesterday)
+  // Memoized so their array identity is stable across renders — otherwise
+  // both are freshly filtered every time, permanently defeating the
+  // `judgment` memo below (which lists them as deps).
+  const closedYesterday = useMemo(() => (state.closedTrades || []).filter(t => t.exitDay === yesterday), [state.closedTrades, yesterday])
+  const posYesterday = useMemo(() => (state.positions || []).filter(p => p.openedDay <= yesterday), [state.positions, yesterday])
 
   // Judgment: did the book's direction match the event-day tape?
   const judgment = useMemo(() => {
@@ -107,16 +104,12 @@ export default function EventResult({ onContinue, onNav }) {
     return `${dirLine} ${sizeLine} ${pnlLine}`
   }, [judgment.v, heat, impact])
 
-  // Next event.
+  // Next event — reads the calendar's precomputed lookahead (built once per
+  // day advance in the reducer) rather than re-probing scheduled events.
   const nextEvent = useMemo(() => {
-    const today = state.calendar?.day
-    if (today == null) return null
-    for (let offset = 1; offset <= 31; offset++) {
-      const ev2 = eventOnDay(state, today + offset - 1 + 1)
-      if (ev2) return { ...ev2, days: offset }
-    }
-    return null
-  }, [state.dayIndex])
+    const found = (state.calendar?.upcoming || []).find(u => u.daysAway >= 1)
+    return found ? { title: found.title, days: found.daysAway } : null
+  }, [state.calendar])
 
   const fmtN = (n) => `${n < 0 ? '−' : '+'}$${Math.round(Math.abs(n)).toLocaleString('en-US')}`
   const cardX = [69, 340, 601, 852, 1119]

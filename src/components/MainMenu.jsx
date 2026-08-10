@@ -23,25 +23,24 @@ import { sfx } from '../utils/sound.js'
 import { listSlots, loadSlot } from '../state/store.jsx'
 import { rankById } from '../engine/ranks.js'
 import { CITIES } from '../data/cities.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
+import { eventsFiringOn } from '../state/calendar.js'
 import { motion as mo } from '../styles/tokens.js'
 
 const TRADING_DAYS_PER_YEAR = 252
 
-// Next scheduled market event for the save, scanned across the coming
-// month of calendar days. Defensive: any predicate failure → null.
+// Next scheduled market event for the save. Saves persisted after this fix
+// ships already carry a correct state.calendar.upcoming (built once per
+// day advance); older saves fall back to a direct probe.
 function nextScheduledEvent(save) {
-  if (!save?.calendar?.day) return null
-  const today = save.calendar.day
+  if (save?.dayIndex == null) return null
+  const upcoming = save.calendar?.upcoming
+  if (Array.isArray(upcoming)) {
+    const found = upcoming.find(u => u.daysAway >= 1)
+    return found ? { title: found.title } : null
+  }
   for (let offset = 1; offset <= 31; offset++) {
-    const day = ((today - 1 + offset) % 31) + 1
-    for (const ev of SCHEDULED_EVENTS) {
-      try {
-        if (ev.fires({ ...save, calendar: { ...save.calendar, day } })) return ev
-      } catch {
-        // predicate needs state this stub lacks — skip it
-      }
-    }
+    const evs = eventsFiringOn(save, save.dayIndex + offset)
+    if (evs.length) return evs[0]
   }
   return null
 }

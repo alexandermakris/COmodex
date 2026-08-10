@@ -47,7 +47,6 @@ export default function MarketsHub({ onNav }) {
       <TradeThesisExecution
         commodity={view.id}
         onDone={() => setView({ kind: 'detail', id: view.id })}
-        onNav={onNav}
       />
     )
   }

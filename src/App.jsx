@@ -8,7 +8,7 @@ import { installErrorReporter, track } from './utils/analytics.js'
 installErrorReporter()
 import { useAuth } from './state/authContext.jsx'
 import { CITIES, CITY_ORDER } from './data/cities.js'
-import { SCHEDULED_EVENTS } from './engine/events.js'
+import { eventsFiringOn } from './state/calendar.js'
 import { evaluateAchievements } from './engine/achievements.js'
 import { maybeProduceSocietyArticle } from './engine/societyPage.js'
 // Career bible Feature 8 — scripted "where were you when" moments.
@@ -544,8 +544,24 @@ const ME_ROUTES = ['me', 'skills', 'mastery', 'psychology', 'objectives', 'achie
 const WORLD_ROUTES = ['map', 'city']
 const GUIDE_ROUTES = ['guide', 'glossary']
 
+// Matches Tailwind's default `lg` breakpoint, used throughout the game
+// chrome (TopBar is `hidden lg:block`, BottomNav takes over below it).
+const DESKTOP_QUERY = '(min-width: 1024px)'
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(DESKTOP_QUERY).matches : true)
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY)
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return isDesktop
+}
+
 function Game({ onExit, onHub, onMode }) {
   const { state, dispatch } = useStore()
+  const isDesktop = useIsDesktop()
   const [route, setRouteRaw] = useState('day')
   // Re-clicking the active nav item should reset that route's inner state
   // (e.g. Markets hub deep views) — bump an epoch so the route remounts.
@@ -554,24 +570,29 @@ function Game({ onExit, onHub, onMode }) {
   // References 02–03: each day opens on the Routine Day landing, then the
   // Standard Briefing, then the full desk loop. Skipped for scripted demo
   // runs (the guided tour targets the day loop directly). Re-arms whenever
-  // the day advances.
-  const [dayStage, setDayStage] = useState(state.demoMode ? 'loop' : 'landing')
-  useEffect(() => { if (!state.demoMode) setDayStage('landing') }, [state.dayIndex])
+  // the day advances — except dayStage itself lives only in this component's
+  // state, so a page reload would otherwise always rewind to 'landing' even
+  // when today's event decision was already made and persisted; jump
+  // straight to 'loop' in that case rather than replaying the ticket (which,
+  // with a free position slot, could re-open a duplicate position).
+  const stageFor = (s) => {
+    if (s.demoMode) return 'loop'
+    if (s.eventDecisionMadeDay === s.dayIndex) return 'loop'
+    return 'landing'
+  }
+  const [dayStage, setDayStage] = useState(() => stageFor(state))
+  useEffect(() => { setDayStage(stageFor(state)) }, [state.dayIndex])
   // Reference 04: scheduled-event days open on Key Event Opening instead
-  // of Routine Day. Defensive — event predicates can need richer state.
+  // of Routine Day. Also covers CITY_EVENTS (DailyLoop's event phase fires
+  // both pools via scheduledEventsForToday) — probing SCHEDULED_EVENTS
+  // alone missed city-scheduled event days entirely.
   const eventDay = useMemo(() => {
-    try { return SCHEDULED_EVENTS.some(ev => { try { return ev.fires(state) } catch { return false } }) }
-    catch { return false }
+    try { return eventsFiringOn(state, state.dayIndex).length > 0 } catch { return false }
   }, [state.dayIndex])
   // Reference 07: the morning after an event day opens on the Event Result
   // debrief before the normal landing.
   const eventYesterday = useMemo(() => {
-    try {
-      const day = state.calendar?.day
-      if (day == null) return false
-      const probe = { ...state, calendar: { ...state.calendar, day: ((day - 2 + 31) % 31) + 1 } }
-      return SCHEDULED_EVENTS.some(ev => { try { return ev.fires(probe) } catch { return false } })
-    } catch { return false }
+    try { return eventsFiringOn(state, state.dayIndex - 1).length > 0 } catch { return false }
   }, [state.dayIndex])
   const [resultSeen, setResultSeen] = useState(false)
   useEffect(() => { setResultSeen(false) }, [state.dayIndex])
@@ -684,18 +705,25 @@ function Game({ onExit, onHub, onMode }) {
             reference series) — the year-end screen greets the trader
             before any day-stage screen. */}
         {route === 'day' && annualPending && <AnnualReview onNav={setRoute} />}
-        {route === 'day' && !annualPending && dayStage === 'landing' && eventYesterday && !resultSeen && (
+        {/* The day-stage screens are fixed 1448px pixel-exact reference
+            canvases with no responsive layout — sub-lg viewports skip
+            straight to DailyLoop (itself fully responsive, and already
+            self-sufficient: it resolves scheduled/city events through its
+            own event phase independent of this presentational stage
+            flow), matching how the day route worked before this flow
+            existed rather than stranding mobile players off-viewport. */}
+        {route === 'day' && !annualPending && isDesktop && dayStage === 'landing' && eventYesterday && !resultSeen && (
           <EventResult onContinue={() => setResultSeen(true)} onNav={setRoute} />)}
-        {route === 'day' && !annualPending && dayStage === 'landing' && (!eventYesterday || resultSeen) && (eventDay
+        {route === 'day' && !annualPending && isDesktop && dayStage === 'landing' && (!eventYesterday || resultSeen) && (eventDay
           ? <KeyEventOpening onContinue={() => setDayStage('brief')} onNav={setRoute} />
           : <RoutineDay onContinue={() => setDayStage('brief')} onNav={setRoute} />)}
-        {route === 'day' && !annualPending && dayStage === 'brief' && (
+        {route === 'day' && !annualPending && isDesktop && dayStage === 'brief' && (
           <StandardBriefing onContinue={() => setDayStage(eventDay ? 'decision' : 'loop')} onNav={setRoute} />)}
-        {route === 'day' && !annualPending && dayStage === 'decision' && (
-          <TradeThesisExecution onDone={() => setDayStage('reaction')} onNav={setRoute} />)}
-        {route === 'day' && !annualPending && dayStage === 'reaction' && (
+        {route === 'day' && !annualPending && isDesktop && dayStage === 'decision' && (
+          <TradeThesisExecution onDone={() => { dispatch({ type: 'MARK_EVENT_DECISION' }); setDayStage('reaction') }} />)}
+        {route === 'day' && !annualPending && isDesktop && dayStage === 'reaction' && (
           <LiveMarketReaction onDone={() => setDayStage('loop')} />)}
-        {route === 'day' && !annualPending && dayStage === 'loop' && <DailyLoop />}
+        {route === 'day' && !annualPending && (!isDesktop || dayStage === 'loop') && <DailyLoop />}
         {route === 'markets' && <MarketsHub key={navEpoch} onNav={setRoute} />}
         {route === 'intel' && <IntelDashboard fullPage />}
         {route === 'stats' && <RecordHub key={navEpoch} onNav={setRoute} />}
@@ -707,7 +735,8 @@ function Game({ onExit, onHub, onMode }) {
         {/* Tabbed hubs — old route keys route into the owning hub's tab. */}
         {WEEKLY_ROUTES.includes(route) && <WeeklyHub route={route} />}
         {route === 'me' && <CareerPathHub key={navEpoch} onNav={setRoute} onExit={() => setRoute('day')} />}
-        {ME_ROUTES.includes(route) && route !== 'me' && <MeHub route={route} onExit={() => setRoute('day')} />}
+        {route === 'people' && <CareerPathHub key={navEpoch} view0="people" onNav={setRoute} onExit={() => setRoute('day')} />}
+        {ME_ROUTES.includes(route) && route !== 'me' && <MeHub route={route} onExit={() => setRoute('day')} onNav={setRoute} />}
         {WORLD_ROUTES.includes(route) && <WorldHub route={route} />}
         {GUIDE_ROUTES.includes(route) && <GuideHub route={route} />}
 

@@ -21,11 +21,10 @@ import { sfx } from '../utils/sound.js'
 import { CITIES } from '../data/cities.js'
 import { deskLabelForFirm, deskPoolForFirm, commodityPoolForFirm } from '../data/firms.js'
 import { COMMODITIES } from '../engine/commodities.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { rankById } from '../engine/ranks.js'
+import { WEEKDAY_NAMES } from '../state/calendar.js'
 import { motion as mo } from '../styles/tokens.js'
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 const GROUP_ICONS = { energy: 'flame', metals: 'ingot', grains: 'leaf', softs: 'leaf' }
 
 // Serif CTA with a gold arrow, per the reference's three-button row.
@@ -64,7 +63,7 @@ export default function RoutineDay({ onContinue, onNav }) {
   const city = CITIES[state.cityId]
   const rank = rankById(state.rank)
   const deskLabel = deskLabelForFirm(state.firmId)
-  const weekday = WEEKDAYS[(state.dayIndex || 0) % 5]
+  const weekday = WEEKDAY_NAMES[state.calendar?.dayOfWeek ?? 0]
 
   // Overnight moves for the desk's first three commodities.
   const cells = useMemo(() => {
@@ -87,7 +86,7 @@ export default function RoutineDay({ onContinue, onNav }) {
   const bookChange = Number.isFinite(rawChange) ? rawChange : 0
 
   // Risk status from live exposure vs the rank's book limits.
-  const exposure = (state.positions || []).reduce((a, p) => a + Math.abs((p.size || 0) * (p.entryPrice || 0)), 0)
+  const exposure = (state.positions || []).reduce((a, p) => a + Math.abs(p.notional ?? (p.qty || 0) * (p.entryPrice || 0)), 0)
   const riskFrac = state.bookSize ? exposure / (state.bookSize * (rank?.maxLeverage || 1)) : 0
   const risk = riskFrac < 0.6 ? { v: 'Stable', sub: 'No action required' }
     : riskFrac < 0.9 ? { v: 'Elevated', sub: 'Watch your limits' }
@@ -98,27 +97,15 @@ export default function RoutineDay({ onContinue, onNav }) {
   const development = newsItem?.headline || newsItem?.text || newsItem?.title
     || 'Quiet overnight session — no desk developments.'
 
-  // Today at a glance — the coming scheduled events plus a desk reminder.
+  // Today at a glance — the coming scheduled events (reducer-precomputed
+  // lookahead) plus a desk reminder.
   const glance = useMemo(() => {
-    const out = []
-    const today = state.calendar?.day
-    if (today) {
-      for (let offset = 1; offset <= 31 && out.length < 2; offset++) {
-        const day = ((today - 1 + offset) % 31) + 1
-        for (const ev of SCHEDULED_EVENTS) {
-          try {
-            if (ev.fires({ ...state, calendar: { ...state.calendar, day } })) {
-              out.push(`${ev.title} ${offset === 1 ? 'tomorrow' : 'later this week'}.`)
-              break
-            }
-          } catch { /* predicate needs richer state */ }
-        }
-      }
-    }
+    const upcoming = (state.calendar?.upcoming || []).filter(u => u.daysAway >= 1)
+    const out = upcoming.slice(0, 2).map(u => `${u.title} ${u.daysAway === 1 ? 'tomorrow' : 'later this week'}.`)
     if (!out.length) out.push('No scheduled releases this week.')
     out.push("Watch your desk limits into the week's close.")
     return out.slice(0, 3)
-  }, [state])
+  }, [state.calendar])
 
   const pctColor = (p) => (p >= 0 ? '#52BD82' : '#E06C6C')
   const fmtPctSigned = (p) => `${p >= 0 ? '+' : ''}${p.toFixed(1)}%`

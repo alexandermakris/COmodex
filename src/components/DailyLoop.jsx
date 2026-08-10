@@ -690,7 +690,6 @@ function DailyLoopInner() {
     }
   } catch {}
 
-  // F9: Annual review blocks the desk (like promotions)
   // Year-end bonus — full-screen before returning to desk
   if (state.yearEndBonus) return <YearEndBonus />
   // Regime transition — dramatic full-screen notification

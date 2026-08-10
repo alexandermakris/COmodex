@@ -10,10 +10,9 @@
 // Everything else (Intel, Weekly, Scenarios, Journal, CommodTimes, World,
 // Guide) lives in the hamburger / chevron menu, still unlock-gated.
 
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useStore, currentPnL, totalEquity } from '../state/store.jsx'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
 import { sfx } from '../utils/sound.js'
 import { CITIES } from '../data/cities.js'
 import { rankById } from '../engine/ranks.js'
@@ -100,28 +99,18 @@ function NavMenu({ items, current, onPick, onExit, onClose }) {
 // Also mounts on the Career Hub, which lives outside the career
 // StoreProvider: there useStore() is null, so the in-game rows and
 // quick-access cards drop away and the hub/mode/home rows remain.
-export function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
+export function NavDrawer({ current, onNav, onExit, onHub, onMode, onSwitchSave, onClose }) {
   const store = useStore()
   const state = store?.state || null
   const [soundOn, setSoundOn] = useState(() => !sfx.isMuted())
 
-  // Next scheduled event within the calendar month, same probe RoutineDay
-  // uses: replay each upcoming calendar day through every event's fires().
+  // Next scheduled event — reads the calendar's precomputed lookahead
+  // (built once per day advance in the reducer) instead of re-probing.
   const nextEvent = useMemo(() => {
-    const today = state?.calendar?.day
-    if (!today) return null
-    for (let offset = 1; offset <= 31; offset++) {
-      const day = ((today - 1 + offset) % 31) + 1
-      for (const ev of SCHEDULED_EVENTS) {
-        try {
-          if (ev.fires({ ...state, calendar: { ...state.calendar, day } })) {
-            return { title: ev.title, when: offset === 1 ? 'Tomorrow' : `In ${offset} days` }
-          }
-        } catch { /* predicate needs richer state */ }
-      }
-    }
-    return null
-  }, [state])
+    const found = (state?.calendar?.upcoming || []).find(u => u.daysAway >= 1)
+    if (!found) return null
+    return { title: found.title, when: found.daysAway === 1 ? 'Tomorrow' : `In ${found.daysAway} days` }
+  }, [state?.calendar])
 
   const inGame = !!(state && onNav)
   const posCount = (state?.positions || []).length
@@ -129,31 +118,42 @@ export function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
   const openPnl = Number.isFinite(openPnlRaw) ? openPnlRaw : 0
   const pick = (route) => { onClose(); onNav(route) }
 
+  // Progressive-unlock gating (engine/unlocks.js) — items whose `feature`
+  // key isn't unlocked yet are hidden, not just disabled, matching the
+  // established "hidden, not just locked" convention.
+  const unlocked = state ? getUnlockedFeatures(state) : new Set()
+
   const SECTIONS = [
     inGame && { label: 'Desk', items: [
-      { icon: 'doc', label: 'Standard Briefing', act: () => pick('day'), route: 'day' },
-      { icon: 'people', label: 'People & Desk', act: () => pick('me'), route: 'me' },
-      { icon: 'target', label: 'Objectives', act: () => pick('objectives'), route: 'objectives' },
+      { icon: 'doc', label: 'Standard Briefing', act: () => pick('day'), route: 'day', feature: 'day' },
+      { icon: 'people', label: 'People & Desk', act: () => pick('people'), route: 'people', feature: 'me' },
+      // Routes to CareerPathHub's default view (the reference Objectives &
+      // Promotion Path screen), not the legacy standalone 'objectives'
+      // route — two drawer rows landing on two different objectives
+      // screens was itself part of the confusion this fixes.
+      { icon: 'target', label: 'Objectives', act: () => pick('me'), route: 'me', feature: 'objectives' },
     ] },
     inGame && { label: 'Markets', items: [
-      { icon: 'globe', label: 'Markets Overview', act: () => pick('markets'), route: 'markets' },
-      { icon: 'droplet', label: 'Commodity Detail', act: () => pick('markets') },
-      { icon: 'trend', label: 'Book / Portfolio', act: () => pick('stats'), route: 'stats' },
+      { icon: 'globe', label: 'Markets Overview', act: () => pick('markets'), route: 'markets', feature: 'markets' },
+      { icon: 'droplet', label: 'Commodity Detail', act: () => pick('markets'), feature: 'markets' },
+      { icon: 'trend', label: 'Book / Portfolio', act: () => pick('stats'), route: 'stats', feature: 'stats' },
     ] },
     { label: 'Career', items: [
       { icon: 'briefcase', label: 'Career Hub', act: () => { onClose(); if (current !== 'hub') (onHub || onExit)() }, route: 'hub' },
+      !inGame && onSwitchSave && { icon: 'people', label: 'Switch save', act: () => { onClose(); onSwitchSave() } },
       { icon: 'medal', label: 'Leagues', act: () => { onClose(); onMode ? onMode('online-competitive') : onExit() } },
       { icon: 'trophy', label: 'Competitions', act: () => { onClose(); onMode ? onMode('competitions') : onExit() } },
-    ] },
+    ].filter(Boolean) },
     inGame && { label: 'Record', items: [
-      { icon: 'doc', label: 'Trade Archive', act: () => pick('trade-archive'), route: 'trade-archive' },
-      { icon: 'book', label: 'Journal', act: () => pick('journal'), route: 'journal' },
-      { icon: 'calendar', label: 'Annual Review', act: () => pick('annual-letter'), route: 'annual-letter' },
+      { icon: 'doc', label: 'Trade Archive', act: () => pick('trade-archive'), route: 'trade-archive', feature: 'archive' },
+      { icon: 'book', label: 'Journal', act: () => pick('journal'), route: 'journal', feature: 'journal' },
+      { icon: 'calendar', label: 'Annual Review', act: () => pick('annual-letter'), route: 'annual-letter', feature: 'annual-letter' },
     ] },
     { label: 'Settings', items: [
       { icon: 'gear', label: `Sound ${soundOn ? 'on' : 'off'}`, act: () => { const m = sfx.toggleMuted(); setSoundOn(!m); } },
     ] },
-  ].filter(Boolean)
+  ].filter(Boolean).map(sec => ({ ...sec, items: sec.items.filter(it => !it.feature || unlocked.has(it.feature)) }))
+    .filter(sec => sec.items.length > 0)
 
   const quickCard = (top, icon, title, sub, right, rightColor, act) => (
     <button onClick={act} className="absolute text-left flex items-center transition-colors"
@@ -317,9 +317,10 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
           <button onClick={onExit} title="Home" style={{ color: '#A6A5A9' }}>
             <RefIcon name="home" size={24} stroke={1.5} />
           </button>
-          <button onClick={() => onNav('intel')} title="Desk intel" className="relative" style={{ color: '#A6A5A9' }}>
+          <button onClick={() => { if (unlocked.has('intel')) onNav('intel') }} title="Desk intel" className="relative"
+            style={{ color: '#A6A5A9', opacity: unlocked.has('intel') ? 1 : 0.35, cursor: unlocked.has('intel') ? 'pointer' : 'default' }}>
             <RefIcon name="bell" size={26} stroke={1.5} />
-            <span className="absolute rounded-full" style={{ top: -1, right: -3, width: 8, height: 8, background: ref.gold }} />
+            {unlocked.has('intel') && <span className="absolute rounded-full" style={{ top: -1, right: -3, width: 8, height: 8, background: ref.gold }} />}
           </button>
           <button onClick={() => onNav('me')} title="Your career"
             className="rounded-full flex items-center justify-center"

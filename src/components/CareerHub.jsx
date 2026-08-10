@@ -17,15 +17,16 @@
 // graceful defaults where a fresh profile has no save yet.
 
 import React, { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { RefIcon, BarsGlyph, ref } from './shared/RefKit.jsx'
 import { NavDrawer } from './TopBar.jsx'
+import CareerSlotPicker from './CareerSlotPicker.jsx'
 import { sfx } from '../utils/sound.js'
-import { listSlots, loadSlot } from '../state/store.jsx'
+import { listSlots, loadSlot, deleteSlot, totalEquity, MAX_CAREER_SLOTS } from '../state/store.jsx'
 import { rankById, RANKS } from '../engine/ranks.js'
 import { CITIES } from '../data/cities.js'
 import { firmById, deskLabelForFirm } from '../data/firms.js'
-import { SCHEDULED_EVENTS } from '../engine/events.js'
+import { eventsFiringOn } from '../state/calendar.js'
 import { motion as mo } from '../styles/tokens.js'
 
 const TRADING_DAYS_PER_YEAR = 252
@@ -53,19 +54,34 @@ const hub = {
   rule: 'rgba(255,255,255,0.12)',
 }
 
-// Next scheduled market event for the save — same defensive scan as Home.
+// Next scheduled market event for the save. Saves persisted after this
+// fix ship already carry a correct state.calendar.upcoming (built once
+// per day advance); older saves fall back to a direct probe.
 function nextScheduledEvent(save) {
-  if (!save?.calendar?.day) return null
-  const today = save.calendar.day
+  if (save?.dayIndex == null) return null
+  const upcoming = save.calendar?.upcoming
+  if (Array.isArray(upcoming)) {
+    const found = upcoming.find(u => u.daysAway >= 1)
+    return found ? { title: found.title } : null
+  }
   for (let offset = 1; offset <= 31; offset++) {
-    const day = ((today - 1 + offset) % 31) + 1
-    for (const ev of SCHEDULED_EVENTS) {
-      try {
-        if (ev.fires({ ...save, calendar: { ...save.calendar, day } })) return ev
-      } catch { /* predicate needs state this stub lacks */ }
-    }
+    const evs = eventsFiringOn(save, save.dayIndex + offset)
+    if (evs.length) return evs[0]
   }
   return null
+}
+
+function formatTimeAgo(timestamp) {
+  if (!timestamp) return null
+  const diff = Date.now() - timestamp
+  const mins = Math.floor(diff / 60_000)
+  const hours = Math.floor(diff / 3_600_000)
+  const days = Math.floor(diff / 86_400_000)
+  if (days > 1) return `${days} days ago`
+  if (days === 1) return 'Yesterday'
+  if (hours >= 1) return hours === 1 ? '1 hour ago' : `${hours} hours ago`
+  if (mins >= 1) return mins === 1 ? '1 min ago' : `${mins} mins ago`
+  return 'Just now'
 }
 
 // Objective sublines per engine objective type (titles come from the engine).
@@ -131,6 +147,7 @@ export default function CareerHub({
   onMode,          // (viewKey) => void — 'online-competitive' | 'competitions'
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showSlots, setShowSlots] = useState(false)
   // Most recent save + full state (objectives, book, standing).
   const recent = useMemo(() => {
     const slots = listSlots()
@@ -188,8 +205,12 @@ export default function CareerHub({
 
   // Portfolio pulse numbers.
   const cash = save?.cash ?? 50_000
+  // Total equity, not bare cash — OPEN_POSITION never moves cash, so a
+  // book with open positions understates/overstates equity by the whole
+  // unrealized P&L if the tile reads cash alone.
+  const equity = save ? totalEquity(save) : cash
   const positions = save?.positions || []
-  const exposure = positions.reduce((a, p) => a + Math.abs((p.size || 0) * (p.entryPrice || p.entry || 0)), 0)
+  const exposure = positions.reduce((a, p) => a + Math.abs(p.notional ?? (p.qty || 0) * (p.entryPrice || 0)), 0)
   const bookSize = save?.bookSize || rank?.bookSize || 10_000
   const equityHist = save?.equityHistory || []
   const weekAgo = equityHist.length > 5 ? equityHist[equityHist.length - 6].equity : cash
@@ -201,8 +222,10 @@ export default function CareerHub({
   const fmtExposure = (n) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : fmtMoney(n)
 
   // THIS WEEK strip — reference cadence with the real active weekday and
-  // the real next scheduled event in the event slot.
-  const todayIdx = save ? ((save.dayIndex || 0) % 5) : 1
+  // the real next scheduled event in the event slot. Calendar dayOfWeek is
+  // 0=Sun..6=Sat; the strip only models Mon–Fri, so weekends highlight none.
+  const dow = save?.calendar?.dayOfWeek
+  const todayIdx = (dow >= 1 && dow <= 5) ? dow - 1 : -1
   const week = [
     { day: 'MON', name: 'Brief', time: '09:00', icon: 'doc' },
     { day: 'TUE', name: 'Routine Day', time: '10:00', icon: 'trend' },
@@ -222,7 +245,7 @@ export default function CareerHub({
   const objRows = [{ title: 74, ring: 87 }, { title: 141, ring: 155 }, { title: 209, ring: 222.5 }]
   // Pulse tiles: ring centre x, text left (band-relative).
   const tiles = [
-    { ring: 70, text: 129, label: 'Portfolio equity', num: fmtMoney(cash), sub: 'Total equity', icon: 'wallet', color: hub.titleWhite },
+    { ring: 70, text: 129, label: 'Portfolio equity', num: fmtMoney(equity), sub: 'Total equity', icon: 'wallet', color: hub.titleWhite },
     { ring: 440, text: 499, label: 'Weekly P&L', num: `${weeklyPnl >= 0 ? '+' : '−'}${fmtMoney(weeklyPnl)}`, sub: `${weeklyPnl >= 0 ? '+' : ''}${weeklyPct.toFixed(1)}%`, icon: 'trend', color: weeklyPnl >= 0 ? hub.green : '#E06C6C' },
     { ring: 753, text: 812, label: 'Open exposure', num: fmtExposure(exposure), sub: `${exposurePctOfLimit}% of limit`, icon: 'pie', color: hub.titleWhite },
     { ring: 1085, text: 1144, label: 'Risk usage', num: `${riskUsage}%`, sub: 'VaR within limit', icon: 'shield', color: hub.titleWhite },
@@ -240,7 +263,15 @@ export default function CareerHub({
   return (
     <div className="min-h-screen flex flex-col items-center" style={{ background: ref.bg }}>
       {menuOpen && (
-        <NavDrawer current="hub" onExit={onBack} onMode={onMode} onClose={() => setMenuOpen(false)} />
+        <NavDrawer current="hub" onExit={onBack} onMode={onMode} onSwitchSave={() => { setMenuOpen(false); setShowSlots(true) }} onClose={() => setMenuOpen(false)} />
+      )}
+      {showSlots && (
+        <CareerSlotPicker
+          onClose={() => setShowSlots(false)}
+          onLoadSlot={(i) => { setShowSlots(false); onLoadSlot(i) }}
+          onNewCareer={(i) => { setShowSlots(false); onNewCareer(i) }}
+          onCustomCareer={onCustomCareer ? (i) => { setShowSlots(false); onCustomCareer(i) } : undefined}
+        />
       )}
       <div className="w-full max-w-[1448px] flex-1 flex flex-col">
 

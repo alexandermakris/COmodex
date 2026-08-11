@@ -264,16 +264,15 @@ export default function CareerHub({
     { ring: 1085, text: 1144, label: 'Risk usage', num: `${riskUsage}%`, sub: 'VaR within limit', icon: 'shield', color: hub.titleWhite },
   ]
 
-  // Each destination enters the career at its own route. These all called
-  // `play` before, which loads the save with no route and therefore always
-  // landed on the day screen — so every item in this nav went to Desk.
+  // The Hub is the doorway into a career, not a place inside one: Home →
+  // Career Mode → Hub (pick your save) → into the career. It used to also
+  // list Desk / Markets / Career / Record, which are destinations that
+  // only exist once a career is loaded. That made this screen look like
+  // it was already in the game, and it contradicted the menu drawer,
+  // which correctly hides those while no career is running.
   const navItems = [
     { label: 'Career Mode', left: 448, onClick: onBack },
     { label: 'Hub', left: 578, active: true },
-    { label: 'Desk', left: 653, onClick: () => enter('day') },
-    { label: 'Markets', left: 730, onClick: () => enter('markets') },
-    { label: 'Career', left: 822, onClick: () => enter('me') },
-    { label: 'Record', left: 907, onClick: () => enter('stats') },
   ]
 
   return (
@@ -397,7 +396,7 @@ export default function CareerHub({
             <button onClick={advance}
               className="absolute pointer-events-auto"
               style={{ top: 391.5, left: 322, fontFamily: ref.sans, fontSize: 15.5, letterSpacing: '0.02em', color: hub.quiet, lineHeight: 1, borderBottom: `1px solid rgba(255,255,255,0.28)`, paddingBottom: 7 }}>
-              {summary ? 'Manage careers' : 'Customise run'}
+              {summary ? 'Choose save' : 'Customise run'}
             </button>
           </motion.div>
         </section>

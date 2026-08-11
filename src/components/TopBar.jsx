@@ -60,7 +60,7 @@ function MarketOpenBadge({ cityId }) {
 // Also mounts on the Career Hub, which lives outside the career
 // StoreProvider: there useStore() is null, so the in-game rows and
 // quick-access cards drop away and the hub/mode/home rows remain.
-export function NavDrawer({ current, onNav, onExit, onHub, onMode, onSwitchSave, onClose }) {
+export function NavDrawer({ current, onNav, onExit, onHub, onMode, onClose }) {
   const store = useStore()
   const state = store?.state || null
   const [soundOn, setSoundOn] = useState(() => !sfx.isMuted())
@@ -113,7 +113,6 @@ export function NavDrawer({ current, onNav, onExit, onHub, onMode, onSwitchSave,
     }) : []),
     { label: 'Modes', items: [
       { icon: 'briefcase', label: 'Career Hub', act: () => { onClose(); if (current !== 'hub') (onHub || onExit)() }, route: 'hub' },
-      !inGame && onSwitchSave && { icon: 'people', label: 'Switch save', act: () => { onClose(); onSwitchSave() } },
       { icon: 'medal', label: 'Leagues', act: () => { onClose(); onMode ? onMode('online-competitive') : onExit() } },
       { icon: 'trophy', label: 'Competitions', act: () => { onClose(); onMode ? onMode('competitions') : onExit() } },
     ].filter(Boolean) },

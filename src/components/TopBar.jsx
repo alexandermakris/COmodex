@@ -245,19 +245,21 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
     <div className="hidden lg:block" style={{ background: ref.bg }}>
       {/* ── Deck 1 — reference global nav ─────────────────────────────── */}
       <div className="mx-auto flex items-center relative" style={{ maxWidth: 1448, height: 74, padding: '0 31px' }}>
-        {/* Home left · brand centre · everything else right — the same
-            arrangement on every screen, so the bar never reshuffles. */}
-        <button onClick={onExit} title="Home" className="transition-colors" style={{ color: '#A6A5A9' }}
-          onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
-          onMouseLeave={e => (e.currentTarget.style.color = '#A6A5A9')}>
-          <RefIcon name="home" size={24} stroke={1.5} />
-        </button>
-        <div className="relative" style={{ marginLeft: 25 }}>
+        {/* Left cluster: ☰ | ⌂ — the hamburger reads as the global
+            navigation control, with Home a secondary shortcut behind a
+            hairline. Brand stays centred on the bar; right side unchanged. */}
+        <div className="relative">
           <button onClick={() => setMenuOpen(o => !o)} title="Menu" className="flex flex-col" style={{ gap: 5.5, padding: 6, margin: -6 }}>
             {[0, 1, 2].map(i => <span key={i} style={{ width: 23, height: 2, background: '#A6A5A9', borderRadius: 1 }} />)}
           </button>
           {menuOpen && <NavDrawer current={current} onNav={onNav} onExit={onExit} onHub={onHub} onMode={onMode} onClose={() => setMenuOpen(false)} />}
         </div>
+        <span aria-hidden="true" style={{ width: 1, height: 22, background: '#A6A5A9', opacity: 0.28, marginLeft: 18, marginRight: 18 }} />
+        <button onClick={onExit} title="Home" className="transition-colors flex items-center" style={{ color: '#A6A5A9' }}
+          onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
+          onMouseLeave={e => (e.currentTarget.style.color = '#A6A5A9')}>
+          <RefIcon name="home" size={24} stroke={1.5} />
+        </button>
 
         <span className="absolute flex items-center" style={{ left: '50%', transform: 'translateX(-50%)', gap: 13 }}>
           <BarsGlyph height={29} color="#DCA358" />

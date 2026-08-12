@@ -184,21 +184,27 @@ export default function CareerHub({
         {/* ── Header — home left · brand centre · actions right ─────────
             The same arrangement the rest of the app uses, so the top bar
             never changes shape as you move between screens. */}
+        <button onClick={() => { sfx.click(); setMenuOpen(true) }} title="Menu"
+          className="absolute flex flex-col transition-opacity" style={{ left: s(49), top: s(45.2), gap: s(6.4), opacity: 0.85 }}
+          onMouseEnter={e => (e.currentTarget.style.opacity = 1)}
+          onMouseLeave={e => (e.currentTarget.style.opacity = 0.85)}>
+          {[0, 1, 2].map(i => <span key={i} style={{ width: s(27), height: s(2.3), background: P.ink, borderRadius: 1 }} />)}
+        </button>
+        <span aria-hidden="true" className="absolute" style={{ left: s(96.8), top: s(42.5), width: 1, height: s(25), background: P.sub, opacity: 0.28 }} />
         <button onClick={() => { sfx.click(); onBack && onBack() }} title="Home"
-          className="absolute transition-opacity" style={{ left: s(49), top: s(38), color: P.ink, opacity: 0.85 }}
+          className="absolute transition-opacity" style={{ left: s(118.7), top: s(38), color: P.ink, opacity: 0.85 }}
           onMouseEnter={e => (e.currentTarget.style.opacity = 1)}
           onMouseLeave={e => (e.currentTarget.style.opacity = 0.85)}>
           <RefIcon name="home" size={s(34)} stroke={1.6} />
         </button>
 
         {/* Brand — centred on the canvas */}
-        <button onClick={() => { sfx.click(); setMenuOpen(true) }} title="Menu"
-          className="absolute flex items-center" style={{ left: '50%', transform: 'translateX(-50%)', top: s(34), height: s(43), gap: s(18) }}>
+        <div className="absolute flex items-center pointer-events-none" style={{ left: '50%', transform: 'translateX(-50%)', top: s(34), height: s(43), gap: s(18) }}>
           <BarsGlyph height={s(43)} color="#C8A24C" />
           <span style={{ fontFamily: ref.serif, color: P.ink, fontSize: s(27.48), fontWeight: 600, letterSpacing: '0.085em', lineHeight: 1 }}>
             COMMODEX
           </span>
-        </button>
+        </div>
 
         {/* Header hairline: ref y96, x44→1671 */}
         <span className="absolute" style={{ left: s(44), top: s(96), width: s(1672 - 44), height: 1, background: P.rule }} />

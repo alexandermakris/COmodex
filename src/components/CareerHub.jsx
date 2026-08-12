@@ -76,17 +76,17 @@ function CardDivider({ left, top, width, colour }) {
   )
 }
 
-function StatRow({ left, top, right, year, day, pnl, labelColour, valueColour }) {
+function StatRow({ left, top, right, year, day, pnl, labelColour, valueColour, pnlDy = -3, sepDx = 73.6, dayDx = 90.5 }) {
   return (
     <>
       <span className="absolute" style={{ left: s(left), top: s(top), fontSize: s(15.5), letterSpacing: '0.06em', color: labelColour, lineHeight: 1, whiteSpace: 'nowrap' }}>
         YEAR {year}
       </span>
-      <span className="absolute" style={{ left: s(left + 57), top: s(top - 1), fontSize: s(15.5), color: labelColour, opacity: 0.45, lineHeight: 1 }}>|</span>
-      <span className="absolute" style={{ left: s(left + 76), top: s(top), fontSize: s(15.5), letterSpacing: '0.06em', color: labelColour, lineHeight: 1, whiteSpace: 'nowrap' }}>
+      <span className="absolute" style={{ left: s(left + sepDx), top: s(top - 1), fontSize: s(15.5), color: labelColour, opacity: 0.45, lineHeight: 1 }}>|</span>
+      <span className="absolute" style={{ left: s(left + dayDx), top: s(top), fontSize: s(15.5), letterSpacing: '0.06em', color: labelColour, lineHeight: 1, whiteSpace: 'nowrap' }}>
         DAY {day}
       </span>
-      <span className="absolute text-right" style={{ left: s(right - 120), top: s(top - 3), width: s(120), fontFamily: ref.serif, fontSize: s(21), fontWeight: 500, color: valueColour, lineHeight: 1 }}>
+      <span className="absolute text-right" style={{ left: s(right - 120), top: s(top + pnlDy), width: s(120), fontFamily: ref.serif, fontSize: s(21), fontWeight: 500, color: valueColour, lineHeight: 1 }}>
         {pnl >= 0 ? '+' : '−'}${Math.round(Math.abs(pnl)).toLocaleString('en-US')}
       </span>
     </>
@@ -264,7 +264,7 @@ export default function CareerHub({
                 </svg>
               </div>
               {/* MOST RECENT pill: ref (103,543)-(262,575) → card-relative */}
-              <div className="absolute flex items-center" style={{ left: s(38), top: s(31), height: s(33), padding: `0 ${s(16)}px`, gap: s(9), border: '1px solid rgba(255,224,122,0.5)', borderRadius: s(17) }}>
+              <div className="absolute flex items-center" style={{ left: s(38), top: s(33), height: s(33), padding: `0 ${s(8.3)}px`, gap: s(9), border: '1px solid rgba(255,224,122,0.5)', borderRadius: s(17) }}>
                 <span style={{ color: P.onDarkGold, fontSize: s(14), lineHeight: 1 }}>★</span>
                 <span style={{ color: '#FFFFFF', fontSize: s(13.66), letterSpacing: '0.13em', lineHeight: 1, whiteSpace: 'nowrap' }}>MOST RECENT</span>
               </div>
@@ -280,7 +280,7 @@ export default function CareerHub({
               <div className="absolute flex items-center" style={{ left: s(38), top: s(172), gap: s(14), fontFamily: ref.serif, fontSize: s(27), color: P.onDarkGold, lineHeight: 1, whiteSpace: 'nowrap' }}>
                 <span>{m.where}</span><span style={{ fontSize: s(16) }}>•</span><span>{m.role}</span>
               </div>
-              <CardDivider left={39} top={209} width={428} colour={P.onDarkGold} />
+              <CardDivider left={39} top={206} width={428} colour={P.onDarkGold} />
               <StatRow left={40} top={237} right={478} year={m.year} day={m.day} pnl={m.pnl} labelColour="rgba(255,255,255,0.86)" valueColour="#57C98A" />
               <CardButton left={36} top={282} width={352} height={66} label="Continue your career" labelRef={26.4}
                 colour={P.onDarkGold} borderColour="rgba(255,224,122,0.55)" hoverBg="rgba(255,224,122,0.09)"
@@ -311,8 +311,8 @@ export default function CareerHub({
               <div className="absolute flex items-center" style={{ left: s(32), top: s(152), gap: s(13), fontFamily: ref.serif, fontSize: s(24), color: P.gold, lineHeight: 1, whiteSpace: 'nowrap' }}>
                 <span>{m.where}</span><span style={{ fontSize: s(15) }}>•</span><span>{m.role}</span>
               </div>
-              <CardDivider left={31} top={202} width={384} colour={P.gold} />
-              <StatRow left={32} top={230} right={416} year={m.year} day={m.day} pnl={m.pnl} labelColour={P.faintInk} valueColour="#2E9455" />
+              <CardDivider left={31} top={203} width={384} colour={P.gold} />
+              <StatRow left={32} top={230} right={416} year={m.year} day={m.day} pnl={m.pnl} labelColour={P.faintInk} valueColour="#2E9455" pnlDy={1} sepDx={65.6} dayDx={74.5} />
               <CardButton left={31} top={278} width={306} height={67} label="Resume career" labelRef={27.95}
                 colour={P.gold} borderColour="rgba(153,106,49,0.42)" hoverBg="rgba(153,106,49,0.06)"
                 onClick={() => onLoadSlot(secondary.i)} />

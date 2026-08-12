@@ -244,15 +244,22 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
   return (
     <div className="hidden lg:block" style={{ background: ref.bg }}>
       {/* ── Deck 1 — reference global nav ─────────────────────────────── */}
-      <div className="mx-auto flex items-center" style={{ maxWidth: 1448, height: 74, padding: '0 31px' }}>
-        <div className="relative">
+      <div className="mx-auto flex items-center relative" style={{ maxWidth: 1448, height: 74, padding: '0 31px' }}>
+        {/* Home left · brand centre · everything else right — the same
+            arrangement on every screen, so the bar never reshuffles. */}
+        <button onClick={onExit} title="Home" className="transition-colors" style={{ color: '#A6A5A9' }}
+          onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
+          onMouseLeave={e => (e.currentTarget.style.color = '#A6A5A9')}>
+          <RefIcon name="home" size={24} stroke={1.5} />
+        </button>
+        <div className="relative" style={{ marginLeft: 25 }}>
           <button onClick={() => setMenuOpen(o => !o)} title="Menu" className="flex flex-col" style={{ gap: 5.5, padding: 6, margin: -6 }}>
             {[0, 1, 2].map(i => <span key={i} style={{ width: 23, height: 2, background: '#A6A5A9', borderRadius: 1 }} />)}
           </button>
           {menuOpen && <NavDrawer current={current} onNav={onNav} onExit={onExit} onHub={onHub} onMode={onMode} onClose={() => setMenuOpen(false)} />}
         </div>
 
-        <span className="flex items-center" style={{ gap: 13, marginLeft: 25 }}>
+        <span className="absolute flex items-center" style={{ left: '50%', transform: 'translateX(-50%)', gap: 13 }}>
           <BarsGlyph height={29} color="#DCA358" />
           <span style={{ fontFamily: ref.serif, color: '#FFFFFF', fontSize: 18.5, fontWeight: 600, letterSpacing: '0.09em', lineHeight: 1 }}>
             COMMODEX
@@ -261,30 +268,14 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
 
         <div className="flex-1" />
 
-        <div className="flex items-center" style={{ gap: 45 }}>
-          <button onClick={onExit} className="transition-colors"
-            style={{ fontFamily: ref.sans, fontSize: 15.5, lineHeight: 1, color: '#A6A5A9' }}
-            onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
-            onMouseLeave={e => (e.currentTarget.style.color = '#A6A5A9')}>
-            Career Mode
-          </button>
-          <button onClick={onHub || onExit} className="transition-colors"
-            style={{ fontFamily: ref.sans, fontSize: 15.5, lineHeight: 1, color: '#A6A5A9' }}
-            onMouseEnter={e => (e.currentTarget.style.color = ref.ink)}
-            onMouseLeave={e => (e.currentTarget.style.color = '#A6A5A9')}>
-            Hub
-          </button>
+        {/* Everything else lives on the right: the four destinations, then
+            notifications and profile. "Career Mode" and "Hub" used to sit
+            here as extra text buttons — Home now covers the first and the
+            menu drawer covers the second, so they no longer crowd the bar. */}
+        <div className="flex items-center" style={{ gap: 34 }}>
           {NAV_ROUTES.map(n => navBtn(n.label, n.route))}
-        </div>
-
-        <div className="flex-1" />
-
-        <div className="flex items-center" style={{ gap: 27 }}>
-          <button onClick={onExit} title="Home" style={{ color: '#A6A5A9' }}>
-            <RefIcon name="home" size={24} stroke={1.5} />
-          </button>
           <button onClick={() => { if (unlocked.has('intel')) onNav('intel') }} title="Desk intel" className="relative"
-            style={{ color: '#A6A5A9', opacity: unlocked.has('intel') ? 1 : 0.35, cursor: unlocked.has('intel') ? 'pointer' : 'default' }}>
+            style={{ color: '#A6A5A9', marginLeft: 11, opacity: unlocked.has('intel') ? 1 : 0.35, cursor: unlocked.has('intel') ? 'pointer' : 'default' }}>
             <RefIcon name="bell" size={26} stroke={1.5} />
             {unlocked.has('intel') && <span className="absolute rounded-full" style={{ top: -1, right: -3, width: 8, height: 8, background: ref.gold }} />}
           </button>
@@ -292,12 +283,6 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
             className="rounded-full flex items-center justify-center"
             style={{ width: 43, height: 43, border: `1px solid ${ref.goldDim}` }}>
             <span style={{ fontFamily: ref.serif, fontWeight: 600, fontSize: 18.5, letterSpacing: '0.02em', color: ref.gold, lineHeight: 1 }}>{initials}</span>
-          </button>
-          {/* Opens the same menu drawer as the hamburger. It used to open a
-              separate dropdown listing different routes, so the game had two
-              "more" menus that disagreed with each other. */}
-          <button onClick={() => setMenuOpen(true)} title="Menu" style={{ color: '#A6A5A9', display: 'flex' }}>
-            <RefIcon name="chevron-down" size={15} stroke={1.8} />
           </button>
         </div>
       </div>

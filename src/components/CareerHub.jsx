@@ -181,10 +181,19 @@ export default function CareerHub({
             maskComposite: 'intersect',
           }} />
 
-        {/* ── Header ─────────────────────────────────────────────────────── */}
-        {/* Brand glyph + wordmark: ref bbox (49,34)-(283,77) */}
+        {/* ── Header — home left · brand centre · actions right ─────────
+            The same arrangement the rest of the app uses, so the top bar
+            never changes shape as you move between screens. */}
+        <button onClick={() => { sfx.click(); onBack && onBack() }} title="Home"
+          className="absolute transition-opacity" style={{ left: s(49), top: s(38), color: P.ink, opacity: 0.85 }}
+          onMouseEnter={e => (e.currentTarget.style.opacity = 1)}
+          onMouseLeave={e => (e.currentTarget.style.opacity = 0.85)}>
+          <RefIcon name="home" size={s(34)} stroke={1.6} />
+        </button>
+
+        {/* Brand — centred on the canvas */}
         <button onClick={() => { sfx.click(); setMenuOpen(true) }} title="Menu"
-          className="absolute flex items-center" style={{ left: s(49), top: s(34), height: s(43), gap: s(18) }}>
+          className="absolute flex items-center" style={{ left: '50%', transform: 'translateX(-50%)', top: s(34), height: s(43), gap: s(18) }}>
           <BarsGlyph height={s(43)} color="#C8A24C" />
           <span style={{ fontFamily: ref.serif, color: P.ink, fontSize: s(27.48), fontWeight: 600, letterSpacing: '0.085em', lineHeight: 1 }}>
             COMMODEX
@@ -194,13 +203,7 @@ export default function CareerHub({
         {/* Header hairline: ref y96, x44→1671 */}
         <span className="absolute" style={{ left: s(44), top: s(96), width: s(1672 - 44), height: 1, background: P.rule }} />
 
-        {/* Right cluster: home (1430..1499), bell (1500..1559), AM ring (1565..1649) */}
-        <button onClick={() => { sfx.click(); onBack && onBack() }} title="Home"
-          className="absolute transition-opacity" style={{ left: s(1444), top: s(38), color: P.ink, opacity: 0.85 }}
-          onMouseEnter={e => (e.currentTarget.style.opacity = 1)}
-          onMouseLeave={e => (e.currentTarget.style.opacity = 0.85)}>
-          <RefIcon name="home" size={s(34)} stroke={1.6} />
-        </button>
+        {/* Actions right: bell + monogram */}
         <button onClick={() => { sfx.click(); onMail && onMail() }} title="Notifications"
           className="absolute transition-opacity" style={{ left: s(1512), top: s(36), color: P.ink, opacity: 0.85 }}
           onMouseEnter={e => (e.currentTarget.style.opacity = 1)}
@@ -210,9 +213,9 @@ export default function CareerHub({
         </button>
         <button onClick={() => { sfx.click(); onProfile && onProfile() }} title="Your profile"
           className="absolute rounded-full flex items-center justify-center transition-colors"
-          style={{ left: s(1565), top: s(28), width: s(61), height: s(61), border: `1px solid rgba(153,106,49,0.45)` }}
+          style={{ left: s(1565), top: s(28), width: s(61), height: s(61), border: `1px solid rgba(153,106,49,0.75)`, background: 'rgba(250,243,237,0.55)', backdropFilter: 'blur(2px)' }}
           onMouseEnter={e => (e.currentTarget.style.borderColor = P.gold)}
-          onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(153,106,49,0.45)')}>
+          onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(153,106,49,0.75)')}>
           <span style={{ fontFamily: ref.serif, fontWeight: 500, fontSize: s(24), letterSpacing: '0.04em', color: P.gold, lineHeight: 1 }}>{initials}</span>
         </button>
 

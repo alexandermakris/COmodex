@@ -465,7 +465,6 @@ function AuthedApp() {
         onNewCareer={startNew}
         onCustomCareer={startNewCustom}
         onLoadSlot={loadCareer}
-        onMode={(m) => setView(m)}
         onMail={() => setView('mail')}
         onProfile={() => setView('profile')}
         // Leagues moved out of Career Hub into Online Competitive Mode.
@@ -520,7 +519,7 @@ function AuthedApp() {
   )
   if (view === 'game' && career) return (
     <StoreProvider initial={career}>
-      <Game initialRoute={entryRoute} onExit={exitToMenu} onHub={() => { setCareer(null); setView('career-hub') }} onMode={(m) => { setCareer(null); setView(m) }} />
+      <Game initialRoute={entryRoute} onExit={exitToMenu} />
       {/* Career Feature 1: name-capture after the player's first trade closes.
           Self-gates via state.firstTradeNamed / state.closedTrades.length, so
           mounting it on every game render is safe — it stays hidden for
@@ -572,7 +571,7 @@ function useIsDesktop() {
   return isDesktop
 }
 
-function Game({ onExit, onHub, onMode, initialRoute = null }) {
+function Game({ onExit, initialRoute = null }) {
   const { state, dispatch } = useStore()
   const isDesktop = useIsDesktop()
   const [route, setRouteRaw] = useState(initialRoute || 'day')
@@ -712,7 +711,7 @@ function Game({ onExit, onHub, onMode, initialRoute = null }) {
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col pb-16 lg:pb-0">
       <PWAUpdateBanner />
-      <TopBar onNav={setRoute} current={route} onExit={handleExit} onHub={onHub} onMode={onMode} />
+      <TopBar onNav={setRoute} current={route} onExit={handleExit} />
       <Suspense fallback={<LoadingScreen />}>
         {/* F9 annual review takes over the whole day route (15 in the
             reference series) — the year-end screen greets the trader

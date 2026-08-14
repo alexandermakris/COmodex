@@ -128,7 +128,7 @@ function MoreButton({ left, top, size, colour, borderColour, hoverBg, onClick, t
 }
 
 export default function CareerHub({
-  profile, onBack, onNewCareer, onCustomCareer, onLoadSlot, onMode, onMail, onProfile,
+  profile, onBack, onNewCareer, onCustomCareer, onLoadSlot, onMail, onProfile,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [slots, setSlots] = useState(() => listSlots())
@@ -163,7 +163,7 @@ export default function CareerHub({
   return (
     <div className="min-h-screen w-full flex justify-center" style={{ background: P.bg }}>
       {menuOpen && (
-        <NavDrawer current="hub" onExit={onBack} onMode={onMode}
+        <NavDrawer current="hub"
           onCustomiseRun={onCustomCareer ? () => onCustomCareer(firstEmpty === -1 ? 0 : firstEmpty) : undefined}
           onClose={() => setMenuOpen(false)} />
       )}

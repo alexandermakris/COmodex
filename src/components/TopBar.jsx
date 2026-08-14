@@ -60,7 +60,7 @@ function MarketOpenBadge({ cityId }) {
 // Also mounts on the Career Hub, which lives outside the career
 // StoreProvider: there useStore() is null, so the in-game rows and
 // quick-access cards drop away and the hub/mode/home rows remain.
-export function NavDrawer({ current, onNav, onExit, onHub, onMode, onCustomiseRun, onClose }) {
+export function NavDrawer({ current, onNav, onCustomiseRun, onClose }) {
   const store = useStore()
   const state = store?.state || null
   const [soundOn, setSoundOn] = useState(() => !sfx.isMuted())
@@ -96,32 +96,23 @@ export function NavDrawer({ current, onNav, onExit, onHub, onMode, onCustomiseRu
     journal: 'book', historical: 'flame', guide: 'doc',
   }
 
+  // The drawer only carries what the top bar cannot reach. It used to
+  // repeat Desk / Markets / Career / Record — which are one click away in
+  // the header — and list Modes, which the Home button already covers by
+  // returning to the main menu. Both were removed: a menu that mostly
+  // duplicates the bar beside it teaches players to ignore it.
   const SECTIONS = [
-    // Every destination heads its own section, even when it has no
-    // secondary routes yet (Desk usually doesn't) — otherwise the section
-    // and its primary would both vanish from the menu.
-    ...(inGame ? NAV_SECTIONS.map(sec => {
-      const head = PRIMARY_NAV.find(p => p.section === sec.key)
-      const subs = secondaryBySection(k => unlocked.has(k)).find(s => s.key === sec.key)?.items || []
-      return {
-        label: sec.label,
-        items: [
-          head && { icon: ROUTE_ICONS[head.key], label: head.label, act: () => pick(head.key), route: head.key },
-          ...subs.map(it => ({ icon: ROUTE_ICONS[it.key] || 'doc', label: it.label, act: () => pick(it.key), route: it.key })),
-        ].filter(Boolean),
-      }
-    }) : []),
-    { label: 'Modes', items: [
-      { icon: 'briefcase', label: 'Career Hub', act: () => { onClose(); if (current !== 'hub') (onHub || onExit)() }, route: 'hub' },
-      { icon: 'medal', label: 'Leagues', act: () => { onClose(); onMode ? onMode('online-competitive') : onExit() } },
-      { icon: 'trophy', label: 'Competitions', act: () => { onClose(); onMode ? onMode('competitions') : onExit() } },
-      // The reference Career Hub carries no "Customise run" link, so the
-      // advanced new-career path lives here instead of on the card.
-      onCustomiseRun && { icon: 'gear', label: 'Customise run', act: () => { onClose(); onCustomiseRun() } },
-    ].filter(Boolean) },
+    ...(inGame ? NAV_SECTIONS.map(sec => ({
+      label: sec.label,
+      items: (secondaryBySection(k => unlocked.has(k)).find(s => s.key === sec.key)?.items || [])
+        .map(it => ({ icon: ROUTE_ICONS[it.key] || 'doc', label: it.label, act: () => pick(it.key), route: it.key })),
+    })) : []),
     { label: 'Settings', items: [
-      { icon: 'gear', label: `Sound ${soundOn ? 'on' : 'off'}`, act: () => { const m = sfx.toggleMuted(); setSoundOn(!m); } },
-    ] },
+      { icon: 'gear', label: `Sound ${soundOn ? 'on' : 'off'}`, act: () => { const m = sfx.toggleMuted(); setSoundOn(!m) } },
+      // Only surfaced where the mount site supplies it (the Career Hub),
+      // since the advanced new-career path has nowhere else to live there.
+      onCustomiseRun && { icon: 'doc', label: 'Customise run', act: () => { onClose(); onCustomiseRun() } },
+    ].filter(Boolean) },
   ].filter(sec => sec.items.length > 0)
 
   const quickCard = (top, icon, title, sub, right, rightColor, act) => (
@@ -155,8 +146,7 @@ export function NavDrawer({ current, onNav, onExit, onHub, onMode, onCustomiseRu
     for (const it of sec.items) { blocks.push({ kind: 'item', ...it, top: y }); y += 36 }
     y += 22
   }
-  const divTop = y; y += 16
-  const homeTop = y; y += 60
+  y += 24   // tail breathing room below the last section
 
   return (
     <>
@@ -197,21 +187,13 @@ export function NavDrawer({ current, onNav, onExit, onHub, onMode, onCustomiseRu
           {state && quickCard(qa2Top, 'trend', 'Open Positions', `${posCount} position${posCount === 1 ? '' : 's'}`,
             `${openPnl >= 0 ? '+' : '−'}$${Math.round(Math.abs(openPnl)).toLocaleString('en-US')}`, openPnl >= 0 ? '#52BD82' : '#E0564C', () => pick('stats'))}
 
-          <span className="absolute" style={{ left: 26, top: divTop, width: 300, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-          <button onClick={() => { onClose(); onExit() }} className="absolute text-left flex items-center transition-colors"
-            style={{ left: 16, top: homeTop, width: 320, height: 34, borderRadius: 8, padding: '0 14px', gap: 15 }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-            <span style={{ color: '#A6A5A9', display: 'flex' }}><RefIcon name="home" size={18} stroke={1.5} /></span>
-            <span style={{ fontSize: 15, color: '#D3D2D2', lineHeight: 1 }}>Back to Home</span>
-          </button>
         </div>
       </motion.div>
     </>
   )
 }
 
-export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
+export default function TopBar({ onNav, current, onExit }) {
   const { state } = useStore()
   const city = CITIES[state.cityId]
   const era = getEra(state.era)
@@ -252,7 +234,7 @@ export default function TopBar({ onNav, current, onExit, onHub, onMode }) {
           <button onClick={() => setMenuOpen(o => !o)} title="Menu" className="flex flex-col" style={{ gap: 5.5, padding: 6, margin: -6 }}>
             {[0, 1, 2].map(i => <span key={i} style={{ width: 23, height: 2, background: '#A6A5A9', borderRadius: 1 }} />)}
           </button>
-          {menuOpen && <NavDrawer current={current} onNav={onNav} onExit={onExit} onHub={onHub} onMode={onMode} onClose={() => setMenuOpen(false)} />}
+          {menuOpen && <NavDrawer current={current} onNav={onNav} onClose={() => setMenuOpen(false)} />}
         </div>
         <span aria-hidden="true" style={{ width: 1, height: 22, background: '#A6A5A9', opacity: 0.28, marginLeft: 18, marginRight: 18 }} />
         <button onClick={onExit} title="Home" className="transition-colors flex items-center" style={{ color: '#A6A5A9' }}

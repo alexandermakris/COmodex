@@ -30,7 +30,7 @@ const RIVALRY_PROMPTS = [
 const YEAR = 252
 
 // Check whether a cohort rivalry should fire.
-export function shouldFireRivalryArc(state) {
+export function shouldFireRivalryArc(state, rng = Math.random) {
   if (state.activeRivalryArc) return false
   const cohort = state.careerCohort
   if (!cohort?.members?.length) return false
@@ -45,7 +45,7 @@ export function shouldFireRivalryArc(state) {
   }, null)
   if (!closest || closest.gap >= 0.03) return false
   // Probabilistic fire
-  return Math.random() < 0.15
+  return rng() < 0.15
 }
 
 export function buildRivalryArc(state) {
@@ -69,7 +69,7 @@ export function buildRivalryArc(state) {
 }
 
 // NPC life events — once per year per NPC, fire something.
-export function rollNpcLifeEvent(state, atDay) {
+export function rollNpcLifeEvent(state, atDay, rng = Math.random) {
   const cohort = state.careerCohort
   if (!cohort?.members?.length) return null
   const others = cohort.members.filter(m => !m.isPlayer)
@@ -78,9 +78,11 @@ export function rollNpcLifeEvent(state, atDay) {
   // Pick an NPC who hasn't had an event in the last year
   const candidate = others.find(o => (atDay - (lastFired[o.id] || 0)) >= YEAR)
   if (!candidate) return null
-  if (Math.random() > 0.01) return null  // rare
-  const rng = mulberry32(atDay + (candidate.id?.length || 0))
-  const template = LIFE_EVENT_BANK[Math.floor(rng() * LIFE_EVENT_BANK.length)]
+  if (rng() > 0.01) return null  // rare
+  // Separate stream: which template, seeded off the NPC so the same event
+  // always reads the same way. Distinct from the fire-or-not roll above.
+  const templateRng = mulberry32(atDay + (candidate.id?.length || 0))
+  const template = LIFE_EVENT_BANK[Math.floor(templateRng() * LIFE_EVENT_BANK.length)]
   return {
     id: `life_${atDay}_${candidate.id}`,
     npcId: candidate.id,

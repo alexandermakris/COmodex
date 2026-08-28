@@ -122,9 +122,16 @@ destroy it.
 
 | tier | name | behaviour |
 |---|---|---|
-| **0** | Background | Happens silently during Advance. Never stops. Record only. |
-| **1** | Opportunity | Advance may stop because something relevant happened. Player may **Investigate / Trade / Adjust / Ignore**. |
-| **2** | Consequential | Advance stops; the situation genuinely requires attention. |
+| **0** | Background | Happens silently during Advance. Never stops. Recorded, nothing more. |
+| **1** | Opportunity | May stop, if salient enough **to this player**. **Investigate / Trade / Adjust / Ignore**. Mutable by id or by category. |
+| **2** | Consequential | Always stops. Never muted, never cooled down, never rate-limited. |
+
+**Event generation and interrupt generation are not the same thing.** Events
+occur without interrupting. The world stays fully active during a silent
+Advance — prices move, data prints, shocks fire, the cohort trades, news
+accumulates. The ledger only decides *"does the player need to care right
+now?"*. The underlying simulation is never reduced to hit an interruption
+count.
 
 **Ignoring a Tier-1 opportunity carries no artificial penalty.** No score
 deduction, no nag, no "missed opportunity" scolding. Consequences arrive only
@@ -298,6 +305,56 @@ never invalidated, and never blocks an Advance.
 
 `migrateCareer()` (save version 2) is the existing hook.
 
+### 2.14 Navigation architecture
+
+Five tabs, each with a reason to exist that none of the others share. The
+failure mode being designed against is two tabs that are both "a grid of tiles
+you click into" — they read as the same page with different labels.
+
+| tab | the question it answers | shape |
+|---|---|---|
+| **DESK** | What do I do today? | Hub mosaic, with one featured *what now* action |
+| **BOOK** | What am I holding, and what can hurt me? | **A live workspace, not a hub** |
+| **MARKETS** | What is happening outside my book? | Discovery / intelligence |
+| **OFFICE** | What is happening with my job and my people? | Administrative hub |
+| **CAREER** | Where am I going long-term? | Season / meta overview |
+
+**BOOK is not a hub.** Opening it puts the player *in* their trading book
+immediately — live positions, P&L, risk used, gross and net exposure,
+concentration, selected-position detail, an exposure visual, with internal tabs
+for Positions / P&L / Risk / Archive / Journal. No doorway tiles, no "Open
+Positions" button that navigates somewhere else. It should read as the one
+screen in Career Mode that feels like a professional workspace.
+
+**OFFICE stays a tile hub**, because for administrative surfaces that is the
+right shape: Inbox, Desk Expectations, People & Desk, Compliance, Compensation
+& Contract, Junior Desk, Headhunters.
+
+**Office shows Compensation, not Finances.** Book limit, P&L and exposure
+belong in BOOK; salary, bonus status, contract and review date belong in
+OFFICE. That overlap was the main thing blurring the two tabs.
+
+### 2.15 Sports-career influence: structure, not spectacle
+
+The sports-career-mode influence comes from **structure, progression and
+rhythm** — never from making COmodex look or feel like a sports game.
+
+Adopted:
+
+- **Progression clarity** — rank, next promotion, review countdown, locked
+  features, all legible at a glance.
+- **Hub/tile architecture with one featured "what now" action.**
+- **Week and season rhythm made visual** — the Advance strip, calendar,
+  catalysts, reviews, quarter ends.
+- **Time throttle / advance-to-next-stop.**
+
+Explicitly not adopted:
+
+- **Ceremony.** No cutscenes, no plaques. Promotions, annual reviews and major
+  career moments earn their weight through **typography, pacing, sound and
+  transition design** — restrained and institutional. Flashy ceremony would
+  cost the Trafigura-grade credibility the product depends on.
+
 ---
 
 ## 3. The definitive loop
@@ -364,7 +421,7 @@ never invalidated, and never blocks an Advance.
 
 Sequential. **Each milestone requires explicit approval before the next begins.**
 
-### Milestone 1 — headless multi-day simulation *(in progress)*
+### Milestone 1 — headless multi-day simulation *(shipped)*
 
 Build `src/engine/advance.js`:
 
@@ -377,13 +434,17 @@ the engine so COmodex can simulate multiple days without rendering each one.
 Preserve deterministic seeded behaviour. Extend the golden-master tests so this
 refactor cannot silently alter the market simulation.
 
-**Explicitly not in Milestone 1:** the new Career Hub UI, the complete interrupt
-ledger, thesis-entry UI, redesigned Inbox, the new price-event system, any screen
-redesign.
+### Milestone 2 — the interrupt ledger *(shipped)*
+
+`src/engine/interrupts.js`. Proposers, contextual salience, tiers, cooldowns,
+density limits and player mutes, replacing Milestone 1's provisional
+`STOP_RULES`. Includes the pacing bugs it depends on: cohort- and
+quarterly-review cadence counted from the start of the career, the career
+layer's `Math.random()` converted to seeded streams, regime-transition
+hysteresis, and a player-relative Next Catalyst.
 
 ### Later milestones (not yet specified or approved)
 
-- the interrupt ledger proper: tiers, salience, cooldowns, personal relevance
 - expectation/surprise price reactions and the priced-in state
 - thesis and invalidation on the position model, and the four-way trade verdict
 - the Inbox as a persistent career record with expiring actions
@@ -406,3 +467,6 @@ Recorded so they are not relitigated.
 | Do expired inbox items disappear? | **Never.** Messages persist, actions expire, final state is shown (§2.11). |
 | Do Leagues/Competitions adopt Advance? | **No.** They may share the engine, not the pacing (§2.12). |
 | What happens to positions in old saves? | **They stay valid.** Default absent-thesis representation; never force-closed (§2.13). |
+| Is BOOK a hub of tiles? | **No.** It opens straight into the live book — the one workspace-shaped screen (§2.14). |
+| Where do P&L, exposure and book limit live? | **BOOK.** Office shows Compensation instead; that overlap is what blurred the two tabs (§2.14). |
+| Do promotions get cutscenes? | **No.** Weight comes from typography, pacing, sound and transitions — restrained and institutional (§2.15). |

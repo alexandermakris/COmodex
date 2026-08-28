@@ -115,10 +115,10 @@ export const SOCIAL_EVENTS = [
 ]
 
 // Roll a social event for today (~15% chance, once per day)
-export function rollSocialEvent(state) {
+export function rollSocialEvent(state, rng = Math.random) {
   if (state.socialEventToday) return null
   // Don't fire on weekends (optional — we can fire anyway)
-  if (Math.random() > 0.15) return null
+  if (rng() > 0.15) return null
   const pool = SOCIAL_EVENTS
   const idx = Math.floor((state.seed + state.dayIndex * 7) % pool.length)
   const rotated = pool[idx]

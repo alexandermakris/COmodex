@@ -60,7 +60,7 @@ const LUNCH_INVITATIONS = [
 
 const NIGHT_OUT = [
   (a) => `${a}: "Pub after close? The Cock & Bull, like usual."`,
-  (a) => `${a}: "Drinks at the Lyon's. ${Math.random() > 0.5 ? 'Eleni' : 'Marcus'} is buying."`,
+  (a, r = Math.random) => `${a}: "Drinks at the Lyon's. ${r() > 0.5 ? 'Eleni' : 'Marcus'} is buying."`,
   (a) => `${a}: "Karaoke night. I know, I know. But the desk needs it."`,
 ]
 
@@ -68,11 +68,11 @@ function pick(arr, rng = Math.random) { return arr[Math.floor(rng() * arr.length
 
 // Generate a flash reaction from a random cohort member to a player trade close.
 // payload: { pnl, direction, commodityId }
-export function chatterForPlayerTrade(cohort, payload) {
+export function chatterForPlayerTrade(cohort, payload, rng = Math.random) {
   if (!cohort?.members?.length) return null
   const others = cohort.members.filter(m => !m.isPlayer)
   if (others.length === 0) return null
-  const speaker = pick(others)
+  const speaker = pick(others, rng)
   const bank = TRADE_REACTIONS[speaker.personality] || TRADE_REACTIONS.steady
   const lines = payload.pnl >= 0 ? bank.you_win : bank.you_loss
   return {
@@ -87,14 +87,14 @@ export function chatterForPlayerTrade(cohort, payload) {
 }
 
 // Generate a flash about a cohort NPC's own trade (occasional ambient).
-export function chatterForNpcSelf(cohort, npcId = null) {
+export function chatterForNpcSelf(cohort, npcId = null, rng = Math.random) {
   if (!cohort?.members?.length) return null
   const others = cohort.members.filter(m => !m.isPlayer)
   if (others.length === 0) return null
-  const speaker = npcId ? others.find(m => m.id === npcId) : pick(others)
+  const speaker = npcId ? others.find(m => m.id === npcId) : pick(others, rng)
   if (!speaker) return null
   const bank = TRADE_REACTIONS[speaker.personality] || TRADE_REACTIONS.steady
-  const win = Math.random() > 0.5
+  const win = rng() > 0.5
   const lines = win ? bank.self_win : bank.self_loss
   return {
     id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -156,7 +156,7 @@ export function nightOutInvitation(cohort, weekIndex) {
     id: `night_${weekIndex}`,
     inviterId: inviter.id,
     inviterName: inviter.name,
-    text: template(inviter.name.split(' ')[0]),
+    text: template(inviter.name.split(' ')[0], rng),
     kind: 'drinks',
     weekIndex,
   }

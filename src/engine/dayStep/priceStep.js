@@ -57,10 +57,15 @@ export function stepPricesPhase(state) {
   const flags = { ...state.flags }
   flags.geoElevatedDays = variables.geo > 6 ? (flags.geoElevatedDays || 0) + 1 : 0
 
-  // Update price history
+  // Update price history. Volume gets its own seeded stream (salt 41) rather
+  // than Math.random — it is display-only and never feeds pricing, but a bare
+  // Math.random here made a career unreproducible from its seed. Deliberately
+  // NOT the `rng` above, which stepMarket consumes: sharing it would shift the
+  // price series.
+  const volRng = mulberry32((state.seed + state.dayIndex * 41) >>> 0)
   const priceHistory = { ...state.history.priceHistory }
   for (const c of COMMODITY_LIST) {
-    priceHistory[c.id] = [...priceHistory[c.id], { day: market.dayIndex, price: prices[c.id], volume: 600000 + Math.floor(Math.random() * 1500000) }]
+    priceHistory[c.id] = [...priceHistory[c.id], { day: market.dayIndex, price: prices[c.id], volume: 600000 + Math.floor(volRng() * 1500000) }]
     if (priceHistory[c.id].length > 730) priceHistory[c.id] = priceHistory[c.id].slice(-730)
   }
   const variablesHistory = [...state.history.variablesHistory, variables]

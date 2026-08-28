@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadStore, closeStore } from '../scripts/testHelpers/loadStore.mjs'
-import { advance, resolveHorizon, firstStop, HORIZON_DAYS, MAX_ADVANCE_DAYS } from '../src/engine/advance.js'
+import { advance, resolveHorizon, HORIZON_DAYS, MAX_ADVANCE_DAYS } from '../src/engine/advance.js'
+import { evaluateDay } from '../src/engine/interrupts.js'
 
 // Milestone 1 (docs/design/CORE_LOOP.md): proves COmodex can simulate multiple
 // days head-lessly, deterministically, and stop when instructed — before any
@@ -157,18 +158,22 @@ test('a tier-2 blocker stops advance immediately and is never muted by filters',
   const state = withFixedRandom(startedCareer)
   const blocked = { ...state, bankrupt: true }
   // Even asking to mute it and to raise the floor cannot suppress a tier 2.
-  const stop = firstStop(blocked, state, { mute: ['bankrupt'], minTier: 2 })
+  const { stop } = evaluateDay(blocked, state, { filters: { mute: ['bankrupt'], minTier: 2 } })
   assert.equal(stop.reason, 'bankrupt')
   assert.equal(stop.tier, 2)
 })
 
 test('tier-1 stops are mutable, tier-1 detection works on transitions', () => {
   const state = withFixedRandom(startedCareer)
-  const prev = { ...state, closedTrades: [] }
-  const next = { ...state, closedTrades: [{ id: 't1', pnl: 10 }] }
-  assert.equal(firstStop(next, prev, {}).reason, 'position_closed')
-  assert.equal(firstStop(next, prev, { mute: ['position_closed'] }), null)
-  assert.equal(firstStop(next, prev, { minTier: 2 }), null)
+  const prev = { ...state, closedTrades: [], positions: [] }
+  // A stop-loss filling on a position worth a fifth of the book.
+  const next = {
+    ...prev,
+    closedTrades: [{ id: 't1', pnl: -1200, notional: 10000, autoClose: 'stop-loss' }],
+  }
+  assert.equal(evaluateDay(next, prev, {}).stop.reason, 'position_closed')
+  assert.equal(evaluateDay(next, prev, { filters: { mute: ['position_closed'] } }).stop, null)
+  assert.equal(evaluateDay(next, prev, { filters: { minTier: 2 } }).stop, null)
 })
 
 test('advance halts mid-horizon when a blocker appears rather than running past it', () => {
@@ -201,18 +206,17 @@ test('a state with no calendar is opened before simulating, not skipped', () => 
   assert.equal(result.digest.daysSimulated, 1)
 })
 
-test("the 'catalyst' horizon stops on a scheduled-catalyst morning, before its events resolve", () => {
+test("the 'catalyst' horizon is player-relative — a flat player runs to the career checkpoint", () => {
   const result = withFixedRandom(() =>
     advance(startedCareer(), { horizon: 'catalyst', reducer, ignoreStops: true })
   )
   assert.equal(result.stop.reason, 'catalyst')
-  assert.ok(result.digest.daysSimulated >= 1, 'catalyst must always make progress, never stall on day 0')
+  // Milestone 1 stopped after a single day, because EIA inventories every
+  // Wednesday and gas storage every Thursday made "a catalyst" perpetually one
+  // or two days out for everyone. A flat player is exposed to none of that, so
+  // the horizon now runs to the next career checkpoint instead.
+  assert.ok(result.digest.daysSimulated > 5, 'a routine weekly print must no longer end an advance for a flat player')
   assert.ok(result.digest.daysSimulated < MAX_ADVANCE_DAYS)
-  // Note for Milestone 2: the current scheduled calendar is dense — EIA
-  // inventories every Wednesday and gas storage every Thursday alone put a
-  // "catalyst" within a day or two at all times, which makes this horizon
-  // nearly identical to 'day'. The ledger will need salience to tell a routine
-  // print apart from an actual catalyst before this horizon means much.
   assert.ok(result.state.calendar)
 })
 

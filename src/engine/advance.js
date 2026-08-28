@@ -9,12 +9,12 @@
 //   state machine: resolve today's world events → close the day (STEP_MARKET) →
 //   open the next one (START_DAY). Plus the stop check and the digest record.
 //
-// WHAT IT DELIBERATELY DOES NOT OWN (later milestones, not built yet)
-//   The interrupt ledger proper — tiers by personal salience, cooldowns, rate
-//   limiting, proposer registration. STOP_RULES below is a provisional, honest
-//   stand-in: it reads the blocking flags the game ALREADY sets, so Advance
-//   cannot run past anything today's daily loop would have stopped on. It is
-//   not the ledger and should be replaced by it, not extended into it.
+// WHAT IT DOES NOT OWN
+//   Whether a day is worth stopping for. That is engine/interrupts.js — the
+//   ledger — which scores every proposal against this player's book, desk and
+//   career, and applies cooldowns, density limits and the player's mute list.
+//   advance() simulates and records; the ledger decides. (Milestone 1 shipped a
+//   provisional STOP_RULES table here; Milestone 2 replaced it.)
 //
 // DIGEST IS A RECORD, NOT A SCREEN
 //   advance() always returns a digest. Per CORE_LOOP §2.2 the UI decides
@@ -33,12 +33,15 @@
 // DETERMINISM
 //   advance() adds no randomness of its own. Every roll it triggers is the
 //   reducer's or dayEvents.js's, seeded off (state.seed, state.dayIndex).
-//   Caveat, pre-existing and unchanged by this file: START_DAY itself calls
-//   Math.random() in four places (cohort slot roll, gossip, lunch, night-out)
-//   and priceStep.js uses it for trade volume, so a run is reproducible only
-//   with Math.random stubbed. See test/advance.test.js.
+//   Milestone 2 converted the career layer's bare Math.random() calls (cohort
+//   slot roll, gossip, lunch, night-out, career arcs, NPC life events, social
+//   events, rumours, trade volume) to seeded streams via prng.js careerRng, so
+//   a career now replays from its seed. Residual non-determinism is cosmetic
+//   only — Date.now()-based ids on chatter and positions, which nothing
+//   branches on.
 
 import { eventsForDay, resolveEvent } from './dayEvents.js'
+import { evaluateDay, isCatalystToday } from './interrupts.js'
 import { totalEquity } from './pnl.js'
 
 // Named horizons in trading days. 'catalyst' is resolved dynamically.
@@ -59,91 +62,10 @@ export function resolveHorizon(horizon) {
   return { days: HORIZON_DAYS.week, kind: 'week' }
 }
 
-// ---- Stop rules -------------------------------------------------------------
+// ---- Stops -----------------------------------------------------------------
 //
-// Provisional (see header). Each rule reads state the game already maintains.
-// `test(next, prev)` — prev is the state at the START of the simulated day, so
-// a rule can fire on a transition rather than a level.
-//
-// TIER SEMANTICS IN MILESTONE 1 — deliberately mechanical, not editorial.
-// Until the ledger exists there is no salience model to judge importance with,
-// so the tiers mirror what the current UI already does, which is checkable:
-//
-// tier 2 — DailyLoop.jsx hard-blocks the desk on this today (an early `return
-//          <Screen/>`), or it ends the run. Advance must never run past
-//          something the interactive loop would have stopped on. Never mutable
-//          by filters; CORE_LOOP invariant 6 depends on that.
-// tier 1 — surfaces today as a panel, sidebar or overlay the player can walk
-//          past. Relevant, legitimately ignorable, and mutable via
-//          filters.mute — CORE_LOOP §2.3.
-//
-// When the ledger lands it should replace this table wholesale, and its tiers
-// should express player-relative salience rather than which screen blocks.
-export const STOP_RULES = [
-  // ── tier 2 ──────────────────────────────────────────────────────────────
-  { id: 'bankrupt',            tier: 2, test: s => !!s.bankrupt },
-  { id: 'run_ended',           tier: 2, test: s => !!s.runEnded || !!s.runState?.runEnded },
-  { id: 'retired',             tier: 2, test: s => !!s.retired || !!s.retirementRequested },
-  { id: 'challenge_failed',    tier: 2, test: s => !!s.challengeFailed },
-  { id: 'promotion',           tier: 2, test: s => !!s.pendingPromotion || !!s.promotionPending },
-  { id: 'manage_out',          tier: 2, test: s => !!s.pendingManageOut },
-  { id: 'firing_warning',      tier: 2, test: s => !!s.pendingFiring },
-  { id: 'annual_review',       tier: 2, test: s => !!s.annualReviewPending },
-  { id: 'quarterly_review',    tier: 2, test: s => !!s.quarterlyReview },
-  { id: 'cohort_review',       tier: 2, test: s => !!s.pendingCohortReview },
-  { id: 'career_track',        tier: 2, test: s => !!s.pendingCareerTrack && !s.careerTrack },
-  { id: 'sabbatical',          tier: 2, test: s => !!s.sabbatical },
-  { id: 'geopolitical_crisis', tier: 2, test: s => !!s.geopoliticalCrisis },
-  { id: 'legacy_trade',        tier: 2, test: s => !!s.legacyTradeOffer || !!s.legacyTradeResult },
-  { id: 'headhunter_offer',    tier: 2, test: s => !!s.headhunterOffer },
-  { id: 'monthly_checkin',     tier: 2, test: s => !!s.monthlyCheckIn },
-  { id: 'year_end_bonus',      tier: 2, test: s => !!s.yearEndBonus },
-  { id: 'annual_report',       tier: 2, test: s => !!s.annualReport },
-  { id: 'regime_transition',   tier: 2, test: s => !!s.pendingRegimeTransition },
-  { id: 'gala',                tier: 2, test: s => !!s.pendingGala },
-  { id: 'where_were_you',      tier: 2, test: s => !!s.pendingWhereWereYou },
-
-  // ── tier 1 ──────────────────────────────────────────────────────────────
-  // A position closing without the player asking is always worth surfacing —
-  // stop-loss, take-profit, option expiry or a margin liquidation.
-  { id: 'position_closed',   tier: 1, test: (s, p) => (s.closedTrades || []).length > (p.closedTrades || []).length },
-  { id: 'crisis_mode',       tier: 1, test: (s, p) => !!s.crisisMode && !p.crisisMode },
-  { id: 'insider_offer',     tier: 1, test: (s, p) => !!s.insiderOffer && !p.insiderOffer },
-  { id: 'client_request',    tier: 1, test: (s, p) => !!s.clientRequest && !p.clientRequest },
-  { id: 'career_arc',        tier: 1, test: (s, p) => !!s.pendingCareerArc && !p.pendingCareerArc },
-  // Offers and requests surface as panels, not blockers — the player may walk
-  // past them, and CORE_LOOP §2.3 says ignoring costs nothing artificial.
-  { id: 'transfer_offer',    tier: 1, test: (s, p) => (s.pendingTransferOffers || []).length > (p.pendingTransferOffers || []).length },
-  { id: 'client_portfolio',  tier: 1, test: (s, p) => !!s.pendingClientPortfolio && !p.pendingClientPortfolio },
-  { id: 'partner_retirement',tier: 1, test: (s, p) => !!s.pendingPartnerRetirement && !p.pendingPartnerRetirement },
-]
-
-const RULES_BY_TIER = [...STOP_RULES].sort((a, b) => b.tier - a.tier)
-
-// First stop the day produced, highest tier first. filters.mute silences
-// tier-1 ids only; filters.minTier can raise the floor to 2 ("only stop me for
-// things I cannot ignore"). Tier 2 always fires.
-export function firstStop(next, prev, filters = {}) {
-  const mute = new Set(filters.mute || [])
-  const minTier = filters.minTier || 1
-  for (const rule of RULES_BY_TIER) {
-    if (rule.tier < minTier) continue
-    if (rule.tier < 2 && mute.has(rule.id)) continue
-    let hit = false
-    try { hit = !!rule.test(next, prev) } catch { hit = false }
-    if (hit) return { reason: rule.id, tier: rule.tier, day: next.dayIndex }
-  }
-  return null
-}
-
-// True when today is a scheduled-catalyst day. START_DAY stamps
-// calendar.upcoming (from upcomingScheduled) with a daysAway per event, so
-// daysAway === 0 means "it lands today".
-function isCatalystDay(state) {
-  const upcoming = state.calendar?.upcoming
-  if (!Array.isArray(upcoming)) return false
-  return upcoming.some(u => u.daysAway === 0)
-}
+// One line of policy lives here and only here: the ledger decides, advance
+// obeys. See engine/interrupts.js for tiers, salience and admission.
 
 // ---- Digest -----------------------------------------------------------------
 
@@ -196,6 +118,9 @@ function isNotable(digest, stop) {
  * @param {function} opts.reducer       REQUIRED — the store reducer (injected; see header)
  * @param {boolean} opts.resolveEvents  default true; false simulates the market
  *                                      without firing world events (tests)
+ * @param {number} opts.catalystThreshold  relevance a scheduled event needs to
+ *                                      count as a catalyst for this player
+ *                                      (interrupts.js nextCatalyst); default 0.35
  * @param {boolean} opts.ignoreStops    default false. Runs the full horizon with
  *                                      the stop check disabled. ENGINE/TEST USE
  *                                      ONLY — never wire this to a player-facing
@@ -204,7 +129,8 @@ function isNotable(digest, stop) {
  * @returns {{ state: object, digest: object, stop: object }}
  */
 export function advance(state, opts = {}) {
-  const { horizon = 'week', filters = {}, reducer, resolveEvents = true, ignoreStops = false } = opts
+  const { horizon = 'week', filters = {}, reducer, resolveEvents = true, ignoreStops = false,
+          catalystThreshold } = opts
   if (typeof reducer !== 'function') {
     throw new Error('advance(): opts.reducer is required — pass the store reducer (or use advanceCareer from store.jsx)')
   }
@@ -222,13 +148,16 @@ export function advance(state, opts = {}) {
 
   for (let i = 0; i < requestedDays; i++) {
     // 'catalyst' lands the player ON the catalyst morning, before its events
-    // resolve — never on day 0, or Advance would make no progress.
-    if (kind === 'catalyst' && i > 0 && isCatalystDay(next)) {
+    // resolve — never on day 0, or Advance would make no progress. What counts
+    // as a catalyst is player-relative (interrupts.js): a routine weekly print
+    // qualifies only for someone actually exposed to what it moves.
+    if (kind === 'catalyst' && i > 0 && isCatalystToday(next, { threshold: catalystThreshold })) {
       stop = { reason: 'catalyst', tier: 0, day: next.dayIndex }
       break
     }
 
     const dayStart = next
+    const dayEvents = []
 
     if (resolveEvents) {
       let queue = []
@@ -238,7 +167,9 @@ export function advance(state, opts = {}) {
           const { result, source, once, title, category } = resolveEvent(next, ev)
           next = reducer(next, { type: 'APPLY_EVENT', result, source })
           if (once) next = reducer(next, { type: 'CONSUME_EXTREME', id: ev.id })
-          events.push({ day: dayStart.dayIndex, id: source, title, category, label: result?.log || null })
+          const record = { day: dayStart.dayIndex, id: source, title, category, label: result?.log || null }
+          events.push(record)
+          dayEvents.push(record)
         } catch {
           // A single malformed event must never abort an advance.
         }
@@ -251,8 +182,14 @@ export function advance(state, opts = {}) {
     daysSimulated += 1
 
     if (!ignoreStops) {
-      stop = firstStop(next, dayStart, filters)
-      if (stop) break
+      const verdict = evaluateDay(next, dayStart, { events: dayEvents, filters })
+      if (verdict.stop) {
+        // The ledger's memory (cooldowns, density) rides on the state so it
+        // survives a save and cannot be reset by reloading mid-career.
+        next = { ...next, interruptLedger: verdict.ledger }
+        stop = verdict.stop
+        break
+      }
     }
   }
 

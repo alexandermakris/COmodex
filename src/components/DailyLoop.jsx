@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useStore, scheduledEventsForToday, rollShock, currentPnL, totalEquity } from '../state/store.jsx'
-import { mulberry32 } from '../engine/prng.js'
+import { useStore, advanceCareer, currentPnL, totalEquity } from '../state/store.jsx'
+import { eventsForDay, resolveEvent } from '../engine/dayEvents.js'
 import { generateBrief, extractSignal } from '../engine/brief.js'
 import BriefSignalCard from './BriefSignalCard.jsx'
 import GlossaryText from './GlossaryText.jsx'
@@ -493,10 +493,7 @@ function DailyLoopInner() {
   // When entering 'event' phase, gather scheduled+shock events and apply them sequentially
   useEffect(() => {
     if (phase === 'event' && eventQueue.length === 0) {
-      const scheduled = scheduledEventsForToday(state)
-      const shock = rollShock(state)
-      const queue = [...scheduled]
-      if (shock) queue.push(shock)
+      const queue = eventsForDay(state)
       // F2: Also check if there's a phased event card to show before going to trading
       const hasPhasedCard = !!currentPhasedPhase(state)
       if (queue.length === 0 && !hasPhasedCard) setPhase('trading')
@@ -558,14 +555,11 @@ function DailyLoopInner() {
     !seenIntros.includes(currentPhaseIntroKey)
 
   const onEventResolve = (ev, react) => {
-    // Seeded so a given seed reproduces the same event outcomes. Salted by
-    // the event's own id (not just the day) since several events can
-    // resolve in one day and each needs an independent stream.
-    const idHash = [...(ev.id || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0)
-    const eventRng = mulberry32((state.seed + state.dayIndex * 71 + idHash) >>> 0)
-    const result = ev.apply(state, eventRng)
-    dispatch({ type: 'APPLY_EVENT', result, source: ev.id })
-    if (ev.once) dispatch({ type: 'CONSUME_EXTREME', id: ev.id })
+    // Outcome rolling lives in engine/dayEvents.js so the interactive path and
+    // a head-less advance() resolve the same event identically.
+    const { result, source, once } = resolveEvent(state, ev)
+    dispatch({ type: 'APPLY_EVENT', result, source })
+    if (once) dispatch({ type: 'CONSUME_EXTREME', id: ev.id })
     playEvent()
     setEventQueue(q => q.slice(1))
     if (eventQueue.length <= 1) setPhase('trading')
@@ -574,24 +568,31 @@ function DailyLoopInner() {
   // F3: Show breaking news flash for extreme/major events before revealing EventCard
   const handleBreakingDismiss = () => setBreakingEvent(null)
 
-  // Jump forward N days, firing STEP_MARKET each day. The user has already
-  // confirmed they want to skim — we do NOT stop mid-jump on scheduled events
-  // (those will resolve in the event log). Uses a short delay between dispatches
-  // so the calendar and charts animate visibly.
+  // Jump forward N days. Runs through engine/advance.js so there is exactly
+  // one multi-day simulation path in the codebase (docs/design/CORE_LOOP.md,
+  // Milestone 1). Two behaviour changes versus the hand-rolled loop this
+  // replaces: today's world events now actually resolve during the jump
+  // (previously they were skipped entirely), and the jump stops early on
+  // anything consequential — a promotion, a margin call, a bankruptcy — rather
+  // than running blind past it.
+  //
+  // The digest advance() returns is deliberately discarded here: per
+  // CORE_LOOP §2.2 nothing forces a summary screen, and the Career Hub that
+  // will consume it does not exist yet.
+  // TimeControlBar passes { stopOnEvent: false } for a deliberate skim. That
+  // now maps to "tier 2 only" — a skim may run past an opportunity, never past
+  // something consequential (CORE_LOOP invariant 6).
   const jumpForward = async (n, opts = {}) => {
     const total = Math.max(1, n | 0)
     setJumpAnim({ remaining: total, total })
-    for (let i = 0; i < total; i++) {
-      dispatch({ type: 'STEP_MARKET' })
-      dispatch({ type: 'START_DAY' })
-      // eslint-disable-next-line no-await-in-loop
-      await new Promise(r => setTimeout(r, 60))
-      setJumpAnim({ remaining: total - i - 1, total })
-    }
+    const filters = { minTier: opts.stopOnEvent === false ? 2 : 1 }
+    const { state: next } = advanceCareer(state, { horizon: total, filters })
+    dispatch({ type: 'REPLACE_STATE', state: next })
+    await new Promise(r => setTimeout(r, 220))
     setJumpAnim(null)
-    // Reset phase based on the new day
-    setPhase(isMonday(state) ? 'weekly' : 'brief')
+    setPhase(isMonday(next) ? 'weekly' : 'brief')
     setEventQueue([])
+    setBriefQuestionDone(false)
   }
 
   const finishDay = () => {

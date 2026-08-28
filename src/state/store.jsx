@@ -37,9 +37,7 @@ import { nextArcToFire } from '../engine/careerArcs.js'
 import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS, buildDeskReviewCard } from '../data/situationCards.js'
-import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
-import { themeShockEvents } from '../engine/themeEvents.js'
-import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
+import { advance as advanceEngine } from '../engine/advance.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
 import { generateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { rankById } from '../engine/ranks.js'
@@ -457,6 +455,15 @@ function withMissionAutoCheck(nextState, action) {
 // rendering React — see test/helpers/loadStore.mjs.
 export function reducer(state, action) {
   switch (action.type) {
+    // Wholesale state replacement. The only writer is engine/advance.js's
+    // caller (advanceCareer): advance() runs the reducer itself over N days
+    // and hands back a finished state, which has to get back into the live
+    // store in one dispatch rather than as N replayed actions. Not a general
+    // escape hatch — nothing else should use it.
+    case 'REPLACE_STATE': {
+      return action.state && typeof action.state === 'object' ? action.state : state
+    }
+
     case 'START_DAY': {
       // Career v2 — lazily init + step the cohort every day so the sidebar
       // shows fresh per-day equity. Step uses a small market-correlated
@@ -3497,51 +3504,17 @@ export function useDispatch() {
 }
 
 // ---- Day orchestration ----
+//
+// scheduledEventsForToday / rollShock / rollExtreme moved to
+// engine/dayEvents.js in Milestone 1 so the day's event orchestration is
+// callable without React. Import them from there.
 
-// Decide which scheduled event(s) fire today.
-export function scheduledEventsForToday(state) {
-  const global = SCHEDULED_EVENTS.filter(ev => ev.fires(state))
-  // F6: City-specific events
-  const city = (CITY_EVENTS || []).filter(ev => {
-    try { return ev.cities.includes(state.cityId) && ev.fires(state) } catch { return false }
-  })
-  return [...global, ...city]
-}
-
-// Seeded off (state.seed, state.dayIndex) so the same seed reproduces the
-// same shock/extreme rolls — same-seed reproducibility matters for testing
-// and for any future shared-seed multiplayer path that adopts this system.
-export function rollShock(state) {
-  const rng = mulberry32((state.seed + state.dayIndex * 71) >>> 0)
-  if (rng() > SHOCK_DAILY_PROB) {
-    // also try extreme
-    return rollExtreme(state, rng)
-  }
-  // weighted pick across base + theme-specific events.
-  const themeId = state.leagueTheme
-  const pool = themeId
-    ? [...SHOCK_EVENTS, ...themeShockEvents(themeId)]
-    : SHOCK_EVENTS
-  const items = pool.map(ev => {
-    const baseW = shockWeight(ev, state)
-    const themeMul = themeId ? themeCategoryMultiplier(themeId, ev.category) : 1
-    return { ev, w: baseW * themeMul }
-  })
-  const total = items.reduce((s,x) => s + x.w, 0)
-  let r = rng() * total
-  for (const it of items) {
-    r -= it.w
-    if (r <= 0) return it.ev
-  }
-  return null
-}
-
-function rollExtreme(state, rng) {
-  const extremeRng = rng || mulberry32((state.seed + state.dayIndex * 113) >>> 0)
-  for (const ex of EXTREME_EVENTS) {
-    if (state.consumedShockIds.includes(ex.id)) continue
-    const w = ex.weightFn(state)
-    if (extremeRng() < w) return ex
-  }
-  return null
+// Advance N in-game days head-lessly, stopping when something meaningful
+// happens. See engine/advance.js and docs/design/CORE_LOOP.md.
+//
+// engine/advance.js takes the reducer as an injected dependency — engine/ may
+// not import React, and this module does. This wrapper pre-binds it so app
+// code calls advanceCareer(state, { horizon }) and never has to know.
+export function advanceCareer(state, opts = {}) {
+  return advanceEngine(state, { ...opts, reducer })
 }

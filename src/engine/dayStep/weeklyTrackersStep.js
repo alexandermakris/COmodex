@@ -34,8 +34,16 @@ export function stepWeeklyTrackersPhase(state, { prices, dayIndex }) {
   }
 
   // ---- Block 9: Quarterly review trigger (every 90 days) ----
+  // Cadence fix (Milestone 2). lastQuarterlyReviewDay used to default to 0,
+  // and careers start at dayIndex 365 — so `dayIndex - 0 >= 90` was true from
+  // day one and the first "quarterly" review landed at 31 days played. It now
+  // counts from the start of the career. The trigger also stamps the marker
+  // itself (returned below), so a dismissal path that forgets to stamp cannot
+  // make the review re-fire every single day until it is resolved.
   let newQuarterlyReview = state.quarterlyReview
-  const lastQR = state.lastQuarterlyReviewDay || 0
+  let newLastQuarterlyReviewDay = state.lastQuarterlyReviewDay
+  const careerStart = state.careerStartDay ?? (dayIndex - (state.daysPlayed || 0))
+  const lastQR = state.lastQuarterlyReviewDay ?? careerStart
   if (!newQuarterlyReview && (dayIndex - lastQR) >= 90 && state.daysPlayed > 30) {
     const ct = state.closedTrades || []
     const withThesis = ct.filter(t => t.thesis && t.thesis.length >= 10).length
@@ -51,6 +59,7 @@ export function stepWeeklyTrackersPhase(state, { prices, dayIndex }) {
       dayIndex: dayIndex,
       metrics: { sharpePct, thesisPct, avgHoldDays: +avgHoldDays.toFixed(1), holdBenchmark, pnlVsDesk: (winRate - 0.5) * 20 }
     }
+    newLastQuarterlyReviewDay = dayIndex
   }
 
   // ---- Block 9: Insider information offer (rare, ~1/45 days, only if not already pending) ----
@@ -69,5 +78,5 @@ export function stepWeeklyTrackersPhase(state, { prices, dayIndex }) {
     newInsiderOffer = null
   }
 
-  return { newPriceAlerts, newResearchNotes, newQuarterlyReview, newInsiderOffer }
+  return { newPriceAlerts, newResearchNotes, newQuarterlyReview, newLastQuarterlyReviewDay, newInsiderOffer }
 }

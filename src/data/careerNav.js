@@ -9,7 +9,10 @@
 // real historical events, fully built, previously buried and unfindable.
 
 export const CAREER_NAV = [
-  { key: 'day',        label: 'Day' },
+  // The Career Hub is the landing surface (see DeskHub.jsx). 'day' is the old
+  // per-day loop, kept reachable so the two pacings can be compared directly.
+  { key: 'hub',        label: 'Desk' },
+  { key: 'day',        label: 'Day loop' },
   { key: 'markets',    label: 'Markets' },
   { key: 'intel',      label: 'Intel' },
   { key: 'stats',      label: 'Stats' },
@@ -23,7 +26,7 @@ export const CAREER_NAV = [
 ]
 
 // Desktop TopBar shows these inline; the remainder collapse into the ⋯ menu.
-export const TOP_PRIMARY_KEYS = ['day', 'markets', 'intel', 'stats', 'me', 'weekly']
+export const TOP_PRIMARY_KEYS = ['hub', 'markets', 'intel', 'stats', 'me', 'weekly']
 
 // Mobile BottomNav shows these as fixed tabs; the remainder live in the More sheet.
-export const BOTTOM_PRIMARY_KEYS = ['day', 'markets', 'intel', 'me']
+export const BOTTOM_PRIMARY_KEYS = ['hub', 'markets', 'intel', 'me']

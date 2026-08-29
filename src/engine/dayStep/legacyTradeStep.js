@@ -1,4 +1,4 @@
-import { mulberry32 } from '../prng.js'
+import { mulberry32, careerRng } from '../prng.js'
 import { currentPnL } from '../pnl.js'
 
 // Seventeenth phase of STEP_MARKET (see priceStep.js for context). The
@@ -52,7 +52,7 @@ export function stepLegacyTradePhase(state, { prices, postAutoCash, postAutoPosi
         ],
       }
       const epitaphList = EPITAPHS[won ? 'true' : 'false']
-      const epitaph = epitaphList[Math.floor(Math.random() * epitaphList.length)]
+      const epitaph = epitaphList[Math.floor(careerRng(state, 149)() * epitaphList.length)]
       newLegacyTradeResult = { tradeName: newLegacyTradeOffer.tradeName, pnl, move, won, legacyScore, epitaph }
       newLegacyTradeOffer = null
       postAutoCash += pnl

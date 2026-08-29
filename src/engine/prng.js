@@ -44,3 +44,19 @@ export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 // Guard against NaN/Infinity leaking into state (e.g. from a division by a
 // price that rolled to zero).
 export const safeNum = (n, fallback = 0) => (isFinite(n) && !isNaN(n) ? n : fallback)
+
+// Deterministic stream for a career-layer roll on a given day.
+//
+// The market has always been seeded; the career layer around it used bare
+// Math.random(), so a career could not be reproduced from its seed (Milestone 1
+// finding). Every Advance-relevant roll now draws from here instead.
+//
+// `salt` separates independent streams on the same day — use a distinct prime
+// per call site so two systems rolling on the same day do not correlate.
+// Changing an existing salt re-rolls that system's future for every save in
+// existence, so pick a new one rather than reusing.
+export function careerRng(state, salt) {
+  const seed = (state?.seed ?? 0)
+  const day = (state?.dayIndex ?? 0)
+  return mulberry32((seed + day * salt) >>> 0)
+}

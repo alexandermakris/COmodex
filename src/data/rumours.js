@@ -296,8 +296,8 @@ export const RUMOURS = [
  * Avoids repeating rumours already in state.activeRumours.
  * Weighted slightly toward commodities the player holds positions in.
  */
-export function rollRumours(state) {
-  if (Math.random() >= 0.20) return []
+export function rollRumours(state, rng = Math.random) {
+  if (rng() >= 0.20) return []
 
   const activeIds = new Set((state.activeRumours || []).map(r => r.id))
   const pool = RUMOURS.filter(r => !activeIds.has(r.id) && itemMatchesEra(r, state.era))
@@ -318,7 +318,7 @@ export function rollRumours(state) {
   }
 
   // Pick 1 or 2 rumours (roughly 60/40 split)
-  const count = Math.random() < 0.6 ? 1 : 2
+  const count = rng() < 0.6 ? 1 : 2
   const selected = []
   const usedIds = new Set()
 
@@ -326,7 +326,7 @@ export function rollRumours(state) {
     // Filter out already-selected ids from weighted pool
     const available = weighted.filter(r => !usedIds.has(r.id))
     if (available.length === 0) break
-    const pick = available[Math.floor(Math.random() * available.length)]
+    const pick = available[Math.floor(rng() * available.length)]
     selected.push(pick)
     usedIds.add(pick.id)
   }

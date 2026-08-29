@@ -1,5 +1,10 @@
 import { rollNPCStory } from '../../data/npcStories.js'
 
+// A regime label must hold this many consecutive days before it counts as a
+// real transition, and two transitions cannot land closer than the gap.
+const REGIME_DWELL_DAYS = 10
+const REGIME_MIN_GAP_DAYS = 45
+
 // Ninth phase of STEP_MARKET (S9 step 3 — see priceStep.js/positionStep.js/
 // worldStep.js/riskStep.js/careerFeaturesStep.js/dailyRhythmStep.js/
 // dayCloseStep.js/weeklyTrackersStep.js for context). NPC story triggering
@@ -39,9 +44,35 @@ export function stepStoryPhase(state, { variables, dayIndex }) {
     : regimeScore < -15 ? 'Bull Run'
     : regimeScore < -5  ? 'Risk-On Market'
     : 'Neutral Market'
+  // Hysteresis (Milestone 2). regimeScore is a threshold classifier over a
+  // noisy mean-reverting variable, so without a dwell requirement the label
+  // flips across a boundary almost daily — that produced 33 "regime changes" a
+  // year and 59% of all Advance interrupts. A regime change now has to hold
+  // for REGIME_DWELL_DAYS before it counts, and two of them cannot land inside
+  // REGIME_MIN_GAP_DAYS. The classifier itself is untouched: this filters
+  // transitions, it does not re-tune the market.
   let newPendingRegimeTransition = state.pendingRegimeTransition
   const lastLabel = state.lastRegimeLabel
-  if (lastLabel && lastLabel !== newRegimeLabel && !newPendingRegimeTransition) {
+  // Candidate label waiting to be confirmed, and the day the wait began.
+  let regimeCandidate = state.regimeCandidate || null
+  let lastRegimeTransitionDay = state.lastRegimeTransitionDay ?? null
+  // The committed label only moves when a transition is confirmed — otherwise
+  // a one-day excursion would silently become the new baseline.
+  let committedLabel = lastLabel || newRegimeLabel
+  let confirmed = false
+
+  if (lastLabel && lastLabel !== newRegimeLabel) {
+    if (!regimeCandidate || regimeCandidate.label !== newRegimeLabel) {
+      regimeCandidate = { label: newRegimeLabel, since: dayIndex }
+    }
+    const heldDays = dayIndex - regimeCandidate.since
+    const sinceLast = lastRegimeTransitionDay == null ? Infinity : dayIndex - lastRegimeTransitionDay
+    confirmed = heldDays >= REGIME_DWELL_DAYS && sinceLast >= REGIME_MIN_GAP_DAYS
+  } else {
+    regimeCandidate = null
+  }
+
+  if (confirmed && !newPendingRegimeTransition) {
     const goingUp = regimeScore < (state.lastRegimeScore ?? 0)
     const direction = goingUp ? 'up' : newRegimeLabel.includes('Neutral') ? 'lateral' : 'down'
     const HEADLINES = {
@@ -65,8 +96,16 @@ export function stepStoryPhase(state, { variables, dayIndex }) {
       dayIndex: dayIndex,
     }
   }
-  const lastRegimeLabel = newRegimeLabel
+  if (confirmed) {
+    committedLabel = newRegimeLabel
+    lastRegimeTransitionDay = dayIndex
+    regimeCandidate = null
+  }
+  const lastRegimeLabel = committedLabel
   const lastRegimeScore = regimeScore
 
-  return { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore }
+  return {
+    newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore,
+    regimeCandidate, lastRegimeTransitionDay,
+  }
 }

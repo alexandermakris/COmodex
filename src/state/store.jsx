@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { generateHistory, stepMarket } from '../engine/prices.js'
-import { mulberry32 } from '../engine/prng.js'
+import { mulberry32, careerRng } from '../engine/prng.js'
 import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
 import { stepPositionAutoManagementPhase } from '../engine/dayStep/positionStep.js'
 import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
@@ -37,9 +37,8 @@ import { nextArcToFire } from '../engine/careerArcs.js'
 import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
 import { CITIES } from '../data/cities.js'
 import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS, buildDeskReviewCard } from '../data/situationCards.js'
-import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
-import { themeShockEvents } from '../engine/themeEvents.js'
-import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
+import { advance as advanceEngine } from '../engine/advance.js'
+import { createLedger } from '../engine/interrupts.js'
 import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
 import { generateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { rankById } from '../engine/ranks.js'
@@ -168,6 +167,13 @@ export function newCareer(opts = {}) {
     salary: startRank.salary || 22_000,
     bookSize: effectiveBookSize,
     lastPromotionDay: dayIndex,
+    // The day this career began. Careers start at dayIndex 365 (after the
+    // generated history), so any cadence counting from absolute day 0 fires
+    // immediately — that is what put a "quarterly" cohort review on day one
+    // and a quarterly review at 31 days played (Milestone 2 fixes).
+    careerStartDay: dayIndex,
+    // Interrupt-ledger memory (cooldowns, recent density) — engine/interrupts.js.
+    interruptLedger: createLedger(),
     demoMode: !!demoMode,                // scripted run for filming — forces a day-7 promotion, never saves
     demoPromotionFired: false,
     cityId: startCity,
@@ -457,6 +463,15 @@ function withMissionAutoCheck(nextState, action) {
 // rendering React — see test/helpers/loadStore.mjs.
 export function reducer(state, action) {
   switch (action.type) {
+    // Wholesale state replacement. The only writer is engine/advance.js's
+    // caller (advanceCareer): advance() runs the reducer itself over N days
+    // and hands back a finished state, which has to get back into the live
+    // store in one dispatch rather than as N replayed actions. Not a general
+    // escape hatch — nothing else should use it.
+    case 'REPLACE_STATE': {
+      return action.state && typeof action.state === 'object' ? action.state : state
+    }
+
     case 'START_DAY': {
       // Career v2 — lazily init + step the cohort every day so the sidebar
       // shows fresh per-day equity. Step uses a small market-correlated
@@ -482,7 +497,10 @@ export function reducer(state, action) {
       let pendingManageOut = state.pendingManageOut || null
       let pendingPartnerRetirement = state.pendingPartnerRetirement || null
       const lastQuarter = steppedCohort.lastReviewQuarter || 0
-      const dueQuarterIndex = Math.floor(state.dayIndex / 60)
+      // Quarters are counted from the start of THIS career, not from absolute
+      // day 0 — see careerStartDay in newCareer.
+      const careerStart = state.careerStartDay ?? (state.dayIndex - (state.daysPlayed || 0))
+      const dueQuarterIndex = Math.floor((state.dayIndex - careerStart) / 60)
       if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
         pendingCohortReview = { quarterIndex: dueQuarterIndex, firedDay: state.dayIndex }
         steppedCohort = { ...steppedCohort, lastReviewQuarter: dueQuarterIndex }
@@ -501,7 +519,7 @@ export function reducer(state, action) {
             // Partner retirement events at the player's firm also open slots.
             if (cfg && cfg.slotOpenPerYear != null) {
               const probPerQuarter = cfg.slotOpenPerYear / 4
-              if (Math.random() < probPerQuarter) cohortSlotOpen = true
+              if (careerRng(state, 211)() < probPerQuarter) cohortSlotOpen = true
               // Partner-rank specific: roll for retirement at the player's firm
               if (state.rank === 'vp' && state.firmId) {
                 try {
@@ -561,7 +579,7 @@ export function reducer(state, action) {
           }
           // 3) Partner-retirement rolls at VP+ at the player's firm
           if (!pendingPartnerRetirement && (state.rank === 'vp' || state.rank === 'partner')) {
-            const event = rollPartnerEvent(state.firmId)
+            const event = rollPartnerEvent(state.firmId, careerRng(state, 257))
             if (event?.event === 'retirement') {
               pendingPartnerRetirement = event
               // Opening a partner seat directly opens the slot for VPs
@@ -591,14 +609,16 @@ export function reducer(state, action) {
       const lastWeek = state.lastCohortWeekIndex || 0
       if (weekIndex > lastWeek) {
         try {
-          if (!pendingGossip && Math.random() < 0.5) {
+          // Seeded per-stream (Milestone 2) — these used bare Math.random,
+          // which is why a career could not be replayed from its seed.
+          if (!pendingGossip && careerRng(state, 223)() < 0.5) {
             pendingGossip = gossipForWeek(steppedCohort, weekIndex)
           }
-          if (!pendingLunch && Math.random() < 0.4) {
+          if (!pendingLunch && careerRng(state, 227)() < 0.4) {
             pendingLunch = lunchInvitation(steppedCohort, weekIndex)
           }
-          if (!pendingNightOut && weekIndex % 4 === 0 && Math.random() < 0.6) {
-            pendingNightOut = nightOutInvitation(steppedCohort, weekIndex)
+          if (!pendingNightOut && weekIndex % 4 === 0 && careerRng(state, 229)() < 0.6) {
+            pendingNightOut = nightOutInvitation(steppedCohort, weekIndex, careerRng(state, 233))
           }
         } catch {}
       }
@@ -606,7 +626,7 @@ export function reducer(state, action) {
       let pendingCareerArc = state.pendingCareerArc || null
       if (!pendingCareerArc) {
         try {
-          pendingCareerArc = nextArcToFire(state) || null
+          pendingCareerArc = nextArcToFire(state, careerRng(state, 239)) || null
         } catch {}
       }
       // Career 50 Tier 3 — cohort polish: rivalry arc + NPC life events.
@@ -615,7 +635,7 @@ export function reducer(state, action) {
       let lastNpcLifeEvent = state.lastNpcLifeEvent || {}
       if (!activeRivalryArc && pendingCohortReview) {
         try {
-          if (shouldFireRivalryArc({ ...state, careerCohort: steppedCohort })) {
+          if (shouldFireRivalryArc({ ...state, careerCohort: steppedCohort }, careerRng(state, 241))) {
             activeRivalryArc = buildRivalryArc({ ...state, careerCohort: steppedCohort })
           }
         } catch {}
@@ -626,7 +646,7 @@ export function reducer(state, action) {
       }
       if (!cohortNpcLifeEvent) {
         try {
-          const event = rollNpcLifeEvent({ ...state, careerCohort: steppedCohort, lastNpcLifeEvent }, state.dayIndex || 0)
+          const event = rollNpcLifeEvent({ ...state, careerCohort: steppedCohort, lastNpcLifeEvent }, state.dayIndex || 0, careerRng(state, 251))
           if (event) {
             cohortNpcLifeEvent = event
             lastNpcLifeEvent = { ...lastNpcLifeEvent, [event.npcId]: state.dayIndex || 0 }
@@ -681,12 +701,12 @@ export function reducer(state, action) {
       // Roll social event (~15% chance per day)
       let socialEventToday = state.socialEventToday
       if (!socialEventToday) {
-        try { socialEventToday = rollSocialEvent(state) || null } catch { socialEventToday = null }
+        try { socialEventToday = rollSocialEvent(state, careerRng(state, 263)) || null } catch { socialEventToday = null }
       }
       // Roll rumours (~20% chance per day)
       let activeRumours = state.activeRumours || []
       try {
-        const newRumours = rollRumours({ ...state, activeRumours }) || []
+        const newRumours = rollRumours({ ...state, activeRumours }, careerRng(state, 269)) || []
         if (newRumours.length > 0) activeRumours = [...activeRumours, ...newRumours].slice(-4)
       } catch {}
       return {
@@ -1040,9 +1060,9 @@ export function reducer(state, action) {
       // Career 50 #1 — cohort chatter on trade close. 35% chance a cohort
       // member reacts (otherwise the toast spam gets old).
       let cohortChatter = state.cohortChatter || null
-      if (state.careerCohort && Math.random() < 0.35) {
+      if (state.careerCohort && careerRng(state, 271)() < 0.35) {
         try {
-          const msg = chatterForPlayerTrade(state.careerCohort, { pnl, direction: pos.direction, commodityId: pos.commodityId })
+          const msg = chatterForPlayerTrade(state.careerCohort, { pnl, direction: pos.direction, commodityId: pos.commodityId }, careerRng(state, 273))
           if (msg) cohortChatter = msg
         } catch {}
       }
@@ -1252,7 +1272,8 @@ export function reducer(state, action) {
       } else if (source === 'malacca') {
         fleet = disruptByChokepoint(fleet, 'malacca', 'delay', 'Malacca Strait congestion — vessels queuing')
       } else if (source === 'ship_strike' || source === 'panama') {
-        fleet = applyShippingDisruption(fleet, () => Math.random() < 0.4, 'delay', 'Industrial action — port labour disrupted')
+        const _strikeRng = careerRng(state, 277)
+        fleet = applyShippingDisruption(fleet, () => _strikeRng() < 0.4, 'delay', 'Industrial action — port labour disrupted')
       }
       return { ...state, variables, prices, eventLog, pendingCascades, fleet, pendingEvent: null, commodTimesLog }
     }
@@ -1401,7 +1422,7 @@ export function reducer(state, action) {
       planBonusStats = ruleStreakStats
 
       // Price alerts, research note scoring, quarterly review trigger, insider offer roll
-      const { newPriceAlerts, newResearchNotes, newQuarterlyReview, newInsiderOffer } =
+      const { newPriceAlerts, newResearchNotes, newQuarterlyReview, newLastQuarterlyReviewDay, newInsiderOffer } =
         stepWeeklyTrackersPhase(state, { prices, dayIndex: market.dayIndex })
 
       // ---- Block 4: Hot take scoring ----
@@ -1450,7 +1471,8 @@ export function reducer(state, action) {
         stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // NPC story trigger, macro regime transition detection
-      const { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
+      const { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore,
+              regimeCandidate, lastRegimeTransitionDay } =
         stepStoryPhase(state, { variables, dayIndex: market.dayIndex })
 
       // Block 10: Legacy trade offer — the chain-B pivot: the one place the
@@ -1588,6 +1610,7 @@ export function reducer(state, action) {
         priceAlerts: newPriceAlerts,
         researchNotes: newResearchNotes,
         quarterlyReview: newQuarterlyReview,
+        lastQuarterlyReviewDay: newLastQuarterlyReviewDay,
         insiderOfferPending: newInsiderOffer,
         // Missing 9: new features
         yearEndBonus: newYearEndBonus,
@@ -1603,6 +1626,8 @@ export function reducer(state, action) {
         pendingRegimeTransition: newPendingRegimeTransition,
         lastRegimeLabel,
         lastRegimeScore,
+        regimeCandidate,
+        lastRegimeTransitionDay,
         legacyTradeOffer: newLegacyTradeOffer,
         legacyTradeResult: newLegacyTradeResult,
         // Note: cash is already set above via positions: postAutoPositions / cash: postAutoCash
@@ -2124,10 +2149,11 @@ export function reducer(state, action) {
       }
       // Intel chance: add a hint
       let intelHints = state.intelHints
-      if (ev.intelChance && Math.random() < 0.5) {
+      const _intelRng = careerRng(state, 281)
+      if (ev.intelChance && _intelRng() < 0.5) {
         const commodities = ['CRUDE', 'GOLD', 'COPPER', 'NATGAS', 'WHEAT']
         const cm = commodities[Math.floor(state.dayIndex % commodities.length)]
-        const dir = Math.random() > 0.5 ? 'bullish' : 'bearish'
+        const dir = _intelRng() > 0.5 ? 'bullish' : 'bearish'
         intelHints = [...intelHints, { day: state.dayIndex, commodity: cm, direction: dir, source: ev.title }]
       }
       const recentSocialEvents = [...(state.recentSocialEvents || []).slice(-9), ev.id]
@@ -3187,6 +3213,28 @@ export function migrateCareer(c) {
   if (!('completedNPCStories' in c))        c.completedNPCStories = []
   if (!('pendingRegimeTransition' in c))    c.pendingRegimeTransition = null
   if (!('lastRegimeLabel' in c))            c.lastRegimeLabel = null
+  if (!('regimeCandidate' in c))            c.regimeCandidate = null
+  if (!('lastRegimeTransitionDay' in c))    c.lastRegimeTransitionDay = null
+
+  // Milestone 2 — cadence counting moved from absolute day 0 to the start of
+  // the career. Backfill the anchor, then re-base the two counters that were
+  // computed against absolute days, or an existing save would either never see
+  // another review (cohort) or see one immediately (quarterly).
+  if (c.careerStartDay == null) {
+    c.careerStartDay = (c.dayIndex ?? 365) - (c.daysPlayed ?? 0)
+  }
+  const _careerDays = (c.dayIndex ?? 365) - c.careerStartDay
+  if (c.careerCohort && c.careerCohort.lastReviewQuarter != null) {
+    const rebased = Math.floor(_careerDays / 60)
+    if (c.careerCohort.lastReviewQuarter > rebased) {
+      c.careerCohort = { ...c.careerCohort, lastReviewQuarter: rebased }
+    }
+  }
+  if (c.lastQuarterlyReviewDay == null) c.lastQuarterlyReviewDay = c.careerStartDay
+
+  // The interrupt ledger's memory (engine/interrupts.js) rides on the save so
+  // cooldowns survive a reload. An older save simply starts with none.
+  if (!c.interruptLedger) c.interruptLedger = createLedger()
   if (!('timerChallengeMode' in c))         c.timerChallengeMode = false
   if (!('legacyTradeOffer' in c))           c.legacyTradeOffer = null
   if (!('legacyTradeResult' in c))          c.legacyTradeResult = null
@@ -3497,51 +3545,17 @@ export function useDispatch() {
 }
 
 // ---- Day orchestration ----
+//
+// scheduledEventsForToday / rollShock / rollExtreme moved to
+// engine/dayEvents.js in Milestone 1 so the day's event orchestration is
+// callable without React. Import them from there.
 
-// Decide which scheduled event(s) fire today.
-export function scheduledEventsForToday(state) {
-  const global = SCHEDULED_EVENTS.filter(ev => ev.fires(state))
-  // F6: City-specific events
-  const city = (CITY_EVENTS || []).filter(ev => {
-    try { return ev.cities.includes(state.cityId) && ev.fires(state) } catch { return false }
-  })
-  return [...global, ...city]
-}
-
-// Seeded off (state.seed, state.dayIndex) so the same seed reproduces the
-// same shock/extreme rolls — same-seed reproducibility matters for testing
-// and for any future shared-seed multiplayer path that adopts this system.
-export function rollShock(state) {
-  const rng = mulberry32((state.seed + state.dayIndex * 71) >>> 0)
-  if (rng() > SHOCK_DAILY_PROB) {
-    // also try extreme
-    return rollExtreme(state, rng)
-  }
-  // weighted pick across base + theme-specific events.
-  const themeId = state.leagueTheme
-  const pool = themeId
-    ? [...SHOCK_EVENTS, ...themeShockEvents(themeId)]
-    : SHOCK_EVENTS
-  const items = pool.map(ev => {
-    const baseW = shockWeight(ev, state)
-    const themeMul = themeId ? themeCategoryMultiplier(themeId, ev.category) : 1
-    return { ev, w: baseW * themeMul }
-  })
-  const total = items.reduce((s,x) => s + x.w, 0)
-  let r = rng() * total
-  for (const it of items) {
-    r -= it.w
-    if (r <= 0) return it.ev
-  }
-  return null
-}
-
-function rollExtreme(state, rng) {
-  const extremeRng = rng || mulberry32((state.seed + state.dayIndex * 113) >>> 0)
-  for (const ex of EXTREME_EVENTS) {
-    if (state.consumedShockIds.includes(ex.id)) continue
-    const w = ex.weightFn(state)
-    if (extremeRng() < w) return ex
-  }
-  return null
+// Advance N in-game days head-lessly, stopping when something meaningful
+// happens. See engine/advance.js and docs/design/CORE_LOOP.md.
+//
+// engine/advance.js takes the reducer as an injected dependency — engine/ may
+// not import React, and this module does. This wrapper pre-binds it so app
+// code calls advanceCareer(state, { horizon }) and never has to know.
+export function advanceCareer(state, opts = {}) {
+  return advanceEngine(state, { ...opts, reducer })
 }

@@ -6,7 +6,7 @@ import { CAREER_NAV, BOTTOM_PRIMARY_KEYS } from '../data/careerNav.js'
 import NavIcon from './shared/NavIcon.jsx'
 
 // NavIcon has a fixed vocabulary; 'me' reuses the person glyph ('career').
-const TAB_ICONS = { day: 'day', markets: 'markets', intel: 'intel', me: 'career' }
+const TAB_ICONS = { hub: 'day', day: 'day', markets: 'markets', intel: 'intel', me: 'career' }
 
 const PRIMARY_TAB_KEYS = new Set(BOTTOM_PRIMARY_KEYS)
 const PRIMARY_TABS = [

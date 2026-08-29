@@ -33,6 +33,9 @@ const CompetitionsMode = lazy(() => import('./modes/competitions/CompetitionsMod
 const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
 const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
 const DailyLoop = lazy(() => import('./components/DailyLoop.jsx'))
+// The Career Hub — the landing surface for Career Mode. Presses Advance,
+// renders whatever the interrupt ledger stopped for. See docs/design/CORE_LOOP.md.
+const DeskHub = lazy(() => import('./components/DeskHub.jsx'))
 const MarketsPage = lazy(() => import('./components/MarketsPage.jsx'))
 const Journal = lazy(() => import('./components/Journal.jsx'))
 const StatsPage = lazy(() => import('./components/StatsPage.jsx'))
@@ -523,7 +526,9 @@ const GUIDE_ROUTES = ['guide', 'glossary']
 
 function Game({ onExit }) {
   const { state, dispatch } = useStore()
-  const [route, setRoute] = useState('day')
+  // The Hub is where the player lives now; 'day' is the old per-day loop,
+  // still reachable from the nav so the two pacings can be compared.
+  const [route, setRoute] = useState('hub')
   const [shareableTrade, setShareableTrade] = useState(null)
   // Session highlight: tracked from the moment the player entered this run.
   const sessionStartTradeCount = useRef((state.closedTrades || []).length)
@@ -627,6 +632,7 @@ function Game({ onExit }) {
       <PWAUpdateBanner />
       <TopBar onNav={setRoute} current={route} onExit={handleExit} />
       <Suspense fallback={<LoadingScreen />}>
+        {route === 'hub' && <DeskHub onOpenDesk={() => setRoute('day')} />}
         {route === 'day' && <DailyLoop />}
         {route === 'markets' && <MarketsPage />}
         {route === 'intel' && <IntelDashboard fullPage />}

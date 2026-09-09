@@ -1,22 +1,16 @@
-// RefKit.jsx — shared primitives for the Commodex reference redesign
-// (design/references/*.png). Typography, buttons, panels, nav and mode
-// cards used by Home and the 16 screens that follow. Geometry and palette
-// are measured directly from design/references/00_Home.png (1448×1086):
-// pixel-scanned glyph runs, borders and colour samples — not eyeballed.
-// Photographic art is supplied as real image assets — never recreated as
-// CSS/SVG illustration.
+// RefKit.jsx — a handful of typography/icon primitives shared by
+// SettingsOverlay.jsx (RefIcon) and AnnualReview.jsx (RefIcon, RefLabel,
+// RefFooter). Geometry and palette here were originally measured against
+// a reference mock; kept only where still consumed by those two screens.
 
 import React from 'react'
-import { motion } from 'framer-motion'
-import { sfx } from '../../utils/sound.js'
-import { motion as mo } from '../../styles/tokens.js'
 
 // ─── Reference palette (sampled from 00_Home.png) ───────────────────────────
 export const ref = {
-  bg:      '#050B13',                    // page ground
-  card:    '#071017',                    // raised card ground
+  bg:      '#0A0908',                    // page ground
+  card:    '#12100E',                    // raised card ground
   border:  'rgba(255,255,255,0.13)',     // card hairline
-  rule:    '#181D22',                    // footer divider
+  rule:    '#211C15',                    // footer divider
   gold:    '#EEB765',                    // accent gold (labels, links, rules)
   goldDim: 'rgba(222,168,90,0.32)',      // monogram ring
   ink:     '#FCFBFA',                    // headline white
@@ -75,76 +69,8 @@ export function BarsGlyph({ height = 31, color = ref.gold }) {
   )
 }
 
-// ─── Typography ─────────────────────────────────────────────────────────────
-// Gold letterspaced caps label ("CONTINUE YOUR CAREER"). Sans per reference.
-export function Eyebrow({ children, style = {} }) {
-  return (
-    <div style={{ fontFamily: ref.sans, fontSize: 16, letterSpacing: '0.045em', textTransform: 'uppercase', color: ref.gold, fontWeight: 600, lineHeight: 1, ...style }}>
-      {children}
-    </div>
-  )
-}
-
-// ─── Controls ───────────────────────────────────────────────────────────────
-// Gold underlined text link with trailing arrow ("Continue career →").
-// Reference: the underline runs beneath BOTH the label and the arrow.
-// `as="span"` renders a non-interactive twin for use inside clickable
-// containers (e.g. ModeCard's button) — buttons must not nest buttons.
-export function GoldLink({ children, onClick, size = 18, className = '', style = {}, as: Tag = 'button' }) {
-  return (
-    <Tag
-      onClick={Tag === 'button' ? () => { sfx.click(); onClick && onClick() } : undefined}
-      className={`group inline-flex items-center ${className}`}
-      style={{ color: ref.gold, fontSize: size, fontFamily: ref.sans, gap: 23, borderBottom: `2px solid ${ref.gold}`, paddingBottom: 10, lineHeight: 1, ...style }}
-    >
-      <span>{children}</span>
-      {/* Fixed-height wrapper so the larger arrow glyph can't inflate the
-          button's line box — the underline offset stays text-driven. */}
-      <span className="transition-transform group-hover:translate-x-1 flex items-center justify-center" style={{ height: size, overflow: 'visible' }}>
-        <RefIcon name="arrow" size={Math.round(size * 1.44)} stroke={1.7} />
-      </span>
-    </Tag>
-  )
-}
-
-// Bare ghost icon button (bell, gear) — no ring in the reference.
-// `dot` adds the gold notification dot at the icon's top-right.
-export function IconButton({ icon, onClick, title, dot = false, size = 26 }) {
-  return (
-    <button
-      onClick={() => { sfx.click(); onClick && onClick() }}
-      title={title}
-      className="relative flex items-center justify-center transition-colors"
-      style={{ width: size + 2, height: size + 2, color: ref.icon, background: 'transparent' }}
-      onMouseEnter={e => { e.currentTarget.style.color = ref.ink }}
-      onMouseLeave={e => { e.currentTarget.style.color = ref.icon }}
-    >
-      <RefIcon name={icon} size={size} stroke={1.6} />
-      {dot && <span className="absolute rounded-full" style={{ top: -1, right: 0, width: 9, height: 9, background: ref.gold }} />}
-    </button>
-  )
-}
-
-// ─── Brand ──────────────────────────────────────────────────────────────────
-// Centered bars glyph over the letterspaced serif wordmark.
-// Reference: glyph 21×31 in the deep glyph gold (#DCA358, sampled from the
-// bars themselves); wordmark cap-height 16 (23px Playfair 600, +0.08em),
-// 8px from glyph bottom to the wordmark's line box.
-export function BrandMark({ compact = false }) {
-  const s = compact ? 0.6 : 1
-  return (
-    <div className="flex flex-col items-center" style={{ gap: Math.round(8 * s) }}>
-      <BarsGlyph height={Math.round(31 * s)} color="#DCA358" />
-      <div style={{ fontFamily: ref.serif, color: '#FFFFFF', fontSize: 23 * s, fontWeight: 600, letterSpacing: '0.08em', paddingLeft: '0.08em', lineHeight: 1 }}>
-        COMMODEX
-      </div>
-    </div>
-  )
-}
-
 // ─── Reference-screen primitives ────────────────────────────────────────────
-// Shared by the career screens built from design/references/02+ — gold
-// tracked labels, icon rings, panel cards, arrow links and the standard
+// Shared by the career screens — gold tracked labels and the standard
 // centred footer. Geometry defaults follow the measured reference values.
 
 export function RefLabel({ top, left, right, color = ref.gold, size = 13, children, style = {} }) {
@@ -152,48 +78,6 @@ export function RefLabel({ top, left, right, color = ref.gold, size = 13, childr
     <div className="absolute" style={{ top, left, right, fontFamily: ref.sans, fontSize: size, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color, lineHeight: 1, whiteSpace: 'nowrap', ...style }}>
       {children}
     </div>
-  )
-}
-
-export function RefRing({ left, top, size = 40, icon, iconSize = 17, stroke = 1.5 }) {
-  return (
-    <span className="absolute rounded-full flex items-center justify-center"
-      style={{ left, top, width: size, height: size, border: '1.5px solid #E8AF62', color: ref.gold }}>
-      <RefIcon name={icon} size={iconSize} stroke={stroke} />
-    </span>
-  )
-}
-
-export function RefCard({ left, top, width, height, right, className = '', style = {} }) {
-  return <div className={`absolute ${className}`} style={{ left, top, width, height, right, borderRadius: 12, border: `1px solid ${ref.border}`, background: 'rgba(7,16,23,0.55)', ...style }} />
-}
-
-export function RefLinkRow({ left, top, right, onClick, size = 15, children }) {
-  return (
-    <button onClick={() => { sfx.click(); onClick && onClick() }}
-      className="absolute group inline-flex items-center"
-      style={{ left, right, top, color: ref.gold, fontSize: size, fontFamily: ref.sans, gap: 10, lineHeight: 1 }}>
-      <span style={{ whiteSpace: 'nowrap' }}>{children}</span>
-      <span className="transition-transform group-hover:translate-x-1 flex items-center" style={{ height: size, overflow: 'visible' }}>
-        <RefIcon name="arrow" size={Math.round(size * 1.45)} stroke={1.7} />
-      </span>
-    </button>
-  )
-}
-
-// Serif CTA in a bordered box ("Continue day →").
-export function RefButton({ left, top, width, height = 49, onClick, primary = true, children, style = {} }) {
-  return (
-    <button onClick={() => { sfx.click(); onClick && onClick() }}
-      className="absolute flex items-center justify-center transition-colors"
-      style={{ left, top, width, height, borderRadius: 9, border: `1px solid ${primary ? 'rgba(238,183,101,0.75)' : 'rgba(255,255,255,0.16)'}`, gap: 14, ...style }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(238,183,101,1)')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = primary ? 'rgba(238,183,101,0.75)' : 'rgba(255,255,255,0.16)')}>
-      <span style={{ fontFamily: ref.serif, fontSize: 19, fontWeight: 500, color: primary ? ref.gold : '#E6E4E2', lineHeight: 1, whiteSpace: 'nowrap' }}>{children}</span>
-      <span className="flex items-center" style={{ color: ref.gold, height: 19, overflow: 'visible' }}>
-        <RefIcon name="arrow" size={24} stroke={1.7} />
-      </span>
-    </button>
   )
 }
 
@@ -208,54 +92,5 @@ export function RefFooter({ top, sides = false }) {
       </div>
       {sides && <div className="absolute text-right" style={{ right: 69, top: top + 6, fontSize: 14.5, color: ref.faint, lineHeight: 1 }}>Built for traders.</div>}
     </>
-  )
-}
-
-// ─── Mode card ──────────────────────────────────────────────────────────────
-// Photographic card per the reference: raised panel, serif uppercase title,
-// gold rule, two-line tagline, full-bleed photo, gold CTA pinned at bottom.
-// Measured: 444 tall, radius 10, hairline border; title cap-top 48 from the
-// card top at 40 left padding; 38×3 gold rule; 16.5/28 tagline; CTA
-// underline 27 above the bottom edge.
-// `photo` must be a real supplied asset path; when it is missing the art
-// area stays as the panel ground — no substitute illustration is drawn.
-// `scrim` — set false when the art already carries the reference's baked-in
-// gradient (e.g. the 1:1 card extracts) so it isn't darkened twice.
-// `padLeft` — the reference's three cards drift 40/38/36px; pass each card's
-// measured inset so the copy registers over the baked art exactly.
-export function ModeCard({ title, lines, cta, photo, photoStyle = {}, delay = 0, onClick, scrim = true, padLeft = 40 }) {
-  const [photoOk, setPhotoOk] = React.useState(true)
-  const showPhoto = photo && photoOk
-  return (
-    <motion.button
-      {...mo.fadeUp}
-      transition={{ ...mo.fadeUp.transition, delay }}
-      onClick={() => { sfx.click(); onClick && onClick() }}
-      className="group relative text-left overflow-hidden"
-      style={{ height: 444, borderRadius: 10, background: ref.card, border: `1px solid ${ref.border}` }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(238,183,101,0.45)')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = ref.border)}
-    >
-      {showPhoto && (
-        <img src={photo} alt="" onError={() => setPhotoOk(false)}
-          className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', ...photoStyle }} />
-      )}
-      {/* Scrim keeps the overlaid copy legible on photographic ground */}
-      {showPhoto && scrim && (
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, rgba(5,11,19,0.82) 0%, rgba(5,11,19,0.46) 30%, rgba(5,11,19,0.10) 58%, rgba(5,11,19,0.38) 100%)' }} />
-      )}
-
-      <div className="relative flex flex-col h-full" style={{ padding: `41px 40px 26px ${padLeft}px` }}>
-        <div style={{ fontFamily: ref.serif, color: '#FFFFFF', fontSize: 31, fontWeight: 600, letterSpacing: '0.045em', textTransform: 'uppercase', lineHeight: 1, marginLeft: -2.4 }}>
-          {title}
-        </div>
-        <div style={{ width: 38, height: 3, background: ref.gold, marginTop: 16 }} />
-        <div style={{ color: ref.body, fontSize: 16.5, lineHeight: '28px', marginTop: 11, marginLeft: -0.8 }}>
-          {lines.map((l, i) => <div key={i}>{l}</div>)}
-        </div>
-        <div className="flex-1" />
-        <GoldLink as="span" size={18} className="self-start">{cta}</GoldLink>
-      </div>
-    </motion.button>
   )
 }

@@ -5,12 +5,12 @@ export default {
     extend: {
       colors: {
         bg: {
-          primary: '#050B13',
-          secondary: '#0C141C',
-          card: '#181D22',
-          ocean: '#0D1117'
+          primary: '#0A0908',
+          secondary: '#171511',
+          card: '#211C15',
+          ocean: '#100E0C'
         },
-        border: { DEFAULT: '#282D33' },
+        border: { DEFAULT: '#332C22' },
         gold: '#EEB765',
         text: {
           primary: '#FCFBFA',

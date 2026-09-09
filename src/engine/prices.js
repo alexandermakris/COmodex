@@ -2,7 +2,7 @@
 // seasonal adjustment as a sine wave, and variable-driven drift from the coefficient matrix.
 
 import { COMMODITIES, COMMODITY_LIST, PRICE_COEFFS } from './commodities.js'
-import { deviation, seedVariables, stepVariables } from './variables.js'
+import { VARIABLES, deviation, seedVariables, stepVariables } from './variables.js'
 import { gaussian, mulberry32, clamp } from './prng.js'
 
 export const HISTORY_DAYS = 365
@@ -126,9 +126,25 @@ export function generateHistory(seed) {
 }
 
 // Advance the live market by one day. Used during gameplay.
-export function stepMarket(state, rng) {
+//
+// `varPatch` (optional, from the physical layer) is applied AFTER the
+// variable walk: `set` keys are owned by the physical world and overwrite
+// the walk outright; `add` keys are additive contributions (chokepoint risk
+// premia) layered onto variables other systems still move. The walk itself
+// is untouched so every rng draw lands exactly where it always has —
+// non-patched variables behave identically with or without a patch.
+export function stepMarket(state, rng, varPatch = null) {
   const dayIndex = state.dayIndex + 1
-  const vars = stepVariables(state.variables, rng, dayIndex)
+  let vars = stepVariables(state.variables, rng, dayIndex)
+  if (varPatch) {
+    vars = { ...vars }
+    const bound = (k, v) => {
+      const spec = VARIABLES[k]
+      return spec ? clamp(v, spec.min, spec.max) : v
+    }
+    for (const [k, v] of Object.entries(varPatch.set || {})) vars[k] = bound(k, v)
+    for (const [k, d] of Object.entries(varPatch.add || {})) vars[k] = bound(k, (vars[k] || 0) + d)
+  }
   const nextPrices = {}
   const priceDeltas = {}
   const factors = drawDailyFactors(rng)

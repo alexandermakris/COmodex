@@ -49,12 +49,3 @@ export function updateProfile(patch) {
   const cur = loadProfile() || {}
   return saveProfile({ ...cur, ...patch })
 }
-
-export function clearProfile() {
-  try { localStorage.removeItem(KEY) } catch {}
-}
-
-// Helper for legacy code paths that still expect just a name string
-export function profileName() {
-  return loadProfile()?.name || 'Trader'
-}

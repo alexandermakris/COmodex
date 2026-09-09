@@ -22,19 +22,9 @@ let masterGain = null
 let muted = false
 let armed = false
 
-// Mute subscribers — lets the ambient layer (squawk.js) go silent the instant
-// the global mute flips, without polling.
-const muteListeners = new Set()
-
-export function subscribeMuted(fn) {
-  muteListeners.add(fn)
-  try { fn(muted) } catch {}
-  return () => muteListeners.delete(fn)
-}
-
-function notifyMuted() {
-  muteListeners.forEach(fn => { try { fn(muted) } catch {} })
-}
+// No-op placeholder — kept because sfx.setMuted()/toggleMuted() call it on
+// every mute flip. There are no mute subscribers left to notify.
+function notifyMuted() {}
 
 function readMuted() {
   try { return localStorage.getItem(MUTE_KEY) === '1' } catch { return false }

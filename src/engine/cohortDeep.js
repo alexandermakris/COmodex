@@ -89,18 +89,3 @@ export function rollNpcLifeEvent(state, atDay) {
     firedDay: atDay,
   }
 }
-
-// Daily one-trade challenge result — Career 50 #21
-// (Lightweight: tracks the player's daily P&L and lets MorningRoutine
-// surface a streak counter.)
-export function recordDailyChallengeResult(state, dailyPnL) {
-  const today = state.dayIndex || 0
-  const yesterday = state.dailyChallengeLast?.day
-  const yesterdayWon = state.dailyChallengeLast?.won
-  const won = dailyPnL > 0
-  const streak = (yesterday === today - 1 && yesterdayWon === won) ? (state.dailyChallengeStreak || 0) + 1 : 1
-  return {
-    dailyChallengeLast: { day: today, won, pnl: dailyPnL },
-    dailyChallengeStreak: streak,
-  }
-}

@@ -136,19 +136,6 @@ export function rollPhasedEvent(state) {
   return null
 }
 
-// Get the current phase card for the active phased event.
-// Returns null if no active event or no phase due today.
-export function currentPhasedPhase(state) {
-  const active = state.activePhasedEvent
-  if (!active) return null
-  const ev = PHASED_EVENTS.find(e => e.id === active.eventId)
-  if (!ev) return null
-  const daysSinceStart = state.dayIndex - active.startDay
-  // Find the next phase to show (phases ordered by day offset)
-  const phase = ev.phases.find(p => p.day === daysSinceStart)
-  return phase ? { ...phase, eventId: active.eventId, phaseIndex: ev.phases.indexOf(phase), totalPhases: ev.phases.length } : null
-}
-
 // Check if the phased event has completed (all phases delivered).
 export function phasedEventComplete(state) {
   const active = state.activePhasedEvent

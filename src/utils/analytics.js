@@ -36,16 +36,6 @@ export function trackError(err, context = {}) {
   write(ERRORS_KEY, list)
 }
 
-export function readEvents() { return read(EVENTS_KEY) }
-export function readErrors() { return read(ERRORS_KEY) }
-
-export function clearAll() {
-  try {
-    localStorage.removeItem(EVENTS_KEY)
-    localStorage.removeItem(ERRORS_KEY)
-  } catch {}
-}
-
 // Global window.onerror + unhandledrejection wiring. Call once on app boot.
 let installed = false
 export function installErrorReporter() {

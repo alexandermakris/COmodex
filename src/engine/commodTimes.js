@@ -370,36 +370,6 @@ ${name} declined to comment for this article. The desk's MD did the same.`
   }
 }
 
-export function careerArticle(state, consequence) {
-  const day = state.dayIndex
-  const cal = calendarFor(day)
-  const headline = consequence.kind === 'compliance'
-    ? 'Regulator eyes trading desk following late-session anomaly'
-    : consequence.kind === 'trade_win'
-    ? `${state.name || 'Junior trader'} pockets career-defining win`
-    : consequence.kind === 'trade_loss'
-    ? `${state.name || 'A junior trader'} swings and misses on oversized bet`
-    : `${state.name || 'A trader'} makes headlines`
-
-  const body = `A source on the ${cityNice(state.cityId)} desk confirmed details overnight. ${consequence.text}
-
-The desk declined to comment on the record.`
-
-  return {
-    id: nextId(day),
-    day, dateLabel: cal.label,
-    headline,
-    section: 'Careers',
-    body,
-    excerpt: body.split('\n')[0],
-    importance: 2,
-    relatedCommodity: null,
-    relatedEventSource: consequence.kind,
-    byline: 'CommodTimes Careers',
-    tags: ['career', consequence.kind]
-  }
-}
-
 // --- section / headline / body generators ---
 
 const SECTION_MAP = {

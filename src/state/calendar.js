@@ -4,8 +4,6 @@ import { SCHEDULED_EVENTS, CITY_EVENTS } from '../engine/events.js'
 
 const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31]
 
-export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
 export function calendarFor(absoluteDay) {
   let d = absoluteDay
   let year = 0
@@ -18,10 +16,6 @@ export function calendarFor(absoluteDay) {
     abs: absoluteDay,
     label: `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month]} ${d+1}, Yr ${year+1}`
   }
-}
-
-export function isWeekend(cal) {
-  return cal.dayOfWeek === 0 || cal.dayOfWeek === 6
 }
 
 // Every SCHEDULED_EVENTS/CITY_EVENTS `fires()` predicate reads only

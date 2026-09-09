@@ -56,7 +56,7 @@ export default function FirstTimeNameModal() {
     if (clean.length < 2) return
     setConfirming(true)
     // Save the name in two places: the engine state (for the run) and the
-    // cross-mode player profile (so Leagues/Competitions also see this name).
+    // shared player profile (so MainMenu and CareerHub also see this name).
     dispatch({ type: 'SET_TRADER_NAME', name: clean })
     try {
       updateProfile({ name: clean })
@@ -87,7 +87,7 @@ export default function FirstTimeNameModal() {
             transition={{ type: 'spring', stiffness: 240, damping: 22 }}
             className="w-full max-w-md rounded-3xl p-8"
             style={{
-              background: 'linear-gradient(165deg, #14110A 0%, #071017 100%)',
+              background: 'linear-gradient(165deg, #14110A 0%, #12100E 100%)',
               border: '1px solid rgba(238,183,101,0.30)',
               boxShadow: '0 24px 60px -16px rgba(0,0,0,0.75), 0 0 0 1px rgba(238,183,101,0.10) inset',
             }}
@@ -137,8 +137,8 @@ export default function FirstTimeNameModal() {
               disabled={confirming}
               className="w-full px-5 py-4 rounded-xl text-center"
               style={{
-                background: '#050B13',
-                border: '1px solid #282D33',
+                background: '#0A0908',
+                border: '1px solid #332C22',
                 color: '#FCFBFA',
                 fontSize: 22,
                 fontFamily: "'Playfair Display', Georgia, serif",
@@ -146,7 +146,7 @@ export default function FirstTimeNameModal() {
                 outline: 'none',
               }}
               onFocus={(e) => (e.currentTarget.style.borderColor = 'rgba(238,183,101,0.60)')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = '#282D33')}
+              onBlur={(e) => (e.currentTarget.style.borderColor = '#332C22')}
             />
 
             <div className="text-[11px] mt-2 text-center" style={{ color: '#85858A' }}>
@@ -165,8 +165,8 @@ export default function FirstTimeNameModal() {
                 background:
                   name.trim().length >= 2 && !confirming
                     ? 'linear-gradient(to bottom, #F2C778, #EEB765)'
-                    : '#181D22',
-                color: name.trim().length >= 2 && !confirming ? '#050B13' : '#5F6165',
+                    : '#211C15',
+                color: name.trim().length >= 2 && !confirming ? '#0A0908' : '#5F6165',
                 fontSize: 16,
                 letterSpacing: '0.01em',
                 boxShadow:

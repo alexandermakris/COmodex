@@ -10,6 +10,17 @@
 //
 // Prestige tiers: 1 = entry-level, 2 = mid-tier, 3 = elite.
 // The player starts at their city's default tier-1 firm and can apply to move.
+//
+// Graduate Recruitment (Career v3) — a firm opts into the graduate scheme
+// with `...gradProgram({...})`. This is separate from `entryMinRank` (which
+// gates the *mid-career* transfer market in engine/careerMarket.js) — a firm
+// can run a graduate programme regardless of how hard it is to transfer into
+// later. `recruitmentWeights` are per-trait importance (0-1, not required to
+// sum to 1) scored against engine/recruitment.js's assessment output;
+// `competitionLevel` (0-1) sets how high that firm's offer bar sits.
+function gradProgram(cfg) {
+  return { graduateProgram: true, ...cfg }
+}
 
 export const FIRMS = {
   // ─── London ────────────────────────────────────────────────────────────────
@@ -23,7 +34,17 @@ export const FIRMS = {
     culture: 'Old-school City institution. Conservative risk culture, values loyalty.',
     salaryMult: 1.0, bookMult: 1.0, difficulty: 'medium',
     md: 'R. Hartwell', entryMinRank: 'analyst',
-    description: 'A name that means something in the Square Mile. Hartwell has traded crude since before the North Sea peaked.'
+    description: 'A name that means something in the Square Mile. Hartwell has traded crude since before the North Sea peaked.',
+    ...gradProgram({
+      firmType: 'bank_desk', graduateRole: 'Graduate Trader', graduateMarkets: 'Crude · Gold · Macro Spread',
+      riskCulture: 'Conservative, letter-of-the-law — Hartwell has survived a century by never overtrading.',
+      training: 'A slow, thorough apprenticeship on the desk before you are trusted with a phone line.',
+      earlyAutonomy: 'Low at first — loyalty and patience are rewarded more than speed.',
+      competition: 'Medium', compensationPotential: 'Steady, unspectacular, dependable',
+      careerPath: ['Graduate Trader', 'Desk Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [10, 16],
+      competitionLevel: 0.35,
+      recruitmentWeights: { riskDiscipline: 0.7, analytical: 0.55, commercialInstinct: 0.5, judgement: 0.6, decisiveness: 0.45 },
+    }),
   },
   sterling: {
     id: 'sterling', name: 'Sterling Trading Group', shortName: 'Sterling',
@@ -34,8 +55,18 @@ export const FIRMS = {
     cultureToken: 'cowboy',
     culture: 'Scrappy mid-tier shop. Lower pay, looser rules, faster learning.',
     salaryMult: 0.75, bookMult: 0.6, difficulty: 'easy',
-    md: 'D. Okafor', entryMinRank: 'intern',
-    description: 'Where half the industry started. Sterling does not pay well, but it teaches you everything.'
+    md: 'D. Okafor', entryMinRank: 'graduate',
+    description: 'Where half the industry started. Sterling does not pay well, but it teaches you everything.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Softs · Metals · Physical',
+      riskCulture: 'Loose but self-policed — you learn the hard way, once.',
+      training: 'Sink or swim. A senior trader shows you the ropes for a week, then it is your book.',
+      earlyAutonomy: 'High from day one — small size, real risk, real consequences.',
+      competition: 'Low', compensationPotential: 'Modest, uncapped upside if you perform',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader', 'Senior Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.15,
+      recruitmentWeights: { commercialInstinct: 0.85, decisiveness: 0.75, riskDiscipline: 0.45, analytical: 0.4, judgement: 0.5 },
+    }),
   },
   mercurix: {
     id: 'mercurix', name: 'Mercurix SA', shortName: 'Mercurix',
@@ -47,7 +78,62 @@ export const FIRMS = {
     culture: 'Elite. Ruthless performance culture. Enormous books, enormous pressure.',
     salaryMult: 1.6, bookMult: 2.5, difficulty: 'hard',
     md: 'A. Mercier', entryMinRank: 'trader',
-    description: 'The firm everyone wants on their CV. Mercurix runs more crude than most countries consume.'
+    description: 'The firm everyone wants on their CV. Mercurix runs more crude than most countries consume.',
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Commercial Graduate', graduateMarkets: 'Energy · Metals · Global Physical',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Commercial Graduate', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.9, riskDiscipline: 0.85, decisiveness: 0.75, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+
+  ashworthCarbon: {
+    id: 'ashworthCarbon', name: 'Ashworth Carbon Markets', shortName: 'Ashworth',
+    prestige: 1, city: 'LONDON',
+    focus: ['CARBON', 'NATGAS'],
+    commodityPool: ['CARBON', 'NATGAS', 'CRUDE', 'GOLD', 'COPPER', 'ALUMINIUM'],
+    specialtyLabel: 'Carbon + ESG commodities',
+    cultureToken: 'institutional',
+    culture: 'Young, policy-literate, allergic to greenwashing. Half traders, half analysts.',
+    salaryMult: 0.95, bookMult: 0.6, difficulty: 'easy',
+    md: 'F. Lindqvist', entryMinRank: 'graduate',
+    description: 'A City boutique built around EU ETS allowances and voluntary carbon credits. Ashworth reads climate policy the way other desks read OPEC statements.',
+    ...gradProgram({
+      firmType: 'bank_desk', graduateRole: 'Graduate Carbon Analyst', graduateMarkets: 'Carbon Credits · ESG Commodities · NatGas',
+      riskCulture: 'Careful and policy-driven — positions are stress-tested against regulatory shifts, not just price.',
+      training: 'A research-heavy first year: policy, verification standards, then live carbon trading.',
+      earlyAutonomy: 'Moderate — analysts get real coverage responsibility fast, trading comes after.',
+      competition: 'Medium', compensationPotential: 'Modest now, rising fast as the market matures',
+      careerPath: ['Graduate Analyst', 'Carbon Markets Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [8, 14],
+      competitionLevel: 0.3,
+      recruitmentWeights: { analytical: 0.7, judgement: 0.6, riskDiscipline: 0.55, commercialInstinct: 0.45, decisiveness: 0.4 },
+    }),
+  },
+  vitoraLondon: {
+    id: 'vitoraLondon', name: 'Vitora Inc.', shortName: 'Vitora',
+    prestige: 3, city: 'LONDON',
+    focus: ['CRUDE', 'CARBON'],
+    commodityPool: ['CRUDE', 'BRENT', 'NATGAS', 'CARBON', 'COPPER', 'GOLD'],
+    specialtyLabel: 'Macro + carbon',
+    cultureToken: 'institutional',
+    culture: 'Global energy major. Deep bench, deep pockets, deep expectations.',
+    salaryMult: 1.7, bookMult: 3.5, difficulty: 'hard',
+    md: 'E. Fairweather', entryMinRank: 'trader',
+    description: "Vitora's London trading floor. The desk here converts the group's Houston-run physical barrels into macro and carbon positions for the rest of the world.",
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Analyst (London)', graduateMarkets: 'Crude · Carbon · Macro',
+      riskCulture: 'Deep, formal risk infrastructure — nothing moves without sign-off from three desks.',
+      training: 'An eighteen-month rotation through operations, scheduling and the trading floor.',
+      earlyAutonomy: 'Low at first, the ramp accelerates fast once you have proven yourself.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the senior end',
+      careerPath: ['Graduate Analyst', 'Operations Rotation', 'Trading Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 28], competitionLevel: 0.8,
+      recruitmentWeights: { riskDiscipline: 0.8, analytical: 0.65, commercialInstinct: 0.6, decisiveness: 0.6, judgement: 0.7 },
+    }),
   },
 
   // ─── Geneva ───────────────────────────────────────────────────────────────
@@ -60,8 +146,18 @@ export const FIRMS = {
     cultureToken: 'family_office',
     culture: 'Lean Geneva boutique. Grain-focused, low-ego, teaches the physical market from day one.',
     salaryMult: 0.8, bookMult: 0.7, difficulty: 'easy',
-    md: 'F. Dubois', entryMinRank: 'intern',
-    description: 'A small grain-focused house off the Rue du Rhône. Not glamorous, but you will learn every side of the physical market before you touch paper.'
+    md: 'F. Dubois', entryMinRank: 'graduate',
+    description: 'A small grain-focused house off the Rue du Rhône. Not glamorous, but you will learn every side of the physical market before you touch paper.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Agriculture · Freight · Physical',
+      riskCulture: 'Conservative and hands-on — Dubois reviews every ticket personally.',
+      training: 'Embedded in physical operations first; paper trading comes once you understand the cargo.',
+      earlyAutonomy: 'High — a small book of your own within the first quarter.',
+      competition: 'Low', compensationPotential: 'Modest to start, grows quickly with performance',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.15,
+      recruitmentWeights: { commercialInstinct: 0.85, decisiveness: 0.7, riskDiscipline: 0.5, analytical: 0.4, judgement: 0.55 },
+    }),
   },
   voss: {
     id: 'voss', name: 'Voss Trading SA', shortName: 'Voss',
@@ -73,7 +169,17 @@ export const FIRMS = {
     culture: 'Clinical, precise, documentation-heavy. Swiss efficiency.',
     salaryMult: 1.1, bookMult: 1.2, difficulty: 'medium',
     md: 'M. Voss', entryMinRank: 'analyst',
-    description: 'Geneva\'s quiet powerhouse. Voss trades grain and crude with Swiss precision.'
+    description: 'Geneva\'s quiet powerhouse. Voss trades grain and crude with Swiss precision.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Refined Products · Grain · Physical',
+      riskCulture: 'Clinical and documentation-heavy — every cargo is paperworked before it is priced.',
+      training: 'A methodical rotation through physical operations and contract law before the desk.',
+      earlyAutonomy: 'Moderate — earned once your paperwork and your judgement both check out.',
+      competition: 'Medium', compensationPotential: 'Solid and reliably growing',
+      careerPath: ['Graduate Trader', 'Operations Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [10, 16],
+      competitionLevel: 0.4,
+      recruitmentWeights: { riskDiscipline: 0.75, analytical: 0.6, judgement: 0.65, commercialInstinct: 0.55, decisiveness: 0.45 },
+    }),
   },
   trafiyoura: {
     id: 'trafiyoura', name: 'Trafiyoura Group', shortName: 'Trafiyoura',
@@ -85,7 +191,40 @@ export const FIRMS = {
     culture: 'Global scale. Physical trading giants. Intimidating, prestigious.',
     salaryMult: 1.5, bookMult: 3.0, difficulty: 'hard',
     md: 'J-P. Laurent', entryMinRank: 'senior',
-    description: 'One of the big five. Trafiyoura moves more physical commodity tonnage than most traders will see in a lifetime.'
+    description: 'One of the big five. Trafiyoura moves more physical commodity tonnage than most traders will see in a lifetime.',
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Graduate Trader (Geneva HQ)', graduateMarkets: 'Crude · Copper · Grain · Global Physical',
+      riskCulture: 'Institutional and unforgiving — limits are set at group level and enforced without exception.',
+      training: 'A demanding two-year rotation across shipping, deals, operations and the trading floor.',
+      earlyAutonomy: 'Very low at first — the size of the flows means nothing is handed to a graduate.',
+      competition: 'Very high', compensationPotential: 'Among the best in the industry once you make it through',
+      careerPath: ['Graduate Trader', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [20, 30], competitionLevel: 0.9,
+      recruitmentWeights: { commercialInstinct: 0.8, riskDiscipline: 0.8, analytical: 0.6, decisiveness: 0.7, judgement: 0.75 },
+    }),
+  },
+
+  helvetiaBullion: {
+    id: 'helvetiaBullion', name: 'Helvetia Bullion House', shortName: 'Helvetia',
+    prestige: 1, city: 'GENEVA',
+    focus: ['GOLD', 'SILVER'],
+    commodityPool: ['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM'],
+    specialtyLabel: 'Precious metals only',
+    cultureToken: 'family_office',
+    culture: 'Discreet private-bank style. Old vault money, quiet clients, zero press.',
+    salaryMult: 0.9, bookMult: 0.6, difficulty: 'easy',
+    md: 'C. Reinhardt', entryMinRank: 'graduate',
+    description: "A vault-and-refinery house tucked behind Geneva's private banks. Helvetia touches nothing but gold, silver, platinum and palladium, and trusts none of it to anyone junior for long.",
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Bullion Trader', graduateMarkets: 'Gold · Silver · Platinum · Palladium',
+      riskCulture: 'Conservative and discreet — reputational risk matters as much as market risk.',
+      training: 'A slow apprenticeship around the vault and the refinery before you price a single ounce.',
+      earlyAutonomy: 'Low to start, but genuine client exposure comes early.',
+      competition: 'Low', compensationPotential: 'Modest, extremely stable',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [7, 13],
+      competitionLevel: 0.25,
+      recruitmentWeights: { judgement: 0.65, riskDiscipline: 0.6, commercialInstinct: 0.55, analytical: 0.4, decisiveness: 0.4 },
+    }),
   },
 
   // ─── Singapore ────────────────────────────────────────────────────────────
@@ -99,7 +238,17 @@ export const FIRMS = {
     culture: 'Relentless Asian-session intensity. Always on the phone.',
     salaryMult: 1.0, bookMult: 1.1, difficulty: 'medium',
     md: 'L. Tan', entryMinRank: 'analyst',
-    description: 'Singapore\'s homegrown energy desk. Tan has the deepest LNG book east of Suez.'
+    description: 'Singapore\'s homegrown energy desk. Tan has the deepest LNG book east of Suez.',
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Energy Graduate Programme', graduateMarkets: 'LNG · Oil · Power',
+      riskCulture: 'Fast-moving but limit-aware — the Asian session does not forgive slow risk calls.',
+      training: 'A structured six-month desk rotation across LNG, crude and power.',
+      earlyAutonomy: 'Medium — a supervised book within six months.',
+      competition: 'Medium', compensationPotential: 'Solid, with real bonus upside',
+      careerPath: ['Energy Graduate', 'Scheduling / Logistics', 'Trading Assistant', 'Junior Trader'],
+      estimatedMonthsToDesk: [10, 18], competitionLevel: 0.4,
+      recruitmentWeights: { commercialInstinct: 0.7, decisiveness: 0.65, riskDiscipline: 0.6, analytical: 0.55, judgement: 0.6 },
+    }),
   },
   eastStrait: {
     id: 'eastStrait', name: 'East Strait Trading', shortName: 'East Strait',
@@ -110,8 +259,85 @@ export const FIRMS = {
     cultureToken: 'cowboy',
     culture: 'Lean operation. High autonomy, low bureaucracy.',
     salaryMult: 0.8, bookMult: 0.7, difficulty: 'easy',
-    md: 'P. Lim', entryMinRank: 'intern',
-    description: 'A small shop with big ambition. East Strait gives juniors real responsibility early.'
+    md: 'P. Lim', entryMinRank: 'graduate',
+    description: 'A small shop with big ambition. East Strait gives juniors real responsibility early.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Commercial Graduate', graduateMarkets: 'APAC Softs · Gas · Physical',
+      riskCulture: 'Loose — autonomy is the point, mistakes are tuition.',
+      training: 'Minimal formal training; you learn the desk by working it.',
+      earlyAutonomy: 'Very high — real responsibility inside your first weeks.',
+      competition: 'Low', compensationPotential: 'Modest, upside tied directly to your own book',
+      careerPath: ['Commercial Graduate', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.15,
+      recruitmentWeights: { commercialInstinct: 0.8, decisiveness: 0.7, riskDiscipline: 0.5, analytical: 0.45, judgement: 0.55 },
+    }),
+  },
+
+  trafiyouraSingapore: {
+    id: 'trafiyouraSingapore', name: 'Trafiyoura Group', shortName: 'Trafiyoura',
+    prestige: 3, city: 'SINGAPORE',
+    focus: ['NATGAS', 'IRON_ORE'],
+    commodityPool: ['NATGAS', 'IRON_ORE', 'COPPER', 'PALM_OIL', 'COFFEE', 'RICE'],
+    specialtyLabel: 'APAC LNG + metals',
+    cultureToken: 'institutional',
+    culture: 'Global scale. Physical trading giants. Intimidating, prestigious.',
+    salaryMult: 1.5, bookMult: 3.0, difficulty: 'hard',
+    md: 'M. Suryanto', entryMinRank: 'senior',
+    description: "Trafiyoura's Asian hub, run out of Raffles Place. The Singapore office moves LNG cargoes and Yangtze-bound iron ore on a scale most APAC desks cannot match.",
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Graduate Trader (Singapore)', graduateMarkets: 'LNG · Iron Ore · APAC Physical',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the Asian trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Graduate Trader', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.85, riskDiscipline: 0.8, decisiveness: 0.7, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+  mercurixSingapore: {
+    id: 'mercurixSingapore', name: 'Mercurix SA', shortName: 'Mercurix',
+    prestige: 3, city: 'SINGAPORE',
+    focus: ['NATGAS', 'COPPER'],
+    commodityPool: ['NATGAS', 'PALM_OIL', 'COPPER', 'IRON_ORE', 'CRUDE', 'BRENT'],
+    specialtyLabel: 'APAC energy + metals',
+    cultureToken: 'institutional',
+    culture: 'Elite. Ruthless performance culture. Enormous books, enormous pressure.',
+    salaryMult: 1.6, bookMult: 2.5, difficulty: 'hard',
+    md: 'V. Nair', entryMinRank: 'trader',
+    description: "Mercurix's Asian pricing desk. Singapore runs LNG-adjacent gas positions and a growing base-metals book to keep the group priced through the Asian session.",
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Commercial Graduate (Singapore)', graduateMarkets: 'NatGas · Copper · APAC Physical',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Commercial Graduate', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.9, riskDiscipline: 0.85, decisiveness: 0.75, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+  gulfMeridianSingapore: {
+    id: 'gulfMeridianSingapore', name: 'Gulf Meridian Capital', shortName: 'Gulf Meridian',
+    prestige: 3, city: 'SINGAPORE',
+    focus: ['NATGAS', 'COPPER'],
+    commodityPool: ['NATGAS', 'CRUDE', 'BRENT', 'COPPER', 'GOLD', 'IRON_ORE'],
+    specialtyLabel: 'APAC energy + metals',
+    cultureToken: 'institutional',
+    culture: 'Sovereign-adjacent. Enormous capital, conservative deployment.',
+    salaryMult: 1.8, bookMult: 4.0, difficulty: 'hard',
+    md: 'J. Kwok', entryMinRank: 'senior',
+    description: "Gulf Meridian's Asian diversification desk. Singapore deploys sovereign capital into APAC gas and metals, extending the fund's reach well beyond the Gulf.",
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Analyst (Singapore)', graduateMarkets: 'NatGas · Copper · APAC Capital',
+      riskCulture: 'Extremely conservative — every allocation is reviewed against sovereign mandate before it moves.',
+      training: 'A long, formal rotation through risk, portfolio construction and physical desks.',
+      earlyAutonomy: 'Very low at first — capital of this scale is never handed to the untested.',
+      competition: 'Very high', compensationPotential: 'Exceptional once you are trusted with size',
+      careerPath: ['Graduate Analyst', 'Risk & Portfolio Rotation', 'Trading Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 28], competitionLevel: 0.8,
+      recruitmentWeights: { riskDiscipline: 0.85, analytical: 0.65, judgement: 0.75, commercialInstinct: 0.55, decisiveness: 0.5 },
+    }),
   },
 
   // ─── Dubai ────────────────────────────────────────────────────────────────
@@ -124,8 +350,18 @@ export const FIRMS = {
     cultureToken: 'family_office',
     culture: 'Fast, informal, relationship-first. Great first desk for learning Gulf market dynamics.',
     salaryMult: 0.85, bookMult: 0.75, difficulty: 'easy',
-    md: 'S. Al-Mansoori', entryMinRank: 'intern',
-    description: 'Based in DIFC. Emirates Raw is where Gulf careers begin — crude-heavy with a strong gold sidebook and an open-door culture.'
+    md: 'S. Al-Mansoori', entryMinRank: 'graduate',
+    description: 'Based in DIFC. Emirates Raw is where Gulf careers begin — crude-heavy with a strong gold sidebook and an open-door culture.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Gulf Crude · Gold · Physical',
+      riskCulture: 'Loose and informal — Al-Mansoori would rather you learn fast than learn safe.',
+      training: 'Minimal structure; you shadow for a month, then you are on the phones.',
+      earlyAutonomy: 'High — a real book within your first quarter.',
+      competition: 'Low', compensationPotential: 'Modest to start, grows with the relationships you build',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.2,
+      recruitmentWeights: { commercialInstinct: 0.8, decisiveness: 0.7, riskDiscipline: 0.45, analytical: 0.4, judgement: 0.5 },
+    }),
   },
   rashid: {
     id: 'rashid', name: 'Rashid Bullion & Crude', shortName: 'Rashid B&C',
@@ -137,7 +373,17 @@ export const FIRMS = {
     culture: 'Warm, relationship-driven. Trust matters more than spreadsheets.',
     salaryMult: 1.05, bookMult: 1.3, difficulty: 'medium',
     md: 'K. Rashid', entryMinRank: 'analyst',
-    description: 'The gold desk that half of DMCC respects and the other half envies.'
+    description: 'The gold desk that half of DMCC respects and the other half envies.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Bullion Trader', graduateMarkets: 'Gold · Silver · Platinum · Crude',
+      riskCulture: 'Relationship-first — Rashid trusts people before he trusts positions.',
+      training: 'Apprenticed directly to a senior trader on the gold desk; the DMCC floor is your classroom.',
+      earlyAutonomy: 'Moderate — real client relationships within the first year.',
+      competition: 'Medium', compensationPotential: 'Good, with bullion-driven upside',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader', 'Senior Trader'], estimatedMonthsToDesk: [8, 14],
+      competitionLevel: 0.35,
+      recruitmentWeights: { commercialInstinct: 0.75, judgement: 0.7, decisiveness: 0.6, riskDiscipline: 0.5, analytical: 0.4 },
+    }),
   },
   gulfMeridian: {
     id: 'gulfMeridian', name: 'Gulf Meridian Capital', shortName: 'Gulf Meridian',
@@ -149,7 +395,62 @@ export const FIRMS = {
     culture: 'Sovereign-adjacent. Enormous capital, conservative deployment.',
     salaryMult: 1.8, bookMult: 4.0, difficulty: 'hard',
     md: 'H. Al-Fayed', entryMinRank: 'senior',
-    description: 'Backed by sovereign wealth. Gulf Meridian writes cheques that move markets.'
+    description: 'Backed by sovereign wealth. Gulf Meridian writes cheques that move markets.',
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Analyst', graduateMarkets: 'Crude · Gold · NatGas · Sovereign Capital',
+      riskCulture: 'Extremely conservative — every allocation is reviewed against sovereign mandate before it moves.',
+      training: 'A long, formal rotation through risk, portfolio construction and physical desks.',
+      earlyAutonomy: 'Very low at first — capital of this scale is never handed to the untested.',
+      competition: 'Very high', compensationPotential: 'Exceptional once you are trusted with size',
+      careerPath: ['Graduate Analyst', 'Risk & Portfolio Rotation', 'Trading Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 28], competitionLevel: 0.8,
+      recruitmentWeights: { riskDiscipline: 0.85, analytical: 0.65, judgement: 0.75, commercialInstinct: 0.55, decisiveness: 0.5 },
+    }),
+  },
+
+  trafiyouraDubai: {
+    id: 'trafiyouraDubai', name: 'Trafiyoura Group', shortName: 'Trafiyoura',
+    prestige: 3, city: 'DUBAI',
+    focus: ['CRUDE', 'GOLD'],
+    commodityPool: ['CRUDE', 'BRENT', 'GOLD', 'SILVER', 'NATGAS', 'GASOLINE'],
+    specialtyLabel: 'Gulf crude + bullion',
+    cultureToken: 'institutional',
+    culture: 'Global scale. Physical trading giants. Intimidating, prestigious.',
+    salaryMult: 1.5, bookMult: 3.0, difficulty: 'hard',
+    md: 'Y. Haddad', entryMinRank: 'senior',
+    description: "Trafiyoura's DMCC office. The Dubai desk handles Gulf crude allocation and a growing bullion book, and increasingly sets the group's Middle East pricing.",
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Graduate Trader (Dubai)', graduateMarkets: 'Crude · Bullion · Gulf Physical',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Graduate Trader', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.85, riskDiscipline: 0.8, decisiveness: 0.7, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+  vitoraDubai: {
+    id: 'vitoraDubai', name: 'Vitora Inc.', shortName: 'Vitora',
+    prestige: 3, city: 'DUBAI',
+    focus: ['CRUDE', 'NATGAS'],
+    commodityPool: ['CRUDE', 'BRENT', 'NATGAS', 'GASOLINE', 'GOLD', 'SILVER'],
+    specialtyLabel: 'Gulf crude + gas',
+    cultureToken: 'institutional',
+    culture: 'Global energy major. Deep bench, deep pockets, deep expectations.',
+    salaryMult: 1.7, bookMult: 3.5, difficulty: 'hard',
+    md: 'N. Al-Sabah', entryMinRank: 'trader',
+    description: "Vitora's Gulf outpost. The Dubai desk runs term crude and gas allocation across the region and keeps the group's Middle East relationships close to home.",
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Analyst (Dubai)', graduateMarkets: 'Crude · NatGas · Gulf Physical',
+      riskCulture: 'Deep, formal risk infrastructure — nothing moves without sign-off from three desks.',
+      training: 'An eighteen-month rotation through operations, scheduling and the trading floor.',
+      earlyAutonomy: 'Low at first, the ramp accelerates fast once you have proven yourself.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the senior end',
+      careerPath: ['Graduate Analyst', 'Operations Rotation', 'Trading Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 28], competitionLevel: 0.8,
+      recruitmentWeights: { riskDiscipline: 0.8, analytical: 0.65, commercialInstinct: 0.6, decisiveness: 0.6, judgement: 0.7 },
+    }),
   },
 
   // ─── Houston ──────────────────────────────────────────────────────────────
@@ -162,8 +463,18 @@ export const FIRMS = {
     cultureToken: 'cowboy',
     culture: 'Flat hierarchy, Texas-sized work ethic. Gets you on the floor and into real crude markets fast.',
     salaryMult: 0.75, bookMult: 0.65, difficulty: 'easy',
-    md: 'B. McCready', entryMinRank: 'intern',
-    description: 'A no-frills Houston shop run by a former Reyes EP trader. If you want to understand crude markets from the ground up, Ranchland is where you start.'
+    md: 'B. McCready', entryMinRank: 'graduate',
+    description: 'A no-frills Houston shop run by a former Reyes EP trader. If you want to understand crude markets from the ground up, Ranchland is where you start.',
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Commercial Programme', graduateMarkets: 'Physical Energy · Logistics',
+      riskCulture: 'Flat and informal — McCready trusts you once you have earned it.',
+      training: 'On-the-floor from week one; scheduling and logistics before you touch a screen.',
+      earlyAutonomy: 'High — Texas-sized responsibility fast.',
+      competition: 'Low', compensationPotential: 'Modest, real upside once you are trading',
+      careerPath: ['Graduate Commercial', 'Scheduling / Logistics', 'Trading Assistant', 'Junior Trader'],
+      estimatedMonthsToDesk: [10, 18], competitionLevel: 0.2,
+      recruitmentWeights: { commercialInstinct: 0.75, decisiveness: 0.7, riskDiscipline: 0.55, analytical: 0.45, judgement: 0.55 },
+    }),
   },
   reyes: {
     id: 'reyes', name: 'Reyes Energy Partners', shortName: 'Reyes EP',
@@ -175,7 +486,17 @@ export const FIRMS = {
     culture: 'Blunt, hungry, runs the floor like a kitchen. Results only.',
     salaryMult: 1.0, bookMult: 1.0, difficulty: 'medium',
     md: 'J. Reyes', entryMinRank: 'analyst',
-    description: 'Houston crude from the inside. Reyes trades the Gulf like the Gulf trades itself.'
+    description: 'Houston crude from the inside. Reyes trades the Gulf like the Gulf trades itself.',
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Trader', graduateMarkets: 'Crude · NatGas · Gulf Energy',
+      riskCulture: 'Blunt and results-driven — Reyes cares about your P&L, not your excuses.',
+      training: 'Thrown onto the floor fast; you learn the Gulf by trading the Gulf.',
+      earlyAutonomy: 'High — a supervised book within months, not years.',
+      competition: 'Medium', compensationPotential: 'Good, with real bonus swing',
+      careerPath: ['Graduate Trader', 'Trading Assistant', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [9, 15],
+      competitionLevel: 0.35,
+      recruitmentWeights: { commercialInstinct: 0.75, decisiveness: 0.75, riskDiscipline: 0.5, analytical: 0.45, judgement: 0.55 },
+    }),
   },
   vitora: {
     id: 'vitora', name: 'Vitora Inc.', shortName: 'Vitora',
@@ -187,7 +508,84 @@ export const FIRMS = {
     culture: 'Global energy major. Deep bench, deep pockets, deep expectations.',
     salaryMult: 1.7, bookMult: 3.5, difficulty: 'hard',
     md: 'S. Chen', entryMinRank: 'trader',
-    description: 'The energy major that doesn\'t need an introduction. Vitora runs barrels around the world.'
+    description: 'The energy major that doesn\'t need an introduction. Vitora runs barrels around the world.',
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate Analyst', graduateMarkets: 'Crude · NatGas · Coal · Global Energy',
+      riskCulture: 'Deep, formal risk infrastructure — nothing moves without sign-off from three desks.',
+      training: 'An eighteen-month rotation through operations, scheduling and the trading floor.',
+      earlyAutonomy: 'Low at first, the ramp accelerates fast once you have proven yourself.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the senior end',
+      careerPath: ['Graduate Analyst', 'Operations Rotation', 'Trading Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 28], competitionLevel: 0.8,
+      recruitmentWeights: { riskDiscipline: 0.8, analytical: 0.65, commercialInstinct: 0.6, decisiveness: 0.6, judgement: 0.7 },
+    }),
+  },
+
+  trafiyouraHouston: {
+    id: 'trafiyouraHouston', name: 'Trafiyoura Group', shortName: 'Trafiyoura',
+    prestige: 3, city: 'HOUSTON',
+    focus: ['CRUDE', 'NATGAS'],
+    commodityPool: ['CRUDE', 'BRENT', 'NATGAS', 'GASOLINE', 'HEATING_OIL', 'COAL'],
+    specialtyLabel: 'US crude + NGLs',
+    cultureToken: 'institutional',
+    culture: 'Global scale. Physical trading giants. Intimidating, prestigious.',
+    salaryMult: 1.5, bookMult: 3.0, difficulty: 'hard',
+    md: 'T. Boudreaux', entryMinRank: 'senior',
+    description: "Trafiyoura's Gulf Coast desk. The Houston office runs the group's US crude and NGL flows into and out of the Permian, feeding the same books Geneva prices off.",
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Graduate Trader (Houston)', graduateMarkets: 'Crude · NGLs · US Physical',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Graduate Trader', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.85, riskDiscipline: 0.8, decisiveness: 0.7, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+  mercurixHouston: {
+    id: 'mercurixHouston', name: 'Mercurix SA', shortName: 'Mercurix',
+    prestige: 3, city: 'HOUSTON',
+    focus: ['CRUDE', 'NATGAS'],
+    commodityPool: ['CRUDE', 'BRENT', 'NATGAS', 'GASOLINE', 'HEATING_OIL', 'COAL'],
+    specialtyLabel: 'US crude + gas',
+    cultureToken: 'institutional',
+    culture: 'Elite. Ruthless performance culture. Enormous books, enormous pressure.',
+    salaryMult: 1.6, bookMult: 2.5, difficulty: 'hard',
+    md: 'D. Whitfield', entryMinRank: 'trader',
+    description: "Mercurix's US beachhead. The Houston desk feeds London's crude book with Gulf Coast barrels and runs its own NGL and gas positions independently.",
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Commercial Graduate (Houston)', graduateMarkets: 'Crude · NatGas · US Physical',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Commercial Graduate', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.9, riskDiscipline: 0.85, decisiveness: 0.75, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+  tidewaterLNG: {
+    id: 'tidewaterLNG', name: 'Tidewater LNG & Freight', shortName: 'Tidewater',
+    prestige: 2, city: 'HOUSTON',
+    focus: ['NATGAS', 'CRUDE'],
+    commodityPool: ['NATGAS', 'CRUDE', 'BRENT', 'GASOLINE', 'HEATING_OIL', 'COAL'],
+    specialtyLabel: 'LNG + freight',
+    cultureToken: 'cowboy',
+    culture: 'Chartering desk energy. Deals close over the phone in minutes, vessels move in weeks.',
+    salaryMult: 1.05, bookMult: 1.0, difficulty: 'medium',
+    md: 'H. Delacroix', entryMinRank: 'analyst',
+    description: 'A Gulf Coast LNG shop that trades the molecule and the ship in the same breath. Tidewater charters its own freight and prices cargoes off the vessels it controls.',
+    ...gradProgram({
+      firmType: 'energy_house', graduateRole: 'Graduate LNG & Freight Trader', graduateMarkets: 'LNG · NatGas · Freight',
+      riskCulture: 'Deal-by-deal — freight and cargo risk are underwritten together, fast.',
+      training: 'Straight onto the chartering desk; you learn shipping economics by pricing real fixtures.',
+      earlyAutonomy: 'High — you are quoting freight within your first months.',
+      competition: 'Medium', compensationPotential: 'Good, tied to fixture volume',
+      careerPath: ['Graduate Trader', 'Freight Desk Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [10, 16],
+      competitionLevel: 0.45,
+      recruitmentWeights: { commercialInstinct: 0.75, decisiveness: 0.7, riskDiscipline: 0.55, analytical: 0.5, judgement: 0.55 },
+    }),
   },
 
   // ─── Chicago ──────────────────────────────────────────────────────────────
@@ -200,8 +598,18 @@ export const FIRMS = {
     cultureToken: 'family_office',
     culture: 'Midwest practical. Long lunches, longer memories. Teaches agri from the ground up.',
     salaryMult: 0.85, bookMult: 0.7, difficulty: 'easy',
-    md: 'D. Schroeder', entryMinRank: 'intern',
-    description: 'A small grain house on LaSalle Street. Prairie does not pay the best, but they will know your name.'
+    md: 'D. Schroeder', entryMinRank: 'graduate',
+    description: 'A small grain house on LaSalle Street. Prairie does not pay the best, but they will know your name.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Corn · Wheat · Soybean · Physical',
+      riskCulture: 'Conservative and personal — Schroeder knows every position and why it is on.',
+      training: 'You start in the elevator and the country office before you ever see a screen.',
+      earlyAutonomy: 'High — a small grain book of your own within the first year.',
+      competition: 'Low', compensationPotential: 'Modest, but the learning is worth more than the paycheck',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.15,
+      recruitmentWeights: { commercialInstinct: 0.7, judgement: 0.6, riskDiscipline: 0.5, analytical: 0.45, decisiveness: 0.55 },
+    }),
   },
   halloran: {
     id: 'halloran', name: 'Halloran Grain & Livestock', shortName: 'Halloran',
@@ -213,7 +621,40 @@ export const FIRMS = {
     culture: 'Five-generation CBOT family. Old-school floor culture in an electronic age.',
     salaryMult: 1.05, bookMult: 1.1, difficulty: 'medium',
     md: 'M-B. Halloran', entryMinRank: 'analyst',
-    description: 'A CBOT name since 1937. Halloran traded grain when the trains still mattered.'
+    description: 'A CBOT name since 1937. Halloran traded grain when the trains still mattered.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Corn · Soybean · Wheat · CBOT',
+      riskCulture: 'Old-school and patient — five generations of not blowing up the family name.',
+      training: 'A season on the floor, a season in the elevator, then a season shadowing a Halloran.',
+      earlyAutonomy: 'Moderate — trusted with size once you have proven you respect the family playbook.',
+      competition: 'Medium', compensationPotential: 'Steady, with real loyalty-based upside',
+      careerPath: ['Graduate Trader', 'Floor Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [9, 15],
+      competitionLevel: 0.35,
+      recruitmentWeights: { commercialInstinct: 0.65, analytical: 0.55, riskDiscipline: 0.6, decisiveness: 0.55, judgement: 0.65 },
+    }),
+  },
+
+  silobyte: {
+    id: 'silobyte', name: 'Silobyte Capital', shortName: 'Silobyte',
+    prestige: 2, city: 'CHICAGO',
+    focus: ['CORN', 'SOYBEAN'],
+    commodityPool: ['CORN', 'SOYBEAN', 'WHEAT', 'WHEAT_KS', 'RICE', 'COTTON'],
+    specialtyLabel: 'Systematic grains',
+    cultureToken: 'quant',
+    culture: 'Systematic, not discretionary. Models place the trades; humans tune the models.',
+    salaryMult: 1.15, bookMult: 0.9, difficulty: 'hard',
+    md: 'A. Petrova', entryMinRank: 'analyst',
+    description: 'A CME-adjacent quant fund that never talks to a farmer. Silobyte trades USDA data, satellite imagery and weather models — the algorithm decides, the desk executes.',
+    ...gradProgram({
+      firmType: 'bank_desk', graduateRole: 'Quant Research Graduate', graduateMarkets: 'Corn · Soybean · Wheat · Systematic',
+      riskCulture: 'Extremely rigorous — every strategy is backtested and risk-budgeted before it sees a cent.',
+      training: 'A code-first bootcamp: you learn the data pipeline before you touch a strategy.',
+      earlyAutonomy: 'Low — you tune existing models long before you build your own.',
+      competition: 'High', compensationPotential: 'Excellent for the quantitatively gifted',
+      careerPath: ['Quant Research Graduate', 'Strategy Analyst', 'Junior Quant Trader', 'Quant Trader'], estimatedMonthsToDesk: [12, 20],
+      competitionLevel: 0.6,
+      recruitmentWeights: { analytical: 0.9, riskDiscipline: 0.65, judgement: 0.55, decisiveness: 0.4, commercialInstinct: 0.3 },
+    }),
   },
 
   // ─── New York ─────────────────────────────────────────────────────────────
@@ -226,8 +667,18 @@ export const FIRMS = {
     cultureToken: 'institutional',
     culture: 'Mid-tier macro shop. Crisp culture, decent pay, fast learning.',
     salaryMult: 0.9, bookMult: 0.8, difficulty: 'easy',
-    md: 'C. Becker', entryMinRank: 'intern',
-    description: 'A mid-Manhattan macro shop. Bedrock will hire you out of college if you have the chops.'
+    md: 'C. Becker', entryMinRank: 'graduate',
+    description: 'A mid-Manhattan macro shop. Bedrock will hire you out of college if you have the chops.',
+    ...gradProgram({
+      firmType: 'bank_desk', graduateRole: 'Markets Graduate', graduateMarkets: 'COMEX Metals · Macro',
+      riskCulture: 'Crisp and process-driven — every position has a documented rationale.',
+      training: 'A structured desk-analyst year before you touch a live position.',
+      earlyAutonomy: 'Low to start, but the ramp is fast for strong analysts.',
+      competition: 'Medium', compensationPotential: 'Decent, steady progression',
+      careerPath: ['Markets Graduate', 'Desk Analyst', 'Junior Trader'], estimatedMonthsToDesk: [8, 14],
+      competitionLevel: 0.3,
+      recruitmentWeights: { analytical: 0.65, riskDiscipline: 0.6, commercialInstinct: 0.5, decisiveness: 0.5, judgement: 0.55 },
+    }),
   },
   schreiber: {
     id: 'schreiber', name: 'Schreiber Global Macro', shortName: 'Schreiber',
@@ -239,7 +690,62 @@ export const FIRMS = {
     culture: 'Goldman alum founder. Brutal hours. Forgives no excuses. Best comp in the world.',
     salaryMult: 1.8, bookMult: 4.0, difficulty: 'hard',
     md: 'B. Schreiber', entryMinRank: 'senior',
-    description: 'The macro fund every recruiter mentions and few people actually survive. Three years there and you can write your ticket.'
+    description: 'The macro fund every recruiter mentions and few people actually survive. Three years there and you can write your ticket.',
+    ...gradProgram({
+      firmType: 'bank_desk', graduateRole: 'Markets Graduate', graduateMarkets: 'Macro · Metals · Energy',
+      riskCulture: 'Extremely rigorous — every model, every limit, checked twice.',
+      training: 'A brutal, brilliant analyst rotation. Most people who survive it never leave.',
+      earlyAutonomy: 'Low at first — you earn a book by being right, repeatedly.',
+      competition: 'Very high', compensationPotential: 'The best in the market',
+      careerPath: ['Markets Graduate', 'Desk Analyst', 'Trading Assistant', 'Junior Trader'],
+      estimatedMonthsToDesk: [12, 20], competitionLevel: 0.9,
+      recruitmentWeights: { analytical: 0.9, riskDiscipline: 0.85, commercialInstinct: 0.5, decisiveness: 0.55, judgement: 0.65 },
+    }),
+  },
+
+  trafiyouraNewYork: {
+    id: 'trafiyouraNewYork', name: 'Trafiyoura Group', shortName: 'Trafiyoura',
+    prestige: 3, city: 'NEW_YORK',
+    focus: ['GOLD', 'COPPER'],
+    commodityPool: ['GOLD', 'SILVER', 'COPPER', 'PLATINUM', 'PALLADIUM', 'CRUDE'],
+    specialtyLabel: 'Metals + macro',
+    cultureToken: 'institutional',
+    culture: 'Global scale. Physical trading giants. Intimidating, prestigious.',
+    salaryMult: 1.5, bookMult: 3.0, difficulty: 'hard',
+    md: 'R. Castellano', entryMinRank: 'senior',
+    description: "Trafiyoura's Wall Street presence. The New York office runs the metals book and the group's macro overlay, translating the physical flows Geneva controls into paper positions.",
+    ...gradProgram({
+      firmType: 'global_merchant', graduateRole: 'Graduate Trader (New York)', graduateMarkets: 'Metals · Macro · Copper',
+      riskCulture: 'Institutional-grade limits, rigorously enforced. No exceptions, no shortcuts.',
+      training: 'An 18-month structured rotation across operations, deals and the trading floor.',
+      earlyAutonomy: 'Low at first, earned in stages — the book comes once the rotation proves you.',
+      competition: 'Very high', compensationPotential: 'Exceptional at the top of the ladder',
+      careerPath: ['Graduate Trader', 'Operations', 'Deals Desk', 'Trader Assistant', 'Junior Trader', 'Trader'],
+      estimatedMonthsToDesk: [18, 30], competitionLevel: 0.85,
+      recruitmentWeights: { commercialInstinct: 0.85, riskDiscipline: 0.8, decisiveness: 0.7, analytical: 0.6, judgement: 0.7 },
+    }),
+  },
+  latticeworkCapital: {
+    id: 'latticeworkCapital', name: 'Latticework Capital', shortName: 'Latticework',
+    prestige: 2, city: 'NEW_YORK',
+    focus: ['GOLD', 'CRUDE'],
+    commodityPool: ['GOLD', 'SILVER', 'CRUDE', 'BRENT', 'COPPER', 'NATGAS'],
+    specialtyLabel: 'Cleared futures only',
+    cultureToken: 'quant',
+    culture: 'No physical desk, no cargoes, no phones. Just screens, models and exchange-cleared futures.',
+    salaryMult: 1.2, bookMult: 0.9, difficulty: 'hard',
+    md: 'P. Ibsen', entryMinRank: 'analyst',
+    description: 'A fintech-adjacent prop shop that has never touched a barrel or a bar of gold. Latticework trades exchange-cleared futures exclusively, and hires like a tech company, not a trading house.',
+    ...gradProgram({
+      firmType: 'bank_desk', graduateRole: 'Graduate Quant Trader', graduateMarkets: 'Gold · Crude · Copper · Cleared Futures',
+      riskCulture: 'Purely systematic risk limits — a model breach gets flattened automatically, no discretion involved.',
+      training: 'A coding and statistics bootcamp before you are allowed near a live strategy.',
+      earlyAutonomy: 'Low — you earn strategy ownership by shipping working code, not by seniority.',
+      competition: 'High', compensationPotential: 'Excellent, bonus tied directly to strategy P&L',
+      careerPath: ['Graduate Quant Trader', 'Strategy Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [9, 15],
+      competitionLevel: 0.5,
+      recruitmentWeights: { analytical: 0.85, decisiveness: 0.5, riskDiscipline: 0.6, commercialInstinct: 0.3, judgement: 0.5 },
+    }),
   },
 
   // ─── Shanghai ─────────────────────────────────────────────────────────────
@@ -252,8 +758,18 @@ export const FIRMS = {
     cultureToken: 'quant',
     culture: 'New, hungry, mainland-focused. Asks long hours and gives long careers.',
     salaryMult: 0.85, bookMult: 0.8, difficulty: 'easy',
-    md: 'Q. Chen', entryMinRank: 'intern',
-    description: 'A Pudong-based metals desk founded in 2017. Jade River grew fast on iron and copper.'
+    md: 'Q. Chen', entryMinRank: 'graduate',
+    description: 'A Pudong-based metals desk founded in 2017. Jade River grew fast on iron and copper.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Iron Ore · Copper · SHFE Metals',
+      riskCulture: 'Young and hungry — fast decisions, fast corrections, no time wasted on process.',
+      training: 'Short and sharp; you are covering positions within your first month.',
+      earlyAutonomy: 'High — a fast-growing firm needs fast-growing traders.',
+      competition: 'Low', compensationPotential: "Modest now, tracks the firm's rapid growth",
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [7, 13],
+      competitionLevel: 0.2,
+      recruitmentWeights: { commercialInstinct: 0.65, analytical: 0.6, decisiveness: 0.6, riskDiscipline: 0.45, judgement: 0.5 },
+    }),
   },
   wei: {
     id: 'wei', name: 'Wei Capital', shortName: 'Wei',
@@ -265,7 +781,40 @@ export const FIRMS = {
     culture: 'Party-adjacent. Cautious. Documents every conversation. Promotes for patience.',
     salaryMult: 1.1, bookMult: 1.2, difficulty: 'medium',
     md: 'Z. Wei', entryMinRank: 'analyst',
-    description: 'A Shanghai institution. Wei Capital trades half the iron ore in the Yangtze delta.'
+    description: 'A Shanghai institution. Wei Capital trades half the iron ore in the Yangtze delta.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Analyst', graduateMarkets: 'Iron Ore · Copper · Coal · Agri',
+      riskCulture: 'Cautious and heavily documented — every conversation, every position, on the record.',
+      training: 'A long, patient analyst track; promotions come to those who wait and perform.',
+      earlyAutonomy: 'Low — Wei promotes for patience, not speed.',
+      competition: 'Medium', compensationPotential: 'Solid, with slow but dependable growth',
+      careerPath: ['Graduate Analyst', 'Trading Assistant', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [10, 18],
+      competitionLevel: 0.4,
+      recruitmentWeights: { riskDiscipline: 0.75, judgement: 0.65, analytical: 0.55, commercialInstinct: 0.45, decisiveness: 0.4 },
+    }),
+  },
+
+  voltaicMetals: {
+    id: 'voltaicMetals', name: 'Voltaic Metals Trading', shortName: 'Voltaic',
+    prestige: 2, city: 'SHANGHAI',
+    focus: ['NICKEL', 'COPPER'],
+    commodityPool: ['NICKEL', 'COPPER', 'ZINC', 'ALUMINIUM', 'IRON_ORE', 'SILVER'],
+    specialtyLabel: 'Battery + EV metals',
+    cultureToken: 'quant',
+    culture: 'Data-obsessed. Tracks battery gigafactory build-outs like other desks track weather.',
+    salaryMult: 1.1, bookMult: 1.0, difficulty: 'medium',
+    md: 'L. Feng', entryMinRank: 'analyst',
+    description: 'A Pudong desk built for the energy transition. Voltaic trades the nickel, copper and zinc that go into every battery pack and EV motor, and reads gigafactory announcements the way other desks read OPEC statements.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Battery Metals Trader', graduateMarkets: 'Nickel · Copper · Zinc · EV Supply Chain',
+      riskCulture: 'Model-driven — every position is backed by a supply-chain thesis, checked weekly.',
+      training: 'Six months embedded in supply-chain research before you touch a live position.',
+      earlyAutonomy: 'Moderate — your thesis earns you size, not your seniority.',
+      competition: 'Medium', compensationPotential: "Strong, tracks the sector's growth",
+      careerPath: ['Graduate Trader', 'Supply Chain Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [10, 16],
+      competitionLevel: 0.55,
+      recruitmentWeights: { analytical: 0.75, judgement: 0.6, commercialInstinct: 0.5, riskDiscipline: 0.55, decisiveness: 0.45 },
+    }),
   },
 
   // ─── São Paulo ────────────────────────────────────────────────────────────
@@ -278,8 +827,18 @@ export const FIRMS = {
     cultureToken: 'cowboy',
     culture: 'Brazilian boutique. Warm, fast-moving, weather-obsessed.',
     salaryMult: 0.85, bookMult: 0.7, difficulty: 'easy',
-    md: 'I. Lima', entryMinRank: 'intern',
-    description: 'A boutique softs house in Pinheiros. Pampas trades coffee, sugar, and the weather forecast.'
+    md: 'I. Lima', entryMinRank: 'graduate',
+    description: 'A boutique softs house in Pinheiros. Pampas trades coffee, sugar, and the weather forecast.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Coffee · Sugar · Brazilian Softs',
+      riskCulture: 'Loose and instinctive — the weather forecast matters more than the risk memo.',
+      training: 'You learn on the desk, fast, with the radio tuned to the Santos basis.',
+      earlyAutonomy: 'High — a small softs book within your first months.',
+      competition: 'Low', compensationPotential: 'Modest, weather-dependent upside',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.15,
+      recruitmentWeights: { commercialInstinct: 0.75, decisiveness: 0.65, judgement: 0.5, riskDiscipline: 0.4, analytical: 0.4 },
+    }),
   },
   costa: {
     id: 'costa', name: 'Costa Soft Commodities', shortName: 'Costa',
@@ -291,7 +850,40 @@ export const FIRMS = {
     culture: 'Loud, generous, talks its book. Mostly right.',
     salaryMult: 1.05, bookMult: 1.1, difficulty: 'medium',
     md: 'B. Costa', entryMinRank: 'analyst',
-    description: 'One of the larger softs houses in Brazil. Costa\'s name moves the Santos basis.'
+    description: 'One of the larger softs houses in Brazil. Costa\'s name moves the Santos basis.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Coffee · Soybean · Sugar · Softs',
+      riskCulture: 'Loud and confident — Costa talks its book and mostly backs it up.',
+      training: 'Fast integration onto the desk; you are pitching views within weeks.',
+      earlyAutonomy: 'High — junior voices get heard early here.',
+      competition: 'Medium', compensationPotential: "Good, tied closely to the desk's calls",
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader', 'Senior Trader'], estimatedMonthsToDesk: [8, 14],
+      competitionLevel: 0.35,
+      recruitmentWeights: { commercialInstinct: 0.8, decisiveness: 0.65, judgement: 0.55, riskDiscipline: 0.4, analytical: 0.45 },
+    }),
+  },
+
+  santosBulk: {
+    id: 'santosBulk', name: 'Santos Bulk & Cargo', shortName: 'Santos Bulk',
+    prestige: 1, city: 'SAO_PAULO',
+    focus: ['SOYBEAN', 'IRON_ORE'],
+    commodityPool: ['SOYBEAN', 'CORN', 'IRON_ORE', 'COFFEE', 'SUGAR', 'COTTON'],
+    specialtyLabel: 'Dry bulk + cargo',
+    cultureToken: 'cowboy',
+    culture: 'Half shipbroker, half merchant. Books the vessel, then trades what is inside it.',
+    salaryMult: 0.9, bookMult: 0.75, difficulty: 'medium',
+    md: 'R. Almeida', entryMinRank: 'graduate',
+    description: 'A Santos-based operation that charters dry-bulk vessels and trades the soybeans and iron ore that fill them. Santos Bulk makes money on the freight and the cargo both.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Freight & Cargo Trader', graduateMarkets: 'Soybean · Iron Ore · Dry Bulk Freight',
+      riskCulture: 'Practical — freight and cargo positions are managed together, not separately.',
+      training: 'Time on the docks first, then the chartering desk, then the cargo book.',
+      earlyAutonomy: 'High — freight fixtures give you real responsibility fast.',
+      competition: 'Low', compensationPotential: 'Decent, tied to vessel and cargo volume',
+      careerPath: ['Graduate Trader', 'Freight Desk Analyst', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [8, 14],
+      competitionLevel: 0.3,
+      recruitmentWeights: { commercialInstinct: 0.7, decisiveness: 0.65, riskDiscipline: 0.5, analytical: 0.45, judgement: 0.55 },
+    }),
   },
 
   // ─── Lagos ────────────────────────────────────────────────────────────────
@@ -304,8 +896,18 @@ export const FIRMS = {
     cultureToken: 'cowboy',
     culture: 'Scrappy, fast, learns by doing. The desk to start at in West Africa.',
     salaryMult: 0.85, bookMult: 0.7, difficulty: 'easy',
-    md: 'I. Okafor', entryMinRank: 'intern',
-    description: 'A Niger Delta crude desk. Delta will throw you at real flows in your first month.'
+    md: 'I. Okafor', entryMinRank: 'graduate',
+    description: 'A Niger Delta crude desk. Delta will throw you at real flows in your first month.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Crude · Brent · West African Physical',
+      riskCulture: 'Scrappy and improvisational — you learn the rules by nearly breaking them.',
+      training: 'None to speak of; you are on real flows inside your first month.',
+      earlyAutonomy: 'Very high — Delta throws graduates at real cargoes fast.',
+      competition: 'Low', compensationPotential: 'Modest, upside tied to the flows you win',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.2,
+      recruitmentWeights: { commercialInstinct: 0.75, decisiveness: 0.7, riskDiscipline: 0.45, analytical: 0.4, judgement: 0.5 },
+    }),
   },
   adebayo: {
     id: 'adebayo', name: 'Adebayo Trading Group', shortName: 'Adebayo',
@@ -317,7 +919,39 @@ export const FIRMS = {
     culture: 'Founder-led. Disciplined. Connected. The most powerful trading floor in West Africa.',
     salaryMult: 1.15, bookMult: 1.3, difficulty: 'medium',
     md: 'C. Adebayo', entryMinRank: 'analyst',
-    description: 'Adebayo trained at Glencore, then came home. His firm now moves the African crude market.'
+    description: 'Adebayo trained at Glencore, then came home. His firm now moves the African crude market.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Trader', graduateMarkets: 'Crude · Gold · African Physical',
+      riskCulture: 'Disciplined and connected — Adebayo runs a Glencore-style playbook with local relationships baked in.',
+      training: 'A structured rotation across trading, risk and the relationship desk.',
+      earlyAutonomy: 'Moderate — responsibility grows quickly once you have shown discipline.',
+      competition: 'Medium', compensationPotential: 'Strong, the best desk in the region for career growth',
+      careerPath: ['Graduate Trader', 'Trading Assistant', 'Junior Trader', 'Trader', 'Senior Trader'],
+      estimatedMonthsToDesk: [10, 16], competitionLevel: 0.4,
+      recruitmentWeights: { commercialInstinct: 0.7, judgement: 0.7, riskDiscipline: 0.6, analytical: 0.5, decisiveness: 0.55 },
+    }),
+  },
+  kolaHouse: {
+    id: 'kolaHouse', name: 'Kola House Trading', shortName: 'Kola House',
+    prestige: 1, city: 'LAGOS',
+    focus: ['COCOA'],
+    commodityPool: ['COCOA', 'COFFEE', 'SUGAR', 'COTTON'],
+    specialtyLabel: 'Cocoa specialist',
+    cultureToken: 'family_office',
+    culture: 'Small, generational, single-commodity focus. Everyone at the firm can taste-grade a cocoa bean.',
+    salaryMult: 0.8, bookMult: 0.5, difficulty: 'easy',
+    md: 'T. Balogun', entryMinRank: 'graduate',
+    description: 'A three-generation family trading house that touches nothing but cocoa, and occasionally coffee and sugar on the side. Kola House knows every major West African cooperative by name.',
+    ...gradProgram({
+      firmType: 'physical_merchant', graduateRole: 'Graduate Cocoa Trader', graduateMarkets: 'Cocoa · Coffee · Softs',
+      riskCulture: 'Personal and conservative — the family name is the collateral.',
+      training: 'You start in the warehouse grading beans before you ever place an order.',
+      earlyAutonomy: 'High — a small cocoa book of your own within the year.',
+      competition: 'Low', compensationPotential: 'Modest, but deeply specialised expertise',
+      careerPath: ['Graduate Trader', 'Junior Trader', 'Trader'], estimatedMonthsToDesk: [6, 12],
+      competitionLevel: 0.2,
+      recruitmentWeights: { commercialInstinct: 0.7, judgement: 0.6, riskDiscipline: 0.5, analytical: 0.4, decisiveness: 0.5 },
+    }),
   }
 }
 
@@ -328,14 +962,22 @@ export function firmsInCity(cityId) {
   return FIRM_LIST.filter(f => f.city === cityId)
 }
 
-export function defaultFirmForCity(cityId) {
-  return firmsInCity(cityId).find(f => f.prestige === 1) || firmsInCity(cityId)[0]
+/** Firms running a graduate recruitment programme (see `gradProgram` above). */
+// M7 slice packaging — the vertical slice's deep content (the oil chain,
+// the cargo, the tender, Cushing) only exists for crude-capable desks, so
+// the recruitment door only offers firms whose desks the slice can honestly
+// serve. All 41 stay in data; the filter is presentation, not deletion.
+export function sliceGraduateFirms() {
+  return graduateFirms().filter(f =>
+    deskPoolForFirm(f.id).some(id => id === 'CRUDE' || id === 'BRENT'))
 }
 
-export function canApplyToFirm(firm, rankId) {
-  // Returns true if a player at rankId is eligible for this firm's entry.
-  const order = ['intern', 'graduate', 'analyst', 'junior', 'trader', 'senior', 'vp', 'partner']
-  return order.indexOf(rankId) >= order.indexOf(firm.entryMinRank || 'intern')
+export function graduateFirms() {
+  return FIRM_LIST.filter(f => f.graduateProgram)
+}
+
+export function defaultFirmForCity(cityId) {
+  return firmsInCity(cityId).find(f => f.prestige === 1) || firmsInCity(cityId)[0]
 }
 
 // Career v2 helpers — resolve a firm's commodity pool, with a sane default
@@ -347,10 +989,6 @@ export function firmById(firmId) {
 export function commodityPoolForFirm(firmId, fallback = ['CRUDE', 'BRENT', 'GOLD', 'SILVER', 'COPPER', 'NATGAS']) {
   const f = firmById(firmId)
   return (f?.commodityPool && f.commodityPool.length > 0) ? f.commodityPool : fallback
-}
-
-export function specialtyLabelForFirm(firmId, fallback = 'Generalist') {
-  return firmById(firmId)?.specialtyLabel || fallback
 }
 
 // The desk — a firm's `focus` (2-3 commodities) is the pool the player

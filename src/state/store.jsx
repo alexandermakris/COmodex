@@ -2,72 +2,70 @@
 // Persistence: auto-save to localStorage after each day.
 
 import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
-import { generateHistory, stepMarket } from '../engine/prices.js'
+import { generateHistory } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
 import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
+import { stepPhysicalPhase } from '../engine/dayStep/physicalStep.js'
+import { seedOilChain, applyPhysicalEffect } from '../engine/physical/oilChain.js'
+import { seedIntel, stepIntel, askOperations, callBroker, applyEiaPrint } from '../engine/firmIntel.js'
+import { stepCargoPhase } from '../engine/dayStep/cargoStep.js'
+import { decideCargo } from '../engine/cargo.js'
+import { stepTenderPhase } from '../engine/tender.js'
+import { stepTripPhase } from '../engine/trips.js'
+import { applyRelDeltas } from '../engine/people.js'
+import { applySiteObservations, applyFloorGrants } from '../engine/firmIntel.js'
 import { stepPositionAutoManagementPhase } from '../engine/dayStep/positionStep.js'
 import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
 import { stepRiskPhase } from '../engine/dayStep/riskStep.js'
+import { advanceApplications } from '../engine/careerMarket.js'
+import { editionRecordFor } from '../engine/editions.js'
+import { fillWorkingOrders } from '../engine/terminal.js'
 import { stepCareerFeaturesPhase } from '../engine/dayStep/careerFeaturesStep.js'
 import { stepDailyRhythmPhase } from '../engine/dayStep/dailyRhythmStep.js'
 import { stepDayCloseAccountingPhase } from '../engine/dayStep/dayCloseStep.js'
-import { stepLegacyTradePhase } from '../engine/dayStep/legacyTradeStep.js'
 import { stepWeeklyTrackersPhase } from '../engine/dayStep/weeklyTrackersStep.js'
 import { stepStoryPhase } from '../engine/dayStep/storyStep.js'
 import { stepSocialPhase } from '../engine/dayStep/socialStep.js'
 import { stepProgressionPhase } from '../engine/dayStep/progressionStep.js'
 import { stepJuniorAnalystsPhase, stepDeskCulturePhase } from '../engine/dayStep/deskLifeStep.js'
 import { stepMdLimitPhase, stepFoundedFirmPhase } from '../engine/dayStep/complianceStep.js'
-import { stepChallengeDrawdownPhase, stepClientPortfolioPhase, stepAnnualReportPhase } from '../engine/dayStep/portfolioHealthStep.js'
+import { stepClientPortfolioPhase } from '../engine/dayStep/portfolioHealthStep.js'
 import { stepPersonalMetricsPhase } from '../engine/dayStep/personalMetricsStep.js'
 import { stepCommodityArcPhase, stepGeopoliticalCrisisPhase, stepWeatherPhase, stepEconomicSurprisePhase } from '../engine/dayStep/worldEventsStep.js'
 import { currentPnL, totalEquity } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
-import { observeTrade } from '../engine/traderDNA.js'
 import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
 import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
-import { computeAnnualBonus } from '../engine/bonusPool.js'
 import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
-import { chatterForPlayerTrade, chatterForNpcSelf, gossipForWeek, lunchInvitation, nightOutInvitation } from '../engine/cohortChatter.js'
-import { generateTransferOffers, applyTransfer, canReceiveTransferOffers } from '../engine/firmTransfer.js'
-import { rollPartnerEvent, advanceLpArc, NAMED_LPS } from '../engine/partnerArcs.js'
+import { chatterForPlayerTrade, gossipForWeek, lunchInvitation, nightOutInvitation } from '../engine/cohortChatter.js'
+
+import { rollPartnerEvent } from '../engine/partnerArcs.js'
 import { nextArcToFire } from '../engine/careerArcs.js'
 import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
-import { CITIES } from '../data/cities.js'
-import { CITY_CARDS, UNIVERSAL_CARDS, WEEKEND_CARDS, LIFE_TEXTURE_CARDS, buildDeskReviewCard } from '../data/situationCards.js'
+
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
-import { themeShockEvents } from '../engine/themeEvents.js'
-import { themeCategoryMultiplier } from '../engine/leagueThemes.js'
-import { calendarFor, isWeekend, upcomingScheduled } from './calendar.js'
+import { calendarFor, upcomingScheduled } from './calendar.js'
 import { VARIABLES, VARIABLE_KEYS } from '../engine/variables.js'
-import { generateFleet, vesselStatus, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
+import { generateFleet, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
 import { rankById } from '../engine/ranks.js'
-import { FIRMS, defaultFirmForCity, deskPoolForFirm } from '../data/firms.js'
-import { COMMODITIES, COMMODITY_LIST } from '../engine/commodities.js'
-import { cityCharacters } from '../data/characters.js'
+import { FIRMS, defaultFirmForCity, deskPoolForFirm, firmById } from '../data/firms.js'
+import { COMMODITY_LIST } from '../engine/commodities.js'
+
 import { initialiseCohort, stepCohort } from '../engine/cohort.js'
-import {
-  consequencesForCardChoice,
-  consequenceForTradeClose,
-  consequenceForNegotiation,
-  consequenceForRankUp
-} from '../engine/consequences.js'
 import { initialiseRivals, leaderboard } from '../engine/rivals.js'
 import { playerSpecialisation } from '../engine/specialisation.js'
-import { HISTORICAL_SEEDS, applySeed } from '../data/historicalSeeds.js'
-import { articleFromEvent, careerArticle } from '../engine/commodTimes.js'
+import { applySeed } from '../data/historicalSeeds.js'
+import { articleFromEvent } from '../engine/commodTimes.js'
 import { rollSocialEvent } from '../data/socialEvents.js'
 import { checkAchievements } from '../engine/achievements.js'
 import { rollRumours } from '../data/rumours.js'
-import { applyNPCChoice } from '../data/npcStories.js'
-import { applyCityArcChoice } from '../data/cityArcs.js'
+
 import { ARCHETYPES } from '../data/archetypes.js'
-import { RUN_MODIFIERS, getModifier } from '../data/runModifiers.js'
+
 import { isModifierActive, bookSizeMultiplier } from '../engine/roguelite.js'
 import { settleOption } from '../engine/options.js'
-import { evaluateMissionCompletion } from '../engine/missions.js'
 import { STARTING_BONUSES } from '../engine/metaProgression.js'
 import { getEra, randomEraId } from '../data/eras.js'
 
@@ -116,7 +114,7 @@ function variableSupportedTrade(pos, stateBefore, stateAfter) {
 // ---- Initial state factory ----
 
 export function newCareer(opts = {}) {
-  const { name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId, demoMode } = opts
+  const { name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId, demoMode, firmId } = opts
   const resolvedEra = getEra(eraId) ? eraId : randomEraId()
   // Roguelite: resolve archetype + modifiers + city (with safe fallbacks).
   const archetype = (() => {
@@ -126,8 +124,11 @@ export function newCareer(opts = {}) {
   const history = generateHistory(seed)
   const archetypeCashMod = archetype?.startCash || 0
   const startingCash = 50_000 + (negotiated ? (negotiationBonus || 2_000) : 0) + archetypeCashMod
-  const startCity = cityId || 'LONDON'
-  const startFirm = defaultFirmForCity(startCity)
+  // Graduate Recruitment picks the firm directly (any city, via ACCEPT
+  // OFFER) — older/default callers (dev shortcuts, the first-time-trade
+  // bypass) fall back to the city's entry-tier firm as before.
+  const startFirm = firmId ? firmById(firmId) : defaultFirmForCity(cityId || 'LONDON')
+  const startCity = startFirm?.city || cityId || 'LONDON'
   const startRank = rankById('intern')
   const dayIndex = 365 // we begin "today" right after the 365-day generated history
   // Identity replaces the old 3-trait system. Keep trait as alias for old saves.
@@ -162,9 +163,8 @@ export function newCareer(opts = {}) {
     name, university, trait: resolvedIdentity, identity: resolvedIdentity,
     cash: startingCash,
     initialCash: startingCash,
-    energy: 100,
     stats: startStats,
-    rank: 'intern',
+    rank: 'graduate',
     firmId: startFirm?.id || 'sterling',
     salary: startRank.salary || 22_000,
     bookSize: effectiveBookSize,
@@ -176,11 +176,26 @@ export function newCareer(opts = {}) {
     history,                             // {priceHistory, variablesHistory, eventMarkers}
     prices: history.finalPrices,
     variables: history.finalVariables,
+    // M2/M3 — the physical layer under crude, and the firm's imperfect view of it
+    world: (() => {
+      const physical = seedOilChain(seed)
+      return { physical, intel: seedIntel(physical, seed, dayIndex) }
+    })(),
     positions: [],                       // open positions
+    cargoes: [],                         // M4 — physical obligations
+    tenders: [],                         // M5 — sealed bids
+    trips: [],                           // M6 — where the firm has sent you
+    people: { rel: {} },                 // M5 — the cast's memory of you
+    playLog: [],                         // M7 — behavioral playtest log
+    lastQuarterAck: 0,                   // M7 — quarterly reviews sat
     closedTrades: [],                    // closed history
+    careerTarget: null,                  // chosen career goal (CAREER hub tile)
+    applications: [],                    // live job applications (careerMarket)
+    editionsLog: [],                     // CommodTimes index snapshot per printed day
+    workingOrders: [],                   // resting limit orders (trading terminal)
+    followedFirms: [],                   // firms tracked on the career market
     journal: [],                         // narrative log
     eventLog: [],                        // event firings
-    completedScheduled: {},              // dedupe scheduled events fired today
     consumedShockIds: [],                // extremes that have fired (once flag)
     flags: { geoElevatedDays: 0, complianceWarning: 0, mdRel: startMdRel },
     // ---- Roguelite run state ----
@@ -196,25 +211,10 @@ export function newCareer(opts = {}) {
     },
     pendingCascades: [],                 // {triggerDay, offset, varDelta, priceImpact, log}
     fleet: generateFleet(seed + 7, dayIndex),
-    pendingEvent: null,                  // event card waiting for player reaction
-    todayCard: null,                     // active situation card
-    usedSixthSense: false,               // Instinct archetype ability — once per run
-    sixthSenseReveal: null,              // { commodityId, pct } — tomorrow's move, once revealed
-    situationCheckedDay: null,           // dayIndex we last resolved a DRAW_CARD check (vs "not checked yet")
-    lastSituationCardDay: null,          // cooldown so situation cards are occasional (~2x/week), not daily
-    pendingDeskReview: null,             // held desk-review gamble, resolves vs the market
-    deskWatch: null,                     // { untilDay, bookBefore } while the book is cut
-    lastDeskReviewDay: null,             // cooldown so the desk review is rare, not daily
-    todayBrief: null,
     daySummary: null,
     promotionPending: null,
-    eodReady: false,
-    intelHints: [],                      // intel snippets to feed into morning brief
     lastInsideTrackDay: null,            // networker "Inside Track": last colleague-tip day
-    consequenceLog: negotiated ? [consequenceForNegotiation(dayIndex)] : [],
-    lastConsequenceReferenceDay: null,   // last day the brief cited a consequence
     mood: 'focused',                     // current derived mood
-    moodHistory: [],                     // {day, mood}
     rivals: initialiseRivals(seed, resolvedEra).map((r, i) => ({  // 3 AI leaderboard competitors
       ...r,
       personality: (['trend_follower', 'contrarian', 'event_driven', 'macro_focused', 'fundamental'])[i % 5]
@@ -225,7 +225,6 @@ export function newCareer(opts = {}) {
     commodTimesLog: [],                  // generated articles
     societyPageLog: [],                  // fired Society Page template keys (prevents repeats)
     characterRelationships: {},          // charId → number (-10…10)
-    characterMemory: {},                 // charId → [{day, text}]
     cohort: initialiseCohort(seed),      // intern/graduate leaderboard peers
     careerCohort: null,                  // v2 firm-rank cohort (initialised lazily after newCareer returns)
     // Personal wellbeing metrics (0-100 gauges)
@@ -233,20 +232,15 @@ export function newCareer(opts = {}) {
     workFocus: 60,
     socialCapital: startSocial,
     wellbeing: 60,
-    reflections: [],                     // weekly reflection answers [{day, weekLabel, gotRight, gotWrong, watching}]
     personalBests: {                     // Fix 5 tracker
       biggestWin: 0, biggestLoss: 0, bestDay: 0, worstDay: 0,
       longestWinStreak: 0, currentWinStreak: 0
     },
-    tutorialSeen: {},                    // id -> true
     annualReviewPending: null,           // F9: annual performance review data
     clientRequest: null,                 // F6: active client request
     pendingPromotion: null,              // promotion cinematic queued for EOD
     careerTimeline: [],                  // {day, kind, text} milestones
-    weeklyReports: [],                   // Feature: archived weekly reports
-    currentWeeklyReportId: null,         // id of the active Monday report
     thesisAccuracy: { correct: 0, total: 0 },
-    seenFeatureIntros: [],
     createdAt: Date.now(),
     lastPlayed: Date.now(),
     daysPlayed: 0,
@@ -257,32 +251,24 @@ export function newCareer(opts = {}) {
     researchHints: [],                   // [{ key, hint, day }]
     // F5: Headhunter offer
     headhunterOffer: null,               // { firmId, newSalary, pitch }
-    juniorCoachDays: [],                 // days when coach action was taken
     // F7: Junior trader (legacy mode — unlocks at Partner)
     juniorTrader: null,                  // { name, startDay, pnl, trades, rating, startCash }
     // F10: Historical seed
     seedId: seedId || 'baseline',
-    seedLabel: null,
-    seedNote: null,
     // F2: Multi-day phased events
     activePhasedEvent: null,   // { eventId, startDay }
     // New features
     pricesAtDayStart: {},      // snapshot for P&L attribution
-    lowEnergyDays: 0,          // consecutive days below 20% energy
-    sabbatical: null,          // { startDay, wellbeingBonus, focusBonus }
     regulatoryArc: null,       // { startDay, choices, resolved }
-    regulatoryArcPhase: null,  // which phase card is active
     socialEventToday: null,    // social calendar event for today
     recentSocialEvents: [],    // ids of recent social events (for variety)
     retired: false,            // retirement flag
     legacyScore: null,         // final legacy score on retirement
-    retirementRequested: false,// player clicked Retire — shows retirement ceremony
     // New features (Block 3)
     dailyPnLHistory: [],       // [{dayIndex, pnl}] — 365-day rolling P&L for calendar heatmap
     achievements: [],          // unlocked achievement IDs
     activeRumours: [],         // active desk rumours [{id, text, commodity, direction, truthRate, ...}]
     tradingPlan: null,         // {text, dayIndex} — today's pre-market plan
-    monthlyCheckIn: null,      // {message, sentiment, monthLabel, monthReturn, dayIndex} — MD monthly note
     foundedFirm: null,         // {name, focus, aum, teamSize, dayFounded, ageDays, returnPct}
     // New features (Block 4)
     weeklyForecasts: [],       // [{weekIndex, commodity, direction, magnitude, submittedDay, priceAtSubmit, scoredDay, actual, correct, score}]
@@ -298,7 +284,16 @@ export function newCareer(opts = {}) {
     ruleStreak: 0,             // consecutive days all rules honoured
     // New features (Blocks 5-7)
     lastTradeDay: dayIndex,    // most recent day a trade was opened/closed
-    eventDecisionMadeDay: null, // dayIndex the event-day decision stage was completed on — lets a reload mid-event-day resume past it instead of replaying the ticket and risking a duplicate position
+    // P0.1 — the day flow's position, persisted. It used to be component state
+    // in App.jsx, which meant a reload or a trip to Markets rewound the day to
+    // its first screen. Stamped with the day it belongs to: a stage from an
+    // earlier day is stale and the flow reopens on the briefing.
+    // Markets the player chose to follow, distinct from desk coverage (which
+    // the firm decides). Empty by default — a watchlist you didn't build isn't one.
+    watchlist: [],
+    dayStage: 'brief',         // 'brief' | 'decision' | 'reaction' | 'result' | 'desk'
+    dayStageDay: null,         // dayIndex dayStage was written on
+    eventsResolvedDay: null,   // dayIndex today's scheduled events + shock were applied on
     weeklyChallenges: [],      // [{id, text, type, target, reward}] — reset each Monday
     completedChallenges: [],   // [{id, weekIndex, rewardStat, rewardAmount, dayIndex}]
     demotionWarningDays: 0,    // consecutive days below current rank stat floor
@@ -306,36 +301,22 @@ export function newCareer(opts = {}) {
     yearEndBonus: null,        // {yearNumber, bonusAmount, multiplier, grade, message, salary}
     colleagueIdea: null,       // {charName, commodity, direction, reasoning, confidence, sizePct, day}
     syndicateTrade: null,      // {commodity, direction, proposedBy, reasoning, poolSize, yourContribution, deadline, joined}
-    portfolioMandate: null,    // {clientName, targetReturnPct, maxDrawdownPct, deadline, startEquity, startDay, status}
     commodityMemory: {},       // {commodityId: tradeCount} — market remembers crowding
     lastEconomicSurprise: null,// {id, title, beat, narrative, dayIndex}
     lastWeatherEvent: null,    // {kind, title, commodity, narrative, dayIndex}
     // Block 10
     activeArc: null,           // active commodity storyline arc
     completedArcs: [],         // completed arc ids
-    activeNPCStory: null,      // active NPC relationship story
     completedNPCStories: [],   // completed NPC story ids
-    pendingRegimeTransition: null, // {from, to, direction, headline, implication, dayIndex}
     lastRegimeLabel: null,     // last known macro regime label for change detection
-    timerChallengeMode: false, // opt-in timer on situation cards
-    legacyTradeOffer: null,    // {commodity, direction, tradeName, narrative, stake, deadline}
-    legacyTradeResult: null,   // {tradeName, pnl, move, won, legacyScore, epitaph}
-    completedFirmMissions: [], // completed firm mission ids
     // New features (Block 9)
     factionScore: 0,           // -100 (flow) to +100 (macro) — shifts with trading behaviour
     faction: 'undecided',      // 'macro' | 'flow' | 'undecided'
-    quarterlyReview: null,     // {dayIndex, metrics} — triggers every 90 days
-    lastQuarterlyReviewDay: 0, // dayIndex of last quarterly review
     priceAlerts: [],           // [{id, commodity, targetPrice, direction, setDay, triggered}]
     researchNotes: [],         // [{weekIndex, commodity, text, submittedDay, scoredDay, correct, priceAtSubmit}]
-    retirementCountdown: null, // {startDay, endDay, totalDays}
     deskReaction: null,        // {type: 'celebrate'|'commiserate', text, tradeId} — shown on big trade close
     insiderOfferPending: null, // {commodity, direction, source, day} — MNPI test
     // Block 13
-    challengeMode: false,          // hard mode — 25% drawdown = career end
-    challengeFailed: false,        // set when challenge mode drawdown exceeded
-    activeCityArc: null,           // active city-specific story arc
-    completedCityArcs: [],         // completed city arc ids
     juniorAnalysts: [],            // [{id, name, skill, hireDay, currentTask}]
     rankObjectives: null,          // {rank, deadlineDay, objectives[], promotionUnlocked}
     clientPortfolios: [],          // multi-client mandate array
@@ -344,32 +325,15 @@ export function newCareer(opts = {}) {
     geopoliticalCrisis: null,     // active geopolitical event card {id, headline, type, commodity, ...}
     completedGeopoliticalCrises: [], // ids of crises already seen
     deskCultureEvent: null,       // optional desk event {id, type, title, description, ...}
-    annualReport: null,           // year-end annual report {yearNumber, startEquity, endEquity, ...}
-    showTradeBuilder: false,      // toggle for Trade Builder Wizard modal
     difficultyMode: 'career',           // 'learning' | 'career' | 'challenge'
     tutorialProgress: { day: 1, dismissed: false, completedDays: [] },
-    weeklyFocus: null,               // { id, title, goals } — current weekly learning focus
-    mdConversationLog: [],           // [{day, id, tone}] — log of MD conversations
-    firstTradeDone: false,           // has the player placed their first trade?
-    marketQuestionLog: [],           // [{day, question, correct, answer}]
-    pwaPromptShown: false,           // has the PWA install prompt been shown?
-    dayCloseData: null,              // {date, biggestMove, events, positionSummary} set at day close
     priceHistory: {},                // { CRUDE: [p1,p2,...], ... } — ring buffer, last 10 prices per commodity
     streakData: { current: 0, longest: 0, lastResult: null }, // win/loss streak tracking
     commodityMastery: { CRUDE: 0, NATGAS: 0, GOLD: 0, COPPER: 0, WHEAT: 0 }, // 0–100 mastery per commodity
-    lastQuizWeek: null,              // week number of last completed weekly quiz
-    seenRegimeIds: [],               // regime IDs for which the onboarding card has been shown
-    currentMission: null,            // { id, title, description, completed, reward }
-    completedMissions: [],           // [{ id, day }]
-    missionStreak: 0,                // consecutive days the daily mission has been completed
-    bestMissionStreak: 0,            // peak streak hit during this career
-    lastMissionDay: null,            // dayIndex of the most recent mission completion
     // Bankruptcy / equity tracking
     bankrupt: false,
     startingEquity: 50_000 + (negotiated ? (negotiationBonus || 2_000) : 0), // snapshot for benchmark comparison
     equityHistory: [],               // [{day, equity}] for equity curve
-    interruptionsSeen: [],           // track which educational interruptions have fired today
-    lastSavedDay: 0,                 // dayIndex at last explicit save
     // Market storyline engine
     activeStorylines: [],            // [{id, commodityId, startDay, resolved, outcome}]
     seenStorylineIds: [],            // to avoid repeats
@@ -382,20 +346,9 @@ export function newCareer(opts = {}) {
     commodityStreaks: {},             // { commodityId: { recent: [bool], wins, total } }
     // Weekly rhythm
     weeklyState: 'call',             // 'call' | 'playing' | 'reckoning'
-    recentCareerEventIds: [],        // ids of recently fired career events (deduplication)
-    firedLifeEventIds: [],           // ids of life events already consumed this run (once-per-run)
-    lastLifeEventDay: 0,             // dayIndex of the last life event, for cooldown
     reputation: 0,                    // -20..+20 desk/street reputation, moved by life events
-    firmStatus: 'ok',                // 'ok' | 'collapsed' — set by firm-collapse life event
-    firmChangePending: null,         // { fromDay, reason } — life event forcing a firm move
-    careerTrack: null,                // 'bank' | 'hedge_fund' | 'trading_house' | 'prop_shop' — chosen at day 365
-    pendingCareerTrack: false,       // shows the CareerTrackScreen when true
-    weeklyThesis: '',                // player's weekly macro thesis
-    weekStartEquity: 0,              // equity snapshot at Monday open
-    weekStartPrices: {},             // price snapshot at Monday open
     weekEvents: [],                  // events accumulated during auto-advance
     weekDayProgress: 0,              // how many days have auto-advanced this week (0-3)
-    lossBook: [],                    // recorded trade autopsies [{day, tradeId, believed, happened, tell}]
   }
 }
 
@@ -425,34 +378,6 @@ export function newCareerWithSeed({ name, university, identity, trait, slot, neg
 }
 
 // ---- Reducer ----
-
-// Daily-mission auto-detect: wraps the next state of trade-open, trade-close
-// and day-advance cases. Mirrors the COMPLETE_MISSION case exactly so streak
-// math stays in sync whether completion is manual or automatic.
-function withMissionAutoCheck(nextState, action) {
-  const mission = nextState.currentMission
-  if (!mission || mission.completed) return nextState
-  let done = false
-  try { done = evaluateMissionCompletion(nextState, action) } catch { done = false }
-  if (!done) return nextState
-  // STEP_MARKET has already advanced dayIndex; credit the day that closed.
-  const today = action.type === 'STEP_MARKET' ? nextState.dayIndex - 1 : nextState.dayIndex
-  const last = nextState.lastMissionDay
-  const prevStreak = nextState.missionStreak || 0
-  let newStreak
-  if (last == null) newStreak = 1
-  else if (today === last) newStreak = prevStreak || 1
-  else if (today === last + 1) newStreak = prevStreak + 1
-  else newStreak = 1
-  return {
-    ...nextState,
-    currentMission: { ...mission, completed: true, autoCompleted: true },
-    completedMissions: [...(nextState.completedMissions || []), { id: mission.id, day: today }],
-    missionStreak: newStreak,
-    bestMissionStreak: Math.max(nextState.bestMissionStreak || 0, newStreak),
-    lastMissionDay: today,
-  }
-}
 
 // Exported (in addition to being used internally by useReducer in
 // StoreProvider) so tests can dispatch actions against it directly without
@@ -662,22 +587,16 @@ export function reducer(state, action) {
       // Networker archetype ("Inside Track"): once every 5+ days a colleague
       // slips you a directional tip on a commodity from your desk's pool.
       // Deterministic on (seed, day) so replays are reproducible.
-      let intelHints = state.intelHints
       let lastInsideTrackDay = state.lastInsideTrackDay
       const daysSinceTip = lastInsideTrackDay == null ? Infinity : (state.dayIndex - lastInsideTrackDay)
       if (state.runState?.archetypeId === 'networker' && daysSinceTip >= 5) {
         try {
           const pool = deskPoolForFirm(state.firmId)
           if (pool.length > 0) {
-            const r = mulberry32((state.seed + state.dayIndex * 251) >>> 0)()
-            const cm = pool[Math.floor(r * pool.length) % pool.length]
-            const dir = r > 0.5 ? 'long' : 'short'
-            intelHints = [...intelHints, { day: state.dayIndex, commodity: cm, direction: dir, source: 'Inside Track', confidence: 'medium' }].slice(-12)
             lastInsideTrackDay = state.dayIndex
           }
         } catch {}
       }
-      let intel = intelHints.slice(-3)
       // Snapshot prices at start of day for P&L attribution
       const pricesAtDayStart = { ...state.prices }
       // Roll social event (~15% chance per day)
@@ -694,135 +613,23 @@ export function reducer(state, action) {
       return {
         ...state,
         calendar: enrichedCalendar,
-        todayBrief: { intel, generated: false },
-        intelHints,
         lastInsideTrackDay,
-        eodReady: false,
         daySummary: null,
         pricesAtDayStart,
         socialEventToday,
         activeRumours,
-        ...resolveDeskReview(state)
-      }
-    }
-
-    case 'SET_BRIEF': {
-      // If the brief contained a consequence lead-in, bump the tracker.
-      const newLastRef = action.citedConsequence
-        ? state.dayIndex
-        : state.lastConsequenceReferenceDay
-      return {
-        ...state,
-        todayBrief: { ...state.todayBrief, text: action.text, generated: true },
-        lastConsequenceReferenceDay: newLastRef
-      }
-    }
-
-    case 'DRAW_CARD': {
-      const cal = state.calendar || calendarFor(state.dayIndex)
-      // situationCheckedDay marks that we've already resolved today's draw —
-      // set on every branch below so the calling effect never re-dispatches
-      // and the situation phase can tell "nothing due" from "not checked yet".
-      // A real losing position on one of the desk's own commodities earns a
-      // high-stakes desk review — at most once every 8 days, and never while a
-      // held review is still pending. Everything else is the usual flavour pool.
-      if (!isWeekend(cal) && !state.pendingDeskReview
-          && (state.dayIndex - (state.lastDeskReviewDay ?? -99)) >= 8) {
-        const review = buildDeskReviewCard(state)
-        if (review) return { ...state, todayCard: review, situationCheckedDay: state.dayIndex }
-      }
-      // Flavour situation cards are occasional, not daily — roughly twice a
-      // week. A minimum 3-day gap since the last one, then a coin flip.
-      const sinceLastCard = state.dayIndex - (state.lastSituationCardDay ?? -99)
-      const rng = mulberry32((state.seed + state.dayIndex) >>> 0)
-      if (sinceLastCard < 3 || rng() < 0.5) {
-        return { ...state, todayCard: null, situationCheckedDay: state.dayIndex }
-      }
-      const pool = isWeekend(cal) ? WEEKEND_CARDS : [
-        ...CITY_CARDS[state.cityId],
-        ...UNIVERSAL_CARDS,
-        ...LIFE_TEXTURE_CARDS
-      ]
-      const card = pool[Math.floor(rng() * pool.length)]
-      return { ...state, todayCard: card, situationCheckedDay: state.dayIndex }
-    }
-
-    case 'RESOLVE_CARD': {
-      const { effect } = action
-      let stats = { ...state.stats }
-      if (effect.stat) {
-        for (const k of Object.keys(effect.stat)) {
-          stats[k] = (stats[k] || 0) + effect.stat[k]
-        }
-      }
-      const energy = Math.max(0, Math.min(100, state.energy - (effect.energy || 0)))
-      const flags = { ...state.flags }
-      if (effect.flag) {
-        flags[effect.flag.key] = (flags[effect.flag.key] || 0) + effect.flag.value
-      }
-      const mdRel = { ...flags.mdRel }
-      if (typeof effect.md === 'number') mdRel[state.cityId] = (mdRel[state.cityId] || 0) + effect.md
-      flags.mdRel = mdRel
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'situation', text: effect.log }]
-      const intelHints = effect.intel ? [...state.intelHints, { day: state.dayIndex, ...effect.intel }] : state.intelHints
-      // Consequence log: record card outcome + any side-effects (MD shifts, compliance flags)
-      const card = state.todayCard
-      const newCons = card
-        ? consequencesForCardChoice(card, { effect }, state.dayIndex)
-        : []
-      const consequenceLog = [...(state.consequenceLog || []), ...newCons]
-      // Character relationship shifts from card effects
-      const charRels = { ...(state.characterRelationships || {}) }
-      if (effect.charRelationship) {
-        for (const cr of Array.isArray(effect.charRelationship) ? effect.charRelationship : [effect.charRelationship]) {
-          charRels[cr.charId] = clamp((charRels[cr.charId] || 0) + (cr.delta || 0), -10, 10)
-        }
-      }
-      // Material desk-decision effects — cash, book size, and the held-position
-      // gamble that resolves against the market a few days later.
-      let cash = state.cash
-      if (typeof effect.cash === 'number') cash += effect.cash
-      let bookSize = state.bookSize
-      if (typeof effect.bookMult === 'number') {
-        bookSize = Math.max(5000, Math.round((bookSize || 10000) * effect.bookMult))
-      }
-      let pendingDeskReview = state.pendingDeskReview || null
-      if (effect.pending?.kind === 'deskReview') {
-        const com = effect.pending.commodityId
-        pendingDeskReview = {
-          commodityId: com,
-          direction: effect.pending.direction,
-          refPrice: state.prices?.[com] ?? null,
-          resolveDay: state.dayIndex + (effect.pending.days || 3),
-          bookAtStake: bookSize,
-        }
-      }
-      const lastDeskReviewDay = effect.deskReview ? state.dayIndex : (state.lastDeskReviewDay ?? null)
-      // Any resolved situation card — desk review or flavour — resets the
-      // occasional-cadence gate so the next one waits its turn.
-      const lastSituationCardDay = state.dayIndex
-      return { ...state, stats, energy, flags, journal, todayCard: null, intelHints, consequenceLog, characterRelationships: charRels, cash, bookSize, pendingDeskReview, lastDeskReviewDay, lastSituationCardDay }
-    }
-
-    // Instinct archetype's Sixth Sense — once per run, reveal tomorrow's move
-    // on one commodity. Previews stepMarket with the exact seed STEP_MARKET
-    // will use for real tonight, so the reveal is a genuine prophecy, not a
-    // random guess: same state, same seed, same deterministic outcome.
-    case 'PEEK_TOMORROW': {
-      if (state.runState?.archetypeId !== 'instinct' || state.usedSixthSense) return state
-      const commodityId = action.commodityId
-      if (!commodityId || !(commodityId in state.prices)) return state
-      const rng = mulberry32((state.seed + state.dayIndex * 17) >>> 0)
-      const preview = stepMarket(state, rng)
-      return {
-        ...state,
-        usedSixthSense: true,
-        sixthSenseReveal: { commodityId, pct: preview.priceDeltas[commodityId] },
       }
     }
 
     case 'OPEN_POSITION': {
       // payload: { commodityId, direction, sizePct, leverage, reasoning, stopLoss?, takeProfit?, thesis? }
+      //   or a CONTRACT order from the trading terminal:
+      //   { commodityId, direction, contract: { lots, code, month, price, notional, margin, tickVal, spec } }
+      // A futures order is sized in lots, not in a percentage of equity, and
+      // is gated by margin and VaR rather than by the book cap — futures are
+      // inherently leveraged, so a leverage selector would be fiction. The
+      // resulting position still carries notional and qty on the same basis
+      // as every other position, so P&L, closing and the archive are unchanged.
       const { commodityId, direction, sizePct, leverage, reasoning, stopLoss, takeProfit, thesis } = action.payload
       // Rank caps (defense-in-depth). TradeModal already clamps the sliders and
       // gates submit on the position count, but a modified/racy client could
@@ -840,10 +647,25 @@ export function reducer(state, action) {
       // by the Tight Book run modifier) rather than the raw rank default, so the
       // book figure actually bites and run modifiers keep their teeth.
       const bookCap = typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize
-      let notional = (equity * (effSizePct/100)) * effLeverage
-      if (bookCap != null) notional = Math.min(notional, bookCap)
-      const entryPrice = state.prices[commodityId]
-      const qty = notional / entryPrice
+      const contract = action.payload.contract || null
+      let notional, entryPrice, qty
+      if (contract) {
+        // Margin is fixed dollars per lot; reject rather than clamp, because
+        // a half-filled futures order is not a thing.
+        const postedMargin = (state.positions || []).reduce((a, p) => a + (p.margin || 0), 0)
+        if ((contract.margin || 0) > (state.cash || 0) - postedMargin) return state
+        notional = contract.notional
+        entryPrice = contract.price
+        qty = notional / entryPrice
+      } else {
+        notional = (equity * (effSizePct / 100)) * effLeverage
+        if (bookCap != null) notional = Math.min(notional, bookCap)
+        // M7 — a live Market Window fills at the price on the session tape,
+        // the one the player actually clicked. Every other caller leaves
+        // this undefined and fills at the day's mark as always.
+        entryPrice = action.payload.entryPriceOverride ?? state.prices[commodityId]
+        qty = notional / entryPrice
+      }
       const finalReasoning = reasoning?.trim() || 'No written reasoning provided.'
       // Roguelite: Iron Stomach — stop-losses are disabled for the whole run.
       const stopsDisabled = isModifierActive(state, 'no_stop_loss')
@@ -851,6 +673,12 @@ export function reducer(state, action) {
         id: `pos-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
         commodityId, direction, sizePct: effSizePct, leverage: effLeverage,
         entryPrice, qty, notional, reasoning: finalReasoning,
+        // Contract metadata — present only on futures orders from the terminal.
+        lots: contract?.lots ?? null,
+        contractCode: contract?.code ?? null,
+        contractMonth: contract?.month ?? null,
+        margin: contract?.margin ?? null,
+        tickVal: contract?.tickVal ?? null,
         openedDay: state.dayIndex,
         recordedVars: { ...state.variables },
         // F7: Optional auto-close levels (as % move from entry, e.g. 0.05 = 5%)
@@ -864,7 +692,7 @@ export function reducer(state, action) {
         ? { ...state.stats, knowledge: (state.stats.knowledge || 0) + reasoningBonus }
         : state.stats
       const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${effSizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
-      return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }, action)
+      return { ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }
     }
 
     case 'CLOSE_POSITION': {
@@ -887,7 +715,7 @@ export function reducer(state, action) {
           day: state.dayIndex, kind: 'close',
           text: `Closed spread ${pos.legA}/${pos.legB} — P&L $${pnl.toFixed(2)}`
         }]
-        return withMissionAutoCheck({ ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }, action)
+        return { ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }
       }
       if (pos.type === 'option') {
         // Options that are manually closed early get intrinsic value
@@ -901,7 +729,7 @@ export function reducer(state, action) {
           day: state.dayIndex, kind: 'close',
           text: `Closed ${pos.optionKind} option ${pos.commodityId} early — P&L $${pnl.toFixed(2)}`
         }]
-        return withMissionAutoCheck({ ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }, action)
+        return { ...state, cash: newCash, positions: state.positions.filter(p => p.id !== action.id), closedTrades: [...state.closedTrades, closed], journal }
       }
 
       exitPrice = state.prices[pos.commodityId]
@@ -957,10 +785,6 @@ export function reducer(state, action) {
         if (thesisCorrect) thesisAccuracy.correct = (thesisAccuracy.correct || 0) + 1
       }
       const journal = [...state.journal, { day: state.dayIndex, kind: 'close', text: `Closed ${pos.commodityId} ${pos.direction} @ ${exitPrice.toFixed(2)} — P&L $${pnl.toFixed(2)}${pos.thesis && pnl > 0 ? ' · thesis verified +3 decision' : ''}` }]
-      const consequenceLog = [
-        ...(state.consequenceLog || []),
-        consequenceForTradeClose({ ...closed, id: pos.id }, state.dayIndex)
-      ]
       // Personal best tracker
       const pb = { ...(state.personalBests || { biggestWin:0, biggestLoss:0, bestDay:0, worstDay:0, longestWinStreak:0, currentWinStreak:0 }) }
       let brokeBest = null
@@ -1048,12 +872,12 @@ export function reducer(state, action) {
           if (msg) cohortChatter = msg
         } catch {}
       }
-      return withMissionAutoCheck({
+      return {
         ...state,
         cash: newCash,
         positions: state.positions.filter(p => p.id !== action.id),
         closedTrades: [...state.closedTrades, closed],
-        stats, journal, consequenceLog,
+        stats, journal,
         personalBests: pb,
         tradeFlash,
         careerTimeline,
@@ -1072,145 +896,8 @@ export function reducer(state, action) {
           streaks[cid] = { recent, wins: recent.filter(Boolean).length, total: recent.length }
           return streaks
         })(),
-      }, action)
-    }
-    case 'RECORD_AUTOPSY': {
-      const { autopsy } = action
-      if (!autopsy) return state
-      const lossBook = [...(state.lossBook || []), autopsy].slice(-50)
-      return { ...state, lossBook }
-    }
-    case 'CLEAR_COHORT_CHATTER':
-      return { ...state, cohortChatter: null }
-    case 'COHORT_LUNCH_ACCEPT': {
-      // payload: { inviterId, lunchId }
-      // Lifts wellbeing + records a cohort-relationship entry.
-      const rels = { ...(state.cohortRelationships || {}) }
-      rels[action.inviterId] = (rels[action.inviterId] || 0) + 1
-      return { ...state, cohortRelationships: rels, pendingLunch: null, wellbeing: Math.min(100, (state.wellbeing || 60) + 3) }
-    }
-    case 'COHORT_LUNCH_DECLINE':
-      return { ...state, pendingLunch: null }
-    case 'CLEAR_GOSSIP':
-      return { ...state, pendingGossip: null }
-    case 'CLEAR_NPC_LIFE_EVENT':
-      return { ...state, cohortNpcLifeEvent: null }
-    case 'CLAIM_MENTOR_TIP':
-      return { ...state, mentorTipClaimed: state.dayIndex, cash: state.cash + 250 }
-    case 'COHORT_PREDICTION_PLACE':
-      return { ...state, cohortPrediction: { targetId: action.targetId, choice: action.choice, atDay: state.dayIndex } }
-    case 'COFFEE_RUN': {
-      const next = { ...state, coffeeRunToday: state.dayIndex }
-      const stats = { ...(state.stats || {}) }
-      if (action.kind === 'kno') stats.knowledge = (stats.knowledge || 0) + 1
-      if (action.kind === 'risk') stats.risk = (stats.risk || 0) + 1
-      next.stats = stats
-      return next
-    }
-    case 'START_RESEARCH':
-      return { ...state, activeResearch: { ...action.topic, startedDay: state.dayIndex, dueDay: (state.dayIndex || 0) + 5 } }
-    case 'COMPLETE_RESEARCH': {
-      const stats = { ...(state.stats || {}), knowledge: (state.stats?.knowledge || 0) + 2 }
-      return {
-        ...state,
-        activeResearch: null,
-        stats,
-        firmResearchArchive: [
-          ...(state.firmResearchArchive || []),
-          { ...state.activeResearch, completedDay: state.dayIndex },
-        ],
       }
     }
-    case 'FIRST_CLIENT_CALL': {
-      const lpName = 'Maple Capital'
-      const lpId = 'maple_capital'
-      return {
-        ...state,
-        firstClientCallDone: true,
-        firstClientCallLp: lpName,
-        lpArcs: {
-          ...(state.lpArcs || {}),
-          [lpId]: { stage: 'introduced', sentiment: 60 + (action.delta || 0), last_contact_day: state.dayIndex },
-        },
-      }
-    }
-    case 'SELECT_MENTEE':
-      return { ...state, menteeIds: [...(state.menteeIds || []), action.menteeId] }
-    case 'BOARDROOM_VOTE':
-      return {
-        ...state,
-        lastBoardroomMonth: action.month,
-        boardroomVotes: [...(state.boardroomVotes || []), { decision: action.decision, month: action.month, atDay: state.dayIndex }],
-      }
-    case 'SIGN_YEAR_END_LETTER':
-      return {
-        ...state,
-        lastYearEndLetter: { tone: action.tone, highlight: action.highlight, year: action.year, signedDay: state.dayIndex },
-      }
-    case 'RESOLVE_CAREER_ARC': {
-      const arcId = action.arcId
-      const choice = action.choice
-      const impact = action.impact || {}
-      const newCareerArcs = {
-        ...(state.careerArcs || {}),
-        [arcId]: {
-          fired: true,
-          resolvedDay: state.dayIndex,
-          choice,
-          ...(arcId === 'recession' ? { lastFiredDay: state.dayIndex, fired: false } : {}),  // recession can re-fire
-        },
-      }
-      // Apply impacts
-      let nextSalary = state.salary || 0
-      if (impact.salary) nextSalary = Math.round(nextSalary * (1 + impact.salary))
-      return {
-        ...state,
-        pendingCareerArc: null,
-        careerArcs: newCareerArcs,
-        reputation: (state.reputation || 0) + (impact.reputation || 0),
-        salary: nextSalary,
-        careerTimeline: [
-          ...(state.careerTimeline || []),
-          { day: state.dayIndex, kind: 'arc', text: `${arcId} arc resolved: ${choice}` },
-        ],
-      }
-    }
-    case 'BOOK_TRAVEL': {
-      const p = action.payload
-      const stats = { ...(state.stats || {}), knowledge: (state.stats?.knowledge || 0) + (p.reward?.knowledge || 0) }
-      return {
-        ...state,
-        stats,
-        energy: Math.max(0, (state.energy || 80) - (p.energyCost || 15)),
-        travelHistory: [...(state.travelHistory || []), { ...p, atDay: state.dayIndex }],
-      }
-    }
-    case 'BUY_APARTMENT': {
-      const apt = action.apartment
-      if ((state.personalWealth || 0) < apt.cost) return state
-      return {
-        ...state,
-        apartment: apt,
-        personalWealth: (state.personalWealth || 0) - apt.cost,
-        wellbeing: Math.min(100, (state.wellbeing || 60) + (apt.moodBoost || 0)),
-        careerTimeline: [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'apartment', text: `Bought ${apt.label}.` }],
-      }
-    }
-    case 'GRADE_WEEK': {
-      const stats = { ...(state.stats || {}) }
-      // Thesis grades nudge decision; chase = neutral; mistake = small risk bump for honesty
-      ;(action.grades || []).forEach(g => {
-        if (g.grade === 'thesis')  stats.decision = (stats.decision || 0) + 0.5
-        if (g.grade === 'mistake') stats.risk = (stats.risk || 0) + 0.3
-      })
-      return {
-        ...state,
-        stats,
-        lastGradedWeek: action.week,
-        weeklyGrades: [...(state.weeklyGrades || []), { week: action.week, grades: action.grades, gradedDay: state.dayIndex }],
-      }
-    }
-
     case 'CLEAR_TRADE_FLASH':
       return { ...state, tradeFlash: null }
 
@@ -1256,15 +943,150 @@ export function reducer(state, action) {
       } else if (source === 'ship_strike' || source === 'panama') {
         fleet = applyShippingDisruption(fleet, () => Math.random() < 0.4, 'delay', 'Industrial action — port labour disrupted')
       }
-      return { ...state, variables, prices, eventLog, pendingCascades, fleet, pendingEvent: null, commodTimesLog }
+      // M2 — events that touch the physical world carry a physicalEffect;
+      // it rides this one pipeline (never a separate system) and the market
+      // then responds through the chain → variables → coefficients path.
+      let world = state.world
+      if (result.physicalEffect && world?.physical) {
+        world = { ...world, physical: applyPhysicalEffect(world.physical, result.physicalEffect, state.dayIndex) }
+      }
+      // M3 — a public data print corrects the firm's beliefs (the EIA event
+      // carries what it published; the gap vs the firm's estimate is kept
+      // for the player to see).
+      if (result.intelPrint && world?.intel && world?.physical) {
+        world = { ...world, intel: applyEiaPrint(world.intel, world.physical, result.intelPrint, state.seed) }
+      }
+      return { ...state, variables, prices, eventLog, pendingCascades, fleet, commodTimesLog, world }
+    }
+
+    // ── M3: the information game ──────────────────────────────────────────
+    // ASK OPERATIONS — accurate, lands tomorrow through the normal day step
+    // and the derived inbox. One request in flight at a time.
+    case 'INTEL_ASK_OPS': {
+      if (!state.world?.intel) return state
+      const intel = askOperations(state.world.intel, action.node, state.dayIndex)
+      if (intel === state.world.intel) return state
+      return { ...state, world: { ...state.world, intel } }
+    }
+    // M4 — the delegated call at the anchorage. Applies the choice to the
+    // active cargo; the voyage carries the consequences from here. A small
+    // career trace lands in the timeline; the MD forms an opinion at settle.
+    case 'CARGO_DECISION': {
+      const cargoes = state.cargoes || []
+      const last = cargoes[cargoes.length - 1]
+      if (!last || last.status !== 'decisionPending') return state
+      const decided = decideCargo(last, action.choice, state.dayIndex)
+      if (decided === last) return state
+      const careerTimeline = [...(state.careerTimeline || []), {
+        day: state.dayIndex, kind: 'cargo-call',
+        text: `${last.vessel}: ${action.choice === 'wait' ? 'held for the berth'
+          : action.choice === 'lighter' ? 'lightered offshore' : 'sold at anchor'} at Rotterdam.`,
+      }]
+      // Answering your own delegated call is what Ops remembers you for.
+      const people = applyRelDeltas(state.people, { ops: 1 })
+      return { ...state, cargoes: [...cargoes.slice(0, -1), decided], careerTimeline, people }
+    }
+    // M5 — the sealed bid. One number, committed before the answer is
+    // known. Only while the tender is open; re-submitting overwrites until
+    // the close.
+    case 'TENDER_SUBMIT_BID': {
+      const tenders = state.tenders || []
+      const t = tenders[tenders.length - 1]
+      if (!t || t.status !== 'open' || !(action.price > 0)) return state
+      const bid = +(+action.price).toFixed(2)
+      const updated = { ...t, playerBid: bid, declined: false,
+        events: t.playerBid == null
+          ? [...t.events, { day: state.dayIndex,
+              text: `Sealed bid submitted: ${bid.toFixed(2)}/bbl delivered. Your mentor countersigned. Now you wait like everyone else.` }]
+          : t.events.map((e, i) => i === t.events.length - 1 && e.text.startsWith('Sealed bid')
+              ? { ...e, text: `Sealed bid submitted: ${bid.toFixed(2)}/bbl delivered. Your mentor countersigned. Now you wait like everyone else.` } : e) }
+      const careerTimeline = t.playerBid == null
+        ? [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'tender-bid',
+            text: `Priced ${t.buyerName}'s tender at ${bid.toFixed(2)}/bbl delivered.` }]
+        : state.careerTimeline
+      return { ...state, tenders: [...tenders.slice(0, -1), updated], careerTimeline }
+    }
+    // M7 — the session's one commitment: a position taken at the price on
+    // the session tape (the entry the player actually saw), through the
+    // same OPEN_POSITION machinery as every other trade.
+    // (Handled inside OPEN_POSITION via payload.entryPriceOverride.)
+
+    // M7 — sitting the quarterly review applies its verdict: the sleeve
+    // widens (bookSize up) or holds, the boundary is acknowledged, and the
+    // career remembers the room.
+    case 'QUARTER_ACK': {
+      const { boundary, grade, sleeveDelta } = action
+      if (!boundary || (state.lastQuarterAck || 0) >= boundary) return state
+      const careerTimeline = [...(state.careerTimeline || []), {
+        day: state.dayIndex, kind: 'quarter',
+        text: grade === 'WIDENED'
+          ? `Quarterly review: the sleeve widened — book up $${(sleeveDelta || 0).toLocaleString('en-US')}.`
+          : grade === 'HELD'
+          ? 'Quarterly review: steady. The sleeve holds.'
+          : 'Quarterly review: the desk is watching. The sleeve holds — for now.',
+      }]
+      return { ...state,
+        lastQuarterAck: boundary,
+        bookSize: (state.bookSize || 25000) + (sleeveDelta || 0),
+        careerTimeline }
+    }
+
+    // M7 — the local playtest log: behavioral beats only, capped, offline.
+    case 'LOG_PLAY': {
+      const playLog = [...(state.playLog || []), { day: state.dayIndex, ...action.entry }].slice(-500)
+      return { ...state, playLog }
+    }
+
+    // M6 — the firm offered a seat; both answers are real answers.
+    case 'TRIP_ACCEPT': {
+      const trips = state.trips || []
+      const t = trips[trips.length - 1]
+      if (!t || t.status !== 'invited') return state
+      const updated = { ...t, status: 'accepted',
+        events: [...t.events, { day: state.dayIndex,
+          text: `Seat taken. You leave for ${t.place} ${t.startDay - state.dayIndex <= 0 ? 'today' : t.startDay - state.dayIndex === 1 ? 'tomorrow' : `in ${t.startDay - state.dayIndex} days`}.` }] }
+      return { ...state, trips: [...trips.slice(0, -1), updated] }
+    }
+    case 'TRIP_DECLINE': {
+      const trips = state.trips || []
+      const t = trips[trips.length - 1]
+      if (!t || t.status !== 'invited') return state
+      const updated = { ...t, status: 'declined',
+        events: [...t.events, { day: state.dayIndex,
+          text: 'Regrets sent. The desk covers for you — and files it away.' }] }
+      return { ...state, trips: [...trips.slice(0, -1), updated],
+        people: applyRelDeltas(state.people, { mentor: -1 }) }
+    }
+    case 'TENDER_DECLINE': {
+      const tenders = state.tenders || []
+      const t = tenders[tenders.length - 1]
+      if (!t || t.status !== 'open') return state
+      const updated = { ...t, declined: true, playerBid: null, status: 'lapsed',
+        events: [...t.events, { day: state.dayIndex,
+          text: 'The desk passed. Not every tender deserves a number — but the buyer remembers who shows up.' }] }
+      return { ...state, tenders: [...tenders.slice(0, -1), updated] }
+    }
+    // CALL BROKER — instant, noisier, and the desk talks its book. Seeded
+    // per day: a second call the same day repeats the same answer.
+    case 'INTEL_CALL_BROKER': {
+      if (!state.world?.intel || !state.world?.physical) return state
+      const intel = callBroker(state.world.intel, state.world.physical, action.node, state.dayIndex, state.seed)
+      if (intel === state.world.intel) return state
+      return { ...state, world: { ...state.world, intel } }
     }
 
     case 'STEP_MARKET': {
       try {
       let hotTakeKnowledgeBonus = 0  // declared early to avoid TDZ — computed below near hot-take scoring
+      // Physical world first (M2): the oil chain steps, then hands the price
+      // phase a varPatch so today's crude-group variables reflect physical
+      // truth before prices move. Null on saves without a world — the day
+      // then steps exactly as it did before the physical layer existed.
+      const physical = stepPhysicalPhase(state)
       // advance one day: compute next prices/vars, fire scheduled events,
       // roll for shock events, age cascades, refresh fleet, advance day index.
-      const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history } = stepPricesPhase(state)
+      const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history } =
+        stepPricesPhase(physical ? { ...state, world: physical.world } : state, physical?.varPatch)
       const market = { dayIndex }
 
       // Fleet, rivals (incl. Marcus Webb), cohort, desk-bottom tracking,
@@ -1274,7 +1096,7 @@ export function reducer(state, action) {
 
       // F7/F6/F8: auto-close stop-loss/take-profit, option expiry, margin calls
       const autoManaged = stepPositionAutoManagementPhase(state, prices, market.dayIndex)
-      const { postAutoPositions, postAutoJournal, postAutoClosed, postAutoConsequences } = autoManaged
+      const { postAutoPositions, postAutoJournal, postAutoClosed } = autoManaged
       // Kept mutable (unlike the other four) — a later, unrelated legacy-trade
       // settlement block also adds to it (postAutoCash += pnl), so it's the
       // running day's cash total across multiple features, not owned solely
@@ -1292,14 +1114,14 @@ export function reducer(state, action) {
       const { newActivePhasedEvent, newCommissionedResearch, newJuniorTrader } =
         stepCareerFeaturesPhase(state, prices, market.dayIndex)
 
-      // F6 client request, F9 annual review trigger, F3 energy/burnout/sabbatical, F5 regulatory arc trigger
-      const { newClientRequest, yearNow, yearPrev, annualReviewPending, newAnnualReview, energyRaw, newLowEnergyDays, newSabbatical, energy, newRegulatoryArc, daysPlayed } =
+      // F6 client request, F9 annual review trigger, F5 regulatory arc trigger
+      const { newClientRequest, yearNow, yearPrev, annualReviewPending, newAnnualReview, newRegulatoryArc, daysPlayed } =
         stepDailyRhythmPhase(state, { prices, postAutoCash, postAutoPositions, flags, dayIndex: market.dayIndex })
 
       // Daily P&L tracking (for calendar heatmap), equity curve for
       // scorecards/sparklines, and the monthly check-in trigger. dailyPnlToday
       // is also read further down (wellbeing/loss-percentage block).
-      const { dailyPnlToday, dailyPnLHistory, equityHistory, newMonthlyCheckIn } =
+      const { dailyPnlToday, dailyPnLHistory, equityHistory } =
         stepDayCloseAccountingPhase(state, { prices, postAutoCash, postAutoPositions, daysPlayed, dayIndex: market.dayIndex })
 
       // ---- Trading plan bonus — reward a meaningful pre-market plan ----
@@ -1352,7 +1174,6 @@ export function reducer(state, action) {
         { id: 'profits2',   text: 'Close 2 profitable trades this week',           type: 'profit_trades', target: 2,  reward: { stat: 'decision', amount: 2 } },
         { id: 'trades3',    text: 'Open at least 3 new positions this week',        type: 'trade_count',   target: 3,  reward: { stat: 'knowledge', amount: 2 } },
         { id: 'norules',    text: 'Zero rule violations this week',                 type: 'no_violations', target: 0,  reward: { stat: 'decision', amount: 3 } },
-        { id: 'energy',     text: 'Keep energy above 40% every day this week',      type: 'energy_floor',  target: 40, reward: { stat: 'risk', amount: 1 } },
         { id: 'hold3',      text: 'Hold at least one position for 3+ days',         type: 'hold_days',     target: 3,  reward: { stat: 'risk', amount: 2 } },
         { id: 'forecast',   text: 'Submit a weekly market forecast',                type: 'forecast',      target: 1,  reward: { stat: 'knowledge', amount: 3 } },
         { id: 'winstreak',  text: 'Win 3 trades in a row (at any point this week)', type: 'win_streak',    target: 3,  reward: { stat: 'decision', amount: 2 } },
@@ -1371,7 +1192,6 @@ export function reducer(state, action) {
           if (ch.type === 'profit_trades')  completed = weekProfits >= ch.target
           if (ch.type === 'trade_count')    completed = weekTotal >= ch.target
           if (ch.type === 'no_violations')  completed = ruleViolsThisWeek === 0
-          if (ch.type === 'energy_floor')   completed = (state.energy ?? 100) >= ch.target
           if (ch.type === 'forecast')       completed = (state.weeklyForecasts || []).some(f => f.weekIndex === prevWeekIndex)
           return { ...ch, scored: true, completed }
         })
@@ -1403,7 +1223,7 @@ export function reducer(state, action) {
       planBonusStats = ruleStreakStats
 
       // Price alerts, research note scoring, quarterly review trigger, insider offer roll
-      const { newPriceAlerts, newResearchNotes, newQuarterlyReview, newInsiderOffer } =
+      const { newPriceAlerts, newResearchNotes, newInsiderOffer } =
         stepWeeklyTrackersPhase(state, { prices, dayIndex: market.dayIndex })
 
       // ---- Block 4: Hot take scoring ----
@@ -1452,20 +1272,8 @@ export function reducer(state, action) {
         stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // NPC story trigger, macro regime transition detection
-      const { newActiveNPCStory, newPendingRegimeTransition, lastRegimeLabel, lastRegimeScore } =
+      const { newActiveNPCStory, lastRegimeLabel, lastRegimeScore } =
         stepStoryPhase(state, { variables, dayIndex: market.dayIndex })
-
-      // Block 10: Legacy trade offer — the chain-B pivot: the one place the
-      // day's running cash total changes after auto-management. The phase
-      // takes postAutoCash in and returns the updated value; every
-      // post-mutation reader below this line sees the settled amount.
-      const legacyTrade = stepLegacyTradePhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
-      const { newLegacyTradeOffer, newLegacyTradeResult } = legacyTrade
-      postAutoCash = legacyTrade.postAutoCash
-
-      // ---- Block 13: Challenge mode drawdown check ----
-      const { newChallengeFailed } =
-        stepChallengeDrawdownPhase(state, { prices, postAutoCash, postAutoPositions })
 
       const { newActiveCityArc, newCompletedCityArcs, newRankObjectives } =
         stepProgressionPhase(state, { dayIndex: market.dayIndex, postAutoClosed })
@@ -1481,10 +1289,6 @@ export function reducer(state, action) {
         stepGeopoliticalCrisisPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       const { newDeskCultureEvent } = stepDeskCulturePhase(state, market.dayIndex)
-
-      // ---- Block 12: Annual Report (day 365*N mark) ----
-      const { newAnnualReport } =
-        stepAnnualReportPhase(state, { prices, postAutoCash, postAutoPositions, yearNow, yearPrev })
 
       // ---- Weather events ----
       const { newLastWeatherEvent } =
@@ -1517,19 +1321,102 @@ export function reducer(state, action) {
 
       // ---- Personal metrics soft evolution ----
       const { careerSatisfaction, workFocus, socialCapital, wellbeing } =
-        stepPersonalMetricsPhase(state, { energy, flags, dailyPnlToday, postAutoCash })
+        stepPersonalMetricsPhase(state, { flags, dailyPnlToday, postAutoCash })
 
       // ---- Cap unbounded arrays to prevent memory growth ----
       const cappedJournal = postAutoJournal.slice(-200)
       const cappedEventLog = newEventLog.slice(-100)
-      const cappedConsequences = postAutoConsequences.slice(-100)
       // Keep full closed trades for stats but cap to last 500 (oldest beyond 500 don't affect active gameplay)
       const cappedClosedTrades = postAutoClosed.length > 500 ? postAutoClosed.slice(-500) : postAutoClosed
 
-      return withMissionAutoCheck({
+      // Job applications move on their own schedule (careerMarket.js).
+      const steppedApplications = advanceApplications({ ...state, dayIndex: market.dayIndex })
+
+      // Work the book: resting limit orders fill when the new session's price
+      // trades through them, on the same contract maths the ticket uses.
+      const restingFills = fillWorkingOrders({ ...state, positions: postAutoPositions }, prices, market.dayIndex)
+      const positionsAfterFills = restingFills.filled.length
+        ? [...postAutoPositions, ...restingFills.filled]
+        : postAutoPositions
+      const fillJournal = restingFills.filled.map(f => ({
+        day: market.dayIndex, kind: 'open',
+        text: `Resting order filled — ${f.direction} ${f.lots} ${f.contractCode} @ ${f.entryPrice}.`,
+      }))
+
+      // The paper goes to press: snapshot today's CommodTimes index so back
+      // issues keep the reading they were printed with.
+      const steppedEditions = [
+        ...(state.editionsLog || []).filter(e => e.day !== market.dayIndex),
+        editionRecordFor({ ...state, variables }, market.dayIndex),
+      ].slice(-60)
+
+      // M5 — the tender lives its day first (briefs, closings, awards), so a
+      // freshly-won deal can have its vessel fixed in the same day's cargo
+      // phase. Then M4 — the cargo lives its day. Career-shaped consequences
+      // only — no cash, journal or stats writes, so the pinned economy never
+      // notices.
+      const dayCtx = { ...state, prices, world: physical ? physical.world : state.world }
+      const tenderPhase = stepTenderPhase(dayCtx, market.dayIndex)
+      let steppedTenders = tenderPhase.tenders
+      const cargoPhase = stepCargoPhase(
+        { ...dayCtx, tenders: steppedTenders }, market.dayIndex)
+      const steppedCargoes = cargoPhase.cargoes
+      if (cargoPhase.linkedTenderId) {
+        steppedTenders = steppedTenders.map(t => t.id === cargoPhase.linkedTenderId
+          ? { ...t, cargoId: cargoPhase.linkedCargoId } : t)
+      }
+      // M6 — the firm sends you places: invitations, days on the ground
+      // (which feed Firm Intel below), and the permanent floors of having
+      // been somewhere.
+      const tripPhase = stepTripPhase({ ...dayCtx, tenders: steppedTenders }, market.dayIndex)
+      const steppedTrips = tripPhase.trips
+
+      // Relationships move only on real events: an award (buyer + mentor),
+      // travel accepted, ignored or honoured — and Ops being left to make
+      // the anchorage call for you.
+      let relDeltas = tenderPhase.relDeltas
+      if (tripPhase.relDeltas) relDeltas = { ...(relDeltas || {}), ...tripPhase.relDeltas }
+      const prevCargo = (state.cargoes || [])[state.cargoes?.length - 1]
+      const newCargo = steppedCargoes[steppedCargoes.length - 1]
+      if (prevCargo && newCargo && prevCargo.id === newCargo.id
+        && !prevCargo.decision?.byOps && newCargo.decision?.byOps) {
+        relDeltas = { ...(relDeltas || {}), ops: -1 }
+      }
+      const steppedPeople = relDeltas ? applyRelDeltas(state.people, relDeltas) : state.people
+
+      // M3 — the firm's beliefs age and refresh AFTER the world moves:
+      // passive coverage on its cadence, the daily nowcast, and any pending
+      // Operations request landing the morning after it was made.
+      const steppedWorld = physical
+        ? { ...physical.world,
+            intel: (() => {
+              if (!state.world?.intel) return state.world?.intel
+              let intel = stepIntel(state.world.intel, physical.world.physical, market.dayIndex, state.seed)
+              // M6 — a day on the ground beats every desk source, and coming
+              // home leaves a permanent confidence floor.
+              intel = applySiteObservations(intel, physical.world.physical, tripPhase.siteObs, state.seed)
+              intel = applyFloorGrants(intel, tripPhase.floorGrants)
+              return intel
+            })() }
+        : state.world
+
+      return {
         ...state,
         dayIndex: market.dayIndex,
-        prices, variables, history, fleet, energy, daysPlayed, rivals, cohort, ambientCityEvents, commodTimesLog,
+        // M2 — the stepped physical world (chain state the day's variables
+        // were derived from). Untouched on saves without one.
+        world: steppedWorld,
+        cargoes: steppedCargoes,
+        tenders: steppedTenders,
+        trips: steppedTrips,
+        people: steppedPeople,
+        careerTimeline: tripPhase.timelineAdds
+          ? [...(state.careerTimeline || []), ...tripPhase.timelineAdds]
+          : state.careerTimeline,
+        applications: steppedApplications,
+        editionsLog: steppedEditions,
+        workingOrders: restingFills.workingOrders,
+        prices, variables, history, fleet, daysPlayed, rivals, cohort, ambientCityEvents, commodTimesLog,
         // Career Feature 15 — persist resolved player-commissioned research
         // (researchNotes is set once, below, with the Block-9 group — a
         // duplicate key here silently shadowed and tripped Vite's warning)
@@ -1538,15 +1425,13 @@ export function reducer(state, action) {
         // Career Feature 21 — record when the Bloomberg Moment profile fired
         // so the once-a-year gate works on the next STEP_MARKET.
         lastBloombergMomentDay: bloombergFired ? market.dayIndex : state.lastBloombergMomentDay,
-        completedScheduled: {}, // reset for the new day
-        eodReady: false,
         careerSatisfaction, workFocus, socialCapital, wellbeing,
-        // F7: Apply auto-closes from SL/TP
-        positions: postAutoPositions,
+        // F7: Apply auto-closes from SL/TP, then any resting orders the new
+        // session's price traded through.
+        positions: positionsAfterFills,
         cash: postAutoCash,
-        journal: cappedJournal,
+        journal: fillJournal.length ? [...cappedJournal, ...fillJournal] : cappedJournal,
         closedTrades: cappedClosedTrades,
-        consequenceLog: cappedConsequences,
         // F9: Annual review
         annualReviewPending: newAnnualReview,
         // F6: Client request
@@ -1560,9 +1445,6 @@ export function reducer(state, action) {
         juniorTrader: newJuniorTrader,
         // F2: Phased events
         activePhasedEvent: newActivePhasedEvent,
-        // F3: Burnout
-        lowEnergyDays: newLowEnergyDays,
-        sabbatical: newSabbatical,
         // F5: Regulatory arc
         regulatoryArc: newRegulatoryArc,
         // Block 3: new features
@@ -1570,7 +1452,6 @@ export function reducer(state, action) {
         equityHistory,
         achievements: newAchievements,
         stats: planBonusStats,
-        monthlyCheckIn: newMonthlyCheckIn,
         foundedFirm: newFoundedFirm,
         // Block 4: new features
         hotTakeHistory: newHotTakeHistory,
@@ -1589,7 +1470,6 @@ export function reducer(state, action) {
         // Block 9: new features
         priceAlerts: newPriceAlerts,
         researchNotes: newResearchNotes,
-        quarterlyReview: newQuarterlyReview,
         insiderOfferPending: newInsiderOffer,
         // Missing 9: new features
         yearEndBonus: newYearEndBonus,
@@ -1602,15 +1482,11 @@ export function reducer(state, action) {
         activeArc: newActiveArc,
         completedArcs: newCompletedArcs,
         activeNPCStory: newActiveNPCStory,
-        pendingRegimeTransition: newPendingRegimeTransition,
         lastRegimeLabel,
         lastRegimeScore,
-        legacyTradeOffer: newLegacyTradeOffer,
-        legacyTradeResult: newLegacyTradeResult,
         // Note: cash is already set above via positions: postAutoPositions / cash: postAutoCash
         // Legacy trade pnl was already applied to postAutoCash in-place above
         // Block 13: new features
-        challengeFailed: newChallengeFailed,
         activeCityArc: newActiveCityArc,
         completedCityArcs: newCompletedCityArcs,
         juniorAnalysts: newJuniorAnalysts,
@@ -1621,7 +1497,6 @@ export function reducer(state, action) {
         geopoliticalCrisis: newGeopoliticalCrisis,
         completedGeopoliticalCrises: newCompletedGeopoliticalCrises,
         deskCultureEvent: newDeskCultureEvent,
-        annualReport: newAnnualReport,
         tutorialProgress: action.tutorialProgress !== undefined ? action.tutorialProgress : (state.tutorialProgress || { day: 1, dismissed: false, completedDays: [] }),
         difficultyMode: state.difficultyMode || 'career',
         priceHistory: (() => {
@@ -1654,7 +1529,7 @@ export function reducer(state, action) {
           const todayEvents = (state.eventLog || []).filter(e => e.day === state.dayIndex)
           return [...(state.weekEvents || []), ...todayEvents]
         })(),
-      }, action)
+      }
       } catch (err) {
         // If STEP_MARKET throws for any reason, log it and advance the day minimally
         // so the game never gets permanently stuck.
@@ -1662,52 +1537,13 @@ export function reducer(state, action) {
         return {
           ...state,
           dayIndex: state.dayIndex + 1,
-          eodReady: false,
           daySummary: null,
-          completedScheduled: {},
         }
       }
     }
 
-    case 'COMMIT_WEEKLY_CALL': {
-      const equity = totalEquity(state)
-      return {
-        ...state,
-        weeklyState: 'playing',
-        weeklyThesis: action.thesis || '',
-        weekStartEquity: equity,
-        weekStartPrices: { ...state.prices },
-        weekEvents: [],
-        weekDayProgress: 0,
-      }
-    }
-
-    case 'CONFIRM_WEEKLY_RECKONING': {
-      return {
-        ...state,
-        weeklyState: 'call',
-        weekEvents: [],
-        weekDayProgress: 0,
-        weeklyThesis: '',
-      }
-    }
-
-    case 'BUILD_DAY_SUMMARY': {
-      return { ...state, daySummary: action.summary, eodReady: true }
-    }
-
-    // Fire the MD-meeting cinematic from the pendingPromotion slot.
-    case 'REVEAL_PROMOTION':
-      return state.pendingPromotion
-        ? { ...state, promotionPending: state.pendingPromotion, pendingPromotion: null }
-        : state
-
     case 'CONFIRM_PROMOTION': {
       const rankLabel = action.rankLabel || action.rank
-      const consequenceLog = [
-        ...(state.consequenceLog || []),
-        consequenceForRankUp(state.dayIndex, rankLabel)
-      ]
       const newRankObj = rankById(action.rank)
       const firm = FIRMS[state.firmId]
       const salaryMult = firm?.salaryMult ?? 1
@@ -1736,96 +1572,8 @@ export function reducer(state, action) {
         lastPromotionDay: state.dayIndex,
         promotionPending: null,
         pendingPromotion: null,
-        consequenceLog,
         careerTimeline: promotionTimeline,
       }
-    }
-
-    case 'MARK_CINEMATIC_SEEN':
-      // Career bible Feature 2 — the day-one prologue cinematic only fires
-      // once per save. Sticky flag set when the player closes it.
-      return { ...state, cinematicSeen: true }
-
-    case 'MARK_COCKTAIL_SEEN':
-      // Career bible Feature 9 — the Friday Cocktail records the day shown
-      // so it doesn't refire mid-week if the player re-enters the desk.
-      return { ...state, lastCocktailDay: action.day || state.dayIndex }
-
-    case 'MARK_GALA_SEEN':
-      // Career bible Feature 14 — annual gala records the day so it doesn't
-      // fire again until the next year boundary.
-      return { ...state, lastGalaDay: action.day || state.dayIndex, pendingGala: false }
-
-    case 'COMMISSION_RESEARCH': {
-      // Career bible Feature 15 — Research Arm. Player spends energy to
-      // commission a directional note that resolves at the next STEP_MARKET.
-      // Lives on state.commissionedResearch (the existing state.researchNotes
-      // is used by an older weekly scoring system — keeping them separate
-      // avoids data collision).
-      // Analyst archetype ("Deep Dive"): research actions cost 50% less energy.
-      const commissionCost = Math.round(8 * (state.runState?.archetypeId === 'analyst' ? 0.5 : 1))
-      if ((state.energy || 0) < commissionCost) return state
-      const cid = action.commodityId
-      if (!cid) return state
-      const note = {
-        commodityId: cid,
-        commissionedDay: state.dayIndex,
-        priceAtCommission: state.prices?.[cid] || null,
-        direction: null,
-        resolved: false,
-      }
-      return {
-        ...state,
-        energy: state.energy - commissionCost,
-        commissionedResearch: [...(state.commissionedResearch || []), note],
-      }
-    }
-
-    case 'QUEUE_GALA': {
-      // Career v2 Phase 5 — compute the bonus when the gala is queued
-      // so the cinematic can read it. Accumulates into personalWealth.
-      const payout = computeAnnualBonus(state)
-      const bonusHistory = [...(state.bonusHistory || []), payout]
-      const personalWealth = (state.personalWealth || 0) + (payout.bonusPaid || 0)
-      return {
-        ...state,
-        pendingGala: true,
-        pendingBonus: payout,
-        bonusHistory,
-        personalWealth,
-      }
-    }
-
-    case 'QUEUE_WHERE_WERE_YOU':
-      // Career bible Feature 8 — staged scripted moment id. DailyLoop reads
-      // state.pendingWhereWereYou and renders WhereWereYouCard full-screen.
-      return { ...state, pendingWhereWereYou: action.id }
-
-    case 'CHOOSE_BURNOUT_RESPONSE': {
-      // Career bible Feature 23 — Mental Health Texture.
-      // Player chose 'sabbatical' | 'gear_down' | 'push' in response to
-      // the early burnout warning. Sabbatical triggers the existing forced
-      // path immediately; gear_down sets a flag the engine consults for
-      // position sizing nudges; push just records the choice so the
-      // warning doesn't re-pop.
-      const choice = action.choice
-      let next = { ...state, burnoutChoice: choice, burnoutChoiceDay: state.dayIndex }
-      if (choice === 'sabbatical' && !state.sabbatical) {
-        next.sabbatical = {
-          startDay: state.dayIndex,
-          wellbeingBonus: 12,           // bigger reward for choosing it
-          focusBonus: 12,
-          playerChosen: true,
-        }
-      }
-      return next
-    }
-
-    case 'MARK_WHERE_WERE_YOU_SEEN': {
-      // Player dismissed the moment. Set the per-moment flag and clear the
-      // pending id so the next eligible moment can queue.
-      const flags = { ...(state.flags || {}), [action.flag]: true }
-      return { ...state, pendingWhereWereYou: null, flags }
     }
 
     case 'RENAME_TRADE': {
@@ -1865,53 +1613,11 @@ export function reducer(state, action) {
       }
     }
 
-    case 'CHANGE_FIRM': {
-      const firm = FIRMS[action.firmId]
-      if (!firm) return state
-      const curRank = rankById(state.rank)
-      const salary = Math.round((curRank?.salary || state.salary) * (firm.salaryMult || 1))
-      // Roguelite: Tight Book — re-derivation from rank must keep the 0.5x.
-      const bookSize = Math.round((curRank?.bookSize || state.bookSize) * (firm.bookMult || 1) * bookSizeMultiplier(state))
-      const careerTimeline = [...(state.careerTimeline || []), {
-        day: state.dayIndex,
-        kind: 'firm_move',
-        text: `Joined ${firm.name} (${firm.city})`
-      }]
-      return { ...state, firmId: action.firmId, salary, bookSize, careerTimeline }
-    }
-
     case 'CONSUME_EXTREME':
       return { ...state, consumedShockIds: [...state.consumedShockIds, action.id] }
 
     case 'ADD_TIMELINE':
       return { ...state, careerTimeline: [...(state.careerTimeline || []), action.entry] }
-
-    case 'SAVE_WEEKLY_REPORT': {
-      const existing = (state.weeklyReports || []).find(r => r.id === action.report.id)
-      if (existing) return { ...state, currentWeeklyReportId: action.report.id }
-      return {
-        ...state,
-        weeklyReports: [...(state.weeklyReports || []), action.report],
-        currentWeeklyReportId: action.report.id
-      }
-    }
-
-    case 'CLEAR_CURRENT_WEEKLY_REPORT':
-      return { ...state, currentWeeklyReportId: null }
-
-    case 'SAVE_REFLECTION': {
-      const entry = {
-        day: state.dayIndex,
-        weekLabel: action.weekLabel || `Week ending Day ${state.dayIndex}`,
-        gotRight: action.gotRight || '',
-        gotWrong: action.gotWrong || '',
-        watching: action.watching  || ''
-      }
-      const reflections = [...(state.reflections || []), entry]
-      // Cap at 52 entries (~1 year of weekly reflections)
-      if (reflections.length > 52) reflections.splice(0, reflections.length - 52)
-      return { ...state, reflections }
-    }
 
     case 'TOGGLE_BOOKMARK': {
       const list = state.readingList || []
@@ -1926,880 +1632,63 @@ export function reducer(state, action) {
       return { ...state, readArticles: [...read, action.id] }
     }
 
-    case 'MARK_TUTORIAL_SEEN':
-      return { ...state, tutorialSeen: { ...(state.tutorialSeen || {}), [action.id]: true } }
-
-    case 'SET_MOOD': {
-      if (action.mood === state.mood) return state
-      const moodHistory = [...(state.moodHistory || []), { day: action.day, mood: action.mood }]
-      // Cap history to avoid unbounded growth
-      if (moodHistory.length > 200) moodHistory.splice(0, moodHistory.length - 200)
-      return { ...state, mood: action.mood, moodHistory }
-    }
-
     case 'DISMISS_ANNUAL_REVIEW':
       return { ...state, annualReviewPending: null }
 
     // Marks the event-day decision stage complete (trade opened or stood
-    // aside). App's Game reads this to resume past the decision stage on
-    // a reload instead of re-mounting it — dayStage otherwise lives only
-    // in unpersisted React state, so a reload mid-event-day replayed the
-    // ticket and, with a free position slot, could re-open a duplicate.
-    case 'MARK_EVENT_DECISION':
-      return { ...state, eventDecisionMadeDay: state.dayIndex }
+    // aside), so a reload lands past the ticket rather than replaying it and
+    // risking a duplicate position on a free slot.
+    case 'PLACE_WORKING_ORDER':
+      return { ...state, workingOrders: [...(state.workingOrders || []), action.order] }
 
-    case 'SET_CLIENT_REQUEST':
-      return { ...state, clientRequest: action.request }
+    case 'CANCEL_WORKING_ORDER':
+      return { ...state, workingOrders: (state.workingOrders || []).filter(o => o.id !== action.id) }
 
-    case 'RESOLVE_CLIENT_REQUEST':
-      return { ...state, clientRequest: null }
+    case 'SET_CAREER_TARGET':
+      return { ...state, careerTarget: action.target || null }
 
-    // F3: Research Action — spend energy to get early variable intel
-    case 'RESEARCH_VARIABLE': {
-      const { key } = action
-      // Analyst archetype ("Deep Dive"): research actions cost 50% less energy.
-      const energyCost = Math.round(15 * (state.runState?.archetypeId === 'analyst' ? 0.5 : 1))
-      if ((state.energy ?? 0) < energyCost) return state
-      const value = state.variables[key] ?? 0
-      const newHint = { key, value, day: state.dayIndex }
-      const researchHints = [...(state.researchHints || []), newHint]
-      if (researchHints.length > 20) researchHints.splice(0, researchHints.length - 20)
-      return { ...state, energy: state.energy - energyCost, researchHints }
-    }
-
-    // F1: Commodity spreads — Long A / Short B
-    case 'OPEN_SPREAD': {
-      const { legA, legB, sizePct, notional, reasoning } = action.payload
-      const priceA = state.prices[legA]
-      const priceB = state.prices[legB]
-      if (!priceA || !priceB) return state
-      const pos = {
-        id: `spread-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
-        type: 'spread',
-        legA, legB,
-        entryPriceA: priceA,
-        entryPriceB: priceB,
-        sizePct,
-        notional,
-        reasoning: reasoning?.trim() || 'No reasoning provided.',
-        openedDay: state.dayIndex,
-        qtyA: notional / priceA,
-        qtyB: notional / priceB
-      }
-      const journal = [...state.journal, {
-        day: state.dayIndex,
-        kind: 'open',
-        text: `Opened spread: LONG ${legA} / SHORT ${legB} · ${fmtMoney(notional)} per leg`
-      }]
-      return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], journal }, action)
-    }
-
-    // F6: Options — simple calls/puts
-    case 'OPEN_OPTION': {
-      const { commodityId, optionKind, strike, premium, notional, sizePct, expiryDay, reasoning } = action.payload
-      const pos = {
-        id: `opt-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
-        type: 'option',
-        commodityId,
-        optionKind,           // 'call' | 'put'
-        strike,
-        premium,              // cost already paid
-        notional,
-        sizePct,
-        expiryDay,
-        entryPrice: state.prices[commodityId],
-        openedDay: state.dayIndex,
-        reasoning: reasoning?.trim() || ''
-      }
-      const journal = [...state.journal, {
-        day: state.dayIndex,
-        kind: 'open',
-        text: `Bought ${optionKind.toUpperCase()} option on ${commodityId} · strike ${strike.toFixed(2)} · exp D${expiryDay} · premium ${fmtMoney(premium)}`
-      }]
-      return withMissionAutoCheck({ ...state, positions: [...state.positions, pos], cash: state.cash - premium, journal }, action)
-    }
-
-    // F5: Headhunter — accept or decline
-    case 'ACCEPT_HEADHUNTER': {
-      const { firmId, newSalary } = action
-      const firm = FIRMS[firmId]
-      const flags = { ...state.flags, mdRel: { ...state.flags.mdRel, [state.cityId]: 0 } }
-      const newCityId = firm?.city || state.cityId
-      const careerTimeline = [...(state.careerTimeline || []), {
-        day: state.dayIndex,
-        kind: 'firm_move',
-        text: `Joined ${firm?.name || firmId} — headhunted from ${FIRMS[state.firmId]?.name || state.firmId}`
-      }]
+    case 'SUBMIT_APPLICATION': {
+      const { firmId, roleId, roleTitle, rankId } = action.payload || {}
+      if (!firmId || (state.applications || []).some(a => a.firmId === firmId && !a.rejected)) return state
+      const day = state.dayIndex || 0
       return {
         ...state,
-        firmId,
-        cityId: newCityId,
-        salary: newSalary,
-        headhunterOffer: null,
-        flags,
-        socialCapital: Math.max(10, (state.socialCapital ?? 50) - 10),
-        careerTimeline
+        applications: [
+          ...(state.applications || []).filter(a => a.firmId !== firmId),
+          { firmId, roleId, roleTitle, rankId, stage: 0, appliedDay: day, nextDay: day + 3, rejected: false },
+        ],
+        journal: [
+          ...state.journal,
+          { day, type: 'career', text: `Applied to ${FIRMS[firmId]?.name || firmId} — ${roleTitle}.` },
+        ],
       }
     }
 
-    case 'DECLINE_HEADHUNTER': {
-      const flags = { ...state.flags, mdRel: { ...state.flags.mdRel, [state.cityId]: (state.flags.mdRel?.[state.cityId] || 0) + 2 } }
-      const careerTimeline = [...(state.careerTimeline || []), {
-        day: state.dayIndex,
-        kind: 'loyalty',
-        text: `Turned down headhunter — loyalty to ${FIRMS[state.firmId]?.name || 'the desk'} recognised`
-      }]
-      return { ...state, headhunterOffer: null, flags, careerTimeline }
+    case 'TOGGLE_FOLLOW_FIRM': {
+      const list = state.followedFirms || []
+      return { ...state,
+        followedFirms: list.includes(action.firmId) ? list.filter(x => x !== action.firmId) : [...list, action.firmId] }
     }
 
-    case 'CLEAR_HEADHUNTER':
-      return { ...state, headhunterOffer: null }
-
-    // F2: Phased events — apply a phase and advance
-    case 'APPLY_PHASED_PHASE': {
-      const { varDelta, priceImpact, log, eventId } = action
-      let variables = { ...state.variables }
-      let prices = { ...state.prices }
-      if (varDelta) {
-        for (const k of Object.keys(varDelta)) {
-          variables[k] = clamp((variables[k] || 0) + varDelta[k], -200, 999)
-        }
-      }
-      if (priceImpact) {
-        for (const k of Object.keys(priceImpact)) {
-          prices[k] = +(prices[k] * (1 + priceImpact[k])).toFixed(4)
-        }
-      }
-      const eventLog = [...state.eventLog, { day: state.dayIndex, source: eventId, label: log }]
-      const consumedShockIds = action.isLast
-        ? [...state.consumedShockIds, eventId]
-        : state.consumedShockIds
-      return { ...state, variables, prices, eventLog, consumedShockIds }
+    case 'TOGGLE_WATCHLIST': {
+      const list = state.watchlist || []
+      return { ...state, watchlist: list.includes(action.id) ? list.filter(x => x !== action.id) : [...list, action.id] }
     }
 
-    // Career track — chosen at day 365 from CareerTrackScreen
-    case 'OFFER_CAREER_TRACK': {
-      if (state.careerTrack) return state  // already chose
-      if (state.pendingCareerTrack) return state
-      return { ...state, pendingCareerTrack: true }
-    }
+    case 'MARK_EVENTS_RESOLVED':
+      return { ...state, eventsResolvedDay: state.dayIndex }
 
-    case 'CHOOSE_CAREER_TRACK': {
-      const id = action.track
-      if (!id) return state
-      const journal = [
-        ...state.journal,
-        { day: state.dayIndex, kind: 'career_track', text: `You picked the ${id.replace('_', ' ')} track.` }
-      ]
-      // Hedge fund track: lift the MD risk caps to reflect a real prop sleeve.
-      // (Bank stays default; trading_house and prop_shop are stubs for now.)
-      const mdRiskMultiplier = id === 'hedge_fund' ? 3 : (id === 'prop_shop' ? 2 : 1)
-      return {
-        ...state,
-        careerTrack: id,
-        pendingCareerTrack: false,
-        mdRiskMultiplier,
-        journal,
-      }
-    }
-
-    // F3: End sabbatical — restore stats and return to desk
-    case 'END_SABBATICAL': {
-      const sab = state.sabbatical
-      if (!sab) return state
-      return {
-        ...state,
-        sabbatical: null,
-        lowEnergyDays: 0,
-        energy: 100,
-        workFocus: Math.min(95, (state.workFocus ?? 60) + (sab.focusBonus || 10)),
-        wellbeing: Math.min(95, (state.wellbeing ?? 60) + (sab.wellbeingBonus || 8)),
-        careerSatisfaction: Math.min(95, (state.careerSatisfaction ?? 50) + 5)
-      }
-    }
-
-    // F4: Social calendar events
-    case 'ATTEND_SOCIAL_EVENT': {
-      const ev = action.event
-      const newEnergy = Math.max(0, state.energy - (ev.energyCost || 0))
-      const newSocial = Math.min(95, (state.socialCapital ?? 50) + (ev.socialBonus || 0))
-      const newStats = { ...state.stats }
-      if (ev.knowledgeBonus > 0) newStats.knowledge = (newStats.knowledge || 0) + ev.knowledgeBonus
-      // Relationship boost with all city characters
-      const charRels = { ...(state.characterRelationships || {}) }
-      if (ev.relBonus > 0) {
-        Object.keys(charRels).forEach(id => {
-          charRels[id] = clamp((charRels[id] || 0) + Math.ceil(ev.relBonus / 3), -10, 10)
-        })
-      }
-      // Intel chance: add a hint
-      let intelHints = state.intelHints
-      if (ev.intelChance && Math.random() < 0.5) {
-        const commodities = ['CRUDE', 'GOLD', 'COPPER', 'NATGAS', 'WHEAT']
-        const cm = commodities[Math.floor(state.dayIndex % commodities.length)]
-        const dir = Math.random() > 0.5 ? 'bullish' : 'bearish'
-        intelHints = [...intelHints, { day: state.dayIndex, commodity: cm, direction: dir, source: ev.title }]
-      }
-      const recentSocialEvents = [...(state.recentSocialEvents || []).slice(-9), ev.id]
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'social', text: `Attended: ${ev.title}` }]
-      return { ...state, energy: newEnergy, socialCapital: newSocial, stats: newStats, characterRelationships: charRels, intelHints, recentSocialEvents, socialEventToday: null, journal }
-    }
-
-    case 'DECLINE_SOCIAL_EVENT': {
-      const recentSocialEvents = [...(state.recentSocialEvents || []).slice(-9), action.event?.id].filter(Boolean)
-      return { ...state, socialEventToday: null, recentSocialEvents }
-    }
-
-    // F5: Regulatory arc choices
-    case 'REGULATORY_CHOICE': {
-      const { choice, stat, md, log } = action
-      const newStats = { ...state.stats }
-      if (stat) for (const k of Object.keys(stat)) newStats[k] = (newStats[k] || 0) + stat[k]
-      const flags = { ...state.flags, mdRel: { ...state.flags.mdRel, [state.cityId]: (state.flags.mdRel?.[state.cityId] || 0) + (md || 0) } }
-      const arc = { ...state.regulatoryArc, choices: [...(state.regulatoryArc?.choices || []), choice] }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'regulatory', text: log || 'Regulatory choice made' }]
-      return { ...state, stats: newStats, flags, regulatoryArc: arc, journal }
-    }
-
-    case 'ADVANCE_REGULATORY_ARC':
-      return state  // just dismiss the current phase card; STEP_MARKET drives the day progression
-
-    case 'RESOLVE_REGULATORY_ARC': {
-      const { outcomeKey, cash, stat, md } = action
-      const newStats = { ...state.stats }
-      if (stat) for (const k of Object.keys(stat)) newStats[k] = (newStats[k] || 0) + stat[k]
-      const newCash = (state.cash || 0) + (cash || 0)
-      const flags = { ...state.flags, mdRel: { ...state.flags.mdRel, [state.cityId]: (state.flags.mdRel?.[state.cityId] || 0) + (md || 0) }, complianceWarning: 0 }
-      const arc = { ...state.regulatoryArc, resolved: true, outcome: outcomeKey }
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'regulatory', text: `Regulatory investigation: ${outcomeKey}` }]
-      return { ...state, stats: newStats, cash: newCash, flags, regulatoryArc: arc, careerTimeline }
-    }
-
-    // F10: Retirement — player clicked the Retire button
-    case 'RETIRE_REQUEST': {
-      return { ...state, retirementRequested: true }
-    }
-
-    // F10: Retirement confirmation — after legacy ceremony completes
-    case 'RETIRE_CONFIRM': {
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'retirement', text: `Retired — Legacy Score: ${action.legacyScore}/100` }]
-      // Roguelite: retiring also ends the run.
-      const runState = state.runState && !state.runState.runEnded
-        ? { ...state.runState, runEnded: Date.now(), runEndReason: 'retired' }
-        : state.runState
-      return { ...state, retired: true, retirementRequested: false, legacyScore: action.legacyScore, careerTimeline, runState, runEnded: true }
-    }
+    // Career inbox (engine/mailbox.js): messages derive from state; only
+    // the read-set persists. `mailRead` may be absent on older saves.
+    case 'MARK_MAIL_READ':
+      return { ...state, mailRead: [...new Set([...(state.mailRead || []), action.id])] }
 
     // Block 3: New feature reducers
-    case 'SAVE_TRADING_PLAN': {
-      return { ...state, tradingPlan: { text: action.text, dayIndex: action.dayIndex } }
-    }
-
-    case 'DISMISS_MONTHLY_CHECKIN': {
-      return { ...state, monthlyCheckIn: null }
-    }
-
-    case 'DISMISS_RUMOUR': {
-      return { ...state, activeRumours: (state.activeRumours || []).filter(r => r.id !== action.id) }
-    }
-
     case 'UNLOCK_ACHIEVEMENT': {
       const achievements = [...new Set([...(state.achievements || []), action.id])]
       const journal = [...state.journal, { day: state.dayIndex, kind: 'achievement', text: `Achievement unlocked: ${action.id}` }]
       return { ...state, achievements, journal }
     }
-
-    case 'FOUND_FIRM': {
-      const foundedFirm = { name: action.name, focus: action.focus, aum: action.aum, teamSize: action.teamSize, dayFounded: state.dayIndex, ageDays: 0, returnPct: 0 }
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'firm_founded', text: `Founded ${action.name} — ${action.focus} focus, £${(action.aum/1000).toFixed(0)}k AUM` }]
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'firm_founded', text: `${action.name} registered. The desk is yours now.` }]
-      return { ...state, foundedFirm, careerTimeline, journal }
-    }
-
-    // Block 4: New feature reducers
-    case 'SUBMIT_FORECAST': {
-      const { commodity, direction, magnitude, weekIndex, priceAtSubmit } = action
-      const existing = (state.weeklyForecasts || []).find(f => f.weekIndex === weekIndex)
-      if (existing) return state
-      const entry = { commodity, direction, magnitude, weekIndex, submittedDay: state.dayIndex, priceAtSubmit, scoredDay: null, actual: null, correct: null, score: null }
-      return { ...state, weeklyForecasts: [...(state.weeklyForecasts || []), entry].slice(-26) }
-    }
-
-    case 'SUBMIT_HOT_TAKE': {
-      const { commodity, direction, dayIndex, priceNow } = action
-      return { ...state, hotTake: { commodity, direction, dayIndex, priceNow } }
-    }
-
-    case 'ACK_MD_BREACH': {
-      return { ...state, mdLimitBreach: null }
-    }
-
-    // Macro thesis bonus — applied when a large trade closes and thesis was correct
-    // Career event consequences — stat/cash/energy deltas from narrative event choices
-    case 'APPLY_CAREER_EVENT': {
-      const {
-        statDeltas, cashDelta, energyDelta, wellbeingDelta, careerSatDelta,
-        reputationDelta, relationshipDeltas, triggerSabbatical, forceFirmChange,
-        firmCollapse, note, eventId, isLifeEvent: lifeFlag
-      } = action
-      const stats = { ...state.stats }
-      if (statDeltas) {
-        for (const [k, v] of Object.entries(statDeltas)) {
-          stats[k] = Math.max(0, (stats[k] || 0) + v)
-        }
-      }
-      const newCash   = typeof cashDelta   === 'number' ? state.cash   + cashDelta   : state.cash
-      const newEnergy = typeof energyDelta === 'number'
-        ? Math.max(0, Math.min(100, state.energy + energyDelta))
-        : state.energy
-      const newWellbeing = typeof wellbeingDelta === 'number' && wellbeingDelta !== 0
-        ? clamp(Math.round((state.wellbeing ?? 60) + wellbeingDelta), 0, 100)
-        : state.wellbeing
-      const newCareerSat = typeof careerSatDelta === 'number' && careerSatDelta !== 0
-        ? clamp(Math.round((state.careerSatisfaction ?? 50) + careerSatDelta), 0, 100)
-        : state.careerSatisfaction
-      const newReputation = typeof reputationDelta === 'number' && reputationDelta !== 0
-        ? Math.max(-20, Math.min(20, (state.reputation ?? 0) + reputationDelta))
-        : (state.reputation ?? 0)
-      let charRels = state.characterRelationships
-      if (relationshipDeltas && typeof relationshipDeltas === 'object') {
-        charRels = { ...(state.characterRelationships || {}) }
-        for (const [charId, d] of Object.entries(relationshipDeltas)) {
-          if (typeof d !== 'number') continue
-          charRels[charId] = clamp((charRels[charId] || 0) + d, -10, 10)
-        }
-      }
-      const journal = note
-        ? [...state.journal, { day: state.dayIndex, kind: lifeFlag ? 'life_event' : 'career_event', text: note }]
-        : state.journal
-      // Recent regular event tracking (keep last 12)
-      const recentCareerEventIds = lifeFlag
-        ? (state.recentCareerEventIds || [])
-        : [...(state.recentCareerEventIds || []).slice(-11), eventId].filter(Boolean)
-      // Life events — mark fired and stamp the cooldown
-      const firedLifeEventIds = lifeFlag && eventId
-        ? Array.from(new Set([...(state.firedLifeEventIds || []), eventId]))
-        : (state.firedLifeEventIds || [])
-      const lastLifeEventDay = lifeFlag ? state.dayIndex : (state.lastLifeEventDay || 0)
-      // Sabbatical trigger from a life-event choice
-      const sabbatical = triggerSabbatical && !state.sabbatical
-        ? { startDay: state.dayIndex, wellbeingBonus: 12, focusBonus: 12 }
-        : state.sabbatical
-      const firmStatus = firmCollapse ? 'collapsed' : state.firmStatus
-      const firmChangePending = forceFirmChange ? { fromDay: state.dayIndex, reason: eventId } : state.firmChangePending
-      return {
-        ...state, stats, cash: newCash, energy: newEnergy,
-        wellbeing: newWellbeing, careerSatisfaction: newCareerSat,
-        reputation: newReputation, characterRelationships: charRels,
-        journal, recentCareerEventIds, firedLifeEventIds, lastLifeEventDay,
-        sabbatical, firmStatus, firmChangePending
-      }
-    }
-
-    // F7: Legacy mode — coach the junior trader
-    case 'COACH_JUNIOR': {
-      if ((state.energy ?? 0) < 10) return state
-      const jt = state.juniorTrader
-      if (!jt) return state
-      const alreadyCoached = (state.juniorCoachDays || []).includes(state.dayIndex)
-      if (alreadyCoached) return state
-      return {
-        ...state,
-        energy: state.energy - 10,
-        juniorTrader: { ...jt, rating: Math.min(100, jt.rating + 2) },
-        juniorCoachDays: [...(state.juniorCoachDays || []), state.dayIndex]
-      }
-    }
-
-    // Block 9: New reducers
-    case 'PARTIAL_CLOSE_POSITION': {
-      // action: { id, fraction } — fraction = 0.25 | 0.5 | 0.75
-      const pos = state.positions.find(p => p.id === action.id)
-      if (!pos || pos.type !== 'standard' && !pos.commodityId) return state
-      const fraction = action.fraction || 0.5
-      const exitPrice = state.prices[pos.commodityId]
-      if (!exitPrice) return state
-      const move = (exitPrice - pos.entryPrice) / pos.entryPrice
-      const partialNotional = pos.notional * fraction
-      const pnl = move * partialNotional * (pos.direction === 'long' ? 1 : -1)
-      const remainingPos = { ...pos, notional: pos.notional * (1 - fraction), qty: pos.qty * (1 - fraction) }
-      const partialClosed = { ...pos, notional: partialNotional, exitPrice, exitDay: state.dayIndex, pnl, partial: true }
-      const newCash = state.cash + pnl
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'close', text: `Partial close (${Math.round(fraction*100)}%) ${pos.commodityId} ${pos.direction} — P&L $${pnl.toFixed(0)}` }]
-      const tradeFlash = {
-        id: `flash-${Date.now()}`,
-        commodityId: pos.commodityId,
-        direction: pos.direction,
-        pnl,
-        move: move * fraction,
-        brokeBest: null,
-        day: state.dayIndex,
-        narrative: pnl > 0 ? `Taking ${Math.round(fraction*100)}% off the table. The rest runs.` : `Cutting ${Math.round(fraction*100)}% of the position. Managing the damage.`,
-        isCareerDefining: false,
-      }
-      return withMissionAutoCheck({ ...state, cash: newCash, positions: state.positions.map(p => p.id === action.id ? remainingPos : p), closedTrades: [...state.closedTrades, partialClosed], journal, tradeFlash }, action)
-    }
-
-    case 'ADD_PRICE_ALERT': {
-      const { commodity, targetPrice, direction, setDay } = action
-      if ((state.priceAlerts || []).length >= 5) return state
-      const alert = { id: `alert-${Date.now()}`, commodity, targetPrice, direction, setDay, triggered: false }
-      return { ...state, priceAlerts: [...(state.priceAlerts || []), alert] }
-    }
-
-    case 'REMOVE_PRICE_ALERT':
-      return { ...state, priceAlerts: (state.priceAlerts || []).filter(a => a.id !== action.id) }
-
-    case 'SUBMIT_RESEARCH_NOTE': {
-      const { commodity, text, weekIndex, priceAtSubmit, dayIndex } = action
-      const existing = (state.researchNotes || []).find(n => n.weekIndex === weekIndex)
-      if (existing) return state
-      const entry = { commodity, text, weekIndex, submittedDay: dayIndex, priceAtSubmit, scoredDay: null, correct: null, actual: null }
-      return { ...state, researchNotes: [...(state.researchNotes || []), entry].slice(-20) }
-    }
-
-    case 'DISMISS_COHORT_REVIEW': {
-      // Generate transfer offers when the cohort review dismisses, so the
-      // player sees fresh offers periodically without ticking every day.
-      let pendingTransferOffers = state.pendingTransferOffers || []
-      try {
-        if (canReceiveTransferOffers(state)) {
-          pendingTransferOffers = generateTransferOffers(state)
-        }
-      } catch {}
-      return { ...state, pendingCohortReview: null, pendingTransferOffers }
-    }
-    case 'ACCEPT_TRANSFER': {
-      const offer = (state.pendingTransferOffers || []).find(o => o.id === action.offerId)
-      if (!offer) return state
-      return applyTransfer(state, offer)
-    }
-    case 'DECLINE_TRANSFER': {
-      return {
-        ...state,
-        pendingTransferOffers: (state.pendingTransferOffers || []).filter(o => o.id !== action.offerId),
-      }
-    }
-    case 'DISMISS_MANAGE_OUT': {
-      // If severity was 'fired', actually demote / strip the player to a smaller-firm
-      // entry-level role. v1 implementation: drop one rank, transfer to a Tier-3 firm.
-      const sev = state.pendingManageOut?.severity
-      if (sev === 'fired') {
-        const order = ['intern','graduate','analyst','junior','trader','senior','vp','partner']
-        const idx = order.indexOf(state.rank || 'intern')
-        const lowerRank = order[Math.max(0, idx - 1)]
-        return {
-          ...state,
-          rank: lowerRank,
-          pendingManageOut: null,
-          cohortQuartersAtBottom: 0,
-          cohortQuartersInBand: 0,
-          careerCohort: null,         // re-init at new rank
-          lastPromotionDay: state.dayIndex || 0,
-          careerTimeline: [
-            ...(state.careerTimeline || []),
-            { day: state.dayIndex, kind: 'manage_out', text: `Managed out. Started over at ${lowerRank}.` },
-          ],
-        }
-      }
-      return { ...state, pendingManageOut: null }
-    }
-    case 'DISMISS_PARTNER_RETIREMENT': {
-      return { ...state, pendingPartnerRetirement: null }
-    }
-    case 'START_CROSS_TRAINING': {
-      const existing = state.crossTrained || []
-      if (existing.some(c => c.commodityId === action.commodityId)) return state
-      return {
-        ...state,
-        crossTrained: [
-          ...existing,
-          { commodityId: action.commodityId, startedDay: state.dayIndex || 0 },
-        ],
-      }
-    }
-    case 'DISMISS_QUARTERLY_REVIEW': {
-      const { bookSizeChange } = action
-      const newBookSize = bookSizeChange < 0
-        ? Math.max(5000, Math.round((state.bookSize || 10000) * (1 + bookSizeChange)))
-        : bookSizeChange > 0
-          ? Math.round((state.bookSize || 10000) * (1 + bookSizeChange))
-          : state.bookSize
-      return { ...state, quarterlyReview: null, lastQuarterlyReviewDay: state.dayIndex, bookSize: newBookSize }
-    }
-
-    case 'START_RETIREMENT_COUNTDOWN': {
-      const { startDay, endDay, totalDays } = action
-      return { ...state, retirementCountdown: { startDay, endDay, totalDays } }
-    }
-
-    case 'ACCEPT_INSIDER': {
-      // Accept MNPI — gain edge, raise compliance flag
-      const offer = state.insiderOfferPending
-      if (!offer) return state
-      const flags = { ...state.flags, complianceWarning: (state.flags?.complianceWarning || 0) + 2 }
-      // Seed a favourable variable hint
-      const intelHints = [...(state.intelHints || []), { day: state.dayIndex, commodity: offer.commodity, direction: offer.direction, source: 'insider', confidence: 'high' }]
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'insider', text: `Accepted insider tip on ${offer.commodity}. Compliance risk elevated.` }]
-      // Roguelite: Compliance Watch modifier — any compliance flag = career end.
-      const cwActive = (state.runState?.modifierIds || []).includes('compliance_watch')
-      const runState = (cwActive && state.runState && !state.runState.runEnded)
-        ? { ...state.runState, runEnded: Date.now(), runEndReason: 'fired' }
-        : state.runState
-      const runEnded = cwActive ? true : state.runEnded
-      return { ...state, insiderOfferPending: null, flags, intelHints, journal, runState, runEnded }
-    }
-
-    case 'DECLINE_INSIDER': {
-      const stats = { ...state.stats, decision: (state.stats.decision || 0) + 2 }
-      const mdRel = { ...state.flags.mdRel, [state.cityId]: (state.flags.mdRel?.[state.cityId] || 0) + 1 }
-      const flags = { ...state.flags, mdRel }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'insider', text: `Declined insider information. Decision +2, MD relationship improved.` }]
-      return { ...state, insiderOfferPending: null, stats, flags, journal }
-    }
-
-    case 'CLEAR_DESK_REACTION':
-      return { ...state, deskReaction: null }
-
-    // Block 8: Trading rules
-    case 'ADD_TRADING_RULE': {
-      if ((state.tradingRules || []).length >= 3) return state
-      const rule = { id: `rule-${Date.now()}`, text: action.text, category: action.category, createdDay: action.dayIndex }
-      return { ...state, tradingRules: [...(state.tradingRules || []), rule] }
-    }
-    case 'DELETE_TRADING_RULE':
-      return { ...state, tradingRules: (state.tradingRules || []).filter(r => r.id !== action.id) }
-
-    // Block 8: Crisis playbook actions
-    case 'CRISIS_REDUCE_BOOK': {
-      // Close half of all positions at market
-      const toClose = (state.positions || []).filter(p => p.commodityId).slice(0, Math.ceil(state.positions.length / 2))
-      let newCash = state.cash
-      const closedTrades = [...state.closedTrades]
-      const remaining = state.positions.filter(p => !toClose.find(c => c.id === p.id))
-      for (const pos of toClose) {
-        const price = state.prices[pos.commodityId] || pos.entryPrice
-        const move = (price - pos.entryPrice) / pos.entryPrice
-        const pnl = move * pos.notional * (pos.direction === 'long' ? 1 : -1)
-        newCash += pnl
-        closedTrades.push({ ...pos, exitPrice: price, exitDay: state.dayIndex, pnl })
-      }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'crisis', text: 'Crisis playbook: reduced book by 50%.' }]
-      return { ...state, cash: newCash, positions: remaining, closedTrades, journal }
-    }
-
-    case 'CRISIS_HEDGE': {
-      const stats = { ...state.stats, risk: Math.min(100, (state.stats.risk || 65) + 3) }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'crisis', text: 'Crisis playbook: hedges added. Risk discipline +3.' }]
-      return { ...state, stats, journal, energy: Math.max(0, state.energy - 10) }
-    }
-
-    case 'CRISIS_ADD': {
-      const flags = { ...state.flags, mdRel: { ...state.flags.mdRel, [state.cityId]: (state.flags.mdRel?.[state.cityId] || 0) - 1 } }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'crisis', text: 'Crisis playbook: adding to book on conviction. MD watching closely.' }]
-      return { ...state, flags, journal }
-    }
-
-    // ---- Missing 9 reducers ----
-
-    case 'COLLECT_YEAR_END_BONUS': {
-      if (!state.yearEndBonus) return state
-      const bonusCash = state.cash + state.yearEndBonus.bonusAmount
-      const journal = [...state.journal, {
-        day: state.dayIndex, kind: 'bonus',
-        text: `Year-end bonus collected: ${fmtMoneyAbs(state.yearEndBonus.bonusAmount)} (${state.yearEndBonus.grade})`
-      }]
-      const careerTimeline = [...(state.careerTimeline || []), {
-        day: state.dayIndex, kind: 'bonus',
-        text: `Year ${state.yearEndBonus.yearNumber} bonus: ${fmtMoneyAbs(state.yearEndBonus.bonusAmount)} — ${state.yearEndBonus.grade}`
-      }]
-      return { ...state, cash: bonusCash, yearEndBonus: null, journal, careerTimeline }
-    }
-
-    case 'ACCEPT_COLLEAGUE_IDEA': {
-      if (!state.colleagueIdea) return state
-      const idea = state.colleagueIdea
-      const equity = state.cash + currentPnL(state)
-      const notional = equity * (idea.sizePct / 100)
-      const entryPrice = state.prices[idea.commodity]
-      if (!entryPrice) return { ...state, colleagueIdea: null }
-      const pos = {
-        id: `pos-colleague-${Date.now()}`,
-        commodityId: idea.commodity,
-        direction: idea.direction,
-        sizePct: idea.sizePct,
-        leverage: 1,
-        entryPrice,
-        qty: notional / entryPrice,
-        notional,
-        reasoning: `Colleague idea from ${idea.charName}: ${idea.reasoning}`,
-        openedDay: state.dayIndex,
-        recordedVars: { ...state.variables },
-        stopLoss: null, takeProfit: null, thesis: null,
-      }
-      const journal = [...state.journal, {
-        day: state.dayIndex, kind: 'open',
-        text: `Copied ${idea.charName}'s idea: ${idea.direction} ${idea.commodity} ${idea.sizePct}% @ ${entryPrice.toFixed(2)}`
-      }]
-      return { ...state, positions: [...state.positions, pos], journal, colleagueIdea: null, lastTradeDay: state.dayIndex }
-    }
-
-    case 'DISMISS_COLLEAGUE_IDEA':
-      return { ...state, colleagueIdea: null }
-
-    case 'JOIN_SYNDICATE': {
-      if (!state.syndicateTrade) return state
-      const syn = state.syndicateTrade
-      const equity = state.cash + currentPnL(state)
-      const notional = equity * (syn.yourContribution / 100)
-      const entryPrice = state.prices[syn.commodity]
-      if (!entryPrice) return { ...state, syndicateTrade: { ...syn, joined: true } }
-      const pos = {
-        id: `pos-syndicate-${Date.now()}`,
-        commodityId: syn.commodity,
-        direction: syn.direction,
-        sizePct: syn.yourContribution,
-        leverage: 1,
-        entryPrice,
-        qty: notional / entryPrice,
-        notional,
-        reasoning: `Desk syndicate (${syn.proposedBy}): ${syn.reasoning}`,
-        openedDay: state.dayIndex,
-        recordedVars: { ...state.variables },
-        stopLoss: null, takeProfit: null, thesis: null,
-      }
-      const journal = [...state.journal, {
-        day: state.dayIndex, kind: 'open',
-        text: `Joined desk syndicate: ${syn.direction} ${syn.commodity} ${syn.yourContribution}% @ ${entryPrice.toFixed(2)}`
-      }]
-      return { ...state, positions: [...state.positions, pos], journal, syndicateTrade: { ...syn, joined: true }, lastTradeDay: state.dayIndex }
-    }
-
-    case 'LEAVE_SYNDICATE':
-      return { ...state, syndicateTrade: state.syndicateTrade ? { ...state.syndicateTrade, joined: false } : null }
-
-    case 'DISMISS_SYNDICATE':
-      return { ...state, syndicateTrade: null }
-
-    // ---- Block 13 reducers ----
-
-    case 'DISMISS_CHALLENGE_FAILED':
-      return { ...state, challengeFailed: false }
-
-    case 'ADVANCE_CITY_ARC': {
-      if (!state.activeCityArc) return state
-      const updated = applyCityArcChoice(state.activeCityArc, action.choiceId)
-      let stats = { ...state.stats }
-      if (updated.statDelta) for (const [k, v] of Object.entries(updated.statDelta)) stats[k] = Math.max(0, (stats[k] || 0) + v)
-      const flags = { ...state.flags }
-      if (updated.mdRelDelta) flags.mdRel = { ...flags.mdRel, [state.cityId]: (flags.mdRel?.[state.cityId] || 0) + updated.mdRelDelta }
-      let completedCityArcs = state.completedCityArcs || []
-      if (updated.resolved) completedCityArcs = [...completedCityArcs, updated.id]
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'arc', text: `City arc "${updated.title}" — choice made: ${action.choiceId}` }]
-      const careerTimeline = updated.resolved ? [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'city_arc', text: `Completed: ${updated.title}` }] : state.careerTimeline
-      return { ...state, activeCityArc: updated, completedCityArcs, stats, flags, journal, careerTimeline }
-    }
-
-    case 'SCALE_POSITION': {
-      // Add to an existing position (pyramid/scale-in)
-      const pos = state.positions.find(p => p.id === action.id)
-      if (!pos || pos.type !== 'standard') return state
-      const scaleFraction = action.fraction || 0.5  // fraction of original size to add
-      const curPrice = state.prices[pos.commodityId]
-      if (!curPrice) return state
-      const addNotional = pos.notional * scaleFraction
-      const equity = state.cash + currentPnL(state)
-      if (addNotional > equity * 0.30) return state  // safety cap: no more than 30% of book per scale
-      const totalNotional = pos.notional + addNotional
-      // Weighted average entry price
-      const avgEntry = (pos.entryPrice * pos.notional + curPrice * addNotional) / totalNotional
-      const updated = { ...pos, notional: totalNotional, entryPrice: avgEntry, scaledIn: true, lastScaleDay: state.dayIndex }
-      const journal = [...state.journal, { day: state.dayIndex, kind: 'scale', text: `Scaled into ${pos.direction} ${pos.commodityId} +${Math.round(scaleFraction*100)}% @ ${curPrice.toFixed(2)} (avg entry: ${avgEntry.toFixed(2)})` }]
-      return { ...state, positions: state.positions.map(p => p.id === action.id ? updated : p), journal }
-    }
-
-    case 'HIRE_ANALYST': {
-      if ((state.juniorAnalysts || []).length >= 2) return state
-      if (!['senior','vp','partner'].includes(state.rank)) return state
-      const NAMES = ['Daria Volkov', 'Kwame Asante', 'Nina Berglund', 'Yusuf Adeyemi', 'Chloe Martineau', 'Takeshi Mori']
-      const rng = mulberry32((state.seed + state.dayIndex * 521 + (state.juniorAnalysts || []).length) >>> 0)
-      const name = NAMES[Math.floor(rng() * NAMES.length)]
-      const skill = Math.round(45 + rng() * 40)
-      const analyst = { id: `analyst_${state.dayIndex}`, name, skill, hireDay: state.dayIndex, currentTask: null }
-      const journal = [...state.journal, { day: state.dayIndex, text: `Hired junior analyst: ${name}` }]
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'hire', text: `Hired ${name} as junior analyst` }]
-      return { ...state, juniorAnalysts: [...(state.juniorAnalysts || []), analyst], journal, careerTimeline }
-    }
-
-    case 'ASSIGN_ANALYST_TASK': {
-      const { analystId, taskType, commodity } = action
-      const DURATIONS = { research: 3, model: 5, monitor: 2 }
-      const duration = DURATIONS[taskType] || 3
-      const task = { id: `task_${state.dayIndex}`, type: taskType, commodity: commodity || 'CRUDE', assignedDay: state.dayIndex, completesDay: state.dayIndex + duration, completed: false }
-      return { ...state, juniorAnalysts: (state.juniorAnalysts || []).map(a => a.id === analystId ? { ...a, currentTask: task } : a) }
-    }
-
-    case 'COLLECT_ANALYST_INSIGHT': {
-      const analyst = (state.juniorAnalysts || []).find(a => a.id === action.analystId)
-      if (!analyst?.currentTask?.completed) return state
-      const bonus = analyst.currentTask.type === 'model' ? { knowledge: 3 } : analyst.currentTask.type === 'research' ? { knowledge: 2 } : { risk: 1 }
-      const stats = { ...state.stats }
-      for (const [k, v] of Object.entries(bonus)) stats[k] = Math.min(100, (stats[k] || 0) + v)
-      const intel = { day: state.dayIndex, key: analyst.currentTask.commodity, hint: `${analyst.name} completed ${analyst.currentTask.type} on ${analyst.currentTask.commodity}. +${JSON.stringify(bonus)}` }
-      const intelHints = [...(state.intelHints || []).slice(-4), intel]
-      const journal = [...state.journal, { day: state.dayIndex, text: `Collected ${analyst.currentTask.type} insight from ${analyst.name} on ${analyst.currentTask.commodity}` }]
-      return { ...state, stats, intelHints, journal, juniorAnalysts: (state.juniorAnalysts || []).map(a => a.id === action.analystId ? { ...a, currentTask: null } : a) }
-    }
-
-    case 'ACCEPT_CLIENT_PORTFOLIO': {
-      if (!state.pendingClientPortfolio) return state
-      const portfolio = state.pendingClientPortfolio
-      const journal = [...state.journal, { day: state.dayIndex, text: `Accepted client mandate: ${portfolio.clientName}` }]
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'mandate', text: `New mandate: ${portfolio.clientName}` }]
-      return { ...state, clientPortfolios: [...(state.clientPortfolios || []), portfolio], pendingClientPortfolio: null, journal, careerTimeline }
-    }
-
-    case 'DISMISS_PENDING_PORTFOLIO':
-      return { ...state, pendingClientPortfolio: null }
-
-    case 'ABANDON_CLIENT_PORTFOLIO': {
-      const updated = (state.clientPortfolios || []).map(p => p.id === action.id ? { ...p, status: 'expired' } : p)
-      return { ...state, clientPortfolios: updated }
-    }
-
-    // ---- Block 12 reducers ----
-
-    case 'GEOPOLITICAL_POSITION': {
-      const crisis = action.crisis
-      if (!crisis) return state
-      const stance = action.stance  // 'long' | 'short'
-      const commodityId = crisis.commodity
-      const entryPrice = state.prices[commodityId]
-      if (!entryPrice) return { ...state, geopoliticalCrisis: null }
-      const equity = state.cash + currentPnL(state)
-      const notional = equity * 0.05  // fixed 5% allocation
-      const pos = {
-        id: `geo-${crisis.id}-${state.dayIndex}`,
-        commodityId,
-        direction: stance,
-        entryPrice,
-        sizePct: 5,
-        leverage: 1,
-        notional,
-        reasoning: `Geopolitical: ${crisis.headline}`,
-        openedDay: state.dayIndex,
-        type: 'standard',
-      }
-      const completedGeopoliticalCrises = [...(state.completedGeopoliticalCrises || []), crisis.id]
-      const journal = [...state.journal, { day: state.dayIndex, text: `Positioned ${stance.toUpperCase()} ${commodityId} on geopolitical event: ${crisis.headline}` }]
-      return { ...state, positions: [...state.positions, pos], geopoliticalCrisis: null, completedGeopoliticalCrises, journal }
-    }
-
-    case 'DISMISS_GEOPOLITICAL_CRISIS': {
-      const completedGeopoliticalCrises = [...(state.completedGeopoliticalCrises || []), state.geopoliticalCrisis?.id].filter(Boolean)
-      return { ...state, geopoliticalCrisis: null, completedGeopoliticalCrises }
-    }
-
-    case 'ATTEND_DESK_CULTURE_EVENT': {
-      const ev = state.deskCultureEvent
-      if (!ev) return state
-      let stats = { ...state.stats }
-      let flags = { ...state.flags }
-      let energy = state.energy
-      let careerSatisfaction = state.careerSatisfaction ?? 50
-      let socialCapital = state.socialCapital ?? 50
-      if (ev.cost?.energy) energy = Math.max(0, energy + ev.cost.energy)
-      if (ev.reward?.decision) stats = { ...stats, decision: Math.min(100, (stats.decision || 0) + ev.reward.decision) }
-      if (ev.reward?.knowledge) stats = { ...stats, knowledge: Math.min(100, (stats.knowledge || 0) + ev.reward.knowledge) }
-      if (ev.reward?.mdRel) flags = { ...flags, mdRel: { ...flags.mdRel, [state.cityId]: (flags.mdRel?.[state.cityId] || 0) + ev.reward.mdRel } }
-      if (ev.reward?.social) socialCapital = Math.min(95, socialCapital + ev.reward.social)
-      const journal = [...state.journal, { day: state.dayIndex, text: `Attended desk culture event: ${ev.title}` }]
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'culture', text: ev.title }]
-      return { ...state, deskCultureEvent: null, energy, stats, flags, socialCapital, careerSatisfaction, journal, careerTimeline }
-    }
-
-    case 'DISMISS_DESK_CULTURE_EVENT':
-      return { ...state, deskCultureEvent: null }
-
-    case 'DISMISS_ANNUAL_REPORT': {
-      const journal = [...state.journal, { day: state.dayIndex, text: `Year ${state.annualReport?.yearNumber} closed. A new chapter begins.` }]
-      const careerTimeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'annual', text: `Year ${state.annualReport?.yearNumber} Annual Review complete` }]
-      return { ...state, annualReport: null, journal, careerTimeline }
-    }
-
-    case 'TOGGLE_TRADE_BUILDER':
-      return { ...state, showTradeBuilder: !state.showTradeBuilder }
-
-    // ---- Block 10 reducers ----
-
-    case 'DISMISS_REGIME_TRANSITION':
-      return { ...state, pendingRegimeTransition: null }
-
-    case 'TOGGLE_TIMER_CHALLENGE':
-      return { ...state, timerChallengeMode: !state.timerChallengeMode }
-
-    case 'ADVANCE_NPC_STORY': {
-      if (!state.activeNPCStory) return state
-      const updated = applyNPCChoice(state.activeNPCStory, action.choiceId)
-      // Apply stat deltas from the choice
-      let stats = { ...state.stats }
-      if (updated.statDelta) {
-        for (const [k, v] of Object.entries(updated.statDelta)) stats[k] = Math.max(0, (stats[k] || 0) + v)
-      }
-      // Apply MD relationship delta
-      const flags = { ...state.flags }
-      if (updated.mdRelDelta) {
-        flags.mdRel = { ...flags.mdRel, [state.cityId]: (flags.mdRel?.[state.cityId] || 0) + updated.mdRelDelta }
-      }
-      const completedNPCStories = updated.resolved
-        ? [...(state.completedNPCStories || []), state.activeNPCStory.id]
-        : (state.completedNPCStories || [])
-      const careerTimeline = updated.resolved
-        ? [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'npc_story', text: `Resolved: "${state.activeNPCStory.title}" arc with ${state.activeNPCStory.npcName}` }]
-        : state.careerTimeline
-      return { ...state, activeNPCStory: updated, stats, flags, completedNPCStories, careerTimeline }
-    }
-
-    case 'ACCEPT_LEGACY_TRADE': {
-      if (!state.legacyTradeOffer) return state
-      const entryPrice = state.prices[state.legacyTradeOffer.commodity]
-      return { ...state, legacyTradeOffer: { ...state.legacyTradeOffer, accepted: true, entryPrice } }
-    }
-
-    case 'DECLINE_LEGACY_TRADE': {
-      const timeline = [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'legacy_trade', text: `Declined the legacy trade: "${state.legacyTradeOffer?.tradeName}"` }]
-      return { ...state, legacyTradeOffer: null, careerTimeline: timeline }
-    }
-
-    case 'DISMISS_LEGACY_TRADE_RESULT': {
-      const result = state.legacyTradeResult
-      const timeline = [...(state.careerTimeline || []), {
-        day: state.dayIndex, kind: 'legacy_trade',
-        text: `Legacy trade "${result?.tradeName}": ${result?.won ? 'Won' : 'Lost'} — Legacy Score ${result?.legacyScore ?? '?'}`
-      }]
-      return { ...state, legacyTradeResult: null, careerTimeline: timeline }
-    }
-
-    case 'DISMISS_TUTORIAL':
-      return { ...state, tutorialProgress: { ...(state.tutorialProgress || {}), dismissed: true } }
-    case 'SET_WEEKLY_FOCUS':
-      return { ...state, weeklyFocus: action.focus }
-    case 'LOG_MD_CONVERSATION':
-      return { ...state, mdConversationLog: [...(state.mdConversationLog || []).slice(-9), action.entry] }
-    case 'MARK_FIRST_TRADE_DONE':
-      return { ...state, firstTradeDone: true }
-    case 'LOG_MARKET_QUESTION':
-      return { ...state, marketQuestionLog: [...(state.marketQuestionLog || []).slice(-29), action.entry] }
-    case 'MARK_PWA_PROMPT_SHOWN':
-      return { ...state, pwaPromptShown: true }
-    case 'SET_LAST_QUIZ_WEEK':
-      return { ...state, lastQuizWeek: action.week }
-
-    case 'MARK_REGIME_SEEN':
-      return { ...state, seenRegimeIds: [...(state.seenRegimeIds || []), action.regimeId] }
-
-    case 'SET_MISSION':
-      return { ...state, currentMission: action.mission }
 
     case 'ADD_SOCIETY_ARTICLE': {
       // Society Page article — appears in CommodTimes and is logged so the
@@ -2816,90 +1705,6 @@ export function reducer(state, action) {
       }
     }
 
-    case 'COMPLETE_MISSION': {
-      const mission = state.currentMission
-      if (!mission || mission.completed) return state
-      // Streak: increment if last completion was yesterday's day, reset if older.
-      const today = state.dayIndex
-      const last = state.lastMissionDay
-      const prevStreak = state.missionStreak || 0
-      let newStreak
-      if (last == null) newStreak = 1
-      else if (today === last) newStreak = prevStreak || 1
-      else if (today === last + 1) newStreak = prevStreak + 1
-      else newStreak = 1
-      return {
-        ...state,
-        currentMission: { ...mission, completed: true },
-        completedMissions: [...(state.completedMissions || []), { id: mission.id, day: today }],
-        missionStreak: newStreak,
-        bestMissionStreak: Math.max(state.bestMissionStreak || 0, newStreak),
-        lastMissionDay: today,
-      }
-    }
-
-    case 'START_COMEBACK_ARC': {
-      // Career bible Feature 24 — Bankruptcy as story, not fail state.
-      // Player chose to play through the bankruptcy as a 30-day comeback
-      // arc with a specific structured path. Path determines how the rebuild
-      // looks (junior intern reset / industry pivot / hostile takeover bid).
-      const path = action.path  // 'junior' | 'industry' | 'takeover'
-      const PATH_CONFIG = {
-        junior: { startCash: 25000, days: 30, label: 'Rebuild as junior' },
-        industry: { startCash: 10000, days: 30, label: 'Leave the desk' },
-        takeover: { startCash: 50000, days: 30, label: 'Hostile takeover' },
-      }
-      const cfg = PATH_CONFIG[path] || PATH_CONFIG.junior
-      return {
-        ...state,
-        bankrupt: false,  // un-flag so they can play
-        comebackArc: {
-          path,
-          label: cfg.label,
-          startDay: state.dayIndex,
-          targetDay: state.dayIndex + cfg.days,
-          targetEquity: state.initialCash || 50000,
-          startEquity: cfg.startCash,
-        },
-        cash: cfg.startCash,
-        equity: cfg.startCash,
-        positions: [],
-        runEnded: false,
-        runState: state.runState && state.runState.runEnded
-          ? { ...state.runState, runEnded: null, runEndReason: null }
-          : state.runState,
-      }
-    }
-
-    case 'START_STORYLINE': {
-      const { storylineId, commodityId, startDay } = action
-      return {
-        ...state,
-        activeStorylines: [
-          ...(state.activeStorylines || []),
-          { id: storylineId, commodityId, startDay, resolved: false, outcome: null }
-        ]
-      }
-    }
-
-    case 'RESOLVE_STORYLINE': {
-      const { storylineId, outcome } = action
-      return {
-        ...state,
-        activeStorylines: (state.activeStorylines || []).map(s =>
-          s.id === storylineId ? { ...s, resolved: true, outcome } : s
-        ),
-        seenStorylineIds: [...(state.seenStorylineIds || []), storylineId]
-      }
-    }
-
-    case 'SET_FEATURE_INTRO_SEEN': {
-      const already = state.seenFeatureIntros || []
-      if (already.includes(action.feature)) return state
-      return { ...state, seenFeatureIntros: [...already, action.feature] }
-    }
-
-    // ---- Roguelite run lifecycle ----
     default:
       return state
   }
@@ -2943,61 +1748,6 @@ function flashNarrative(pnl, pos) {
 }
 
 // ---- Helpers ----
-
-// A held desk-review gamble resolves against the real market three days on:
-// the position recovers → the MD raises your book and pays a bonus; it blows
-// through → you're put on watch and your book is cut for ten days. An expiring
-// watch restores the book. Returns a partial state patch (empty on a quiet day).
-function resolveDeskReview(state) {
-  const patch = {}
-  const dayIndex = state.dayIndex
-
-  if (state.deskWatch && dayIndex >= state.deskWatch.untilDay) {
-    patch.bookSize = Math.max(state.bookSize || 0, state.deskWatch.bookBefore || state.bookSize || 0)
-    patch.deskWatch = null
-    patch.journal = [...state.journal, { day: dayIndex, kind: 'deskReview', text: 'Ten days served; full book back, and nothing more said about it.' }]
-  }
-
-  const pr = state.pendingDeskReview
-  if (pr && dayIndex >= pr.resolveDay && pr.refPrice) {
-    const cur = state.prices?.[pr.commodityId]
-    if (cur) {
-      let bookSize = patch.bookSize ?? state.bookSize
-      let cash = state.cash
-      const flags = { ...(patch.flags || state.flags) }
-      const mdRel = { ...(flags.mdRel || {}) }
-      let journal = patch.journal || state.journal
-      const com = pr.commodityId
-      const raw = (cur - pr.refPrice) / pr.refPrice
-      const favour = pr.direction === 'short' ? -raw : raw   // +ve = position recovered
-      const usd = n => (Math.abs(n) >= 1000 ? `$${Math.round(n / 1000)}k` : `$${Math.round(n)}`)
-      if (favour >= 0.02) {
-        const bonus = Math.round((pr.bookAtStake || bookSize) * 0.5)
-        cash += bonus
-        bookSize = Math.round(bookSize * 1.4)
-        mdRel[state.cityId] = (mdRel[state.cityId] || 0) + 3
-        journal = [...journal, { day: dayIndex, kind: 'deskReview', text: `The ${com} book turned; the MD remembers the conversation differently now — limits up, ${usd(bonus)} in.` }]
-      } else if (favour <= -0.02) {
-        const bookBefore = bookSize
-        bookSize = Math.max(5000, Math.round(bookSize * 0.6))
-        mdRel[state.cityId] = (mdRel[state.cityId] || 0) - 3
-        patch.deskWatch = { untilDay: dayIndex + 10, bookBefore }
-        journal = [...journal, { day: dayIndex, kind: 'deskReview', text: `The ${com} position blew through; you're on watch — book cut, ten days to think about it.` }]
-      } else {
-        mdRel[state.cityId] = (mdRel[state.cityId] || 0) - 1
-        journal = [...journal, { day: dayIndex, kind: 'deskReview', text: `The ${com} book went nowhere, which isn't vindication — but the MD lets it go, this once.` }]
-      }
-      flags.mdRel = mdRel
-      patch.cash = cash
-      patch.bookSize = bookSize
-      patch.flags = flags
-      patch.journal = journal
-    }
-    patch.pendingDeskReview = null
-  }
-
-  return patch
-}
 
 export { currentPnL, totalEquity }
 
@@ -3056,6 +1806,9 @@ export function persist(state) {
       slot: state.slot, name: state.name, cityId: state.cityId,
       rank: state.rank, daysPlayed: state.daysPlayed,
       pnl: state.cash - state.initialCash + currentPnL(state),
+      // Where the career left off in its day, so the Career Hub's one primary
+      // button can say what pressing it does rather than "continue".
+      dayIndex: state.dayIndex, dayStage: state.dayStage, dayStageDay: state.dayStageDay,
       lastPlayed: Date.now()
     }
     localStorage.setItem(SAVE_INDEX, JSON.stringify(idx))
@@ -3091,7 +1844,6 @@ export function migrateCareer(c) {
   // Core scalars
   c.cash         = c.cash         ?? 50000
   c.initialCash  = c.initialCash  ?? c.cash
-  c.energy       = c.energy       ?? 100
   c.rank         = c.rank         || 'analyst'
   c.cityId       = c.cityId       || 'LONDON'
   c.dayIndex     = c.dayIndex     ?? 365
@@ -3105,21 +1857,28 @@ export function migrateCareer(c) {
   c.eventLog            = c.eventLog            || []
   c.consumedShockIds    = c.consumedShockIds    || []
   c.pendingCascades     = c.pendingCascades     || []
-  c.intelHints          = c.intelHints          || []
-  c.consequenceLog      = c.consequenceLog      || []
-  c.moodHistory         = c.moodHistory         || []
   c.ambientCityEvents   = c.ambientCityEvents   || []
   c.readingList         = c.readingList         || []
   c.readArticles        = c.readArticles        || []
   c.commodTimesLog      = c.commodTimesLog      || []
   c.careerTimeline      = c.careerTimeline      || []
-  c.weeklyReports       = c.weeklyReports       || []
+  c.cargoes             = c.cargoes             || []   // M4 — physical obligations
+  c.tenders             = c.tenders             || []   // M5 — sealed bids
+  c.trips               = c.trips               || []   // M6 — where the firm has sent you
+  c.playLog             = c.playLog             || []   // M7 — behavioral playtest log
+  c.lastQuarterAck      = c.lastQuarterAck      ?? 0    // M7 — quarterly reviews sat
+  c.people              = c.people              || { rel: {} }  // M5 — the cast's memory of you
 
   // Objects that must exist
+  // M2 — older saves predate the physical world: seed a fresh chain from the
+  // career's own seed. Forward evolution is causal from here on; the save's
+  // pre-existing price history simply predates the modelled chain.
+  c.world               = c.world               || { physical: seedOilChain(c.seed ?? 1) }
+  // M3 — and the firm's view of it, for saves that predate the intel layer.
+  if (!c.world.intel) c.world.intel = seedIntel(c.world.physical, c.seed ?? 1, c.dayIndex ?? 365)
+  if (!c.world.intel.siteExperience) c.world.intel.siteExperience = {}  // M6
   c.flags               = c.flags               || { geoElevatedDays: 0, complianceWarning: 0, mdRel: {} }
   c.flags.mdRel         = c.flags.mdRel         || {}
-  c.completedScheduled  = c.completedScheduled  || {}
-  c.tutorialSeen        = c.tutorialSeen        || {}
   c.personalBests       = c.personalBests       || { biggestWin: 0, biggestLoss: 0, bestDay: 0, worstDay: 0, longestWinStreak: 0, currentWinStreak: 0 }
 
   // Firm + salary + tenure (new fields)
@@ -3134,22 +1893,11 @@ export function migrateCareer(c) {
   // Nullable fields
   if (!('mood' in c))                    c.mood = 'focused'
   if (!('pendingPromotion' in c))        c.pendingPromotion = null
-  if (!('currentWeeklyReportId' in c))   c.currentWeeklyReportId = null
   if (!('promotionPending' in c))        c.promotionPending = null
-  if (!('todayBrief' in c))              c.todayBrief = null
-  if (!('todayCard' in c))               c.todayCard = null
-  if (!('usedSixthSense' in c))          c.usedSixthSense = false
-  if (!('sixthSenseReveal' in c))        c.sixthSenseReveal = null
   if (!('lastInsideTrackDay' in c))      c.lastInsideTrackDay = null
   if (!('demoMode' in c))                c.demoMode = false
   if (!('demoPromotionFired' in c))      c.demoPromotionFired = false
-  if (!('situationCheckedDay' in c))     c.situationCheckedDay = null
-  if (!('lastSituationCardDay' in c))    c.lastSituationCardDay = null
-  if (!('pendingDeskReview' in c))       c.pendingDeskReview = null
-  if (!('deskWatch' in c))               c.deskWatch = null
-  if (!('lastDeskReviewDay' in c))       c.lastDeskReviewDay = null
   if (!('daySummary' in c))              c.daySummary = null
-  if (!('pendingEvent' in c))            c.pendingEvent = null
   if (!('tradeFlash' in c))              c.tradeFlash = null
   if (!('annualReviewPending' in c))     c.annualReviewPending = null
   if (!('clientRequest' in c))           c.clientRequest = null
@@ -3158,23 +1906,18 @@ export function migrateCareer(c) {
   if (!('researchHints' in c))          c.researchHints = []
   if (!('headhunterOffer' in c))        c.headhunterOffer = null
   if (!('juniorTrader' in c))           c.juniorTrader = null
-  if (!('juniorCoachDays' in c))        c.juniorCoachDays = []
   if (!('seedId' in c))                 c.seedId = 'baseline'
   if (!('activePhasedEvent' in c))      c.activePhasedEvent = null
   if (!('pricesAtDayStart' in c))       c.pricesAtDayStart = {}
-  if (!('lowEnergyDays' in c))          c.lowEnergyDays = 0
-  if (!('sabbatical' in c))             c.sabbatical = null
   if (!('regulatoryArc' in c))          c.regulatoryArc = null
   if (!('socialEventToday' in c))       c.socialEventToday = null
   if (!('recentSocialEvents' in c))     c.recentSocialEvents = []
   if (!('retired' in c))                c.retired = false
   if (!('legacyScore' in c))            c.legacyScore = null
-  if (!('retirementRequested' in c))    c.retirementRequested = false
   if (!('dailyPnLHistory' in c))        c.dailyPnLHistory = []
   if (!('achievements' in c))           c.achievements = []
   if (!('activeRumours' in c))          c.activeRumours = []
   if (!('tradingPlan' in c))            c.tradingPlan = null
-  if (!('monthlyCheckIn' in c))         c.monthlyCheckIn = null
   if (!('foundedFirm' in c))            c.foundedFirm = null
   // Block 4 migration
   if (!('weeklyForecasts' in c))        c.weeklyForecasts = []
@@ -3190,44 +1933,33 @@ export function migrateCareer(c) {
   if (!('ruleStreak' in c))            c.ruleStreak = 0
   // Blocks 5-7 migration
   if (!('lastTradeDay' in c))          c.lastTradeDay = c.dayIndex ?? 365
-  if (!('eventDecisionMadeDay' in c))  c.eventDecisionMadeDay = null
+  if (!('watchlist' in c))             c.watchlist = []
+  if (!('dayStage' in c))              c.dayStage = 'brief'
+  if (!('dayStageDay' in c))           c.dayStageDay = null
+  if (!('eventsResolvedDay' in c))     c.eventsResolvedDay = null
   if (!('weeklyChallenges' in c))      c.weeklyChallenges = []
   if (!('completedChallenges' in c))   c.completedChallenges = []
   if (!('demotionWarningDays' in c))   c.demotionWarningDays = 0
   // Block 10 migration
   if (!('activeArc' in c))                  c.activeArc = null
   if (!('completedArcs' in c))              c.completedArcs = []
-  if (!('activeNPCStory' in c))             c.activeNPCStory = null
   if (!('completedNPCStories' in c))        c.completedNPCStories = []
-  if (!('pendingRegimeTransition' in c))    c.pendingRegimeTransition = null
   if (!('lastRegimeLabel' in c))            c.lastRegimeLabel = null
-  if (!('timerChallengeMode' in c))         c.timerChallengeMode = false
-  if (!('legacyTradeOffer' in c))           c.legacyTradeOffer = null
-  if (!('legacyTradeResult' in c))          c.legacyTradeResult = null
-  if (!('completedFirmMissions' in c))      c.completedFirmMissions = []
   // Missing 9 migration
   if (!('yearEndBonus' in c))          c.yearEndBonus = null
   if (!('colleagueIdea' in c))         c.colleagueIdea = null
   if (!('syndicateTrade' in c))        c.syndicateTrade = null
-  if (!('portfolioMandate' in c))      c.portfolioMandate = null
   if (!('commodityMemory' in c))       c.commodityMemory = {}
   if (!('lastEconomicSurprise' in c))  c.lastEconomicSurprise = null
   if (!('lastWeatherEvent' in c))      c.lastWeatherEvent = null
   // Block 9 migration
   if (!('factionScore' in c))           c.factionScore = 0
   if (!('faction' in c))                c.faction = 'undecided'
-  if (!('quarterlyReview' in c))        c.quarterlyReview = null
-  if (!('lastQuarterlyReviewDay' in c)) c.lastQuarterlyReviewDay = 0
   if (!('priceAlerts' in c))            c.priceAlerts = []
   if (!('researchNotes' in c))          c.researchNotes = []
-  if (!('retirementCountdown' in c))    c.retirementCountdown = null
   if (!('deskReaction' in c))           c.deskReaction = null
   if (!('insiderOfferPending' in c))    c.insiderOfferPending = null
   // Block 13 migration
-  if (!('challengeMode' in c))           c.challengeMode = false
-  if (!('challengeFailed' in c))         c.challengeFailed = false
-  if (!('activeCityArc' in c))           c.activeCityArc = null
-  if (!('completedCityArcs' in c))       c.completedCityArcs = []
   if (!('juniorAnalysts' in c))          c.juniorAnalysts = []
   if (!('rankObjectives' in c))          c.rankObjectives = null
   if (!('clientPortfolios' in c))        c.clientPortfolios = []
@@ -3236,7 +1968,6 @@ export function migrateCareer(c) {
   if (!('geopoliticalCrisis' in c))           c.geopoliticalCrisis = null
   if (!('completedGeopoliticalCrises' in c))  c.completedGeopoliticalCrises = []
   if (!('deskCultureEvent' in c))             c.deskCultureEvent = null
-  if (!('annualReport' in c))                 c.annualReport = null
   // Calendar normalization: old/partial saves can carry a calendar with
   // just {day} — consumers read label/dayOfWeek and render "undefined".
   if (!c.calendar || c.calendar.label == null || c.calendar.dayOfWeek == null) {
@@ -3260,20 +1991,23 @@ export function migrateCareer(c) {
       }
     })
   }
-  if (!('showTradeBuilder' in c))             c.showTradeBuilder = false
   // Bankruptcy / equity tracking migration
   if (!('bankrupt' in c))            c.bankrupt = false
   if (!('startingEquity' in c))      c.startingEquity = c.initialCash ?? c.cash ?? 10000
   if (!('equityHistory' in c))       c.equityHistory = []
-  if (!('interruptionsSeen' in c))   c.interruptionsSeen = []
-  if (!('lastSavedDay' in c))        c.lastSavedDay = 0
+  if (!('careerTarget' in c))        c.careerTarget = null
+  // The summer-internship rank was retired; careers begin on the graduate programme.
+  if (c.rank === 'intern' || c.rank === 'intern_ii') c.rank = 'graduate'
+  if (!Array.isArray(c.applications))   c.applications = []
+  if (!Array.isArray(c.editionsLog))    c.editionsLog = []
+  if (!Array.isArray(c.workingOrders))  c.workingOrders = []
+  if (!Array.isArray(c.followedFirms))  c.followedFirms = []
   if (!('nearBankruptcy' in c))      c.nearBankruptcy = false
   // Storyline engine migration
   if (!c.activeStorylines)  c.activeStorylines = []
   if (!c.seenStorylineIds)  c.seenStorylineIds = []
   if (!('marcusWebbId' in c)) c.marcusWebbId = null
   if (!('thesisAccuracy' in c))   c.thesisAccuracy = { correct: 0, total: 0 }
-  if (!('seenFeatureIntros' in c)) c.seenFeatureIntros = []
   // Roguelite run state migration
   if (!c.runState || typeof c.runState !== 'object') {
     c.runState = {
@@ -3301,22 +2035,9 @@ export function migrateCareer(c) {
   if (!('difficultyMode' in c))      c.difficultyMode = 'career'
   if (!('tutorialProgress' in c))    c.tutorialProgress = { day: 1, dismissed: false, completedDays: [] }
   if (!('tutorialProgress' in c) || !c.tutorialProgress?.day) c.tutorialProgress = { day: 1, dismissed: false, completedDays: [], ...(c.tutorialProgress || {}) }
-  if (!('weeklyFocus' in c))         c.weeklyFocus = null
-  if (!('mdConversationLog' in c))   c.mdConversationLog = []
-  if (!('firstTradeDone' in c))      c.firstTradeDone = false
-  if (!('marketQuestionLog' in c))   c.marketQuestionLog = []
-  if (!('pwaPromptShown' in c))      c.pwaPromptShown = false
-  if (!('dayCloseData' in c))        c.dayCloseData = null
   if (!('priceHistory' in c))        c.priceHistory = {}
   if (!('streakData' in c))          c.streakData = { current: 0, longest: 0, lastResult: null }
   if (!('commodityMastery' in c))    c.commodityMastery = { CRUDE: 0, NATGAS: 0, GOLD: 0, COPPER: 0, WHEAT: 0 }
-  if (!('lastQuizWeek' in c))        c.lastQuizWeek = null
-  if (!('seenRegimeIds' in c))       c.seenRegimeIds = []
-  if (!('currentMission' in c))      c.currentMission = null
-  if (!('completedMissions' in c))   c.completedMissions = []
-  if (!('missionStreak' in c))       c.missionStreak = 0
-  if (!('bestMissionStreak' in c))   c.bestMissionStreak = 0
-  if (!('lastMissionDay' in c))      c.lastMissionDay = null
   // Anti-farming / balance mechanics migration
   if (!('tradesClosedToday' in c))   c.tradesClosedToday = 0
   if (!('lowEquityDays' in c))       c.lowEquityDays = 0
@@ -3326,12 +2047,8 @@ export function migrateCareer(c) {
   // Weekly rhythm migration
   if (!('weeklyState'     in c)) c.weeklyState     = 'call'
   if (c.weeklyState === 'advancing') c.weeklyState = 'playing' // rename old state
-  if (!('weeklyThesis'    in c)) c.weeklyThesis    = ''
-  if (!('weekStartEquity' in c)) c.weekStartEquity = 0
-  if (!('weekStartPrices' in c)) c.weekStartPrices = {}
   if (!('weekEvents'      in c)) c.weekEvents      = []
   if (!('weekDayProgress' in c)) c.weekDayProgress = 0
-  if (!('lossBook'        in c)) c.lossBook        = []
 
   // History object
   if (!c.history || !c.history.priceHistory) {
@@ -3371,7 +2088,6 @@ export function migrateCareer(c) {
 
   // Character relationships + cohort
   c.characterRelationships = c.characterRelationships || {}
-  c.characterMemory        = c.characterMemory        || {}
   if (!c.cohort || !Array.isArray(c.cohort) || c.cohort.length === 0) {
     c.cohort = initialiseCohort(c.seed)
   }
@@ -3391,16 +2107,9 @@ export function migrateCareer(c) {
   c.wellbeing          = c.wellbeing          ?? 60
 
   // Career depth (life events + tracks)
-  if (!('firedLifeEventIds' in c))    c.firedLifeEventIds = []
-  if (!('lastLifeEventDay' in c))     c.lastLifeEventDay = 0
   if (!('reputation' in c))           c.reputation = 0
-  if (!('firmStatus' in c))           c.firmStatus = 'ok'
-  if (!('firmChangePending' in c))    c.firmChangePending = null
-  if (!('careerTrack' in c))          c.careerTrack = null
-  if (!('pendingCareerTrack' in c))   c.pendingCareerTrack = false
 
   // Reflection log
-  c.reflections = c.reflections || []
 
   // Fleet migration: if vessels lack routeId or vesselId, regenerate
   if (!c.fleet || c.fleet.length === 0 || !c.fleet[0]?.routeId) {
@@ -3442,28 +2151,10 @@ export function StoreProvider({ initial, middleware, children }) {
       // single map wires sound + haptics + analytics into every component.
       try { track(`action.${action.type}`) } catch {}
       switch (action.type) {
-        case 'OPEN_POSITION':
-        case 'OPEN_SPREAD':
-        case 'OPEN_OPTION':       sfx.tradeOpen(); haptics.tap(); break
-        case 'CLOSE_POSITION':    {
-          sfx.tradeClose()
-          haptics.pop()
-          // Meta F3 — silently observe behaviour for Trader DNA.
-          try {
-            const trade = action.trade || {}
-            observeTrade({
-              sizePct: Math.min(1, (trade.notional || 0) / Math.max(1, trade.equity || 50000)),
-              durationDays: trade.holdDays || 0,
-              wasConsensus: !!trade.consensus,
-              wasCatalyst: !!trade.catalyst,
-            })
-          } catch {}
-          break
-        }
+        case 'OPEN_POSITION':     sfx.tradeOpen(); haptics.tap(); break
+        case 'CLOSE_POSITION':    sfx.tradeClose(); haptics.pop(); break
         case 'START_DAY':         sfx.dayTick(); break
         case 'UNLOCK_ACHIEVEMENT':sfx.achievement(); haptics.success(); break
-        case 'QUEUE_GALA':
-        case 'QUEUE_WHERE_WERE_YOU': sfx.cinematic(); break
         case 'START_COMEBACK_ARC':sfx.cinematic(); break
         case 'CRISIS_REDUCE_BOOK':
         case 'CRISIS_HEDGE':
@@ -3547,49 +2238,7 @@ export function useDispatch() {
 // ---- Day orchestration ----
 
 // Decide which scheduled event(s) fire today.
-export function scheduledEventsForToday(state) {
-  const global = SCHEDULED_EVENTS.filter(ev => ev.fires(state))
-  // F6: City-specific events
-  const city = (CITY_EVENTS || []).filter(ev => {
-    try { return ev.cities.includes(state.cityId) && ev.fires(state) } catch { return false }
-  })
-  return [...global, ...city]
-}
+// Moved to engine/dayResolve.js (M7) so the live Market Window previews the
+// day with the exact queue the reducer runs. Re-exported for old importers.
 
-// Seeded off (state.seed, state.dayIndex) so the same seed reproduces the
-// same shock/extreme rolls — same-seed reproducibility matters for testing
-// and for any future shared-seed multiplayer path that adopts this system.
-export function rollShock(state) {
-  const rng = mulberry32((state.seed + state.dayIndex * 71) >>> 0)
-  if (rng() > SHOCK_DAILY_PROB) {
-    // also try extreme
-    return rollExtreme(state, rng)
-  }
-  // weighted pick across base + theme-specific events.
-  const themeId = state.leagueTheme
-  const pool = themeId
-    ? [...SHOCK_EVENTS, ...themeShockEvents(themeId)]
-    : SHOCK_EVENTS
-  const items = pool.map(ev => {
-    const baseW = shockWeight(ev, state)
-    const themeMul = themeId ? themeCategoryMultiplier(themeId, ev.category) : 1
-    return { ev, w: baseW * themeMul }
-  })
-  const total = items.reduce((s,x) => s + x.w, 0)
-  let r = rng() * total
-  for (const it of items) {
-    r -= it.w
-    if (r <= 0) return it.ev
-  }
-  return null
-}
-
-function rollExtreme(state, rng) {
-  const extremeRng = rng || mulberry32((state.seed + state.dayIndex * 113) >>> 0)
-  for (const ex of EXTREME_EVENTS) {
-    if (state.consumedShockIds.includes(ex.id)) continue
-    const w = ex.weightFn(state)
-    if (extremeRng() < w) return ex
-  }
-  return null
-}
+export { scheduledEventsForToday, rollShock } from '../engine/dayResolve.js'

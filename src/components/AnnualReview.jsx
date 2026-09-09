@@ -17,6 +17,7 @@ import { useStore } from '../state/store.jsx'
 import { CITIES } from '../data/cities.js'
 import { rankById } from '../engine/ranks.js'
 import { deskLabelForFirm } from '../data/firms.js'
+import { fmtUSD } from '../utils/format.js'
 import { RefIcon, ref, RefLabel, RefFooter } from './shared/RefKit.jsx'
 import { sfx } from '../utils/sound.js'
 import { motion as mo } from '../styles/tokens.js'
@@ -76,6 +77,11 @@ export default function AnnualReview({ onNav }) {
       kind: 'annual_review',
       text: `Year ${review.yearNumber} review: ${promoted ? `promoted to ${rank?.label || 'new rank'}` : `retained as ${rank?.label || 'trader'}`}`,
     } })
+    // Compensation is settled here rather than on a second full-screen card.
+    // The old YearEndBonus screen fired immediately after this one and was the
+    // only place COLLECT_YEAR_END_BONUS was dispatched; with it deleted the
+    // review owns the payout, which is where an annual review belongs anyway.
+    if (state.yearEndBonus) dispatch({ type: 'COLLECT_YEAR_END_BONUS' })
     dispatch({ type: 'DISMISS_ANNUAL_REVIEW' })
   }
 
@@ -167,7 +173,9 @@ export default function AnnualReview({ onNav }) {
           </button>
         )}
         <div className="absolute" style={{ left: 816, top: 675, fontSize: 12.5, color: '#85858A', lineHeight: 1, whiteSpace: 'nowrap' }}>
-          {state.yearEndBonus ? 'Compensation review follows once you confirm.' : ''}
+          {state.yearEndBonus
+            ? `Bonus ${fmtUSD(state.yearEndBonus.bonusAmount, { decimals: 0 })} · ${state.yearEndBonus.grade} · settles on confirm.`
+            : ''}
         </div>
 
         <RefFooter top={740} />

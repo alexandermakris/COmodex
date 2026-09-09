@@ -90,25 +90,6 @@ export function generateFleet(seed, currentDay) {
   return vessels
 }
 
-export function vesselPosition(v, currentDay) {
-  const from = PORT_BY_ID[v.from]
-  const to = PORT_BY_ID[v.to]
-  if (!from || !to) return { lat: 0, lon: 0, t: 0 }
-  const totalDays = (v.arrivalDay + v.delayDays) - v.departureDay
-  const elapsed = currentDay - v.departureDay
-  let t = totalDays > 0 ? elapsed / totalDays : 1
-  t = Math.max(0, Math.min(1, t))
-  let midLat = (from.lat + to.lat) / 2
-  let midLon = (from.lon + to.lon) / 2
-  if (v.diverted) {
-    midLat -= 12
-    midLon -= 8
-  }
-  const lat = (1 - t) ** 2 * from.lat + 2 * (1 - t) * t * midLat + t * t * to.lat
-  const lon = (1 - t) ** 2 * from.lon + 2 * (1 - t) * t * midLon + t * t * to.lon
-  return { lat, lon, t }
-}
-
 export function vesselStatus(v, currentDay) {
   if (currentDay < v.departureDay) return 'loading'
   if (currentDay >= v.arrivalDay + v.delayDays) return 'discharging'

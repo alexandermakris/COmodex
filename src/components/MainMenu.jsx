@@ -1,96 +1,127 @@
-// MainMenu.jsx — Home, per design/references/00_Home.png (strict spec).
+// MainMenu.jsx — the Game Hub, pixel-exact to
+// design/references/04_Game_Hub_menu.webp (1672×941).
 //
-// Every position below is measured from the 1448×1086 reference PNG by
-// pixel scan (glyph-run extents, border lines, colour samples), then
-// converted to CSS `top`/`left` using the browser's own font metrics
-// (cap-top offset within a line-height:1 box). The header + hero live on
-// a fixed-height 536px relative canvas so the card grid lands exactly at
-// the reference row; grid (444) + gap (30) + footer add up to 1086.
+// ARCHITECTURE: the reference IS the screen. The background is the design
+// source itself with only the LIVE regions lifted out — the monogram
+// initials and the status line ("● Market open · Geneva · 10:24 CET",
+// which carries the real Geneva clock and market state). Everything else
+// — wordmark, GAME HUB kicker, the stone corridor, the three mode
+// columns with their Enter buttons, the footer line — is the design's own
+// pixels, with invisible hit areas over the baked controls.
 //
-// hero.jpg is a 1:1 crop of the reference (origin x616 y120, 830×410) so
-// it is placed at natural size, never scaled.
+// FIXED SCREEN: one full-bleed 1672×941 canvas scaled to the viewport
+// width and vertically centred — nothing scrolls, so the composition
+// survives any window and scales cleanly down to a phone.
 //
-// Dynamic copy is real game state: player first name, most recent save's
-// year/city/rank, and the next scheduled market event from the loaded save.
+// Career Mode is now the only mode — Leagues and Competitions were cut
+// along with their code. Everything else (continue career, mail, profile,
+// records, society, hall of fame, wrapped, recap, tour, settings, sign
+// out) lives behind the hamburger in an account drawer styled in the
+// same register.
 
-import React, { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
-import {
-  BarsGlyph, Eyebrow, GoldLink, IconButton, BrandMark, ModeCard, ref,
-} from './shared/RefKit.jsx'
+import React, { useEffect, useMemo, useState } from 'react'
+import useFillScale from './shared/useFillScale.js'
 import { useAuth } from '../state/authContext.jsx'
+import { listSlots } from '../state/store.jsx'
 import { sfx } from '../utils/sound.js'
-import { listSlots, loadSlot } from '../state/store.jsx'
-import { rankById } from '../engine/ranks.js'
-import { CITIES } from '../data/cities.js'
-import { eventsFiringOn } from '../state/calendar.js'
-import { motion as mo } from '../styles/tokens.js'
 
-const TRADING_DAYS_PER_YEAR = 252
+const REF_W = 1672
+const REF_H = 941
+const SERIF = "'Playfair Display', Georgia, serif"
+const SANS = "'Inter', -apple-system, sans-serif"
 
-// Next scheduled market event for the save. Saves persisted after this fix
-// ships already carry a correct state.calendar.upcoming (built once per
-// day advance); older saves fall back to a direct probe.
-function nextScheduledEvent(save) {
-  if (save?.dayIndex == null) return null
-  const upcoming = save.calendar?.upcoming
-  if (Array.isArray(upcoming)) {
-    const found = upcoming.find(u => u.daysAway >= 1)
-    return found ? { title: found.title } : null
-  }
-  for (let offset = 1; offset <= 31; offset++) {
-    const evs = eventsFiringOn(save, save.dayIndex + offset)
-    if (evs.length) return evs[0]
-  }
-  return null
+// ─── Measured geometry (reference px) ───────────────────────────────────────
+const M = {
+  ring: { c: [1522.5, 70.5], r: 25 },
+  burger: [1572, 48, 1630, 96],
+  status: { x: 54, cy: 218.5, dot: 9, fs: 13 },
+  // Career Mode is the only mode. Leagues and Competitions were removed with
+  // their code, so the baked art's three-column band is masked out below and
+  // a single centred door is drawn live over it.
+  doorBand: [0, 596, 1672, 905],
+  career: [span => [836 - span / 2, 640, 836 + span / 2, 834]],
 }
 
-// ─── Header profile monogram — 52px ring per the reference ─────────────────
-function Monogram({ name, onClick }) {
-  const initials = (name || 'T').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+const INK = {
+  page: '#080706',
+  initials: '#E6E4E0',
+  status: '#B4B3B0',
+  statusDim: '#7A7671',
+  dotOpen: '#DDC09C',          // the design's warm gold marker
+  dotClosed: '#6E6B66',
+  drawerBg: '#0C0B0A',
+  drawerBorder: '#3A3226',
+  drawerInk: '#B4B4B2',
+  drawerGold: '#D9B87C',
+  rule: 'rgba(255,255,255,0.08)',
+}
+
+// The real Geneva clock, and whether the (in-world) market is open —
+// weekdays 08:00–18:30 Geneva time. Refreshes every half minute.
+function useGenevaClock() {
+  const read = () => {
+    const now = new Date()
+    const time = now.toLocaleTimeString('en-GB', {
+      timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hour12: false,
+    })
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Zurich', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false,
+    }).formatToParts(now)
+    const get = (t) => parts.find(p => p.type === t)?.value
+    const weekday = get('weekday')
+    const minutes = Number(get('hour')) * 60 + Number(get('minute'))
+    const open = !['Sat', 'Sun'].includes(weekday) && minutes >= 8 * 60 && minutes <= 18 * 60 + 30
+    return { time, open }
+  }
+  const [clock, setClock] = useState(read)
+  useEffect(() => {
+    const t = setInterval(() => setClock(read()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  return clock
+}
+
+function Hit({ rect, title, onClick }) {
   return (
-    <button
-      onClick={() => { sfx.click(); onClick && onClick() }}
-      title="Your profile"
-      className="rounded-full flex items-center justify-center"
-      style={{ width: 52, height: 52, border: `1px solid ${ref.goldDim}`, background: 'transparent' }}
-    >
-      <span style={{ fontFamily: ref.serif, fontWeight: 600, fontSize: 23, letterSpacing: '0.02em', color: ref.gold, lineHeight: 1 }}>
-        {initials}
-      </span>
-    </button>
+    <button onClick={() => { sfx.click(); onClick && onClick() }} title={title} aria-label={title}
+      className="absolute"
+      style={{ left: rect[0], top: rect[1], width: rect[2] - rect[0], height: rect[3] - rect[1],
+        background: 'transparent', cursor: 'pointer' }} />
   )
 }
 
-// ─── Settings popover ───────────────────────────────────────────────────────
-function SettingsMenu({ onEditProfile, signOut }) {
-  const [open, setOpen] = useState(false)
-  const [muted, setMuted] = useState(() => sfx.isMuted())
-  const item = 'w-full text-left px-4 py-2.5 text-[13px] transition-colors'
+// ─── The account drawer behind the hamburger ────────────────────────────────
+function AccountDrawer({ entries, onClose }) {
   return (
-    <div className="relative">
-      <IconButton icon="gear" title="Settings" onClick={() => setOpen(o => !o)} />
-      {open && (
-        <>
-          <button className="fixed inset-0 z-40" style={{ cursor: 'default' }} onClick={() => setOpen(false)} aria-label="Close menu" />
-          <div className="absolute right-0 mt-2 z-50 rounded-xl overflow-hidden" style={{ width: 190, background: ref.card, border: `1px solid ${ref.border}`, boxShadow: '0 20px 60px rgba(0,0,0,0.55)' }}>
-            <button className={item} style={{ color: ref.body }} onClick={() => { setOpen(false); onEditProfile && onEditProfile() }}
-              onMouseEnter={e => (e.currentTarget.style.background = ref.bg)} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-              Edit profile
-            </button>
-            <button className={item} style={{ color: ref.body }} onClick={() => { sfx.toggleMuted(); setMuted(sfx.isMuted()) }}
-              onMouseEnter={e => (e.currentTarget.style.background = ref.bg)} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-              Sound: {muted ? 'off' : 'on'}
-            </button>
-            <div style={{ height: 1, background: ref.rule }} />
-            <button className={item} style={{ color: ref.faint }} onClick={() => { setOpen(false); signOut && signOut() }}
-              onMouseEnter={e => (e.currentTarget.style.background = ref.bg)} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-              Sign out
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+    <>
+      <div className="absolute inset-0" style={{ background: 'rgba(4,4,3,0.55)', zIndex: 40 }} onClick={onClose} />
+      <div className="absolute" style={{ right: 0, top: 0, bottom: 0, width: 380, zIndex: 41,
+        background: INK.drawerBg, borderLeft: `1px solid ${INK.drawerBorder}`,
+        boxShadow: '-40px 0 90px rgba(0,0,0,0.55)', overflowY: 'auto' }}>
+        <div className="flex items-center justify-between" style={{ padding: '26px 30px 18px' }}>
+          <span style={{ fontFamily: SANS, fontSize: 12, fontWeight: 600, letterSpacing: '0.2em', color: '#BE9A64' }}>
+            MENU
+          </span>
+          <button onClick={() => { sfx.click(); onClose() }} aria-label="Close menu"
+            style={{ background: 'transparent', border: 'none', color: '#8E8B86', fontSize: 20, cursor: 'pointer', lineHeight: 1 }}>
+            ×
+          </button>
+        </div>
+        {entries.map((e, i) => e === null ? (
+          <div key={`rule-${i}`} style={{ height: 1, background: INK.rule, margin: '10px 30px' }} />
+        ) : (
+          <button key={e.label} onClick={() => { sfx.click(); onClose(); e.onClick() }}
+            className="w-full text-left"
+            style={{ padding: '13px 30px', background: 'transparent', border: 'none', cursor: 'pointer',
+              fontFamily: SANS, fontSize: 12.5, fontWeight: 500, letterSpacing: '0.14em',
+              textTransform: 'uppercase', color: e.gold ? INK.drawerGold : INK.drawerInk }}
+            onMouseEnter={ev => (ev.currentTarget.style.background = 'rgba(176,140,80,0.07)')}
+            onMouseLeave={ev => (ev.currentTarget.style.background = 'transparent')}>
+            {e.label}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -98,144 +129,110 @@ export default function MainMenu({
   profile,
   onEditProfile,
   onCareerHub,
-  onContinueCareer,  // (slotIndex) => void — straight back into a save
-  onLeagues,
-  onCompetitions,
-  onMail,
-  onGuidedTour,
+  onContinueCareer,
+  onSettings,
 }) {
   const { user, signOut } = useAuth()
+  const [fitRef, scale] = useFillScale()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { time, open } = useGenevaClock()
 
-  // Most recently played save + its full state (for the next-event line).
-  const recent = useMemo(() => {
+  const initials = ((profile?.name || user?.email || 'T')
+    .split(/[ @]/).filter(Boolean).map(w => w[0]).join('').slice(0, 2) || 'T').toUpperCase()
+
+  // most recent save → the drawer's fast path back to the desk
+  const recentSlot = useMemo(() => {
     const slots = listSlots().filter(Boolean)
     if (!slots.length) return null
-    const summary = slots.reduce((a, b) => ((b.lastPlayed || 0) > (a.lastPlayed || 0) ? b : a))
-    let save = null
-    try { save = loadSlot(summary.slot) } catch { /* summary-only fallback */ }
-    return { summary, save }
+    return slots.reduce((a, b) => ((b.lastPlayed || 0) > (a.lastPlayed || 0) ? b : a)).slot
   }, [])
 
-  const summary = recent?.summary || null
-  const recentRank = summary ? rankById(summary.rank) : null
-  const recentCity = summary ? CITIES[summary.cityId] : null
-  const careerYear = summary ? Math.floor((summary.daysPlayed || 0) / TRADING_DAYS_PER_YEAR) + 1 : 0
-  const nextEvent = useMemo(() => (recent?.save ? nextScheduledEvent(recent.save) : null), [recent])
-  const firstName = (profile?.name || user?.email || 'Trader').split(/[ @]/)[0]
+  const drawerEntries = [
+    ...(recentSlot != null && onContinueCareer
+      ? [{ label: 'Continue career', gold: true, onClick: () => onContinueCareer(recentSlot) }, null]
+      : []),
+    ...(onEditProfile ? [{ label: 'Edit profile', onClick: onEditProfile }] : []),
+    ...(onSettings ? [{ label: 'Settings', onClick: onSettings }] : []),
+    ...(signOut ? [{ label: 'Sign out', onClick: signOut }] : []),
+  ]
 
   return (
-    <div className="min-h-screen flex flex-col items-center" style={{ background: ref.bg }}>
-      <div className="w-full max-w-[1448px] flex-1 flex flex-col">
+    <div ref={fitRef} className="h-screen w-full overflow-hidden flex flex-col justify-center"
+      style={{ background: INK.page }}>
+      <div style={{ height: REF_H * scale, width: REF_W * scale, margin: '0 auto' }}>
+        <div className="relative" style={{ width: REF_W, height: REF_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
 
-        {/* ── Header + hero canvas (fixed 536px, reference coordinates) ── */}
-        <section className="relative" style={{ height: 536 }}>
-          {/* Cinematic photograph — 1:1 crop of the reference, natural size */}
-          <motion.img
-            {...mo.fadeIn}
-            src="/home/hero.jpg"
-            alt=""
-            className="hidden lg:block absolute pointer-events-none"
-            style={{
-              left: 616, top: 120, width: 830, height: 410,
-              // Feather the photo into the page ground on every edge except
-              // the right (it runs to the viewport edge in the reference).
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 110px), linear-gradient(to bottom, transparent 0, #000 64px), linear-gradient(to top, transparent 0, #000 56px)',
-              WebkitMaskComposite: 'source-in',
-              maskImage: 'linear-gradient(to right, transparent 0, #000 110px), linear-gradient(to bottom, transparent 0, #000 64px), linear-gradient(to top, transparent 0, #000 56px)',
-              maskComposite: 'intersect',
-            }}
-          />
+          {/* The design itself, live regions inpainted */}
+          <img src="/home/menu.jpg" alt="" draggable="false"
+            className="absolute select-none pointer-events-none"
+            style={{ left: 0, top: 0, width: REF_W, height: REF_H }} />
 
-          {/* Brand — glyph top y35, wordmark cap-top y79 */}
-          {/* Reference brand block sits 1.5px left of true centre; glyph top y36 */}
-          <div className="absolute" style={{ top: 36, left: '50%', transform: 'translateX(calc(-50% - 1.5px))' }}>
-            <BrandMark />
-          </div>
-
-          {/* Bell · monogram · gear — centres y≈52, gear right edge x1393 */}
-          <div className="absolute flex items-center" style={{ top: 51.5, right: 53.5, transform: 'translateY(-50%)', gap: 27 }}>
-            {onMail && <IconButton icon="bell" title="Notifications" dot onClick={onMail} />}
-            {profile && <Monogram name={profile.name} onClick={onEditProfile} />}
-            <SettingsMenu onEditProfile={onEditProfile} signOut={signOut} />
-          </div>
-
-          {/* Hero copy — each block placed by measured cap-top */}
-          <motion.div {...mo.fadeUp} className="absolute inset-0 pointer-events-none">
-            <h1 className="absolute" style={{ top: 162.5, left: 99.5, fontFamily: ref.serif, color: ref.ink, fontSize: 60, fontWeight: 600, letterSpacing: '-0.0365em', lineHeight: 1, whiteSpace: 'nowrap' }}>
-              Welcome back, {firstName}
-            </h1>
-            <p className="absolute" style={{ top: 248.5, left: 106, color: ref.body, fontSize: 20, letterSpacing: '0.024em', lineHeight: 1, whiteSpace: 'nowrap' }}>
-              The market moves. So do you.
-            </p>
-
-            <Eyebrow style={{ position: 'absolute', top: 317.5, left: 100 }}>
-              {summary ? 'Continue your career' : 'Start your career'}
-            </Eyebrow>
-            <div className="absolute" style={{ top: 351, left: 101, fontFamily: ref.serif, color: ref.ink, fontSize: 35, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }}>
-              {summary ? `Year ${careerYear} · ${recentCity?.name || 'The desk'}` : 'Your first seat on the desk'}
-            </div>
-            <div className="absolute" style={{ top: 407.5, left: 100.5, color: ref.body, fontSize: 18, lineHeight: 1, whiteSpace: 'nowrap' }}>
-              {summary
-                ? (nextEvent ? `Next decision: ${nextEvent.title}` : `${recentRank?.label || 'Trader'} · pick up where you left off`)
-                : 'Build a trading career, one decision at a time.'}
-            </div>
-            {/* One click straight back to the desk. Previously this routed
-                to the Career Hub, so "Continue career" didn't continue
-                anything — it opened a save picker the player then had to
-                click through. Managing saves lives on the Career Mode card
-                below; this is the fast path back into the most recent one. */}
-            {(summary ? onContinueCareer : onCareerHub) && (
-              <div className="absolute pointer-events-auto flex" style={{ top: 462.5, left: 101 }}>
-                <GoldLink onClick={() => (summary ? onContinueCareer(summary.slot) : onCareerHub())}>
-                  {summary ? 'Continue career' : 'Start career'}
-                </GoldLink>
-              </div>
-            )}
-          </motion.div>
-        </section>
-
-        {/* ── Mode cards — row x49..1399, y536..980, 22px gaps ─────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-3" style={{ gridTemplateColumns: '443fr 418fr 444fr', gap: 22, padding: '0 50px 0 49px' }}>
-          {/* Card art is extracted 1:1 from the reference (each interior
-              region), so it renders unscaled with no scrim on top. */}
-          {/* With the hero handling "continue", this card is the deliberate
-              route to save management — the only place that should ask the
-              player which career they mean. */}
-          {onCareerHub && (
-            <ModeCard title="Career Mode" cta={summary ? 'Manage careers' : 'Enter Career Mode'} delay={0.05}
-              lines={summary ? ['Your saves, your seats.', 'Start, switch or retire a career.'] : ["The trader's path.", 'One decision at a time.']}
-              photo="/home/career.jpg" scrim={false} onClick={onCareerHub} />
-          )}
-          {onLeagues && (
-            <ModeCard title="Leagues" cta="Enter Leagues" delay={0.1}
-              lines={['Private leagues with friends.', 'Invite, create, climb.']}
-              photo="/home/leagues.jpg" scrim={false} padLeft={38} onClick={onLeagues} />
-          )}
-          {onCompetitions && (
-            <ModeCard title="Competitions" cta="Enter Competitions" delay={0.15}
-              lines={['Official contests.', 'Everyone trades the same book.']}
-              photo="/home/competitions.jpg" scrim={false} padLeft={36} onClick={onCompetitions} />
-          )}
-        </div>
-
-        <div className="flex-1" />
-
-        {/* ── Footer — rule y1010, 16px copy baseline y1050 ─────────────── */}
-        <footer style={{ margin: '30px 50px 0 49px', borderTop: `2px solid ${ref.rule}` }}>
-          <div className="flex items-start justify-between" style={{ paddingTop: 24.5, paddingBottom: 33, color: ref.faint, fontSize: 16, lineHeight: 1 }}>
-            <span style={{ marginLeft: 1.5 }}>All markets. Real data. Real decisions.</span>
-            <span className="flex items-center" style={{ gap: 20, marginRight: 12 }}>
-              Built for traders.
-              {/* Fixed-height wrapper: the 27px glyph must not stretch the
-                  footer's 16px line box (it would add a page scrollbar). */}
-              {onGuidedTour ? (
-                <button onClick={() => { sfx.click(); onGuidedTour() }} title="Guided tour" className="flex items-center justify-center" style={{ height: 16, overflow: 'visible', transform: 'translateY(-2.5px)' }}><BarsGlyph height={27} /></button>
-              ) : (
-                <span className="flex items-center justify-center" style={{ height: 16, overflow: 'visible', transform: 'translateY(-2.5px)' }}><BarsGlyph height={27} /></span>
-              )}
+          {/* ── live status line: real Geneva clock, real market state ── */}
+          <span className="absolute flex items-center pointer-events-none"
+            style={{ left: M.status.x, top: M.status.cy - 10, height: 20, gap: 11 }}>
+            <span style={{ width: M.status.dot, height: M.status.dot, borderRadius: '50%',
+              background: open ? INK.dotOpen : INK.dotClosed,
+              boxShadow: open ? `0 0 8px rgba(221,192,156,0.45)` : 'none' }} />
+            <span style={{ fontFamily: SANS, fontSize: M.status.fs, color: INK.status, letterSpacing: '0.02em', lineHeight: 1 }}>
+              {open ? 'Market open' : 'Market closed'}
             </span>
-          </div>
-        </footer>
+            <span style={{ color: INK.statusDim, fontSize: 12, lineHeight: 1 }}>·</span>
+            <span style={{ fontFamily: SANS, fontSize: M.status.fs, color: INK.status, letterSpacing: '0.02em', lineHeight: 1 }}>
+              Geneva
+            </span>
+            <span style={{ color: INK.statusDim, fontSize: 12, lineHeight: 1 }}>·</span>
+            <span style={{ fontFamily: SANS, fontSize: M.status.fs, color: INK.status, letterSpacing: '0.03em', lineHeight: 1 }}>
+              {time} CET
+            </span>
+          </span>
+
+          {/* ── live monogram in the baked ring ── */}
+          <span className="absolute flex items-center justify-center pointer-events-none"
+            style={{ left: M.ring.c[0] - M.ring.r, top: M.ring.c[1] - M.ring.r,
+              width: M.ring.r * 2, height: M.ring.r * 2,
+              fontFamily: SERIF, fontSize: 17, fontWeight: 500, letterSpacing: '0.04em', color: INK.initials }}>
+            {initials}
+          </span>
+
+          {/* ── the baked art still paints three mode columns; Leagues and
+                 Competitions no longer exist, so cover that band with the
+                 floor's own gradient (sampled from the image) and draw the
+                 one remaining door centred over it. ── */}
+          <div className="absolute pointer-events-none"
+            style={{ left: 0, top: M.doorBand[1], width: REF_W, height: M.doorBand[3] - M.doorBand[1],
+              // Fades in from transparent so there is no seam where the mask
+              // meets the floor, then tracks the floor's own darkening.
+              background: 'linear-gradient(180deg,rgba(28,24,19,0) 0%,rgba(26,22,17,0.75) 9%,'
+                + '#1A1712 15%,#171511 30%,#131311 55%,#0F0F0D 80%,#0B0B0A 100%)' }} />
+
+          <button onClick={() => { sfx.click(); onCareerHub && onCareerHub() }}
+            className="absolute flex flex-col items-center" title="Enter Career Mode"
+            style={{ left: 0, right: 0, top: 652, width: REF_W, background: 'transparent',
+              border: 'none', cursor: 'pointer' }}>
+            <span style={{ fontFamily: SERIF, fontSize: 34, letterSpacing: '0.06em', color: '#E8E5DF' }}>
+              CAREER MODE
+            </span>
+            <span style={{ fontFamily: SANS, fontSize: 15, color: '#9C9891', marginTop: 12 }}>
+              Your trading career
+            </span>
+            <span className="flex items-center justify-center"
+              style={{ marginTop: 22, width: 198, height: 50, gap: 14,
+                border: '1px solid rgba(214,205,190,0.45)', fontFamily: SANS, fontSize: 15,
+                color: '#E2DED7' }}>
+              Enter
+              <svg width="26" height="10" viewBox="0 0 26 10" fill="none" aria-hidden="true">
+                <path d="M0 5h24M19.5 1l4.5 4-4.5 4" stroke="#E2DED7" strokeWidth="1.1" />
+              </svg>
+            </span>
+          </button>
+
+          {/* ── hits over the baked controls ── */}
+          <Hit rect={[M.ring.c[0] - 29, M.ring.c[1] - 29, M.ring.c[0] + 29, M.ring.c[1] + 29]}
+            title="Your profile" onClick={onEditProfile} />
+          <Hit rect={M.burger} title="Menu" onClick={() => setMenuOpen(true)} />
+
+          {menuOpen && <AccountDrawer entries={drawerEntries} onClose={() => setMenuOpen(false)} />}
+        </div>
       </div>
     </div>
   )

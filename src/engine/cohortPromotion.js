@@ -11,6 +11,7 @@
 
 import { RANKS } from './ranks.js'
 import { rankedCohort } from './careerCohort.js'
+import { tenureMultiplier } from './relationships.js'
 
 // Per-rank promotion config. Top N of cohort, min tenure, consecutive
 // quarters, slot-opening rate. Steepens as you climb.
@@ -20,8 +21,10 @@ import { rankedCohort } from './careerCohort.js'
 // first Trader promotion an ~18-engaged-hour grind. Front-loaded so the
 // curve rewards early sessions and still stretches meaningfully by Partner.
 export const COHORT_PROMOTION = {
-  intern:    { topN: 4, ofN: 5, minTenureDays:  15,  consecutiveQuarters: 1,  slotOpenPerYear: null },  // null = unlimited slots
-  graduate:  { topN: 4, ofN: 6, minTenureDays:  60,  consecutiveQuarters: 2,  slotOpenPerYear: null },
+  // Entry rank since the summer internship was retired — the tenure floor
+  // and quarter count carry the old entry-rank pacing so a first promotion
+  // still lands inside a first session (see test/promotionTruth.test.js).
+  graduate:  { topN: 4, ofN: 6, minTenureDays:  24,  consecutiveQuarters: 1,  slotOpenPerYear: null },
   analyst:   { topN: 3, ofN: 6, minTenureDays: 130,  consecutiveQuarters: 3,  slotOpenPerYear: null },
   junior:    { topN: 2, ofN: 6, minTenureDays: 220,  consecutiveQuarters: 4,  slotOpenPerYear: 1.5 },   // slots from here up
   trader:    { topN: 2, ofN: 6, minTenureDays: 400,  consecutiveQuarters: 5,  slotOpenPerYear: 1.0 },
@@ -43,7 +46,7 @@ const OBJECTIVES_TENURE_FRACTION = 0.5
 // that announces it (promotionReviewGuaranteed) — so the two can never
 // disagree.
 function objectivesAccelerantReady(state) {
-  const rankId = state.rank || 'intern'
+  const rankId = state.rank || 'graduate'
   const cfg = COHORT_PROMOTION[rankId]
   if (!cfg) return false
   const ro = state.rankObjectives
@@ -55,7 +58,6 @@ function objectivesAccelerantReady(state) {
 
 // Per-rank manage-out config. Bottom 20% for N consecutive quarters.
 export const MANAGE_OUT = {
-  intern:    { quartersAtBottom: null },   // interns aren't managed out
   graduate:  { quartersAtBottom: 5 },
   analyst:   { quartersAtBottom: 5 },
   junior:    { quartersAtBottom: 4 },
@@ -68,7 +70,7 @@ export const MANAGE_OUT = {
 // Returns { eligible, blockedBy, slotOpen, position, quartersInBand }.
 // `eligible` true means the player should promote *now*.
 export function checkCohortPromotion(state) {
-  const rankId = state.rank || 'intern'
+  const rankId = state.rank || 'graduate'
   const cfg = COHORT_PROMOTION[rankId]
   if (!cfg) return { eligible: false, blockedBy: 'terminal_rank' }
 
@@ -93,10 +95,13 @@ export function checkCohortPromotion(state) {
     return { eligible: false, blockedBy: 'cohort_position', position, requiredTopN: cfg.topN }
   }
   // Tenure check — uses lastPromotionDay if set, else daysPlayed.
+  // Your standing with the MD moves this clock by up to ±20%: the desk head
+  // decides who gets looked at early and who waits. It never skips the gate.
   const lastPromo = state.lastPromotionDay || 0
   const daysInRank = (state.dayIndex || 0) - lastPromo
-  if (daysInRank < cfg.minTenureDays) {
-    return { eligible: false, blockedBy: 'tenure', position, daysInRank, minTenureDays: cfg.minTenureDays }
+  const minTenureDays = Math.round(cfg.minTenureDays * tenureMultiplier(state))
+  if (daysInRank < minTenureDays) {
+    return { eligible: false, blockedBy: 'tenure', position, daysInRank, minTenureDays }
   }
   // Consecutive quarters check
   const quartersInBand = state.cohortQuartersInBand || 0
@@ -117,7 +122,7 @@ export function checkCohortPromotion(state) {
 
 // Returns { atRisk, severity: 'safe'|'talked'|'pip'|'fired', quartersAtBottom }
 export function checkManageOut(state) {
-  const rankId = state.rank || 'intern'
+  const rankId = state.rank || 'graduate'
   const cfg = MANAGE_OUT[rankId]
   if (!cfg || cfg.quartersAtBottom == null) return { atRisk: false, severity: 'safe' }
   const cohort = state.careerCohort
@@ -145,7 +150,7 @@ export function promotionReviewGuaranteed(state) {
 }
 
 // The exact tenure-days threshold a rank's objectives accelerant requires.
-// Exported so UI copy (ObjectivesPage) can explain the requirement without
+// Exported so UI copy (the promotion path) can explain the requirement without
 // hand-computing the 50% fraction independently of the gate.
 export function objectivesAccelerantThreshold(rankId) {
   const cfg = COHORT_PROMOTION[rankId]
@@ -164,7 +169,7 @@ export function nextRankAfter(rankId) {
 // with the real blocker from checkCohortPromotion — cohort position, tenure,
 // consecutive quarters, or an open slot. Returns { fraction, label, blockedBy }.
 export function cohortProgress(state) {
-  const rankId = state.rank || 'intern'
+  const rankId = state.rank || 'graduate'
   const cfg = COHORT_PROMOTION[rankId]
   if (!cfg) return { fraction: 1, label: 'Top rank', blockedBy: 'terminal_rank' }
   const check = checkCohortPromotion(state)

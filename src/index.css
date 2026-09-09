@@ -13,11 +13,11 @@
 @layer components {
   /* Modern card: quiet hairline border, soft depth, generous radius. */
   .card {
-    @apply bg-bg-card border border-[#181D22] rounded-2xl relative overflow-hidden;
+    @apply bg-bg-card border border-[#211C15] rounded-2xl relative overflow-hidden;
     box-shadow: 0 1px 0 0 rgba(255,255,255,0.02) inset, 0 8px 24px -16px rgba(0,0,0,0.6);
   }
   .btn {
-    @apply px-4 py-2 rounded-xl border border-[#282D33] bg-bg-secondary text-text-primary text-body font-medium transition-colors hover:border-gold hover:text-gold;
+    @apply px-4 py-2 rounded-xl border border-[#332C22] bg-bg-secondary text-text-primary text-body font-medium transition-colors hover:border-gold hover:text-gold;
   }
   .btn-primary {
     @apply px-4 py-2 rounded-xl bg-gradient-to-b from-[#F2C778] to-[#EEB765] text-bg-primary font-semibold text-body transition-all hover:brightness-105;
@@ -29,7 +29,7 @@
     @apply h-1 rounded-full bg-bg-secondary overflow-hidden;
   }
   .chip {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro uppercase tracking-wider border border-[#181D22] bg-bg-secondary text-text-secondary;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro uppercase tracking-wider border border-[#211C15] bg-bg-secondary text-text-secondary;
   }
   .num-pos { @apply text-profit mono; }
   .num-neg { @apply text-loss mono; }
@@ -38,8 +38,8 @@
 
 /* Custom scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #050B13; }
-::-webkit-scrollbar-thumb { background: #282D33; border-radius: 4px; }
+::-webkit-scrollbar-track { background: #0A0908; }
+::-webkit-scrollbar-thumb { background: #332C22; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #EEB765; }
 
 /* ===== MOBILE IMPROVEMENTS ===== */
@@ -149,4 +149,34 @@ button:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-field-glow { animation: none; }
+}
+
+/* ── Preferences (SettingsOverlay writes these onto <html>) ────────────────
+   Preferences a player sets explicitly, kept separate from the OS-level
+   prefers-reduced-motion query above so an explicit choice always wins. */
+html[data-reduced-motion='on'] *,
+html[data-reduced-motion='on'] *::before,
+html[data-reduced-motion='on'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-larger-text='on'] {
+  font-size: 112.5%;
+}
+
+/* Lifts separators and secondary text without touching the palette — the
+   gold and the greens/reds stay exactly where they are so P&L never changes
+   meaning between modes. */
+html[data-high-contrast='on'] {
+  --contrast-rule: rgba(255, 255, 255, 0.22);
+}
+html[data-high-contrast='on'] .card,
+html[data-high-contrast='on'] [class*='border-border'] {
+  border-color: var(--contrast-rule);
+}
+html[data-high-contrast='on'] .text-text-secondary {
+  color: #C9C8C5;
 }

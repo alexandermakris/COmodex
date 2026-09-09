@@ -28,16 +28,6 @@ export function pick(rng, arr) {
   return arr[Math.floor(rng() * arr.length)]
 }
 
-export function weightedPick(rng, items, weightFn) {
-  const total = items.reduce((s, x) => s + weightFn(x), 0)
-  let r = rng() * total
-  for (const x of items) {
-    r -= weightFn(x)
-    if (r <= 0) return x
-  }
-  return items[items.length - 1]
-}
-
 // Clamp
 export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 

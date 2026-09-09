@@ -53,10 +53,6 @@ export function saveMeta(meta) {
   }
 }
 
-export function resetMeta() {
-  try { localStorage.removeItem(STORAGE_KEY) } catch {}
-}
-
 // ---- Scoring ----
 // runResult: {
 //   archetypeId, modifierIds, cityId,
@@ -208,22 +204,6 @@ export const STARTING_BONUSES = {
   }
 }
 
-export function getUnlockedItems(metaOrPoints) {
-  const points = typeof metaOrPoints === 'number'
-    ? metaOrPoints
-    : (metaOrPoints?.totalCareerPoints || 0)
-  const out = { archetypes: [], cities: [], modifiers: [], startingBonuses: [] }
-  for (const tier of UNLOCK_TIERS) {
-    if (points >= tier.threshold) {
-      out.archetypes.push(...tier.archetypes)
-      out.cities.push(...tier.cities)
-      out.modifiers.push(...tier.modifiers)
-      out.startingBonuses.push(...tier.startingBonuses)
-    }
-  }
-  return out
-}
-
 // Returns { tier, nextThreshold, nextItems } for UI display.
 export function getCurrentTierInfo(metaOrPoints) {
   const points = typeof metaOrPoints === 'number'
@@ -241,11 +221,4 @@ export function getCurrentTierInfo(metaOrPoints) {
     nextThreshold: next?.threshold ?? null,
     nextItems: next || null
   }
-}
-
-export function unlockRequirementFor(kind, id) {
-  for (const tier of UNLOCK_TIERS) {
-    if ((tier[kind] || []).includes(id)) return tier.threshold
-  }
-  return 0
 }

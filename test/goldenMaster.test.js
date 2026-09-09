@@ -18,6 +18,13 @@ import { loadStore, closeStore } from '../scripts/testHelpers/loadStore.mjs'
 // If this test fails after an intentional gameplay change (not a refactor),
 // regenerate the fixture by running the scripted sequence below and updating
 // EXPECTED — do not loosen the tolerances to make it pass silently.
+//
+// Repinned when the summer-internship rank was retired and careers began on
+// the graduate programme: the scripted run now starts one rung higher, so
+// rank-derived sizing (maxSizePct 5 -> 8, bookSize 10k -> 25k) scales the
+// same two scripted trades' P&L by ~1.67x. Prices, day count, stats risk /
+// knowledge and journal length are unchanged, which is what confirms only
+// the entry rank moved.
 
 const { newCareer, reducer, totalEquity } = await loadStore()
 
@@ -64,16 +71,27 @@ function runScriptedCareer() {
 
 const EXPECTED = {
   dayIndex: 565,
-  rank: 'intern',
-  cash: 48501.70,
-  totalEquity: 48501.70,
+  rank: 'graduate',
+  cash: 47588.80,
+  totalEquity: 47588.80,
   positionsCount: 0,
   closedTradesCount: 2,
-  closedTradesPnlSum: -1498.30,
-  priceA: 135.6556,
+  closedTradesPnlSum: -2411.20,
+  priceA: 149.9517,
   priceB: 54.1256,
-  statsRet: -3,
-  statsRisk: 33.5,
+  statsRet: -4.82,
+  // Re-pinned when energy was deleted (P0.4). The weekly "keep energy above
+  // 40%" challenge paid +1 risk and was the only field this moved — cash,
+  // equity, prices, ranks and trade outcomes are all unchanged, which is the
+  // signal that removing energy did not disturb the economy.
+  //
+  // Re-pinned for M2 (the physical oil chain): the crude-group variables
+  // eia/refinery are now derived from the chain and geo/freight carry its
+  // chokepoint premiums, so commodity A (crude-complex) walked a different
+  // path — priceA, the trade-A P&L and the cash/ret it feeds all moved.
+  // priceB is UNCHANGED, which is the proof that non-patched variables and
+  // every rng stream landed exactly where they always did.
+  statsRisk: 17.5,
   statsKnowledge: 13,
   journalLength: 4,
 }

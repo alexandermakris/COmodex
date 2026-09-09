@@ -1,7 +1,6 @@
-// Design tokens for the Modern Luxury Fintech refresh.
-//
-// Scope: consumed by refreshed Competitions components. Other modes are
-// untouched in this pass — they'll adopt these in a later round.
+// Design tokens for COMMODEX's ceremonial/interstitial screens (run summary,
+// annual review, promotion ceremony, auth) — the game's warm gold/dark
+// palette, matching CareerShell and the rest of Career Mode.
 //
 // Two consumption patterns:
 //   1) Inline style({ color: tokens.gold.base })  ← when Tailwind class
@@ -21,12 +20,12 @@ export const gold = {
 }
 
 export const surface = {
-  deep:     '#050B13',   // page background
-  raised:   '#071017',   // card background
-  raisedHi: '#0C141C',   // card hover
+  deep:     '#0A0908',   // page background
+  raised:   '#12100E',   // card background
+  raisedHi: '#171511',   // card hover
   warm:     '#14110A',   // warm-dark for ceremonial moments (end card hero)
-  border:   '#181D22',   // subtle hairline
-  borderHi: '#282D33',   // standard divider
+  border:   '#211C15',   // subtle hairline
+  borderHi: '#332C22',   // standard divider
 }
 
 export const text = {
@@ -158,16 +157,16 @@ export const motion = {
 const insetHighlight = 'shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]'
 
 export const cls = {
-  page: 'min-h-screen bg-[#050B13] text-[#FCFBFA]',
+  page: 'min-h-screen bg-[#0A0908] text-[#FCFBFA]',
 
   insetHighlight,
 
-  card: 'bg-[#071017] border border-[#282D33] rounded-2xl ' + insetHighlight,
+  card: 'bg-[#12100E] border border-[#332C22] rounded-2xl ' + insetHighlight,
 
   cardHover:
-    'bg-[#071017] border border-[#282D33] rounded-2xl ' +
+    'bg-[#12100E] border border-[#332C22] rounded-2xl ' +
     'transition-all duration-300 ' +
-    'hover:bg-[#0C141C] hover:border-[#EEB765]/45 ' +
+    'hover:bg-[#171511] hover:border-[#EEB765]/45 ' +
     'hover:shadow-[0_8px_28px_-12px_rgba(238,183,101,0.25)]',
 
   // Primary pill button — the "Place trade" / hero CTA.
@@ -175,7 +174,7 @@ export const cls = {
     'inline-flex items-center justify-center gap-2 ' +
     'px-6 py-3.5 rounded-full ' +
     'bg-gradient-to-b from-[#F2C778] to-[#EEB765] ' +
-    'text-[#050B13] font-semibold text-[15px] tracking-tight ' +
+    'text-[#0A0908] font-semibold text-[15px] tracking-tight ' +
     'shadow-[0_4px_24px_-4px_rgba(238,183,101,0.45),0_0_0_1px_rgba(255,224,102,0.30)_inset] ' +
     'hover:from-[#FFE066] hover:to-[#F2C778] ' +
     'transition-all duration-200 ' +
@@ -208,14 +207,14 @@ export const cls = {
 
   // Segmented toggle (Long / Short, etc).
   segmentGroup:
-    'inline-flex p-1 rounded-full bg-[#050B13] border border-[#181D22]',
+    'inline-flex p-1 rounded-full bg-[#0A0908] border border-[#211C15]',
   segmentItem:
     'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
 
   // Input + numeric input.
   input:
     'w-full px-4 py-2.5 rounded-xl ' +
-    'bg-[#050B13] border border-[#282D33] ' +
+    'bg-[#0A0908] border border-[#332C22] ' +
     'text-[#FCFBFA] text-[15px] ' +
     'focus:outline-none focus:border-[#EEB765]/60 focus:ring-2 focus:ring-[#EEB765]/15 ' +
     'transition-colors duration-150',
@@ -232,20 +231,6 @@ export const cls = {
     'text-[10px] uppercase tracking-[0.32em] text-[#EEB765]/60',
 }
 
-// ─── Format colour tokens ────────────────────────────────────────────────────
-// Refined: lower-saturation chip tints. Old set was electric-vivid; new set is
-// muted but still distinct. Used in CompetitionList & ScenarioBanner.
-
-export const formatChip = {
-  standard:        'text-emerald-200 border-emerald-300/30 bg-emerald-400/8',
-  'all-in':        'text-amber-200 border-amber-300/30 bg-amber-400/8',
-  lms:             'text-rose-200 border-rose-300/30 bg-rose-400/8',
-  'time-travel':   'text-sky-200 border-sky-300/30 bg-sky-400/8',
-  'inverse-week':  'text-fuchsia-200 border-fuchsia-300/30 bg-fuchsia-400/8',
-  'pairs-week':    'text-indigo-200 border-indigo-300/30 bg-indigo-400/8',
-  speedrun:        'text-lime-200 border-lime-300/30 bg-lime-400/8',
-}
-
 // ─── Defaults bundle (handy import) ─────────────────────────────────────────
 
-export default { gold, surface, text, status, type, space, radius, motion, cls, formatChip }
+export default { gold, surface, text, status, type, space, radius, motion, cls }

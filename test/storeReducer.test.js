@@ -186,50 +186,6 @@ test('totalEquity for a long position reflects unrealized P&L before any close',
   assert.ok(Math.abs(totalEquity(state) - (cashBefore + expectedUnrealized)) < 0.01)
 })
 
-test('totalEquity for a spread nets both legs correctly', () => {
-  let state = freshCareer()
-  const [legA, legB] = Object.keys(state.prices).slice(0, 2)
-  const cashBefore = state.cash
-  const notional = 5000
-  state = reducer(state, {
-    type: 'OPEN_SPREAD',
-    payload: { legA, legB, sizePct: 5, notional, reasoning: 'x' },
-  })
-  assert.equal(state.positions.length, 1)
-  assert.equal(state.positions[0].type, 'spread')
-  // Long legA, short legB — legA up and legB down should both add profit.
-  const entryA = state.positions[0].entryPriceA
-  const entryB = state.positions[0].entryPriceB
-  state = {
-    ...state,
-    prices: { ...state.prices, [legA]: entryA * 1.05, [legB]: entryB * 0.95 },
-  }
-  const expected = 0.05 * notional + 0.05 * notional // legA long +5%, legB short benefits from -5%
-  assert.ok(Math.abs(totalEquity(state) - (cashBefore + expected)) < 0.01,
-    `expected spread equity ${cashBefore + expected}, got ${totalEquity(state)}`)
-})
-
-test('totalEquity for an OTM option immediately after opening drops by exactly the premium', () => {
-  let state = freshCareer()
-  const commodityId = Object.keys(state.prices)[0]
-  const spot = state.prices[commodityId]
-  const strike = +(spot * 1.02).toFixed(4) // 2% OTM call, matches OptionsModal's convention
-  const premium = 500
-  const equityBefore = totalEquity(state)
-  state = reducer(state, {
-    type: 'OPEN_OPTION',
-    payload: {
-      commodityId, optionKind: 'call', strike, premium,
-      notional: 10000, sizePct: 5, expiryDay: state.dayIndex + 5, reasoning: 'x',
-    },
-  })
-  assert.equal(state.positions.length, 1)
-  // Struck above spot with no price move yet => zero intrinsic value; the
-  // only equity change should be the premium paid.
-  assert.ok(Math.abs(totalEquity(state) - (equityBefore - premium)) < 0.01,
-    `expected equity to drop by premium (${premium}), got delta ${equityBefore - totalEquity(state)}`)
-})
-
 // ─── 5. Array-cap enforcement ────────────────────────────────────────────────
 
 test('closedTrades is capped at 500 once STEP_MARKET runs, even if manual closes pushed it higher', () => {

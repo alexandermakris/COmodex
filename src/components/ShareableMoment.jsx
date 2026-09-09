@@ -12,10 +12,6 @@ function formatPct(n) {
   return `${sign}${n.toFixed(1)}%`
 }
 
-function capitalize(str) {
-  return str ? str.charAt(0).toUpperCase() + str.slice(1).toUpperCase() : ''
-}
-
 export default function ShareableMoment({ trade, playerName, rank, onDismiss }) {
   if (!trade) return null
 
@@ -72,7 +68,7 @@ export default function ShareableMoment({ trade, playerName, rank, onDismiss }) 
         {/* Shareable card */}
         <div
           style={{
-            background: 'linear-gradient(160deg, #0D1117 0%, #0C141C 100%)',
+            background: 'linear-gradient(160deg, #100E0C 0%, #171511 100%)',
             border: '1px solid #EEB765',
             borderRadius: 12,
             overflow: 'hidden',

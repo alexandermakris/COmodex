@@ -68,7 +68,7 @@ export default function MDLiveToast() {
             onClick={() => setActive(null)}
             className="pointer-events-auto block text-left max-w-xs rounded-2xl px-4 py-3"
             style={{
-              background: 'linear-gradient(160deg, #14110A 0%, #071017 100%)',
+              background: 'linear-gradient(160deg, #14110A 0%, #12100E 100%)',
               border: `1px solid ${(BUCKET_TONE[active.reaction.bucket] || BUCKET_TONE.win).accent}55`,
               boxShadow: `0 14px 38px -14px ${(BUCKET_TONE[active.reaction.bucket] || BUCKET_TONE.win).accent}55, 0 1px 0 0 rgba(255,255,255,0.04) inset`,
             }}

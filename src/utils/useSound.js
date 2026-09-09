@@ -3,8 +3,6 @@
 // All sounds are synthesised procedurally so there are no assets to load.
 //
 // Sounds:
-//   playTick()         — subtle price update tick
-//   playAlert()        — ascending two-tone for market events
 //   playProfit()       — bright ding for profitable close
 //   playLoss()         — low thud for loss close
 //   playCareerDefining()— triumphant fanfare for career-defining trades
@@ -42,17 +40,6 @@ function beep(ctx, freq, duration, gain = 0.18, type = 'sine', delay = 0) {
 export function useSound() {
   const ctxRef = useRef(null)
 
-  const playTick = useCallback(() => {
-    const ctx = getCtx(ctxRef)
-    beep(ctx, 880, 0.045, 0.06, 'triangle')
-  }, [])
-
-  const playAlert = useCallback(() => {
-    const ctx = getCtx(ctxRef)
-    beep(ctx, 523, 0.18, 0.15, 'sine', 0)
-    beep(ctx, 659, 0.25, 0.18, 'sine', 0.16)
-  }, [])
-
   const playProfit = useCallback(() => {
     const ctx = getCtx(ctxRef)
     beep(ctx, 523, 0.12, 0.15, 'sine',     0)
@@ -78,12 +65,5 @@ export function useSound() {
     beep(ctx, 1046,0.60, 0.20, 'sine', 1.00)
   }, [])
 
-  const playEvent = useCallback(() => {
-    const ctx = getCtx(ctxRef)
-    beep(ctx, 392, 0.20, 0.18, 'sine', 0)
-    beep(ctx, 330, 0.20, 0.18, 'sine', 0.18)
-    beep(ctx, 294, 0.30, 0.20, 'sine', 0.36)
-  }, [])
-
-  return { playTick, playAlert, playProfit, playLoss, playCareerDefining, playEvent }
+  return { playProfit, playLoss, playCareerDefining }
 }

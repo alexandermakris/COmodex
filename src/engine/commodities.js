@@ -458,10 +458,6 @@ export const COMMODITY_GROUPS = [
   { id: 'softs',   label: 'Softs'   },
 ]
 
-export function commoditiesByGroup(groupId) {
-  return COMMODITY_LIST.filter(c => c.group === groupId)
-}
-
 // Variable -> commodity price impact coefficients (daily % impact per unit of variable z-score)
 // Positive means the variable pushes price up when it rises above its mean.
 // New commodities reuse existing variables to keep the engine simple — adding

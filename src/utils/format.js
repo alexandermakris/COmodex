@@ -14,14 +14,3 @@ export function fmtPct(n, opts = {}) {
   if (sign) return (n >= 0 ? '+' : '') + v + '%'
   return v + '%'
 }
-
-export function fmtNum(n, decimals = 2) {
-  if (n == null || isNaN(n)) return '—'
-  return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-}
-
-export function pnlColour(n) {
-  if (n > 0) return 'text-profit'
-  if (n < 0) return 'text-loss'
-  return 'text-text-primary'
-}

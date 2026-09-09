@@ -34,16 +34,16 @@ export function stepDeskCulturePhase(state, dayIndex) {
       const CULTURE_EVENTS = [
         { id: 'client_dinner', type: 'client_dinner', title: 'Client Dinner — Meridian Capital',
           description: 'A key institutional client has invited the team. Attendance means a late evening but strengthens the relationship.',
-          timeLabel: 'Evening', reward: { mdRel: 2, social: 5 }, cost: { energy: -15 }, declineNote: 'Politely decline — it is optional.' },
+          timeLabel: 'Evening', reward: { mdRel: 2, social: 5 }, declineNote: 'Politely decline — it is optional.' },
         { id: 'charity_day', type: 'charity_day', title: 'Desk Charity Trading Day',
           description: 'The desk is running a charity trading competition. All proceeds go to a nominated cause. Light the P&L on fire, for good.',
-          timeLabel: 'Morning', reward: { social: 8, decision: 1 }, cost: { energy: -5 }, declineNote: 'Skip this one.' },
+          timeLabel: 'Morning', reward: { social: 8, decision: 1 }, declineNote: 'Skip this one.' },
         { id: 'away_day', type: 'away_day', title: 'Firm Away Day — Strategy Session',
           description: 'The MD wants the team offsite for a day. Part brainstorm, part team building. Attendance is technically optional.',
-          timeLabel: 'All Day', reward: { mdRel: 3, social: 6, knowledge: 1 }, cost: { energy: -20 }, declineNote: 'Send apologies.' },
+          timeLabel: 'All Day', reward: { mdRel: 3, social: 6, knowledge: 1 }, declineNote: 'Send apologies.' },
         { id: 'desk_drinks', type: 'desk_drinks', title: 'End-of-Quarter Desk Drinks',
           description: 'A solid quarter deserves a quiet drink. The team is gathering at a bar two blocks away.',
-          timeLabel: 'Evening', reward: { social: 4, mdRel: 1 }, cost: { energy: -10 }, declineNote: 'Head home early.' },
+          timeLabel: 'Evening', reward: { social: 4, mdRel: 1 }, declineNote: 'Head home early.' },
       ]
       const ev = CULTURE_EVENTS[Math.floor(cultRng * 100) % CULTURE_EVENTS.length]
       newDeskCultureEvent = { ...ev, dayIndex: dayIndex }

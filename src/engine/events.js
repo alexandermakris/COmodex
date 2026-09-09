@@ -36,18 +36,19 @@ export const SCHEDULED_EVENTS = [
       const compliance = s.variables.opec
       const r = rng()
       let outcome, varDelta = {}, priceImpact = {}, log
+      // M2 — no naked CRUDE impact: the market prices the decision through
+      // the opec/geo coefficients the same day, and the physical chain reads
+      // vars.opec daily (compliance throttles Middle East supply into
+      // Rotterdam), so the flow consequences follow causally.
       if (compliance < 80 && r < 0.55) {
         outcome = 'Surprise deeper cut announced'
         varDelta = { opec: +6, geo: +0.5 }
-        priceImpact = { CRUDE: 0.04 }
       } else if (compliance > 92 && r < 0.3) {
         outcome = 'Surprise increase — discipline breaks'
         varDelta = { opec: -8 }
-        priceImpact = { CRUDE: -0.035 }
       } else {
         outcome = 'Hold — production quotas unchanged'
         varDelta = { opec: +1 }
-        priceImpact = { CRUDE: -0.005 }
       }
       log = `OPEC: ${outcome}`
       return { varDelta, priceImpact, log }
@@ -62,12 +63,26 @@ export const SCHEDULED_EVENTS = [
     headline: () => 'EIA Weekly Inventory',
     why: "The US Energy Information Administration publishes weekly crude oil and product storage data every Wednesday morning. A larger-than-expected inventory draw — less oil in storage than analysts forecast — is bullish for crude because it signals strong demand or constrained supply. Traders react to the surprise versus consensus estimates, not the absolute level; a 3-million-barrel draw when the market expected 1 million will move the market far more than the same draw when fully anticipated.",
     apply: (s, rng) => {
+      // M2 — the print is a REVEAL of the physical world, not a dice roll:
+      // the chain's true weekly US inventory change plus small reporting
+      // noise, priced against the analyst consensus proxy (refinery runs).
+      // The eia VARIABLE itself is owned by the chain and needs no delta.
       const expected = (s.variables.refinery - 87) * -0.5 // high refinery -> draw
-      const actual = expected + (rng() - 0.5) * 4
+      const truth = s.world?.physical
+        ? s.world.physical.invHistory[s.world.physical.invHistory.length - 1] - s.world.physical.invHistory[0]
+        : expected + (rng() - 0.5) * 4                    // pre-world saves: old behavior
+      const actual = truth + (rng() - 0.5) * 0.8          // reporting noise
       const surprise = actual - expected
-      const varDelta = { eia: surprise * 0.7 }
+      const varDelta = s.world?.physical ? {} : { eia: surprise * 0.7 }
       const priceImpact = { CRUDE: -surprise * 0.006 }
-      return { varDelta, priceImpact, log: `EIA inventory: ${actual.toFixed(1)}m bbl` }
+      return {
+        varDelta, priceImpact,
+        // M3 — the published numbers correct the firm's beliefs (handled in
+        // APPLY_EVENT); the firm's own prior estimate is captured there so
+        // the player can see how right or wrong the desk was.
+        intelPrint: { day: s.dayIndex, actual: +actual.toFixed(1), expected: +expected.toFixed(1) },
+        log: `EIA inventory: ${actual >= 0 ? '+' : ''}${actual.toFixed(1)}m bbl vs ${expected >= 0 ? '+' : ''}${expected.toFixed(1)}m expected`,
+      }
     }
   },
   {
@@ -168,6 +183,18 @@ function e(id, title, category, headline, applyFn, weight = 1) {
 
 export const SHOCK_EVENTS = [
   // Energy
+  // M2 — the canonical physical shock: no price impact at all. Production
+  // falls, Cushing inflows thin, inventories draw, the eia variable turns
+  // negative, and WTI firms through the existing coefficient stack. The
+  // freeze IS the cause; the market move is downstream.
+  { ...e('permian_freeze', 'Permian freeze — wellheads shut in', 'energy',
+    'Deep freeze shuts in Permian production',
+    () => ({
+      physicalEffect: { productionOutage: { days: 10, cut: 0.35 } },
+      varDelta: {},
+      log: 'Permian freeze — production shut-ins'
+    }), 0.35),
+    why: "West Texas wellheads, gathering lines and separators are not winterised the way northern fields are — a hard freeze gels crude in the lines and trips electric pumps, shutting in production within hours, as February 2021's Winter Storm Uri demonstrated when Permian output fell by roughly a third. The market impact arrives on a delay: fewer barrels flow up the pipes to Cushing, inventories start drawing days later, and the weekly EIA print confirms what pipeline schedulers already knew. Traders who track wellhead freeze-offs directly are positioned before the storage data makes it official." },
   { ...e('pipeline_kz', 'Pipeline explosion in Kazakhstan', 'energy',
     'Kazakh crude pipeline ruptures — supply disruption',
     () => ({ varDelta: { geo: +1, freight: +2 }, priceImpact: { CRUDE: 0.025 }, log: 'Kazakh pipeline rupture' }), 0.6),
@@ -516,12 +543,16 @@ export const EXTREME_EVENTS = [
     weightFn: () => 0.003,
     headline: () => 'Suez Canal fully blocked',
     why: "The Suez Canal connects the Mediterranean to the Red Sea and carries about 12% of global trade and roughly 8-10% of seaborne crude oil. A blockage — as demonstrated by the Ever Given in March 2021 — forces tankers to reroute around the Cape of Good Hope, adding up to two weeks of voyage time and dramatically increasing freight costs. This creates a geographic supply squeeze: oil and grain physically cannot reach European buyers on schedule, pushing spot prices sharply higher while tanker day rates explode.",
+    // M2 — physical closure: Middle East barrels reroute round the Cape, the
+    // chain's freight premium ramps toward +28 and decays as it reopens, and
+    // Rotterdam draws. Wheat stays a direct sympathy impact (grain flows are
+    // outside the modelled chain).
     apply: () => ({
-      varDelta: { freight: +30 },
-      priceImpact: { CRUDE: 0.04, WHEAT: 0.03 },
+      physicalEffect: { closeChokepoint: { chokepoint: 'suez', days: 14 } },
+      priceImpact: { WHEAT: 0.03 },
       cascade: [
-        { offset: 7, varDelta: { freight: -10 }, log: 'Partial reopening rumours' },
-        { offset: 14, varDelta: { freight: -15 }, log: 'Full reopening' }
+        { offset: 7, log: 'Partial reopening rumours' },
+        { offset: 14, log: 'Full reopening' }
       ],
       log: 'Suez Canal closure'
     })
@@ -632,12 +663,18 @@ export const EXTREME_EVENTS = [
     weightFn: s => s.variables.geo > 5 ? 0.014 : 0.002,
     headline: () => 'Tanker seized in the Strait of Hormuz',
     why: "Roughly a fifth of the world's oil — and a similar share of globally traded LNG — passes through the Strait of Hormuz, a 21-mile chokepoint between Iran and Oman with no practical detour. A seizure or blockade there doesn't just threaten a cargo; it threatens the route itself, so insurers reprice war-risk cover on every hull transiting the Gulf within hours. Brent, priced off Gulf-origin barrels, jumps harder than WTI. Qatari LNG cargoes share the same chokepoint, so gas moves too. The premium usually fades faster than it spiked once the strait reopens or an escort convoy forms — traders who bought the initial panic are often selling into the retrace within two weeks.",
+    // M2 — the closure is a PHYSICAL fact: Middle East seaborne supply into
+    // Rotterdam thins, the chain's geo/freight premiums ramp and decay, and
+    // crude reprices through those channels plus the inventory draw that
+    // follows. Only the gas sympathy move stays as a direct impact (gas is
+    // outside the modelled chain). Cascades become narration — the unwind
+    // happens physically when the strait reopens.
     apply: () => ({
-      varDelta: { geo: +7, freight: +18 },
-      priceImpact: { CRUDE: 0.08, BRENT: 0.12, NATGAS: 0.05 },
+      physicalEffect: { closeChokepoint: { chokepoint: 'hormuz', days: 12 } },
+      priceImpact: { NATGAS: 0.05 },
       cascade: [
-        { offset: 4, priceImpact: { BRENT: 0.03 }, log: 'War-risk insurance premiums spike further' },
-        { offset: 12, priceImpact: { BRENT: -0.05, CRUDE: -0.03 }, log: 'Escort convoys resume transit — premium partly unwinds' },
+        { offset: 4, log: 'War-risk insurance premiums spike further' },
+        { offset: 12, log: 'Escort convoys resume transit — premium partly unwinds' },
       ],
       log: 'Strait of Hormuz tanker seizure'
     })
@@ -841,6 +878,8 @@ export function shockWeight(ev, state) {
   const isSummer = month >= 5 && month <= 7
   if (ev.id === 'cold_snap' && isWinter) w *= 2.5
   if (ev.id === 'cold_snap' && isSummer) w *= 0.1
+  if (ev.id === 'permian_freeze' && isWinter) w *= 3
+  if (ev.id === 'permian_freeze' && !isWinter) w *= 0.05
   if (ev.id === 'mild_winter' && isWinter) w *= 2
   if (ev.id === 'hurricane_gom' && (month >= 7 && month <= 10)) w *= 3
   if (ev.id === 'ukraine_drought' && (month >= 5 && month <= 8)) w *= 2.5

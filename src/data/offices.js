@@ -1280,16 +1280,3 @@ export const OFFICE_DISTRICTS = {
   ],
 }
 
-// ---------------------------------------------------------------------------
-// HELPER FUNCTIONS
-// ---------------------------------------------------------------------------
-
-/** Returns all offices in a given city. */
-export function officesInCity(cityId) {
-  return OFFICES.filter(o => o.city === cityId)
-}
-
-/** Returns offices in a given city that link to a game FIRM (firmId is set). */
-export function officeFirmsInCity(cityId) {
-  return officesInCity(cityId).filter(o => o.firmId)
-}

@@ -8,9 +8,9 @@ import { COMMODITY_LIST } from '../commodities.js'
 // state and returns the stepped prices/variables/history plus the
 // eventLog/pendingCascades/flags updates this phase owns. No mutation of the
 // input state.
-export function stepPricesPhase(state) {
+export function stepPricesPhase(state, varPatch = null) {
   const rng = mulberry32((state.seed + state.dayIndex * 17) >>> 0)
-  const market = stepMarket(state, rng)
+  const market = stepMarket(state, rng, varPatch)
   let variables = market.variables
   let prices = market.prices
   // Validate all prices from stepMarket to ensure no NaN/Infinity enters state

@@ -105,7 +105,7 @@ export default function RunSummary({ state, onNewRun, onMenu }) {
     <div
       className="fixed inset-0 z-[100] overflow-y-auto"
       style={{
-        background: `radial-gradient(ellipse at center, ${surface.raised} 0%, ${surface.deep} 70%, #05070D 100%)`,
+        background: `radial-gradient(ellipse at center, ${surface.raised} 0%, ${surface.deep} 70%, #0A0908 100%)`,
         color: ink.body
       }}
     >
@@ -369,7 +369,7 @@ async function renderShareCanvas({ archetype, runState, stats, reason, pointsEar
     // Background
     const grad = ctx.createRadialGradient(W/2, H/2, 100, W/2, H/2, W)
     grad.addColorStop(0, surface.raised)
-    grad.addColorStop(1, '#05070D')
+    grad.addColorStop(1, '#0A0908')
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, W, H)
 

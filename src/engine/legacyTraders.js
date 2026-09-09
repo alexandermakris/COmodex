@@ -34,10 +34,6 @@ function saveAll(roster) {
   }
 }
 
-export function clearLegacyTraders() {
-  try { localStorage.removeItem(STORAGE_KEY) } catch {}
-}
-
 // ─── Signature commodity (most-traded by trade count) ───────────────────────
 
 export function detectSignatureCommodity(state) {
@@ -112,17 +108,6 @@ export function pickLegacyTrader(currentName, seed = Date.now()) {
   if (pool.length === 0) return null
   const idx = Math.abs(Math.floor(seed)) % pool.length
   return pool[idx]
-}
-
-// Pick a legacy trader whose signature commodity matches the given id.
-export function pickLegacyTraderByCommodity(currentName, commodityId, seed = Date.now()) {
-  const roster = loadLegacyTraders()
-  const pool = roster.filter(t =>
-    t.signatureCommodity === commodityId &&
-    (t.name || '').toLowerCase() !== (currentName || '').toLowerCase()
-  )
-  if (pool.length === 0) return null
-  return pool[Math.abs(Math.floor(seed)) % pool.length]
 }
 
 // ─── Content generators ─────────────────────────────────────────────────────

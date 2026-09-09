@@ -6,7 +6,6 @@
 // storage location can change without touching every gameplay hook.
 
 import { RUN_MODIFIERS } from '../data/runModifiers.js'
-import { ARCHETYPES } from '../data/archetypes.js'
 
 export function activeModifierIds(state) {
   return state?.runState?.modifierIds || []
@@ -26,15 +25,4 @@ export function isModifierActive(state, hookOrId) {
 // (re)derived from rank — new career, promotion, firm change.
 export function bookSizeMultiplier(state) {
   return isModifierActive(state, 'half_book_size') ? 0.5 : 1
-}
-
-// abilityKey is the snake_case of the archetype's specialAbility name:
-// 'sixth_sense' | 'deep_dive' | 'inside_track' | 'cold_blooded' | 'algorithm'.
-export function hasArchetypeAbility(state, abilityKey) {
-  const archetypeId = state?.runState?.archetypeId || state?.archetypeId
-  if (!archetypeId || !abilityKey) return false
-  const arch = ARCHETYPES.find(a => a.id === archetypeId)
-  const name = arch?.specialAbility?.name
-  if (!name) return false
-  return name.toLowerCase().replace(/\s+/g, '_') === String(abilityKey).toLowerCase()
 }

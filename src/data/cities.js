@@ -202,20 +202,3 @@ export const CITIES = {
 }
 
 export const CITY_ORDER = ['LONDON', 'GENEVA', 'SINGAPORE', 'DUBAI', 'HOUSTON', 'CHICAGO', 'NEW_YORK', 'SHANGHAI', 'SAO_PAULO', 'LAGOS']
-
-export const UNIVERSITIES = [
-  'University of Exeter',
-  'University of Cambridge',
-  'University of Oxford',
-  'Imperial College London',
-  'London School of Economics',
-  'University College London',
-  "King's College London",
-  'University of Warwick',
-  'University of Edinburgh',
-  'University of Manchester',
-  'University of Bristol',
-  'University of Nottingham',
-  'Durham University',
-  'University of St Andrews'
-]

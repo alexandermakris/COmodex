@@ -1,9 +1,9 @@
 // partnerArcs.js — Career v2 Phase 8: Partner slot scarcity arcs.
 //
 // What the player DOES while waiting 3-7 years for a Partner slot.
-// Multi-year LP relationship arcs + named-partner retirement events
-// + firm-strategy consultancy + "take Partner now at smaller firm"
-// dilemma fed via firmTransfer.
+// Named-partner retirement events open the slot; the rest of the
+// original scope (firm-strategy consultancy, "take Partner now at a
+// smaller firm" dilemma) is fed via firmTransfer.
 
 import { FIRMS } from '../data/firms.js'
 
@@ -66,36 +66,4 @@ export function rollPartnerEvent(firmId, rng = Math.random) {
     }
   }
   return { event: null, firmId, openSlot: false }
-}
-
-// LP arcs — multi-year relationships with named LPs the player builds at VP+.
-export const NAMED_LPS = [
-  { id: 'maple_capital',    name: 'Maple Capital',         flavour: 'Toronto-based family office. Talks once a quarter. Pays attention to drawdown.' },
-  { id: 'vance_office',     name: 'The Vance Office',      flavour: 'Old Boston money. Patient capital. Will pull if you embarrass them.' },
-  { id: 'brookline',        name: 'Brookline Endowment',   flavour: 'University endowment. Wants returns + ESG. Long board meetings.' },
-  { id: 'hokkaido_pension', name: 'Hokkaido Pension Fund', flavour: 'Japanese pension. Quiet, slow to allocate, slow to pull. Best LP if you can land them.' },
-  { id: 'singh_holdings',   name: 'Singh Holdings',        flavour: 'Mumbai family office. Fast decisions, demanding standards. Networks aggressively.' },
-]
-
-// Get the LP arc stage for a given player + LP. Returns { stage, sentiment, last_contact_day }.
-// Returns null if the LP relationship hasn't started.
-export function getLpArcState(state, lpId) {
-  return (state.lpArcs && state.lpArcs[lpId]) || null
-}
-
-// Update an LP arc. Stages: 'intro' → 'allocated' → 'increased' → 'redemption_pressure' | 'committed'.
-export function advanceLpArc(state, lpId, nextStage, sentimentDelta = 0) {
-  const cur = getLpArcState(state, lpId) || { stage: null, sentiment: 50 }
-  const nextSentiment = Math.max(0, Math.min(100, cur.sentiment + sentimentDelta))
-  return {
-    ...state,
-    lpArcs: {
-      ...(state.lpArcs || {}),
-      [lpId]: {
-        stage: nextStage,
-        sentiment: nextSentiment,
-        last_contact_day: state.dayIndex || 0,
-      },
-    },
-  }
 }

@@ -86,27 +86,6 @@ export function chatterForPlayerTrade(cohort, payload) {
   }
 }
 
-// Generate a flash about a cohort NPC's own trade (occasional ambient).
-export function chatterForNpcSelf(cohort, npcId = null) {
-  if (!cohort?.members?.length) return null
-  const others = cohort.members.filter(m => !m.isPlayer)
-  if (others.length === 0) return null
-  const speaker = npcId ? others.find(m => m.id === npcId) : pick(others)
-  if (!speaker) return null
-  const bank = TRADE_REACTIONS[speaker.personality] || TRADE_REACTIONS.steady
-  const win = Math.random() > 0.5
-  const lines = win ? bank.self_win : bank.self_loss
-  return {
-    id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    speakerId: speaker.id,
-    speakerName: speaker.name,
-    speakerPersonality: speaker.personality,
-    text: pick(lines),
-    kind: win ? 'self_win' : 'self_loss',
-    at: Date.now(),
-  }
-}
-
 // Weekly gossip — speaker talks about another cohort member.
 export function gossipForWeek(cohort, weekIndex) {
   if (!cohort?.members?.length || cohort.members.length < 3) return null

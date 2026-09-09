@@ -128,7 +128,7 @@ export default function TradeCoachPanel({ flash, onClose }) {
         {/* Footer note */}
         <div className="border-t border-border pt-3">
           <p className="text-micro text-text-secondary italic">
-            Review your full trading psychology on the Psychology tab.
+            Your closed trades are the record — read them back in Record → Archive.
           </p>
         </div>
       </div>

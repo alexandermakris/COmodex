@@ -1,18 +1,17 @@
 // PlayerProfileSetup.jsx
-// First-time character setup. Wraps the rich CharacterCreation builder
-// (originally written for Quick Life) and saves the result as the global
-// player profile that every mode reads from.
+// First-time character setup. Wraps the Create Trader flow and saves the
+// result as the global player profile that every mode reads from.
 //
 // Shown once at app start when no profile exists. Also reachable later
-// from the main menu via "Edit profile" if we add that affordance.
+// from the main menu via "Edit profile".
 
 import React from 'react'
-import CharacterCreation from './CharacterCreation.jsx'
+import CreateTrader from './CreateTrader.jsx'
 import { saveProfile } from '../state/playerProfile.js'
 
 export default function PlayerProfileSetup({ onComplete, onBack }) {
   return (
-    <div className="min-h-screen bg-[#050B13]">
+    <div className="min-h-screen bg-[#0A0908]">
       {/* Subtle "first launch" banner above the builder */}
       <div className="px-4 pt-6 pb-1 text-center">
         <div className="text-[10px] tracking-[0.4em] text-[#EEB765]/70 uppercase">
@@ -22,7 +21,7 @@ export default function PlayerProfileSetup({ onComplete, onBack }) {
           Build your trader. The same character carries across every mode.
         </div>
       </div>
-      <CharacterCreation
+      <CreateTrader
         onBegin={(character) => {
           saveProfile(character)
           onComplete?.(character)

@@ -1,8 +1,8 @@
 // dailyStreak.js — Meta-3: the cross-mode "daily ritual" streak.
 //
 // One streak that survives across every mode. Pings on any mode open
-// (Career, Leagues, Competitions), advances by 1 if the user shows up on a
-// new calendar day, resets to 1 if they skip a day.
+// (Career), advances by 1 if the user shows up on a new calendar day,
+// resets to 1 if they skip a day.
 //
 // Stored separately from playerProfile so a profile reset doesn't
 // nuke streak history, and so the streak persists for the device even
@@ -44,21 +44,6 @@ function write(state) {
   return state
 }
 
-// Read the current streak without advancing it. Use this for display.
-export function getStreak() {
-  const s = read()
-  if (!s) return { current: 0, longest: 0, lastSeen: null, today: false }
-  const t = today()
-  // If they haven't shown up today, the streak may already be cold.
-  // We don't reset on read — pingStreak() does that on mode entry.
-  return {
-    current: s.current || 0,
-    longest: s.longest || 0,
-    lastSeen: s.lastSeen || null,
-    today: s.lastSeen === t,
-  }
-}
-
 // Ping on any mode open. Returns { current, longest, today, advanced }
 // where `advanced` is true only when the streak ticked up this call
 // (so callers can fire a celebration animation/sound exactly once per day).
@@ -83,8 +68,4 @@ export function pingStreak() {
   const next = { current, longest, lastSeen: t }
   write(next)
   return { ...next, today: true, advanced: true }
-}
-
-export function resetStreak() {
-  try { localStorage.removeItem(KEY) } catch {}
 }

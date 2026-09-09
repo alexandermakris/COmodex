@@ -1,19 +1,17 @@
 import { isModifierActive } from '../roguelite.js'
 import { settleOption } from '../options.js'
-import { consequenceForTradeClose } from '../consequences.js'
 import { currentPnL } from '../pnl.js'
 
 // Second phase of STEP_MARKET (S9 step 3 — see priceStep.js for context).
 // Auto-manages open positions against today's stepped prices: stop-loss/
 // take-profit auto-close, option expiry settlement, and maintenance-margin
 // liquidation. Pure: takes today's state, prices, and dayIndex; returns the
-// post-auto-management positions/cash/journal/closedTrades/consequenceLog.
+// post-auto-management positions/cash/journal/closedTrades.
 export function stepPositionAutoManagementPhase(state, prices, dayIndex) {
   let postAutoPositions = [...state.positions]
   let postAutoCash = state.cash
   let postAutoJournal = [...state.journal]
   let postAutoClosed = [...state.closedTrades]
-  let postAutoConsequences = [...(state.consequenceLog || [])]
 
   // F7: Auto-close positions that hit stop-loss or take-profit
   // Roguelite: Iron Stomach — stops are stripped at open, but also ignore
@@ -41,7 +39,6 @@ export function stepPositionAutoManagementPhase(state, prices, dayIndex) {
         autoClose: hitSL ? 'stop-loss' : 'take-profit',
         retrospective: null
       }]
-      postAutoConsequences = [...postAutoConsequences, consequenceForTradeClose({ ...pos, pnl, id: pos.id }, dayIndex)]
     }
   }
 
@@ -106,9 +103,8 @@ export function stepPositionAutoManagementPhase(state, prices, dayIndex) {
         autoClose: 'margin_call',
         retrospective: null
       }]
-      postAutoConsequences = [...postAutoConsequences, consequenceForTradeClose({ ...worst, pnl, id: worst.id }, dayIndex)]
     }
   }
 
-  return { postAutoPositions, postAutoCash, postAutoJournal, postAutoClosed, postAutoConsequences }
+  return { postAutoPositions, postAutoCash, postAutoJournal, postAutoClosed }
 }

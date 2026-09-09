@@ -1,7 +1,6 @@
 // haptics.js — Meta F18: Micro-interaction layer (haptics)
 //
-// Web Vibration API wrappers. Quiet by default — opt-in via the
-// MainMenu sound toggle (sound on → haptics on too). On desktop the
+// Web Vibration API wrappers. Quiet by default. On desktop the
 // vibrate calls are no-ops.
 
 const KEY = 'commodex_haptics_v1'
@@ -12,11 +11,6 @@ function enabled() {
     return raw === null ? true : raw === '1'
   } catch { return true }
 }
-
-export function setHapticsEnabled(v) {
-  try { localStorage.setItem(KEY, v ? '1' : '0') } catch {}
-}
-export function isHapticsEnabled() { return enabled() }
 
 function fire(pattern) {
   if (!enabled()) return

@@ -139,9 +139,9 @@ export const ACHIEVEMENTS = [
     id: 'first_promotion',
     category: 'career',
     title: 'Moving Up',
-    desc: 'Earn your first promotion past intern.',
+    desc: 'Earn your first promotion off the graduate programme.',
     icon: '📈',
-    check: s => s.rank !== 'intern' && s.rank !== 'intern_ii',
+    check: s => s.rank !== 'graduate',
   }),
   ach({
     id: 'partner',
@@ -167,14 +167,6 @@ export const ACHIEVEMENTS = [
     desc: 'Accept a headhunter offer.',
     icon: '🎩',
     check: s => (s.careerTimeline || []).some(t => t.kind === 'headhunter_accept'),
-  }),
-  ach({
-    id: 'sabbatical_survivor',
-    category: 'career',
-    title: 'Battery Recharged',
-    desc: 'Return refreshed from a sabbatical.',
-    icon: '🏖️',
-    check: s => (s.careerTimeline || []).some(t => t.kind === 'sabbatical_end'),
   }),
   ach({
     id: 'legacy',
@@ -481,22 +473,6 @@ export const ACHIEVEMENTS = [
     desc: 'Three friends join the platform via your invite link.',
     icon: '🤝',
     check: s => (s.referralsSuccessful || 0) >= 3,
-  }),
-  ach({
-    id: 'mission_streak_7',
-    category: 'relationships',
-    title: 'Week of Discipline',
-    desc: 'Complete a daily mission 7 days in a row.',
-    icon: '🔥',
-    check: s => (s.bestMissionStreak || 0) >= 7,
-  }),
-  ach({
-    id: 'mission_streak_30',
-    category: 'relationships',
-    title: 'Month of Discipline',
-    desc: 'Complete a daily mission 30 days in a row.',
-    icon: '🌟',
-    check: s => (s.bestMissionStreak || 0) >= 30,
   }),
 ]
 

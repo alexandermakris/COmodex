@@ -2,7 +2,7 @@
 // Pure functions only — no React dependencies.
 
 export const MD_LIMITS = {
-  intern:      { maxNotional: 5_000,   maxVaRPct: 5  },
+  graduate:    { maxNotional: 8_000,   maxVaRPct: 7  },
   analyst:     { maxNotional: 10_000,  maxVaRPct: 8  },
   analyst_ii:  { maxNotional: 25_000,  maxVaRPct: 12 },
   analyst_iii: { maxNotional: 40_000,  maxVaRPct: 15 },
@@ -15,10 +15,10 @@ export const MD_LIMITS = {
 
 /**
  * Returns the MD limits for the given rank string.
- * Falls back to intern limits for unknown ranks.
+ * Falls back to graduate limits for unknown ranks.
  */
 export function getLimits(rank) {
-  return MD_LIMITS[rank] || MD_LIMITS.intern
+  return MD_LIMITS[rank] || MD_LIMITS.graduate
 }
 
 /**

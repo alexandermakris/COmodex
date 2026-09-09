@@ -12,11 +12,12 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       '@supabase/supabase-js', 'd3-geo', 'framer-motion', 'react',
-      'react-dom', 'recharts', 'topojson-client',
-      // world-atlas has no JS entry; pre-bundle the JSON subpath the maps
-      // lazy-import so its discovery can't trigger a mid-session
-      // re-optimization (504 "Outdated Optimize Dep").
-      'world-atlas/countries-110m.json',
+      'react-dom', 'topojson-client',
+      // The lazy world/city routes discover these mid-session otherwise —
+      // the exact 504 this list exists to prevent (leaflet bit us on the
+      // CityPage restoration; three rides globe-view the same way).
+      'leaflet', 'three',
+      'three/examples/jsm/controls/OrbitControls.js',
     ],
   },
   build: {

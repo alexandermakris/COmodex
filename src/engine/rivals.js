@@ -111,28 +111,3 @@ export function leaderboard(state) {
   }))
   return [you, ...rivals].sort((a, b) => b.pct - a.pct)
 }
-
-// Why is rival X ahead/behind today? One-sentence explanation surfaced
-// in the leaderboard tooltip.
-export function rivalReasoning(rival, state) {
-  const v = state.variables
-  if (rival.style === 'momentum') {
-    const crudeMove = recentMove(state, 'CRUDE')
-    if (Math.abs(crudeMove) > 0.01) {
-      return `Riding the ${crudeMove > 0 ? 'rally' : 'sell-off'} in crude.`
-    }
-    return 'Momentum is thin — holding a small book.'
-  }
-  if (rival.style === 'macro') {
-    if (v.realRate < 0.8) return 'Positioned long duration — real rates are soft.'
-    if (v.usd > 106) return 'Short EM exposure — USD grinding higher.'
-    return 'Waiting for the next Fed print.'
-  }
-  if (rival.style === 'contrarian') {
-    const c = recentMove(state, 'COPPER')
-    if (c > 0.015) return 'Fading the copper pop. Classic Priya.'
-    if (c < -0.015) return 'Bought the copper dip. High-conviction.'
-    return 'Quiet book — nothing to fade.'
-  }
-  return ''
-}

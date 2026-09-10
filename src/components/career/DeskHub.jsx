@@ -104,6 +104,49 @@ export default function DeskHub({ onAdvance, onNav, advancing = false }) {
   const catalystDay = dayTier === 'notable'
   const advance = () => onAdvance()
 
+  // ── THE LIVE DESK (hardening) — what the career is carrying RIGHT NOW,
+  // visible at rest. The slice's obligations used to live only behind stop
+  // cards and side rooms; the one screen the player stares at said nothing.
+  // Display-only chips (clicks fall through to ADVANCE): the cargo, the
+  // tender clock, the travel seat, the review, the next print.
+  const liveChips = (() => {
+    const chips = []
+    const c = (state.cargoes || [])[state.cargoes?.length - 1]
+    if (c && c.status !== 'settled') {
+      const label = {
+        assigned: 'AWAITING LAYCAN', loading: 'LOADING',
+        atSea: c.etaDay != null ? `AT SEA · ETA ${Math.max(0, c.etaDay - state.dayIndex)}D` : 'AT SEA',
+        decisionPending: 'THE CALL IS YOURS', awaitingBerth: 'AT ANCHOR',
+        discharging: 'DISCHARGING',
+      }[c.status] || c.status.toUpperCase()
+      chips.push({ text: `${c.vessel.toUpperCase()} — ${label}`, hot: c.status === 'decisionPending' })
+    }
+    const t = (state.tenders || [])[state.tenders?.length - 1]
+    if (t && !['awarded', 'lapsed'].includes(t.status)) {
+      chips.push({
+        text: t.status === 'closed' ? `TENDER — AWARD ${Math.max(0, t.awardDay - state.dayIndex)}D`
+          : t.playerBid != null ? `TENDER — BID IN · CLOSES ${Math.max(0, t.closeDay - state.dayIndex)}D`
+          : `TENDER — CLOSES ${Math.max(0, t.closeDay - state.dayIndex)}D`,
+        hot: t.status === 'open' && t.playerBid == null && state.dayIndex >= t.closeDay - 1,
+      })
+    }
+    const trip = (state.trips || [])[state.trips?.length - 1]
+    if (trip && ['invited', 'accepted', 'onSite'].includes(trip.status)) {
+      chips.push({
+        text: trip.status === 'invited' ? `SEAT HELD — ${trip.place.toUpperCase()} · LEAVES ${Math.max(0, trip.startDay - state.dayIndex)}D`
+          : trip.status === 'accepted' ? `BAGS PACKED — ${trip.place.toUpperCase()}`
+          : `ON THE GROUND — ${trip.place.toUpperCase()}`,
+        hot: trip.status === 'invited' && state.dayIndex >= trip.startDay - 1,
+      })
+    }
+    if (chips.length < 3) {
+      const rel = (state.dayIndex - 365) % 365
+      const nextQ = [91, 182, 273].find(o => o > rel)
+      if (nextQ != null && nextQ - rel <= 21) chips.push({ text: `REVIEW IN ${nextQ - rel}D`, hot: false })
+    }
+    return chips.slice(0, 3)
+  })()
+
   return (
     <>
       {/* ── ADVANCE — one continuous timeline; advancing slides it left ── */}
@@ -175,6 +218,19 @@ export default function DeskHub({ onAdvance, onNav, advancing = false }) {
                   })}
                 </div>
               </div>
+              {liveChips.length > 0 && (
+                <span className="absolute flex pointer-events-none" style={{ left: 34, bottom: 16, gap: 8 }}>
+                  {liveChips.map(ch => (
+                    <span key={ch.text} style={{ fontFamily: SANS, fontSize: 9, fontWeight: 700,
+                      letterSpacing: '0.12em', padding: '4px 10px', whiteSpace: 'nowrap',
+                      border: `1px solid ${ch.hot ? INK.gold : INK.panelBorder}`,
+                      background: ch.hot ? 'rgba(201,160,99,0.1)' : 'rgba(255,255,255,0.015)',
+                      color: ch.hot ? INK.goldBright : INK.body }}>
+                      {ch.text}
+                    </span>
+                  ))}
+                </span>
+              )}
               <span className="absolute" style={{ right: 34, bottom: 18, fontFamily: SANS,
                 fontSize: 11.5, fontWeight: 600, letterSpacing: '0.18em',
                 color: (catalystDay || state.annualReviewPending) ? INK.goldBright : INK.dim }}>

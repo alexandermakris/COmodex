@@ -31,6 +31,12 @@ fixed.
       when the month had no realised trades AND no cargo/tender activity.
 
 ## UX
+- [x] **Founder finding #1: the slice was invisible at rest.** The DESK hub
+      predated M4–M7 — no trace of the live cargo, tender clock, travel
+      seat or review on the one screen the player stares at, so the systems
+      only existed behind stop cards. Fixed: THE LIVE DESK chips on the
+      ADVANCE tile (cargo status, tender deadline, seat held, review
+      countdown), hot-bordered when a decision is waiting.
 - [ ] StopCard with multiple reasons shows one context door; consider one
       door per reason kind when stacked (see audit day 72: settle + brief).
 - [ ] After QUARTER_ACK the player lands on the DESK; consider landing on

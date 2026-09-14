@@ -9,12 +9,13 @@
 // Per-run overrides are still allowed — modes may let the player tweak the
 // city, modifiers, etc. for a specific run without changing the global profile.
 
+import { scopedKey } from "./saveScope.js"
 const KEY = 'commodex_player_profile'
 const VERSION = 1
 
 export function loadProfile() {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(scopedKey(KEY))
     if (!raw) return null
     const parsed = JSON.parse(raw)
     // Migration: if older profile shape lacks `version`, treat as legacy and clear
@@ -33,7 +34,7 @@ export function saveProfile(profile) {
       updatedAt: Date.now(),
       createdAt: profile.createdAt ?? Date.now(),
     }
-    localStorage.setItem(KEY, JSON.stringify(next))
+    localStorage.setItem(scopedKey(KEY), JSON.stringify(next))
     return next
   } catch (e) {
     console.warn('playerProfile save failed', e)

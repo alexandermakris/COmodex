@@ -246,7 +246,14 @@ class GlobeView extends HTMLElement {
       this._c2.width = w * 2; this._c2.height = h * 2
       if (this._mode === '2d') this._draw2d()
     }
-    new ResizeObserver(size).observe(this); size()
+    // Held so disconnectedCallback can release them. Anonymous, these outlived
+    // every visit: the observer kept this element reachable and the renderer
+    // kept a live WebGL context, so after ~8-16 trips to GLOBAL INTEL the
+    // browser evicted the oldest context and the globe rendered black.
+    this._ro = new ResizeObserver(size); this._ro.observe(this); size()
+    this._renderer = renderer
+    this._scene = scene
+    this._controls = controls
 
     // ---- picking ----
     const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.03
@@ -275,6 +282,10 @@ class GlobeView extends HTMLElement {
 
     let last = performance.now() / 1000
     const loop = () => {
+      // Set by disconnectedCallback. Checked before scheduling the next frame
+      // so an async _boot() that finishes after the element was removed cannot
+      // start (or continue) animating a scene nobody is looking at.
+      if (this._dead) return
       this._raf = requestAnimationFrame(loop)
       const now = performance.now() / 1000, dt = Math.min(0.1, now - last); last = now
       const frozen = this._replayDay != null
@@ -503,7 +514,41 @@ class GlobeView extends HTMLElement {
     }
     if (best) this.dispatchEvent(new CustomEvent('pick', { detail: best }))
   }
-  disconnectedCallback() { cancelAnimationFrame(this._raf) }
+  // Full teardown. This used to cancel the animation frame and nothing else,
+  // which left a WebGL context, the scene graph, every route/sprite texture,
+  // the OrbitControls listeners and the ResizeObserver alive per mount.
+  //
+  // `_dead` also closes a race: _boot() is async (it awaits the countries
+  // topojson), so leaving the route before that fetch resolves used to run
+  // this teardown while _raf was still undefined and then start loop() anyway
+  // — a permanent 60fps render of a detached scene. loop() now checks the flag.
+  disconnectedCallback() {
+    this._dead = true
+    cancelAnimationFrame(this._raf)
+    this._raf = null
+    try { this._ro?.disconnect() } catch {}
+    this._ro = null
+    try { this._controls?.dispose() } catch {}
+    this._controls = null
+    try {
+      this._scene?.traverse(o => {
+        o.geometry?.dispose?.()
+        const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : [])
+        for (const m of mats) {
+          for (const k of ['map', 'alphaMap', 'envMap']) m[k]?.dispose?.()
+          m.dispose?.()
+        }
+      })
+    } catch {}
+    this._scene = null
+    try {
+      this._renderer?.dispose?.()
+      // Without this the context can sit in the driver until GC gets round to
+      // it, which is exactly how the 8-16-visit ceiling was reached.
+      this._renderer?.forceContextLoss?.()
+    } catch {}
+    this._renderer = null
+  }
 }
 customElements.define('globe-view', GlobeView)
 }

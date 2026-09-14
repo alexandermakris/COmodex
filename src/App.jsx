@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { StoreProvider, useStore, newCareer, newCareerWithSeed, loadSlot, persist, listSlots,
-  scheduledEventsForToday, rollShock } from './state/store.jsx'
+  scheduledEventsForToday, rollShock, getPersistError, clearPersistError } from './state/store.jsx'
+import { setSaveScope } from './state/saveScope.js'
 import { hasProfile, loadProfile, saveProfile } from './state/playerProfile.js'
 import { unlockAccountAchievement } from './state/accountRecords.js'
 import { pingStreak } from './utils/dailyStreak.js'
@@ -25,48 +26,60 @@ import TradeCloseFlash from './components/TradeCloseFlash.jsx'
 import SettingsOverlay, { applyPrefs } from './components/SettingsOverlay.jsx'
 import FixedCanvas from './components/shared/FixedCanvas.jsx'
 
+// A chunk load fails for one boring, common reason: the app was redeployed
+// while this tab was open, so the hashed file this build asks for is no longer
+// on the server. Retry once — that clears a transient network failure — and if
+// it still fails, RouteBoundary below catches it and offers a reload, which
+// fetches a fresh index.html and the new manifest with it. Without this a
+// single failed chunk unmounted the entire career through the app-level
+// boundary; the globe and the city map (the two heaviest chunks) were the ones
+// that hit it.
+function lazyRoute(loader) {
+  return lazy(() => loader().catch(() => loader()))
+}
+
 // Lazy-loaded route components — split into separate chunks for faster initial load
-const MainMenu = lazy(() => import('./components/MainMenu.jsx'))
-const CreateTrader = lazy(() => import('./components/CreateTrader.jsx'))
-const CareerShell = lazy(() => import('./components/career/CareerShell.jsx'))
-const DeskHub = lazy(() => import('./components/career/DeskHub.jsx'))
-const StopCard = lazy(() => import('./components/career/StopCard.jsx'))
-const InboxPage = lazy(() => import('./components/career/InboxPage.jsx'))
-const MarketsPage = lazy(() => import('./components/career/MarketsPage.jsx'))
-const OfficePage = lazy(() => import('./components/career/OfficePage.jsx'))
-const CompliancePage = lazy(() => import('./components/career/CompliancePage.jsx'))
-const BookPage = lazy(() => import('./components/career/BookPage.jsx'))
-const CareerPage = lazy(() => import('./components/career/CareerPage.jsx'))
-const CalendarPage = lazy(() => import('./components/career/CalendarPage.jsx'))
-const ObjectivesPage = lazy(() => import('./components/career/ObjectivesPage.jsx'))
-const TradingTerminal = lazy(() => import('./components/career/TradingTerminal.jsx'))
-const RunSummary = lazy(() => import('./components/RunSummary.jsx'))
-const PlayerProfileSetup = lazy(() => import('./components/PlayerProfileSetup.jsx'))
-const CareerHub = lazy(() => import('./components/CareerHub.jsx'))
-const AnnualReview = lazy(() => import('./components/AnnualReview.jsx'))
-const CommodTimes = lazy(() => import('./components/CommodTimes.jsx'))
-const IntelPage = lazy(() => import('./components/career/IntelPage.jsx'))
-const WorldView = lazy(() => import('./components/career/WorldView.jsx'))
-const CargoPage = lazy(() => import('./components/career/CargoPage.jsx'))
-const TenderPage = lazy(() => import('./components/career/TenderPage.jsx'))
-const TripPage = lazy(() => import('./components/career/TripPage.jsx'))
-const CityPage = lazy(() => import('./components/career/CityPage.jsx'))
-const MarketSession = lazy(() => import('./components/career/MarketSession.jsx'))
-const QuarterReview = lazy(() => import('./components/career/QuarterReview.jsx'))
-const CareerMarketPage = lazy(() => import('./components/career/CareerMarketPage.jsx'))
-const PromotionCeremony = lazy(() => import('./components/PromotionCeremony.jsx'))
-const CareerTransition = lazy(() => import('./components/CareerTransition.jsx'))
-const GraduateRecruitment = lazy(() => import('./components/career/GraduateRecruitment.jsx'))
-const RecruitmentAssessment = lazy(() => import('./components/career/RecruitmentAssessment.jsx'))
-const YourOffers = lazy(() => import('./components/career/YourOffers.jsx'))
-const ShareableMoment = lazy(() => import('./components/ShareableMoment.jsx'))
-const AuthScreen = lazy(() => import('./components/auth/AuthScreen.jsx'))
+const MainMenu = lazyRoute(() => import('./components/MainMenu.jsx'))
+const CreateTrader = lazyRoute(() => import('./components/CreateTrader.jsx'))
+const CareerShell = lazyRoute(() => import('./components/career/CareerShell.jsx'))
+const DeskHub = lazyRoute(() => import('./components/career/DeskHub.jsx'))
+const StopCard = lazyRoute(() => import('./components/career/StopCard.jsx'))
+const InboxPage = lazyRoute(() => import('./components/career/InboxPage.jsx'))
+const MarketsPage = lazyRoute(() => import('./components/career/MarketsPage.jsx'))
+const OfficePage = lazyRoute(() => import('./components/career/OfficePage.jsx'))
+const CompliancePage = lazyRoute(() => import('./components/career/CompliancePage.jsx'))
+const BookPage = lazyRoute(() => import('./components/career/BookPage.jsx'))
+const CareerPage = lazyRoute(() => import('./components/career/CareerPage.jsx'))
+const CalendarPage = lazyRoute(() => import('./components/career/CalendarPage.jsx'))
+const ObjectivesPage = lazyRoute(() => import('./components/career/ObjectivesPage.jsx'))
+const TradingTerminal = lazyRoute(() => import('./components/career/TradingTerminal.jsx'))
+const RunSummary = lazyRoute(() => import('./components/RunSummary.jsx'))
+const PlayerProfileSetup = lazyRoute(() => import('./components/PlayerProfileSetup.jsx'))
+const CareerHub = lazyRoute(() => import('./components/CareerHub.jsx'))
+const AnnualReview = lazyRoute(() => import('./components/AnnualReview.jsx'))
+const CommodTimes = lazyRoute(() => import('./components/CommodTimes.jsx'))
+const IntelPage = lazyRoute(() => import('./components/career/IntelPage.jsx'))
+const WorldView = lazyRoute(() => import('./components/career/WorldView.jsx'))
+const CargoPage = lazyRoute(() => import('./components/career/CargoPage.jsx'))
+const TenderPage = lazyRoute(() => import('./components/career/TenderPage.jsx'))
+const TripPage = lazyRoute(() => import('./components/career/TripPage.jsx'))
+const CityPage = lazyRoute(() => import('./components/career/CityPage.jsx'))
+const MarketSession = lazyRoute(() => import('./components/career/MarketSession.jsx'))
+const QuarterReview = lazyRoute(() => import('./components/career/QuarterReview.jsx'))
+const CareerMarketPage = lazyRoute(() => import('./components/career/CareerMarketPage.jsx'))
+const PromotionCeremony = lazyRoute(() => import('./components/PromotionCeremony.jsx'))
+const CareerTransition = lazyRoute(() => import('./components/CareerTransition.jsx'))
+const GraduateRecruitment = lazyRoute(() => import('./components/career/GraduateRecruitment.jsx'))
+const RecruitmentAssessment = lazyRoute(() => import('./components/career/RecruitmentAssessment.jsx'))
+const YourOffers = lazyRoute(() => import('./components/career/YourOffers.jsx'))
+const ShareableMoment = lazyRoute(() => import('./components/ShareableMoment.jsx'))
+const AuthScreen = lazyRoute(() => import('./components/auth/AuthScreen.jsx'))
 // Career bible Feature 1 — 90-Second First Trade. Modal that asks for the
 // player's real name after the first trade closes (default name was "Trader").
-const FirstTimeNameModal = lazy(() => import('./components/FirstTimeNameModal.jsx'))
-const TradeReplay = lazy(() => import('./components/TradeReplay.jsx'))
+const FirstTimeNameModal = lazyRoute(() => import('./components/FirstTimeNameModal.jsx'))
+const TradeReplay = lazyRoute(() => import('./components/TradeReplay.jsx'))
 // Career bible Feature 3 (toast form) — MD live reactions on trade close.
-const MDLiveToast = lazy(() => import('./components/MDLiveToast.jsx'))
+const MDLiveToast = lazyRoute(() => import('./components/MDLiveToast.jsx'))
 
 // Minimal loading shell shown while the initial Supabase session resolves.
 // Avoids flashing the auth screen for users who already have a session.
@@ -84,6 +97,48 @@ function AuthLoadingShell() {
       </div>
     </div>
   )
+}
+
+// Route-level boundary. The app had exactly one boundary, at the very top, so
+// anything a route threw — most often a lazy chunk that failed to load —
+// replaced the whole game with "Something went wrong" and a full reload was
+// the only way out, taking the session with it. This catches it at the route
+// instead: the shell, the store and the career in memory all survive, and the
+// player can simply go back to the desk. Resets whenever the route changes, so
+// one bad screen never becomes a permanently stuck app.
+class RouteBoundary extends React.Component {
+  constructor(p) { super(p); this.state = { err: null } }
+  static getDerivedStateFromError(err) { return { err } }
+  componentDidUpdate(prev) {
+    if (this.state.err && prev.resetKey !== this.props.resetKey) this.setState({ err: null })
+  }
+  render() {
+    if (!this.state.err) return this.props.children
+    const chunk = /dynamically imported module|Importing a module script failed|Failed to fetch/i
+      .test(String(this.state.err?.message || ''))
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+        <div className="text-h font-semibold">
+          {chunk ? 'This screen could not load' : 'This screen ran into a problem'}
+        </div>
+        <div className="text-body text-text-secondary max-w-md">
+          {chunk
+            ? 'That usually means the game was updated while this tab was open. Your career is safe — reload to pick up the new version, or go back to the desk.'
+            : 'Your career is safe and still open. Go back to the desk and try again.'}
+        </div>
+        <div className="flex gap-3 mt-2">
+          <button className="btn-primary" onClick={() => { this.setState({ err: null }); this.props.onHome?.() }}>
+            Back to the desk
+          </button>
+          {chunk && (
+            <button className="btn-secondary" onClick={() => window.location.reload()}>
+              Reload
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 }
 
 class AppErrorBoundary extends React.Component {
@@ -157,11 +212,52 @@ function AppInner() {
     </Suspense>
   )
 
+  // Which account's local saves this session may see. Set synchronously here,
+  // before AuthedApp renders, because AuthedApp reads localStorage in its very
+  // first lazy useState initialisers (loadProfile / listSlots) — by then the
+  // scope has to be right. Safe to call during render: it is idempotent and
+  // returns early when the scope has not changed. `key` remounts the tree when
+  // the account changes, so no previous account's profile or slot list can
+  // survive in component state across a sign-in.
+  const saveScope = skipAuth ? 'guest' : (auth.session?.user?.id || 'guest')
+  setSaveScope(saveScope)
+
   return (
     <>
-      <AuthedApp />
+      <AuthedApp key={saveScope} />
+      <SaveErrorBanner />
       <SettingsOverlay open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
+  )
+}
+
+// The save layer failing used to be a console warning and nothing else — the
+// career kept playing and the player found out on their next reload, when it
+// was already gone. Tell them while it still matters.
+function SaveErrorBanner() {
+  const [err, setErr] = useState(() => getPersistError())
+  useEffect(() => {
+    const onErr = (e) => setErr(e.detail || getPersistError())
+    window.addEventListener('commodex:persist-error', onErr)
+    return () => window.removeEventListener('commodex:persist-error', onErr)
+  }, [])
+  if (!err) return null
+  return (
+    <div role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 16, zIndex: 120,
+      maxWidth: 560, margin: '0 auto', padding: '14px 18px', background: '#1A1206',
+      border: '1px solid #C2410C', borderRadius: 4, color: '#FDE7C7',
+      font: '500 13.5px/1.55 Inter, system-ui, sans-serif', boxShadow: '0 8px 30px rgba(0,0,0,0.5)' }}>
+      <b style={{ display: 'block', marginBottom: 4, color: '#FDBA74', letterSpacing: '0.08em',
+        fontSize: 11, textTransform: 'uppercase' }}>
+        {err.kind === 'quota' ? 'Career not saved' : err.kind === 'corrupt' ? 'Career unreadable' : 'Save problem'}
+      </b>
+      {err.message}
+      <button onClick={() => { clearPersistError(); setErr(null) }}
+        style={{ marginLeft: 10, background: 'transparent', border: 'none', color: '#FDBA74',
+          cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }}>
+        Dismiss
+      </button>
+    </div>
   )
 }
 
@@ -627,6 +723,7 @@ function Game({ onExit, initialRoute = null }) {
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col pb-16 lg:pb-0">
       <PWAUpdateBanner />
+      <RouteBoundary resetKey={route} onHome={() => setRoute('hub')}>
       <Suspense fallback={<LoadingScreen />}>
         {/* The old brief→decision→reaction→result day flow is gone — the day
             advances in place on the DESK hub and trades open from Markets.
@@ -783,6 +880,7 @@ function Game({ onExit, initialRoute = null }) {
       <Suspense fallback={null}>
         <MDLiveToast />
       </Suspense>
+      </RouteBoundary>
       {shareableTrade && (
         <Suspense fallback={null}>
           <ShareableMoment

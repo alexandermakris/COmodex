@@ -5,6 +5,7 @@ import { rollAmbient } from '../ambient.js'
 import { weeklyMarketsArticle, generateAmbientArticle, bloombergMomentArticle } from '../commodTimes.js'
 import { pickLegacyTrader, buildLegacyArticle } from '../legacyTraders.js'
 import { calendarFor } from '../../state/calendar.js'
+import { mulberry32 } from '../prng.js'
 
 // Third phase of STEP_MARKET (S9 step 3 — see priceStep.js/positionStep.js
 // for context). Steps the "world" surrounding the player's book: fleet
@@ -21,7 +22,12 @@ export function stepWorldPhase(state, { prices, variables, history, flags, dayIn
   const fleet = rotateFleet(state.fleet, dayIndex, state.seed)
 
   const postStepState = { ...state, prices, variables, history, dayIndex }
-  let rivals = stepRivals(state.rivals || [], postStepState)
+  // stepRivals defaults its rng to Math.random, and this call never passed
+  // one — so daily rival P&L, the leaderboard the player is measured against,
+  // and the desk-bottom tracking that feeds the MD relationship were all
+  // unseeded inside STEP_MARKET. Pass the career's own stream.
+  let rivals = stepRivals(state.rivals || [], postStepState,
+    mulberry32((state.seed + dayIndex * 5077) >>> 0))
 
   // Marcus Webb rival — inject once and keep stable; tracks 10-15% ahead of player
   const playerPnL = state.cash - state.initialCash

@@ -8,6 +8,7 @@
 // nuke streak history, and so the streak persists for the device even
 // before the user has set up a named profile.
 
+import { scopedKey } from "../state/saveScope.js"
 const KEY = 'commodex_daily_streak_v1'
 
 function today() {
@@ -31,7 +32,7 @@ function yesterday() {
 
 function read() {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(scopedKey(KEY))
     if (!raw) return null
     return JSON.parse(raw)
   } catch {
@@ -40,7 +41,7 @@ function read() {
 }
 
 function write(state) {
-  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
+  try { localStorage.setItem(scopedKey(KEY), JSON.stringify(state)) } catch {}
   return state
 }
 

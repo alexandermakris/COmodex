@@ -11,6 +11,7 @@
 // growing log, not identity, and it should not be rewritten every time the
 // player edits their avatar.
 
+import { scopedKey } from "./saveScope.js"
 const KEY = 'commodex_account_records'
 const VERSION = 1
 
@@ -18,7 +19,7 @@ const EMPTY = { version: VERSION, achievements: {}, careers: [] }
 
 export function loadAccount() {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(scopedKey(KEY))
     if (!raw) return { ...EMPTY }
     const parsed = JSON.parse(raw)
     if (parsed?.version !== VERSION) return { ...EMPTY }
@@ -30,7 +31,7 @@ export function loadAccount() {
 
 function save(next) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(next))
+    localStorage.setItem(scopedKey(KEY), JSON.stringify(next))
   } catch (e) {
     console.warn('accountRecords save failed', e)
   }

@@ -183,7 +183,9 @@ export function buildSocietyArticle(moment, state) {
   const headline = tmpl.headline(s, moment.data)
   const body = tmpl.body(s, moment.data).join('\n\n')
   return {
-    id: `society-${moment.template}-${day}-${Math.floor(Math.random() * 1e5)}`,
+    // Template plus day is already unique — one society piece per moment per
+    // day — and the random suffix only made the id differ between replays.
+    id: `society-${moment.template}-${day}`,
     day,
     dateLabel: cal.label,
     headline,

@@ -4,10 +4,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { generateHistory } from '../engine/prices.js'
 import { mulberry32 } from '../engine/prng.js'
-import { stepPricesPhase } from '../engine/dayStep/priceStep.js'
+import { stepPricesPhase, appendHistoryPhase } from '../engine/dayStep/priceStep.js'
 import { stepPhysicalPhase } from '../engine/dayStep/physicalStep.js'
-import { seedOilChain, applyPhysicalEffect } from '../engine/physical/oilChain.js'
-import { seedIntel, stepIntel, askOperations, callBroker, applyEiaPrint } from '../engine/firmIntel.js'
+import { seedOilChain } from '../engine/physical/oilChain.js'
+import { seedIntel, stepIntel, askOperations, callBroker } from '../engine/firmIntel.js'
+import { applyResultToMarket } from '../engine/dayResolve.js'
 import { stepCargoPhase } from '../engine/dayStep/cargoStep.js'
 import { decideCargo } from '../engine/cargo.js'
 import { stepTenderPhase } from '../engine/tender.js'
@@ -19,7 +20,9 @@ import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
 import { stepRiskPhase } from '../engine/dayStep/riskStep.js'
 import { advanceApplications } from '../engine/careerMarket.js'
 import { editionRecordFor } from '../engine/editions.js'
-import { fillWorkingOrders } from '../engine/terminal.js'
+import { fillWorkingOrders, ticketFees } from '../engine/terminal.js'
+import { mdSuspensionActive } from '../engine/mdLimits.js'
+import { scopedKey } from './saveScope.js'
 import { stepCareerFeaturesPhase } from '../engine/dayStep/careerFeaturesStep.js'
 import { stepDailyRhythmPhase } from '../engine/dayStep/dailyRhythmStep.js'
 import { stepDayCloseAccountingPhase } from '../engine/dayStep/dayCloseStep.js'
@@ -37,13 +40,10 @@ import { sfx } from '../utils/sound.js'
 import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
 import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
-import { COHORT_PROMOTION, checkCohortPromotion, checkManageOut, nextRankAfter } from '../engine/cohortPromotion.js'
+import { COHORT_PROMOTION, checkCohortPromotion, nextRankAfter } from '../engine/cohortPromotion.js'
 import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
-import { chatterForPlayerTrade, gossipForWeek, lunchInvitation, nightOutInvitation } from '../engine/cohortChatter.js'
+import { chatterForPlayerTrade } from '../engine/cohortChatter.js'
 
-import { rollPartnerEvent } from '../engine/partnerArcs.js'
-import { nextArcToFire } from '../engine/careerArcs.js'
-import { shouldFireRivalryArc, buildRivalryArc, rollNpcLifeEvent } from '../engine/cohortDeep.js'
 
 import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shockWeight, CITY_EVENTS } from '../engine/events.js'
 import { calendarFor, upcomingScheduled } from './calendar.js'
@@ -241,6 +241,8 @@ export function newCareer(opts = {}) {
     pendingPromotion: null,              // promotion cinematic queued for EOD
     careerTimeline: [],                  // {day, kind, text} milestones
     thesisAccuracy: { correct: 0, total: 0 },
+    feesPaid: 0,               // commission + clearing actually charged, lifetime
+    lifetimeBonuses: 0,        // year-end bonuses actually settled into cash
     createdAt: Date.now(),
     lastPlayed: Date.now(),
     daysPlayed: 0,
@@ -367,7 +369,24 @@ function _applyStartingBonuses(state, startingBonusIds) {
 // lazily by the daily reducer so existing saves migrate on next play.
 function _ensureCareerCohort(state) {
   if (state.careerCohort && state.careerCohort.members) return state
-  return { ...state, careerCohort: freshCareerCohort(state) }
+  return { ...state, careerCohort: freshCareerCohort(state, _playerEquity(state)) }
+}
+
+// The player's standing as the cohort should see it: cash plus the open book.
+// Everything here used to read `state.equity`, which no reducer ever wrote, so
+// the cohort ranked the player on cash alone — a +$30k unrealised book showed
+// up as flat, and the promotion and manage-out gates consumed that ranking.
+// Guarded because this number now drives cohort standing every day: a single
+// malformed position (one missing `notional` from an old save) makes
+// currentPnL return NaN, and a NaN equity would poison the ranking the
+// promotion and manage-out gates read. Falling back to cash is what the old
+// phantom-field read did on every single day anyway, so the floor is safe.
+function _playerEquity(state) {
+  try {
+    const eq = state.cash + currentPnL(state)
+    if (Number.isFinite(eq)) return eq
+  } catch {}
+  return Number.isFinite(state.cash) ? state.cash : 50000
 }
 
 export function newCareerWithSeed({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId }) {
@@ -389,7 +408,7 @@ export function reducer(state, action) {
       // shows fresh per-day equity. Step uses a small market-correlated
       // component so a market move pulls the whole cohort with it.
       const ensured = _ensureCareerCohort(state)
-      const cohortWithMe = syncCareerCohortPlayer(ensured.careerCohort, ensured.equity || ensured.cash || 50000)
+      const cohortWithMe = syncCareerCohortPlayer(ensured.careerCohort, _playerEquity(ensured))
       const dailyMarketRet = (() => {
         try {
           const prices = state.prices, prev = state.pricesAtDayStart || prices
@@ -399,19 +418,22 @@ export function reducer(state, action) {
           return sum / Math.max(1, ids.length)
         } catch { return 0 }
       })()
-      let steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet)
-      // Career v2 Phase 3 — fire the cohort review cinematic every 60 days.
-      let pendingCohortReview = state.pendingCohortReview || null
+      let steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet, state.dayIndex || 0)
+      // The 60-day cohort review: quarterly counters, the slot roll, and the
+      // promotion it can fire. The "cinematic" this once queued (and the
+      // gossip / lunch / night-out / narrative-arc / rivalry / NPC-life-event
+      // flags that rode along with it) were all write-only — computed every
+      // day, read by no screen and cleared by no reducer, so several of them
+      // latched themselves permanently off after one fire and every save
+      // accumulated the leftovers forever. They are gone; what remains here is
+      // the part the promotion gate actually consumes.
       let cohortQuartersInBand = state.cohortQuartersInBand || 0
       let cohortQuartersAtBottom = state.cohortQuartersAtBottom || 0
       let cohortSlotOpen = state.cohortSlotOpen || false
       let pendingPromotion = state.pendingPromotion || null
-      let pendingManageOut = state.pendingManageOut || null
-      let pendingPartnerRetirement = state.pendingPartnerRetirement || null
       const lastQuarter = steppedCohort.lastReviewQuarter || 0
       const dueQuarterIndex = Math.floor(state.dayIndex / 60)
       if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
-        pendingCohortReview = { quarterIndex: dueQuarterIndex, firedDay: state.dayIndex }
         steppedCohort = { ...steppedCohort, lastReviewQuarter: dueQuarterIndex }
         // Career v2 Phase 4 — quarterly counters + slot roll.
         try {
@@ -428,14 +450,15 @@ export function reducer(state, action) {
             // Partner retirement events at the player's firm also open slots.
             if (cfg && cfg.slotOpenPerYear != null) {
               const probPerQuarter = cfg.slotOpenPerYear / 4
-              if (Math.random() < probPerQuarter) cohortSlotOpen = true
-              // Partner-rank specific: roll for retirement at the player's firm
-              if (state.rank === 'vp' && state.firmId) {
-                try {
-                  const { rollPartnerEvent } = require('../engine/partnerArcs.js')
-                  // require won't work in ESM — handled via top-of-file import below
-                } catch {}
-              }
+              // Seeded on (career seed, quarter index) rather than the bare
+              // Math.random this used to call. This roll decides whether a seat
+              // exists at the next rank — it gates promotion — so leaving it
+              // unseeded meant the same career replayed from the same seed
+              // could promote or not on a coin toss, and no shared-seed run
+              // could ever agree with another. Keyed on the quarter so the
+              // answer is stable no matter how many times the day is stepped.
+              const slotRng = mulberry32((state.seed + dueQuarterIndex * 7919) >>> 0)
+              if (slotRng() < probPerQuarter) cohortSlotOpen = true
             } else {
               cohortSlotOpen = true  // unlimited slots at low ranks
             }
@@ -472,33 +495,18 @@ export function reducer(state, action) {
               }
             }
           }
-          // 2) Manage-out firing
-          if (!pendingManageOut) {
-            const manageCheck = checkManageOut({
-              ...state,
-              careerCohort: steppedCohort,
-              cohortQuartersAtBottom,
-            })
-            if (manageCheck.atRisk && manageCheck.severity !== 'safe') {
-              pendingManageOut = {
-                severity: manageCheck.severity,
-                quartersAtBottom: manageCheck.quartersAtBottom,
-              }
-            }
-          }
-          // 3) Partner-retirement rolls at VP+ at the player's firm
-          if (!pendingPartnerRetirement && (state.rank === 'vp' || state.rank === 'partner')) {
-            const event = rollPartnerEvent(state.firmId)
-            if (event?.event === 'retirement') {
-              pendingPartnerRetirement = event
-              // Opening a partner seat directly opens the slot for VPs
-              if (state.rank === 'vp') cohortSlotOpen = true
-            }
-          }
         } catch (e) {
           // Fail-soft — never crash daily tick
         }
       }
+      // Manage-out and partner retirement used to fire here into
+      // `pendingManageOut` / `pendingPartnerRetirement`. Both were inert: no
+      // screen read either field and no reducer cleared them, so manage-out
+      // escalated silently to "fired" and stopped there, and the same named
+      // partner could retire every quarter forever because retirements were
+      // never recorded and partners never aged. Removed rather than left
+      // running — checkManageOut in engine/cohortPromotion.js is still there,
+      // and wiring a real consequence to it is a design job, not a flag.
       // Demo mode — force a promotion on day 7 regardless of the real cohort
       // gate, so a scripted filming run always hits the ceremony beat. Fires
       // once per run; the normal gate takes back over afterward.
@@ -510,75 +518,22 @@ export function reducer(state, action) {
           demoPromotionFired = true
         }
       }
-      // Career 50 #5, #8 — weekly events: gossip + lunch + (rarely) night-out.
-      let pendingGossip = state.pendingGossip || null
-      let pendingLunch = state.pendingLunch || null
-      let pendingNightOut = state.pendingNightOut || null
-      const weekIndex = Math.floor(state.dayIndex / 5)
-      const lastWeek = state.lastCohortWeekIndex || 0
-      if (weekIndex > lastWeek) {
-        try {
-          if (!pendingGossip && Math.random() < 0.5) {
-            pendingGossip = gossipForWeek(steppedCohort, weekIndex)
-          }
-          if (!pendingLunch && Math.random() < 0.4) {
-            pendingLunch = lunchInvitation(steppedCohort, weekIndex)
-          }
-          if (!pendingNightOut && weekIndex % 4 === 0 && Math.random() < 0.6) {
-            pendingNightOut = nightOutInvitation(steppedCohort, weekIndex)
-          }
-        } catch {}
-      }
-      // Career 50 Tier 6 — roll a narrative arc daily (cheap; arcs are rare).
-      let pendingCareerArc = state.pendingCareerArc || null
-      if (!pendingCareerArc) {
-        try {
-          pendingCareerArc = nextArcToFire(state) || null
-        } catch {}
-      }
-      // Career 50 Tier 3 — cohort polish: rivalry arc + NPC life events.
-      let activeRivalryArc = state.activeRivalryArc || null
-      let cohortNpcLifeEvent = state.cohortNpcLifeEvent || null
-      let lastNpcLifeEvent = state.lastNpcLifeEvent || {}
-      if (!activeRivalryArc && pendingCohortReview) {
-        try {
-          if (shouldFireRivalryArc({ ...state, careerCohort: steppedCohort })) {
-            activeRivalryArc = buildRivalryArc({ ...state, careerCohort: steppedCohort })
-          }
-        } catch {}
-      }
-      // Expire stale rivalry arcs
-      if (activeRivalryArc && (state.dayIndex - activeRivalryArc.startedDay) > activeRivalryArc.durationDays) {
-        activeRivalryArc = null
-      }
-      if (!cohortNpcLifeEvent) {
-        try {
-          const event = rollNpcLifeEvent({ ...state, careerCohort: steppedCohort, lastNpcLifeEvent }, state.dayIndex || 0)
-          if (event) {
-            cohortNpcLifeEvent = event
-            lastNpcLifeEvent = { ...lastNpcLifeEvent, [event.npcId]: state.dayIndex || 0 }
-          }
-        } catch {}
-      }
+      // Removed with the rest of the write-only stratum: the weekly gossip /
+      // lunch / night-out rolls, the daily narrative-arc roll, the rivalry arc
+      // and the NPC life event. Between them they burned five unseeded
+      // Math.random draws per advanced day to set fields nothing rendered, and
+      // three of them were guarded by `if (!flag)` against a flag nothing ever
+      // cleared — so the first roll that landed switched the system off for the
+      // rest of the career. The four multi-year arcs in engine/careerArcs.js
+      // could therefore deliver at most one arc per career, unseen.
       state = {
         ...ensured,
         careerCohort: steppedCohort,
-        pendingCohortReview,
         pendingPromotion,
         demoPromotionFired,
-        pendingManageOut,
-        pendingPartnerRetirement,
-        pendingGossip,
-        pendingLunch,
-        pendingNightOut,
-        pendingCareerArc,
-        activeRivalryArc,
-        cohortNpcLifeEvent,
-        lastNpcLifeEvent,
         cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
-        lastCohortWeekIndex: weekIndex,
       }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
@@ -635,6 +590,10 @@ export function reducer(state, action) {
       // gates submit on the position count, but a modified/racy client could
       // exceed the desk's limits — so enforce them here at the reducer.
       const rank = rankById(state.rank)
+      // The desk head's suspension is absolute while it runs: no new risk,
+      // at any size. Enforced here as well as surfaced on the ticket, so a
+      // stale or modified client cannot trade through a stand-down.
+      if (mdSuspensionActive(state)) return state
       // Position-count cap: hard reject (no-op the dispatch).
       if (rank && state.positions.length >= rank.maxPositions) return state
       // Size/leverage caps: clamp (don't reject) so a slightly-stale slider
@@ -670,7 +629,11 @@ export function reducer(state, action) {
       // Roguelite: Iron Stomach — stop-losses are disabled for the whole run.
       const stopsDisabled = isModifierActive(state, 'no_stop_loss')
       const pos = {
-        id: `pos-${Date.now()}-${Math.floor(Math.random()*1e5)}`,
+        // Derived from career state, not the clock. This id is persisted on
+        // every closed trade, so a wall-clock id meant two replays of the same
+        // seed produced different archives. The trio is unique within a career:
+        // the day, how many tickets have ever been written, and the market.
+        id: `pos-${state.dayIndex}-${(state.closedTrades?.length || 0) + (state.positions?.length || 0)}-${commodityId}`,
         commodityId, direction, sizePct: effSizePct, leverage: effLeverage,
         entryPrice, qty, notional, reasoning: finalReasoning,
         // Contract metadata — present only on futures orders from the terminal.
@@ -692,7 +655,17 @@ export function reducer(state, action) {
         ? { ...state.stats, knowledge: (state.stats.knowledge || 0) + reasoningBonus }
         : state.stats
       const journal = [...state.journal, { day: state.dayIndex, kind: 'open', text: `Opened ${direction} ${commodityId} ${effSizePct}% @ ${entryPrice.toFixed(2)} — ${finalReasoning}` }]
-      return { ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus, lastTradeDay: state.dayIndex }
+      // Commission + clearing, charged at the rate the ticket quoted. The
+      // terminal has always displayed "COMMISSION + CLEARING" on every
+      // futures ticket and nothing ever debited it, so every round trip was
+      // free — a costless-execution lesson for players who will one day pay
+      // real brokerage. Only contract orders carry a lot count, and only
+      // contract tickets ever quoted a fee, so percentage-sized positions
+      // stay unaffected.
+      const openFees = ticketFees(pos.lots)
+      return { ...state, positions: [...state.positions, pos], journal, stats: statsWithBonus,
+        cash: state.cash - openFees, feesPaid: (state.feesPaid || 0) + openFees,
+        lastTradeDay: state.dayIndex }
     }
 
     case 'CLOSE_POSITION': {
@@ -735,7 +708,12 @@ export function reducer(state, action) {
       exitPrice = state.prices[pos.commodityId]
       move = (exitPrice - pos.entryPrice) / pos.entryPrice
       pnl = safeNum(move * pos.notional * (pos.direction === 'long' ? 1 : -1), 0)
-      const newCash = safeNum(state.cash + pnl, state.cash)
+      // The closing side of the commission the ticket quoted at open. Charged
+      // against cash rather than folded into pnl, so the trade's recorded P&L
+      // stays the market's answer and the cost of dealing stays visible as a
+      // cost. Zero for percentage-sized positions, which carry no lots.
+      const closeFees = ticketFees(pos.lots)
+      const newCash = safeNum(state.cash + pnl - closeFees, state.cash)
       const closed = {
         ...pos, exitPrice, exitDay: state.dayIndex, pnl,
         retrospective: variableRetrospective(state, pos)
@@ -779,8 +757,21 @@ export function reducer(state, action) {
       const thesisAccuracy = { ...(state.thesisAccuracy || { correct: 0, total: 0 }) }
       if (pos.thesis && pos.thesis.length >= 20) {
         thesisAccuracy.total = (thesisAccuracy.total || 0) + 1
-        // Grade on VARIABLE movement, not PnL — this separates skill from luck
-        const varSupported = variableSupportedTrade(pos, state, { variables: closed.retrospective?._vars || state.variables })
+        // Grade on VARIABLE movement, not PnL — this separates skill from luck.
+        // The baseline is the variables stamped on the position when it was
+        // OPENED (pos.recordedVars); the comparison is where they stand now.
+        // This used to read `closed.retrospective?._vars`, a key no producer
+        // ever set, so it fell back to the current variables on BOTH sides and
+        // compared the state against itself — every move was exactly zero,
+        // every direction test came out false (not null, so the pnl fallback
+        // never applied), and the grader reported a permanent 0%: measured
+        // 0 correct out of 243 thesis trades over 730 days. Positions from
+        // before recordedVars existed have no baseline, so they fall through
+        // to the pnl fallback rather than being scored as wrong.
+        const openVars = pos.recordedVars
+        const varSupported = openVars
+          ? variableSupportedTrade(pos, { variables: openVars }, state)
+          : null
         const thesisCorrect = varSupported !== null ? varSupported : (pnl > 0)
         if (thesisCorrect) thesisAccuracy.correct = (thesisAccuracy.correct || 0) + 1
       }
@@ -866,15 +857,23 @@ export function reducer(state, action) {
       // Career 50 #1 — cohort chatter on trade close. 35% chance a cohort
       // member reacts (otherwise the toast spam gets old).
       let cohortChatter = state.cohortChatter || null
-      if (state.careerCohort && Math.random() < 0.35) {
+      // Seeded on the position being closed, so replaying a career produces
+      // the same desk reactions rather than a different set each run. The
+      // stream is handed to chatterForPlayerTrade too — it defaults to
+      // Math.random otherwise, which would reintroduce the same problem one
+      // call deeper.
+      const chatterRng = mulberry32((state.seed + state.dayIndex * 601 + (pos.openedDay || 0) * 31) >>> 0)
+      if (state.careerCohort && chatterRng() < 0.35) {
         try {
-          const msg = chatterForPlayerTrade(state.careerCohort, { pnl, direction: pos.direction, commodityId: pos.commodityId })
+          const msg = chatterForPlayerTrade(state.careerCohort,
+            { pnl, direction: pos.direction, commodityId: pos.commodityId, day: state.dayIndex }, chatterRng)
           if (msg) cohortChatter = msg
         } catch {}
       }
       return {
         ...state,
         cash: newCash,
+        feesPaid: (state.feesPaid || 0) + closeFees,
         positions: state.positions.filter(p => p.id !== action.id),
         closedTrades: [...state.closedTrades, closed],
         stats, journal,
@@ -902,32 +901,19 @@ export function reducer(state, action) {
       return { ...state, tradeFlash: null }
 
     case 'APPLY_EVENT': {
-      // immediate application of an event.apply() result
+      // immediate application of an event.apply() result. The market
+      // arithmetic — variables, prices, the cascade schedule, the physical
+      // chain effect and the print's belief correction — lives in
+      // dayResolve.applyResultToMarket, which the session preview runs too, so
+      // PLAY and SIM cannot disagree on a close. What stays here is only what
+      // never reaches a price: the log, the newspaper, and the fleet.
       const { result, source } = action
-      let variables = { ...state.variables }
-      if (result.varDelta) {
-        for (const k of Object.keys(result.varDelta)) {
-          variables[k] = clamp((variables[k] || 0) + result.varDelta[k], -200, 999)
-        }
-      }
-      let prices = { ...state.prices }
-      if (result.priceImpact) {
-        for (const k of Object.keys(result.priceImpact)) {
-          prices[k] = +(prices[k] * (1 + result.priceImpact[k])).toFixed(4)
-        }
-      }
+      const applied = applyResultToMarket(state, result)
       const eventLog = [...state.eventLog, { day: state.dayIndex, source, label: result.log }]
-      // Publish an article to CommodTimes
+      // Publish an article to CommodTimes — reads the PRE-event variables.
       const article = articleFromEvent({ source, result, label: result.log }, { ...state, variables: { ...state.variables } })
       const commodTimesLog = [...(state.commodTimesLog || []), article]
       if (commodTimesLog.length > 400) commodTimesLog.splice(0, commodTimesLog.length - 400)
-      // schedule cascades
-      const pendingCascades = [...state.pendingCascades]
-      if (result.cascade) {
-        for (const c of result.cascade) {
-          pendingCascades.push({ triggerDay: state.dayIndex + c.offset, ...c })
-        }
-      }
       // apply shipping disruption side-effects via chokepoint tags
       let fleet = state.fleet
       if (source === 'suez_closure') {
@@ -941,22 +927,13 @@ export function reducer(state, action) {
       } else if (source === 'malacca') {
         fleet = disruptByChokepoint(fleet, 'malacca', 'delay', 'Malacca Strait congestion — vessels queuing')
       } else if (source === 'ship_strike' || source === 'panama') {
-        fleet = applyShippingDisruption(fleet, () => Math.random() < 0.4, 'delay', 'Industrial action — port labour disrupted')
+        // Seeded per (career, day): which vessels a strike catches changes
+        // freight economics, so an unseeded coin flip per ship meant the same
+        // event produced a different fleet on every replay.
+        const strikeRng = mulberry32((state.seed + state.dayIndex * 4231) >>> 0)
+        fleet = applyShippingDisruption(fleet, () => strikeRng() < 0.4, 'delay', 'Industrial action — port labour disrupted')
       }
-      // M2 — events that touch the physical world carry a physicalEffect;
-      // it rides this one pipeline (never a separate system) and the market
-      // then responds through the chain → variables → coefficients path.
-      let world = state.world
-      if (result.physicalEffect && world?.physical) {
-        world = { ...world, physical: applyPhysicalEffect(world.physical, result.physicalEffect, state.dayIndex) }
-      }
-      // M3 — a public data print corrects the firm's beliefs (the EIA event
-      // carries what it published; the gap vs the firm's estimate is kept
-      // for the player to see).
-      if (result.intelPrint && world?.intel && world?.physical) {
-        world = { ...world, intel: applyEiaPrint(world.intel, world.physical, result.intelPrint, state.seed) }
-      }
-      return { ...state, variables, prices, eventLog, pendingCascades, fleet, commodTimesLog, world }
+      return { ...applied, eventLog, fleet, commodTimesLog }
     }
 
     // ── M3: the information game ──────────────────────────────────────────
@@ -1085,9 +1062,30 @@ export function reducer(state, action) {
       const physical = stepPhysicalPhase(state)
       // advance one day: compute next prices/vars, fire scheduled events,
       // roll for shock events, age cascades, refresh fleet, advance day index.
-      const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history } =
+      const { dayIndex, prices, variables, newEventLog, newPendingCascades, flags } =
         stepPricesPhase(physical ? { ...state, world: physical.world } : state, physical?.varPatch)
       const market = { dayIndex }
+
+      // The four late world-event phases run HERE, before the day is written
+      // down. They mutate prices/variables/newEventLog in place, so everything
+      // downstream — history, stop-losses, margin calls, daily P&L, the equity
+      // curve — sees the price the day actually closed at. They used to run
+      // after all of it, which recorded a pre-shock close in history, evaluated
+      // stops against a stale tape, and left previewDay's session close out of
+      // step with the reducer's on any day one of them fired (the PLAY/SIM iron
+      // rule). engine/session.js previewDay mirrors this block — keep both in
+      // the same order.
+      const { newActiveArc, newCompletedArcs } =
+        stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
+      const { newGeopoliticalCrisis, newCompletedGeopoliticalCrises } =
+        stepGeopoliticalCrisisPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
+      const { newLastWeatherEvent } =
+        stepWeatherPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
+      const { newLastEconomicSurprise } =
+        stepEconomicSurprisePhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
+
+      // Today's close is final now — put it in the record.
+      const history = appendHistoryPhase(state, { prices, variables, dayIndex: market.dayIndex })
 
       // Fleet, rivals (incl. Marcus Webb), cohort, desk-bottom tracking,
       // ambient city flavour, CommodTimes news log
@@ -1267,10 +1265,6 @@ export function reducer(state, action) {
       // ---- Founded firm — update age ----
       const { newFoundedFirm } = stepFoundedFirmPhase(state, postAutoCash)
 
-      // ---- Block 10: Commodity arc progression ----
-      const { newActiveArc, newCompletedArcs } =
-        stepCommodityArcPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
-
       // NPC story trigger, macro regime transition detection
       const { newActiveNPCStory, lastRegimeLabel, lastRegimeScore } =
         stepStoryPhase(state, { variables, dayIndex: market.dayIndex })
@@ -1284,19 +1278,7 @@ export function reducer(state, action) {
       const { newClientPortfolios, newPendingClientPortfolio } =
         stepClientPortfolioPhase(state, { prices, postAutoCash, postAutoPositions, dayIndex: market.dayIndex })
 
-      // ---- Block 12: Geopolitical crisis ----
-      const { newGeopoliticalCrisis, newCompletedGeopoliticalCrises } =
-        stepGeopoliticalCrisisPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
-
       const { newDeskCultureEvent } = stepDeskCulturePhase(state, market.dayIndex)
-
-      // ---- Weather events ----
-      const { newLastWeatherEvent } =
-        stepWeatherPhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
-
-      // ---- Economic surprises ----
-      const { newLastEconomicSurprise } =
-        stepEconomicSurprisePhase(state, { prices, variables, newEventLog, dayIndex: market.dayIndex })
 
       // Year-end bonus, colleague trade idea, desk syndicate trade
       const { newYearEndBonus, newColleagueIdea, newSyndicateTrade } =
@@ -1562,17 +1544,38 @@ export function reducer(state, action) {
       const promotionTimeline = [...(state.careerTimeline || []),
         { day: state.dayIndex, kind: 'promotion', text: `Promoted to ${rankLabel}${chapterName ? ` — "${chapterName}"` : ''}`, chapter: chapterName }
       ]
+      // Roguelite: Tight Book halves the rank-derived book at every promotion.
+      const rankBook = Math.round((newRankObj?.bookSize || state.bookSize || 10000) * bookMult * bookSizeMultiplier(state))
+      // A promotion may never shrink the book. The rank table is a FLOOR, not
+      // an assignment: re-deriving from it threw away every quarterly WIDENED
+      // the player had earned (a senior who widened four quarters running sat
+      // at ~$4.88M and was "promoted" to exactly $5.0M). quarter.js calls this
+      // mechanic "progression as AUTHORITY, never points" — so authority the
+      // review granted has to survive the review's own reward.
+      const bookSize = Math.max(rankBook, state.bookSize || 0)
+      const promoted = { ...state, rank: action.rank }
       return {
         ...state,
         rank: action.rank,
         cityId: action.cityId || state.cityId,
         salary: Math.round((newRankObj?.salary || state.salary || 22000) * salaryMult),
-        // Roguelite: Tight Book halves the rank-derived book at every promotion.
-        bookSize: Math.round((newRankObj?.bookSize || state.bookSize || 10000) * bookMult * bookSizeMultiplier(state)),
+        bookSize,
         lastPromotionDay: state.dayIndex,
         promotionPending: null,
         pendingPromotion: null,
         careerTimeline: promotionTimeline,
+        // A new seat means a new peer group. The cohort used to be minted once
+        // at the entry rank and never rebuilt, with every NPC clamped to 5x the
+        // player's day-one equity — so by trader rank the player's return
+        // mathematically exceeded any NPC's ceiling and "finish top N" was
+        // automatic for the rest of the career. Rebuild it for the new (firm,
+        // rank) off the player's equity today, and reset the per-rank counters
+        // the new gate reads — including the bottom-streak, which otherwise
+        // carried into a rank with a *lower* manage-out threshold.
+        careerCohort: freshCareerCohort(promoted, _playerEquity(state)),
+        cohortQuartersInBand: 0,
+        cohortQuartersAtBottom: 0,
+        cohortSlotOpen: false,
       }
     }
 
@@ -1632,6 +1635,29 @@ export function reducer(state, action) {
       return { ...state, readArticles: [...read, action.id] }
     }
 
+    // The annual review's confirm button dispatched this and nothing handled
+    // it, so the bonus the screen announced ("settles on confirm") was never
+    // paid into cash — and because socialStep only mints a bonus when the
+    // field is empty, the unclearable leftover meant no later year could ever
+    // generate one either. The whole annual compensation loop died at year
+    // one. Credit it, record it, and clear the slot so next year can fill it.
+    case 'COLLECT_YEAR_END_BONUS': {
+      const bonus = state.yearEndBonus
+      if (!bonus) return state
+      const amount = Number(bonus.bonusAmount)
+      if (!Number.isFinite(amount) || amount === 0) return { ...state, yearEndBonus: null }
+      return {
+        ...state,
+        cash: state.cash + amount,
+        yearEndBonus: null,
+        lifetimeBonuses: (state.lifetimeBonuses || 0) + amount,
+        journal: [...state.journal, { day: state.dayIndex, kind: 'bonus',
+          text: `Year ${bonus.yearNumber ?? ''} bonus settled — ${fmtMoneyAbs(amount)}${bonus.grade ? ` · ${bonus.grade}` : ''}`.trim() }],
+        careerTimeline: [...(state.careerTimeline || []), { day: state.dayIndex, kind: 'bonus',
+          text: `Year-end bonus: ${fmtMoneyAbs(amount)}${bonus.grade ? ` (${bonus.grade})` : ''}` }],
+      }
+    }
+
     case 'DISMISS_ANNUAL_REVIEW':
       return { ...state, annualReviewPending: null }
 
@@ -1639,6 +1665,9 @@ export function reducer(state, action) {
     // aside), so a reload lands past the ticket rather than replaying it and
     // risking a duplicate position on a free slot.
     case 'PLACE_WORKING_ORDER':
+      // A resting order is new risk with a delay on it — the stand-down
+      // covers it too, or it would be the obvious way around a suspension.
+      if (mdSuspensionActive(state)) return state
       return { ...state, workingOrders: [...(state.workingOrders || []), action.order] }
 
     case 'CANCEL_WORKING_ORDER':
@@ -1778,15 +1807,66 @@ function variableRetrospective(state, pos) {
 export const MAX_CAREER_SLOTS = 10
 
 export function listSlots() {
+  let idx = {}
   try {
-    const raw = localStorage.getItem(SAVE_INDEX)
-    if (!raw) return Array.from({ length: MAX_CAREER_SLOTS }, () => null)
-    const idx = JSON.parse(raw)
-    return Array.from({ length: MAX_CAREER_SLOTS }, (_, i) => idx[i] || null)
-  } catch {
-    return Array.from({ length: MAX_CAREER_SLOTS }, () => null)
+    const raw = localStorage.getItem(scopedKey(SAVE_INDEX))
+    if (raw) idx = JSON.parse(raw) || {}
+  } catch { idx = {} }
+  const slots = Array.from({ length: MAX_CAREER_SLOTS }, (_, i) => idx[i] || null)
+  // The index is a convenience cache, not the record — the save blobs are.
+  // Trusting it blindly meant one unparseable index made all ten careers
+  // invisible at once while every blob sat intact on disk, and the natural
+  // next action (start a career here) overwrote them. So for any slot the
+  // index does not describe, look for the blob and rebuild the entry from it.
+  // Orphans are normally zero, so this parses nothing on the common path.
+  for (let i = 0; i < MAX_CAREER_SLOTS; i++) {
+    if (slots[i]) continue
+    let raw
+    try { raw = localStorage.getItem(scopedKey(SAVE_PREFIX + i)) } catch { continue }
+    if (!raw) continue
+    try {
+      const c = JSON.parse(raw)
+      slots[i] = {
+        slot: i, name: c.name, cityId: c.cityId, rank: c.rank,
+        daysPlayed: c.daysPlayed, pnl: 0,
+        dayIndex: c.dayIndex, dayStage: c.dayStage, dayStageDay: c.dayStageDay,
+        lastPlayed: c.lastPlayed || 0, recovered: true,
+      }
+    } catch {
+      // Present but unreadable — still not an empty slot. Show it as occupied
+      // so nothing offers to build over it.
+      slots[i] = { slot: i, name: 'Unreadable career', rank: null, daysPlayed: 0,
+        pnl: 0, lastPlayed: 0, recovered: true, unreadable: true }
+    }
   }
+  return slots
 }
+
+// ---- Save-failure surface ----
+// A mature career measures ~2.2MB and the game offers ten slots against a
+// ~5MB localStorage quota, so the third one can push the origin over. This
+// used to be swallowed by `console.warn` and nothing else: play carried on
+// normally while every subsequent write failed, and the player discovered it
+// as lost progress on their next reload. Persistence failures are now
+// recorded here and broadcast, so the shell can tell them at the moment it
+// happens — while the career is still on screen and still recoverable.
+let lastPersistError = null
+export function getPersistError() { return lastPersistError }
+function notePersistError(err, detail) {
+  const quota = err && (err.name === 'QuotaExceededError'
+    || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22)
+  lastPersistError = {
+    kind: quota ? 'quota' : 'unknown',
+    message: quota
+      ? 'This browser is out of storage, so your career could not be saved. Delete a career you have finished with to free space — your progress up to now is still on screen.'
+      : 'Your career could not be saved to this browser.',
+    at: Date.now(), detail: detail || null,
+  }
+  console.warn('persist failed', err)
+  try { window.dispatchEvent(new CustomEvent('commodex:persist-error', { detail: lastPersistError })) } catch {}
+  return lastPersistError
+}
+export function clearPersistError() { lastPersistError = null }
 
 /**
  * Call after every significant game action (day close, trade close).
@@ -1797,10 +1877,10 @@ export function listSlots() {
 export function persist(state) {
   if (state.slot == null) return
   if (state.demoMode) return  // demo runs never touch localStorage
-  const key = SAVE_PREFIX + state.slot
+  const key = scopedKey(SAVE_PREFIX + state.slot)
   try {
     localStorage.setItem(key, JSON.stringify(state))
-    const raw = localStorage.getItem(SAVE_INDEX)
+    const raw = localStorage.getItem(scopedKey(SAVE_INDEX))
     const idx = raw ? JSON.parse(raw) : {}
     idx[state.slot] = {
       slot: state.slot, name: state.name, cityId: state.cityId,
@@ -1811,16 +1891,34 @@ export function persist(state) {
       dayIndex: state.dayIndex, dayStage: state.dayStage, dayStageDay: state.dayStageDay,
       lastPlayed: Date.now()
     }
-    localStorage.setItem(SAVE_INDEX, JSON.stringify(idx))
-  } catch (e) { console.warn('persist failed', e) }
+    localStorage.setItem(scopedKey(SAVE_INDEX), JSON.stringify(idx))
+    clearPersistError()
+  } catch (e) { notePersistError(e, { slot: state.slot }) }
 }
 
 export function loadSlot(slot) {
+  const key = scopedKey(SAVE_PREFIX + slot)
+  let raw
+  try { raw = localStorage.getItem(key) } catch { return null }
+  if (!raw) return null
   try {
-    const raw = localStorage.getItem(SAVE_PREFIX + slot)
-    if (!raw) return null
     return migrateCareer(JSON.parse(raw))
-  } catch { return null }
+  } catch (e) {
+    // An unreadable slot is NOT an empty one, and the difference matters: the
+    // natural next action on an "empty" slot is to start a career in it, which
+    // would overwrite bytes that a later build might have been able to read.
+    // Park the original under a salvage key, once, and report it.
+    try {
+      const salvage = `${key}__unreadable`
+      if (localStorage.getItem(salvage) == null) localStorage.setItem(salvage, raw)
+    } catch {}
+    notePersistError(Object.assign(new Error('save unreadable'), { name: 'SaveCorrupt' }), { slot })
+    lastPersistError = {
+      kind: 'corrupt', at: Date.now(), detail: { slot },
+      message: `Career ${slot + 1} could not be read. It has been set aside rather than overwritten — nothing was deleted.`,
+    }
+    return null
+  }
 }
 
 // ---- Save migration ----
@@ -2008,6 +2106,8 @@ export function migrateCareer(c) {
   if (!c.seenStorylineIds)  c.seenStorylineIds = []
   if (!('marcusWebbId' in c)) c.marcusWebbId = null
   if (!('thesisAccuracy' in c))   c.thesisAccuracy = { correct: 0, total: 0 }
+  if (!('feesPaid' in c))         c.feesPaid = 0
+  if (!('lifetimeBonuses' in c))  c.lifetimeBonuses = 0
   // Roguelite run state migration
   if (!c.runState || typeof c.runState !== 'object') {
     c.runState = {
@@ -2122,11 +2222,15 @@ export function migrateCareer(c) {
 
 export function deleteSlot(slot) {
   try {
-    localStorage.removeItem(SAVE_PREFIX + slot)
-    const raw = localStorage.getItem(SAVE_INDEX)
+    localStorage.removeItem(scopedKey(SAVE_PREFIX + slot))
+    localStorage.removeItem(`${scopedKey(SAVE_PREFIX + slot)}__unreadable`)
+    const raw = localStorage.getItem(scopedKey(SAVE_INDEX))
     const idx = raw ? JSON.parse(raw) : {}
     delete idx[slot]
-    localStorage.setItem(SAVE_INDEX, JSON.stringify(idx))
+    localStorage.setItem(scopedKey(SAVE_INDEX), JSON.stringify(idx))
+    // Freeing a slot is the remedy the quota message suggests, so clear the
+    // warning — the next write will re-raise it if there still isn't room.
+    clearPersistError()
   } catch {}
 }
 
@@ -2189,12 +2293,22 @@ export function StoreProvider({ initial, middleware, children }) {
   const lastPersistedDayRef = React.useRef(state?.dayIndex)
   useEffect(() => {
     if (!state || state.slot == null) return
-    if (state.dayIndex !== lastPersistedDayRef.current) {
-      lastPersistedDayRef.current = state.dayIndex
-      persist(state)
-      return
-    }
-    persistTimerRef.current = setTimeout(() => persist(stateRef.current), 300)
+    const dayChanged = state.dayIndex !== lastPersistedDayRef.current
+    if (dayChanged) lastPersistedDayRef.current = state.dayIndex
+    // A day boundary used to persist SYNCHRONOUSLY, on the spot. During an
+    // Advance run the runner steps a day every 180ms (App.jsx), so that put a
+    // full-state JSON.stringify plus a synchronous localStorage write — 11ms
+    // at year-one size, and growing with the career — inside every tick of an
+    // animation the player is watching. On the mobile PWA target that is where
+    // the first visible jank came from.
+    //
+    // Both paths are debounced now, the day boundary on a shorter timer. A
+    // run's days coalesce into one write while it plays, the trailing timer
+    // still lands the final state ~120ms after the run stops, and pagehide
+    // below flushes synchronously if the tab closes first — so nothing is
+    // durable-critical is riding on the per-day write it used to do.
+    clearTimeout(persistTimerRef.current)
+    persistTimerRef.current = setTimeout(() => persist(stateRef.current), dayChanged ? 120 : 300)
     return () => clearTimeout(persistTimerRef.current)
   }, [state])
 

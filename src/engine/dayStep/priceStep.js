@@ -57,15 +57,30 @@ export function stepPricesPhase(state, varPatch = null) {
   const flags = { ...state.flags }
   flags.geoElevatedDays = variables.geo > 6 ? (flags.geoElevatedDays || 0) + 1 : 0
 
-  // Update price history
+  return { dayIndex: market.dayIndex, prices, variables, newEventLog, newPendingCascades, flags }
+}
+
+// Writes today's close into the record. Split out of stepPricesPhase because
+// the day is not finished when the price phase returns: the four late
+// world-event phases (arcs, geopolitical crises, weather, economic surprises)
+// still move prices in place. Appending inside the price phase recorded a
+// pre-shock close, which made priorSettle return today's own pre-shock price
+// and put the board's %-change and the grain limit bands a shock behind. The
+// reducer now calls this after those phases, so history holds the price the
+// day actually closed at.
+export function appendHistoryPhase(state, { prices, variables, dayIndex }) {
   const priceHistory = { ...state.history.priceHistory }
+  // Volume is seeded per (career, day, commodity). It used to be a bare
+  // Math.random written straight INTO persisted history, which meant the same
+  // seed replayed to a different tape — the volume bars under the chart were
+  // the one part of a career that could never be reproduced, and they are
+  // saved, so the divergence was permanent.
+  const volRng = mulberry32((state.seed + dayIndex * 9176) >>> 0)
   for (const c of COMMODITY_LIST) {
-    priceHistory[c.id] = [...priceHistory[c.id], { day: market.dayIndex, price: prices[c.id], volume: 600000 + Math.floor(Math.random() * 1500000) }]
+    priceHistory[c.id] = [...priceHistory[c.id], { day: dayIndex, price: prices[c.id], volume: 600000 + Math.floor(volRng() * 1500000) }]
     if (priceHistory[c.id].length > 730) priceHistory[c.id] = priceHistory[c.id].slice(-730)
   }
   const variablesHistory = [...state.history.variablesHistory, variables]
   if (variablesHistory.length > 730) variablesHistory.splice(0, variablesHistory.length - 730)
-  const history = { ...state.history, priceHistory, variablesHistory }
-
-  return { dayIndex: market.dayIndex, prices, variables, newEventLog, newPendingCascades, flags, history }
+  return { ...state.history, priceHistory, variablesHistory }
 }

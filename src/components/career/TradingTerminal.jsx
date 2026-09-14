@@ -136,7 +136,11 @@ export default function TradingTerminal({ commodityId, initialSector, onNav }) {
     sfx.click()
     if (ord === 'LMT' && lmt) {
       dispatch({ type: 'PLACE_WORKING_ORDER', order: {
-        id: `W-${Math.floor(Math.random() * 9000 + 1000)}`,
+        // Sequential within the career, not a 4-digit random. The random form
+        // had only 9,000 possible values and was written into persisted state,
+        // so two live orders could collide — and CANCEL_WORKING_ORDER filters
+        // by id, which would then cancel both at once.
+        id: `W-${state.dayIndex}-${(state.workingOrders?.length || 0) + 1}`,
         side: side === 'buy' ? 'BUY' : 'SELL', lots, commodityId: sel,
         code: month?.code || cm.symbol, px: orderPx, dec, type: 'LMT',
         placedDay: state.dayIndex,

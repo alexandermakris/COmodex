@@ -14,6 +14,9 @@
 import { scheduledEventsForToday, rollShock, eventRngFor, applyResultToMarket } from './dayResolve.js'
 import { stepPhysicalPhase } from './dayStep/physicalStep.js'
 import { stepPricesPhase } from './dayStep/priceStep.js'
+import {
+  stepCommodityArcPhase, stepGeopoliticalCrisisPhase, stepWeatherPhase, stepEconomicSurprisePhase,
+} from './dayStep/worldEventsStep.js'
 import { mulberry32, gaussian } from './prng.js'
 
 export const SESSION = {
@@ -47,9 +50,23 @@ export function previewDay(state) {
   // Then the exact price phase STEP_MARKET runs — physical varPatch,
   // cascades, run-modifiers and all.
   const physical = stepPhysicalPhase(after)
-  const { prices } = stepPricesPhase(
+  const { prices, variables, newEventLog, dayIndex } = stepPricesPhase(
     physical ? { ...after, world: physical.world } : after,
     physical?.varPatch)
+
+  // ...and then the four late world-event phases, in the reducer's order and
+  // with the reducer's arguments (`after` is the post-APPLY_EVENT state the
+  // reducer holds when STEP_MARKET runs). Without these the tape's final tick
+  // was not the close the store booked on any day an arc, crisis, weather
+  // event or data release moved the price — roughly one EIA Wednesday a month.
+  // They mutate the bag in place; every object in it is freshly minted by the
+  // price phase, so nothing here touches live state. Mirrors the block in
+  // store.jsx STEP_MARKET — keep both in the same order.
+  const bag = { prices, variables, newEventLog, dayIndex }
+  stepCommodityArcPhase(after, bag)
+  stepGeopoliticalCrisisPhase(after, bag)
+  stepWeatherPhase(after, bag)
+  stepEconomicSurprisePhase(after, bag)
 
   return {
     print, log,

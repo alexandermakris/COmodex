@@ -13,6 +13,7 @@ import { CONTRACTS, MONTH_CODE, MONTHS, SESSIONS, DIFFERENTIALS, SOURCES, tickVa
 import { calendarFor } from '../state/calendar.js'
 import { rankById } from './ranks.js'
 import { mulberry32 } from './prng.js'
+import { mdSuspensionActive } from './mdLimits.js'
 
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
@@ -29,6 +30,17 @@ export const onTick = (px, tick) => Math.round(px / tick) * tick
  * The listed months from today forward, with real expiries. A contract is a
  * month, not a date range: MAY wheat in 2027 is ZWK7.
  */
+// Commission + clearing, per side, per lot — the two line items the ticket
+// has always shown. Exported so the reducer debits exactly the number the
+// player was quoted rather than keeping its own copy of the rate.
+export const FEE_COMMISSION_PER_LOT = 2.4
+export const FEE_CLEARING_PER_LOT = 1.1
+export function ticketFees(lots) {
+  const n = Number(lots)
+  if (!Number.isFinite(n) || n <= 0) return 0
+  return +(n * (FEE_COMMISSION_PER_LOT + FEE_CLEARING_PER_LOT)).toFixed(2)
+}
+
 export function listedMonths(state, commodityId, count = 6) {
   const spec = CONTRACTS[commodityId]
   if (!spec) return []
@@ -301,17 +313,22 @@ export function priceTicket(state, commodityId, lots, price) {
   const available = (state.cash || 0) - used
   const rank = rankById(state.rank)
   const slotsFull = (state.positions?.length || 0) >= (rank?.maxPositions || 1)
+  const suspended = mdSuspensionActive(state)
   const lim = limitState(state, commodityId, price)
   return {
     spec, notional, margin, vol, varUsed, varLimit,
     tickVal: tickValue(spec) * lots,
     marginAvailable: available - margin,
-    fees: lots * 2.4 + lots * 1.1,
+    fees: ticketFees(lots),
     overVaR: varUsed > varLimit,
     overMargin: margin > available,
     slotsFull,
     locked: lim.locked,
-    reject: lim.locked ? (lim.limitBid ? 'LIMIT BID — NO OFFERS' : 'LIMIT OFFERED — NO BIDS')
+    suspended,
+    // Suspension is checked first: while the desk head has you stood down,
+    // nothing else about the ticket matters.
+    reject: suspended ? 'SUSPENDED BY THE DESK — NO NEW RISK'
+      : lim.locked ? (lim.limitBid ? 'LIMIT BID — NO OFFERS' : 'LIMIT OFFERED — NO BIDS')
       : slotsFull ? 'POSITION LIMIT REACHED'
         : margin > available ? 'INSUFFICIENT MARGIN'
           : varUsed > varLimit ? 'OVER DESK VaR LIMIT'

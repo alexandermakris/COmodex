@@ -22,20 +22,22 @@ function getWhyExplanation(flash, state) {
   const won = pnl >= 0
 
   const explanations = {
+    // Qualitative only for the chain-owned variables. `eia` and `refinery` are
+    // the physical chain's TRUE running values, written every day by
+    // deriveVarPatch — and the Intel page sells exactly those numbers as a
+    // paid, error-banded nowcast that only firms up on print day. Printing
+    // `${v.eia.toFixed(1)}mb` here handed the player the real figure on any
+    // crude close, days ahead of the print, which is the belief-only rule
+    // broken in the one place no test was looking. The direction is fair
+    // colour after the fact; the number is not ours to give.
     CRUDE: {
       long: {
-        won: v.eia < 0
-          ? `Inventory draws of ${Math.abs(v.eia?.toFixed(1))}mb confirmed the supply squeeze you positioned for.`
-          : `OPEC compliance held at ${v.opec?.toFixed(0)}%, supporting the long.`,
-        lost: v.eia > 0
-          ? `Inventory builds of ${v.eia?.toFixed(1)}mb worked against your long.`
-          : `Supply came back faster than expected, pressuring the long.`
+        won: `The barrel found bids while you were long${v.opec != null ? ` — OPEC compliance holding near ${v.opec.toFixed(0)}%` : ''}.`,
+        lost: `Supply came back faster than your long allowed for.`
       },
       short: {
-        won: v.eia > 0
-          ? `Inventory builds validated your short — supply overwhelmed demand.`
-          : `Demand concerns materialised, pushing prices lower as you expected.`,
-        lost: `OPEC held firm and inventory draws squeezed your short position.`
+        won: `Length came out of the market while you were short — supply overwhelmed demand.`,
+        lost: `The barrel squeezed higher against your short.`
       }
     },
     NATGAS: {

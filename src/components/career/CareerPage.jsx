@@ -15,7 +15,7 @@ import React from 'react'
 import { useStore } from '../../state/store.jsx'
 import { RANKS, rankById, rankAtLeast } from '../../engine/ranks.js'
 import { rankedCohort } from '../../engine/careerCohort.js'
-import { COHORT_PROMOTION } from '../../engine/cohortPromotion.js'
+import { COHORT_PROMOTION, checkCohortPromotion, minTenureFor } from '../../engine/cohortPromotion.js'
 import { playerSpecialisation } from '../../engine/specialisation.js'
 import { careerMarketRows } from '../../engine/careerMarket.js'
 import { COMMODITIES, COMMODITY_GROUPS } from '../../engine/commodities.js'
@@ -106,7 +106,11 @@ export default function CareerPage({ onNav }) {
   const cohort = state.careerCohort ? rankedCohort(state.careerCohort) : []
   const me = cohort.find(r => r.isPlayer) || null
   const pos = me?.position ?? null
-  const qib = me?.quartersInBand || 0
+  // The gate counts quarters-in-band on the career state, not on the cohort
+  // member — a member's own quartersInBand is minted at creation and never
+  // written again, so reading it here showed 0/N for the whole career and
+  // pinned READINESS below 100% even on the day the engine promoted you.
+  const qib = state.cohortQuartersInBand || 0
   const rank = rankById(state.rank)
   const tier = Math.max(0, RANKS.findIndex(r => r.id === state.rank))
   const next = RANKS[tier + 1]
@@ -159,15 +163,30 @@ export default function CareerPage({ onNav }) {
       reqs: [{ met: true, text: 'Top of the ladder. Keep the seat.' }],
       match: `REVIEW IN ${toAnnual} DAYS`,
     }
+    // If the gate already says yes — including via the objectives accelerant,
+    // which deliberately skips the cohort path — say so instead of listing
+    // requirements it is no longer waiting on.
+    const gate = checkCohortPromotion(state)
+    const tenureFloor = minTenureFor(state) ?? cfg?.minTenureDays
     return {
       label: `MAKE ${next.label.toUpperCase()}`,
-      reqs: !cfg ? [{ met: true, text: 'Keep the seat.' }] : [
+      reqs: !cfg ? [{ met: true, text: 'Keep the seat.' }]
+        : gate.eligible ? [{ met: true,
+            text: gate.reason === 'objectives'
+              ? 'Every objective cleared — your review is guaranteed'
+              : 'Eligible now — the next review promotes you' }]
+        : [
         { met: pos != null && pos <= cfg.topN,
           text: `Finish top ${cfg.topN} of the cohort${pos != null && pos > cfg.topN ? ` — #${pos} now` : ''}` },
-        { met: daysInRank >= cfg.minTenureDays,
-          text: `Hold the seat ${cfg.minTenureDays} days — ${Math.min(daysInRank, cfg.minTenureDays)}/${cfg.minTenureDays}` },
+        { met: daysInRank >= tenureFloor,
+          text: `Hold the seat ${tenureFloor} days — ${Math.min(daysInRank, tenureFloor)}/${tenureFloor}` },
         { met: qib >= cfg.consecutiveQuarters,
           text: `${cfg.consecutiveQuarters} quarter${cfg.consecutiveQuarters === 1 ? '' : 's'} in the band — ${Math.min(qib, cfg.consecutiveQuarters)}/${cfg.consecutiveQuarters}` },
+        // Junior and up need a seat to actually open. It blocks the gate, so
+        // it belongs on the checklist rather than being invisible.
+        ...(cfg.slotOpenPerYear != null ? [{ met: !!state.cohortSlotOpen,
+          text: state.cohortSlotOpen ? 'A seat is open at the next rank'
+            : 'A seat has to open at the next rank' }] : []),
       ],
       match: pos != null
         ? `#${pos} OF ${cohort.length} · REVIEW IN ${toAnnual} DAYS`

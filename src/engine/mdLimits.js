@@ -30,6 +30,19 @@ export function getLimits(rank) {
  *  1. Single-position notional vs maxNotional
  *  2. Portfolio VaR (95%, simplified 2% per position) vs maxVaRPct of equity
  */
+// Is the desk head's trading suspension in force today? dayStep/complianceStep
+// issues one after two limit breaches inside a week — and for a long time
+// nothing read it: no reducer blocked a trade, no screen showed it, so the MD
+// could "suspend" a player who then kept trading unaffected. This is the one
+// predicate the ticket and the reducer both consult.
+export function mdSuspensionActive(state) {
+  const s = state?.mdSuspension
+  if (!s) return false
+  const end = Number(s.endDay)
+  if (!Number.isFinite(end)) return false
+  return (state.dayIndex || 0) <= end
+}
+
 export function checkLimitBreach(state) {
   const limits = getLimits(state.rank)
 

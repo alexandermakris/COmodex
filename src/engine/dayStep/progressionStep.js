@@ -5,6 +5,28 @@
 // state.mdBreachCount (the previous day's value), not the same-tick
 // MD-limit-check output. Pure: takes today's state, dayIndex, and
 // postAutoClosed from the position auto-management phase.
+// Rank objectives measure work done AT THIS RANK, not across the whole
+// career. Scored cumulatively — as they were — every promotion arrived with
+// each counter already past its new, higher target, so the objectives
+// accelerant in cohortPromotion.js reported promotionUnlocked on the first
+// tick of every rank after graduate and guaranteed a review at half the
+// tenure floor without the player closing a single trade at the new seat.
+// The accelerant itself is deliberate (remediation S1, pinned by
+// test/promotionTruth.test.js); what was wrong is that it had nothing left to
+// measure. lastPromotionDay is 0 on a fresh career, so a graduate still
+// counts their whole record.
+function scoreAtRank(closed, state, fallbackDay) {
+  const rankStart = state.lastPromotionDay || 0
+  const ct = (closed || []).filter(t => (t.exitDay ?? 0) >= rankStart)
+  const wins = ct.filter(t => t.pnl > 0).length
+  return {
+    winRatePct: ct.length > 0 ? Math.round(wins / ct.length * 100) : 0,
+    thesisCount: ct.filter(t => t.reasoning && t.reasoning.length >= 20).length,
+    holdDaysMax: ct.reduce((m, t) => Math.max(m, (t.exitDay || fallbackDay) - (t.openedDay || fallbackDay)), 0),
+    spreadCount: ct.filter(t => t.type === 'spread').length,
+  }
+}
+
 export function stepProgressionPhase(state, { dayIndex, postAutoClosed }) {
   // ---- Block 13: City arc trigger removed (dead narrative subsystem) ----
   // Both fields are now pure pass-throughs; they're being retired from
@@ -28,12 +50,8 @@ export function stepProgressionPhase(state, { dayIndex, postAutoClosed }) {
       }
       const objs = RANK_OBJECTIVES[state.rank]
       if (objs) {
-        const ct = state.closedTrades || []
-        const wins = ct.filter(t => t.pnl > 0).length
-        const winRatePct = ct.length > 0 ? Math.round(wins / ct.length * 100) : 0
-        const thesisCount = ct.filter(t => t.reasoning && t.reasoning.length >= 20).length
-        const holdDaysMax = ct.reduce((m, t) => Math.max(m, (t.exitDay || state.dayIndex) - (t.openedDay || state.dayIndex)), 0)
-        const spreadCount = ct.filter(t => t.type === 'spread').length
+        const { winRatePct, thesisCount, holdDaysMax, spreadCount } =
+          scoreAtRank(state.closedTrades, state, state.dayIndex)
         newRankObjectives = {
           rank: state.rank,
           deadlineDay: state.dayIndex + 90,
@@ -54,12 +72,8 @@ export function stepProgressionPhase(state, { dayIndex, postAutoClosed }) {
     }
     // Update rank objectives progress each day
     if (newRankObjectives && newRankObjectives.rank === state.rank) {
-      const ct = postAutoClosed
-      const wins = ct.filter(t => t.pnl > 0).length
-      const winRatePct = ct.length > 0 ? Math.round(wins / ct.length * 100) : 0
-      const thesisCount = ct.filter(t => t.reasoning && t.reasoning.length >= 20).length
-      const holdDaysMax = ct.reduce((m, t) => Math.max(m, (t.exitDay || dayIndex) - (t.openedDay || dayIndex)), 0)
-      const spreadCount = ct.filter(t => t.type === 'spread').length
+      const { winRatePct, thesisCount, holdDaysMax, spreadCount } =
+        scoreAtRank(postAutoClosed, state, dayIndex)
       const updatedObjs = newRankObjectives.objectives.map(o => {
         let current = o.current
         if (o.type === 'thesis_count')  current = thesisCount

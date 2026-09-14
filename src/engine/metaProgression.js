@@ -3,6 +3,7 @@
 // modifiers, and starting bonuses.
 
 import { totalScoreMultiplier } from '../data/runModifiers.js'
+import { scopedKey } from "../state/saveScope.js"
 
 const STORAGE_KEY = 'commodex_meta_progression'
 
@@ -36,7 +37,7 @@ function rankTier(rankId) { return RANK_TIERS[rankId] || 1 }
 // ---- Storage helpers ----
 export function loadMeta() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(scopedKey(STORAGE_KEY))
     if (!raw) return { ...DEFAULT_META }
     const parsed = JSON.parse(raw)
     return { ...DEFAULT_META, ...parsed }
@@ -47,7 +48,7 @@ export function loadMeta() {
 
 export function saveMeta(meta) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(meta))
+    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(meta))
   } catch (e) {
     console.warn('[metaProgression] save failed', e)
   }

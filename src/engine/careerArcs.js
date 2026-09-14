@@ -11,41 +11,51 @@
 
 // ─── Triggers ───────────────────────────────────────────────────────────
 
+import { mulberry32 } from './prng.js'
+
 const YEAR = 252  // game-days per year
 
-export function shouldFireScandal(state) {
+// Seeded per (career, game day, arc). These rolls used to call Math.random
+// directly, so whether a multi-year arc fired was not reproducible from a
+// seed — and the arcs are the biggest narrative beats the career has. Each
+// arc gets its own stream so adding one never shifts another's draws.
+function arcRng(state, salt) {
+  return mulberry32((((state?.seed || 0) + (state?.dayIndex || 0) * 131 + salt * 7717) >>> 0))
+}
+
+export function shouldFireScandal(state, rng = arcRng(state, 1)) {
   if (state.careerArcs?.scandal?.fired) return false
   const ageYears = (state.dayIndex || 0) / YEAR
   if (ageYears < 3) return false
-  return Math.random() < 0.005  // ~once every 200 days on average after year 3
+  return rng() < 0.005  // ~once every 200 days on average after year 3
 }
 
-export function shouldFireWhistleblower(state) {
+export function shouldFireWhistleblower(state, rng = arcRng(state, 2)) {
   if (state.careerArcs?.whistleblower?.fired) return false
   const rankIdx = ['intern','graduate','analyst','junior','trader','senior','vp','partner'].indexOf(state.rank || 'intern')
   if (rankIdx < 5) return false  // senior+
-  return Math.random() < 0.003
+  return rng() < 0.003
 }
 
-export function shouldFireRecession(state) {
+export function shouldFireRecession(state, rng = arcRng(state, 3)) {
   const last = state.careerArcs?.recession?.lastFiredDay || 0
   if ((state.dayIndex || 0) - last < 5 * YEAR) return false
-  return Math.random() < 0.001
+  return rng() < 0.001
 }
 
-export function shouldFireMnA(state) {
+export function shouldFireMnA(state, rng = arcRng(state, 4)) {
   if (state.careerArcs?.mna?.fired) return false
   const ageYears = (state.dayIndex || 0) / YEAR
   if (ageYears < 5) return false
-  return Math.random() < 0.001
+  return rng() < 0.001
 }
 
 // ─── Payload generators ──────────────────────────────────────────────────
 
-export function buildScandalPayload(state) {
+export function buildScandalPayload(state, rng = arcRng(state, 5)) {
   const cohort = state.careerCohort
   const others = cohort?.members?.filter(m => !m.isPlayer) || []
-  const implicated = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : null
+  const implicated = others.length > 0 ? others[Math.floor(rng() * others.length)] : null
   return {
     id: 'scandal',
     title: 'A scandal is breaking',
@@ -80,7 +90,7 @@ export function buildWhistleblowerPayload(state) {
 export function buildRecessionPayload(state) {
   const cohort = state.careerCohort
   const others = cohort?.members?.filter(m => !m.isPlayer) || []
-  const candidate = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : null
+  const candidate = others.length > 0 ? others[Math.floor(rng() * others.length)] : null
   return {
     id: 'recession',
     title: 'The desk is cutting heads',

@@ -16,7 +16,7 @@
 import React from 'react'
 import { useStore, totalEquity } from '../../state/store.jsx'
 import { RANKS, rankById, rankAtLeast } from '../../engine/ranks.js'
-import { cohortProgress, COHORT_PROMOTION } from '../../engine/cohortPromotion.js'
+import { cohortProgress, COHORT_PROMOTION, minTenureFor } from '../../engine/cohortPromotion.js'
 import { playerPosition, rankedCohort } from '../../engine/careerCohort.js'
 import { unreadMail, buildMailbox } from '../../engine/mailbox.js'
 import { complianceNotices } from '../../engine/compliance.js'
@@ -130,6 +130,10 @@ export default function OfficePage({ onNav }) {
     ? { text: 'PROMOTION ELIGIBLE', color: INK.goldBright }
     : prog.blockedBy === 'cohort_position'
       ? { text: topN ? `NEED TOP ${topN}` : 'BELOW THE BAR', color: AMBER }
+      // Top of the cohort with everything else served, waiting on a seat: the
+      // gate IS blocking, so this can't read as a plain green ON TRACK.
+      : prog.blockedBy === 'waiting_for_slot'
+        ? { text: 'WAITING FOR A SEAT', color: AMBER }
       : (prog.blockedBy === 'no_cohort' || prog.blockedBy === 'not_in_cohort' || pos == null)
         ? { text: 'FIRST REVIEW AHEAD', color: INK.dim }
         : { text: 'ON TRACK', color: GREEN }
@@ -138,14 +142,21 @@ export default function OfficePage({ onNav }) {
   const cfg = COHORT_PROMOTION[state.rank]
   const me = state.careerCohort ? rankedCohort(state.careerCohort).find(r => r.isPlayer) : null
   const daysInRank = (state.dayIndex || 0) - (state.lastPromotionDay || 0)
-  const qib = me?.quartersInBand || 0
+  // Same two corrections as the CAREER panel: quarters-in-band lives on the
+  // career state (the cohort member's copy is never written), and the tenure
+  // floor is the MD-adjusted one the gate actually applies.
+  const qib = state.cohortQuartersInBand || 0
+  const tenureFloor = minTenureFor(state) ?? cfg?.minTenureDays
   const objectives = !cfg ? [{ met: true, text: 'Top of the ladder. Keep the seat.' }] : [
     { met: pos != null && pos <= cfg.topN,
       text: `Finish top ${cfg.topN} of the desk cohort${pos != null && pos > cfg.topN ? ` — #${pos} now` : ''}` },
-    { met: daysInRank >= cfg.minTenureDays,
-      text: `Hold the seat ${cfg.minTenureDays} days — ${Math.min(daysInRank, cfg.minTenureDays)}/${cfg.minTenureDays}` },
+    { met: daysInRank >= tenureFloor,
+      text: `Hold the seat ${tenureFloor} days — ${Math.min(daysInRank, tenureFloor)}/${tenureFloor}` },
     { met: qib >= cfg.consecutiveQuarters,
       text: `${cfg.consecutiveQuarters} consecutive quarter${cfg.consecutiveQuarters === 1 ? '' : 's'} in the band — ${Math.min(qib, cfg.consecutiveQuarters)}/${cfg.consecutiveQuarters}` },
+    ...(cfg.slotOpenPerYear != null ? [{ met: !!state.cohortSlotOpen,
+      text: state.cohortSlotOpen ? 'A seat is open at the next rank'
+        : 'A seat has to open at the next rank' }] : []),
   ]
 
   // Doors

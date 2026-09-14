@@ -1,3 +1,4 @@
+import { mulberry32 } from './prng.js'
 // Multi-day macro events with phases.
 // Some market events play out over 5-7 days with distinct narrative beats.
 // Phase 0: Expectation build / rumour
@@ -126,7 +127,12 @@ export const PHASED_EVENTS = [
 // Returns null if state already has an active phased event.
 export function rollPhasedEvent(state) {
   if (state.activePhasedEvent) return null
-  const rng = Math.random()
+  // Seeded per (career, day). This was a bare Math.random inside the
+  // STEP_MARKET call chain — and these events carry priceImpact, so an
+  // unseeded draw here decided market outcomes non-reproducibly. (Separately,
+  // nothing currently applies the phases' varDelta/priceImpact payloads; the
+  // roll only stores which event is active. Wiring that is a design job.)
+  const rng = mulberry32((((state.seed || 0) + (state.dayIndex || 0) * 3571) >>> 0))()
   let cumulative = 0
   for (const ev of PHASED_EVENTS) {
     if (!ev.eligible(state)) continue

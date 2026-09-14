@@ -29,8 +29,14 @@ const RIVALRY_PROMPTS = [
 
 const YEAR = 252
 
+// Seeded per (career, game day, purpose). Both gates below used Math.random,
+// which made rivalry arcs and NPC life events unreproducible from a seed.
+function deepRng(state, salt) {
+  return mulberry32((((state?.seed || 0) + (state?.dayIndex || 0) * 149 + salt * 6311) >>> 0))
+}
+
 // Check whether a cohort rivalry should fire.
-export function shouldFireRivalryArc(state) {
+export function shouldFireRivalryArc(state, rng = deepRng(state, 11)) {
   if (state.activeRivalryArc) return false
   const cohort = state.careerCohort
   if (!cohort?.members?.length) return false
@@ -45,7 +51,7 @@ export function shouldFireRivalryArc(state) {
   }, null)
   if (!closest || closest.gap >= 0.03) return false
   // Probabilistic fire
-  return Math.random() < 0.15
+  return rng() < 0.15
 }
 
 export function buildRivalryArc(state) {
@@ -69,7 +75,7 @@ export function buildRivalryArc(state) {
 }
 
 // NPC life events — once per year per NPC, fire something.
-export function rollNpcLifeEvent(state, atDay) {
+export function rollNpcLifeEvent(state, atDay, gateRng = deepRng(state, 12)) {
   const cohort = state.careerCohort
   if (!cohort?.members?.length) return null
   const others = cohort.members.filter(m => !m.isPlayer)
@@ -78,7 +84,7 @@ export function rollNpcLifeEvent(state, atDay) {
   // Pick an NPC who hasn't had an event in the last year
   const candidate = others.find(o => (atDay - (lastFired[o.id] || 0)) >= YEAR)
   if (!candidate) return null
-  if (Math.random() > 0.01) return null  // rare
+  if (gateRng() > 0.01) return null  // rare
   const rng = mulberry32(atDay + (candidate.id?.length || 0))
   const template = LIFE_EVENT_BANK[Math.floor(rng() * LIFE_EVENT_BANK.length)]
   return {

@@ -11,10 +11,15 @@ import { calendarFor } from '../state/calendar.js'
 
 const SECTIONS = ['Markets', 'Macro', 'Shipping', 'Energy', 'Metals', 'Agri', 'Careers', 'Opinion']
 
+// A module-level counter plus the day is already unique per article; the
+// Math.random suffix this used to carry added nothing but made every
+// newspaper id differ between replays of the same seed, and these ids are
+// persisted in commodTimesLog.
 let _seq = 0
+let _headlineSeq = 0
 function nextId(day) {
   _seq = (_seq + 1) % 1e9
-  return `ct-${day}-${_seq}-${Math.floor(Math.random() * 1e5)}`
+  return `ct-${day}-${_seq}`
 }
 
 // Main entrypoint — build an article from a fired event.
@@ -485,7 +490,11 @@ function pickHeadline(pool, dir, src, v) {
   const liveValue = headlineValueFor(src, v)
   if (liveValue == null) candidates = candidates.filter(h => !h.includes('{v}'))
   if (candidates.length === 0) candidates = Array.isArray(pool) ? pool : Object.values(pool).flat()
-  const chosen = candidates[Math.floor(Math.random() * candidates.length)]
+  // Rotate the bank instead of drawing from Math.random. Article generation
+  // order is itself deterministic now, and each article is written into
+  // commodTimesLog once and never regenerated, so rotation gives the same
+  // variety without making one seed print a different paper on replay.
+  const chosen = candidates[(_headlineSeq++) % candidates.length]
   return liveValue != null ? chosen.replace('{v}', liveValue) : chosen
 }
 

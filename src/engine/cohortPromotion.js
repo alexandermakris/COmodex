@@ -67,6 +67,17 @@ export const MANAGE_OUT = {
   partner:   { quartersAtBottom: null },   // partner manage-out is the Scandal Arc
 }
 
+// The rank's tenure floor as the gate actually applies it — the config floor
+// moved by the player's standing with the MD (±20%). Exported because the
+// CAREER target panel and the OFFICE checklist have to show this number, and
+// reading cfg.minTenureDays raw (as they did) understated or overstated the
+// real wait by up to 26 days.
+export function minTenureFor(state) {
+  const cfg = COHORT_PROMOTION[state.rank || 'graduate']
+  if (!cfg) return null
+  return Math.round(cfg.minTenureDays * tenureMultiplier(state))
+}
+
 // Returns { eligible, blockedBy, slotOpen, position, quartersInBand }.
 // `eligible` true means the player should promote *now*.
 export function checkCohortPromotion(state) {
@@ -99,7 +110,7 @@ export function checkCohortPromotion(state) {
   // decides who gets looked at early and who waits. It never skips the gate.
   const lastPromo = state.lastPromotionDay || 0
   const daysInRank = (state.dayIndex || 0) - lastPromo
-  const minTenureDays = Math.round(cfg.minTenureDays * tenureMultiplier(state))
+  const minTenureDays = minTenureFor(state)
   if (daysInRank < minTenureDays) {
     return { eligible: false, blockedBy: 'tenure', position, daysInRank, minTenureDays }
   }
@@ -181,8 +192,12 @@ export function cohortProgress(state) {
     case 'cohort_position':
       return { fraction: 0.25, label: `#${check.position} of cohort — need top ${cfg.topN}`, blockedBy: 'cohort_position' }
     case 'tenure': {
-      const frac = Math.min(1, (check.daysInRank || 0) / cfg.minTenureDays)
-      return { fraction: 0.3 + frac * 0.4, label: `${Math.max(0, cfg.minTenureDays - (check.daysInRank || 0))}d tenure remaining`, blockedBy: 'tenure' }
+      // The gate already applied the MD multiplier and handed us the real
+      // floor — use it rather than re-reading the raw config, which is what
+      // made this countdown disagree with the gate blocking it.
+      const floor = check.minTenureDays ?? cfg.minTenureDays
+      const frac = Math.min(1, (check.daysInRank || 0) / floor)
+      return { fraction: 0.3 + frac * 0.4, label: `${Math.max(0, floor - (check.daysInRank || 0))}d tenure remaining`, blockedBy: 'tenure' }
     }
     case 'consecutive_quarters': {
       const frac = Math.min(1, (check.quartersInBand || 0) / cfg.consecutiveQuarters)

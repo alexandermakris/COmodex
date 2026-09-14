@@ -5,15 +5,16 @@
 // real analytics sink (PostHog / Mixpanel / Plausible) — at that
 // point only the `flush()` implementation changes.
 
+import { scopedKey } from "../state/saveScope.js"
 const EVENTS_KEY = 'commodex_analytics_events_v1'
 const ERRORS_KEY = 'commodex_analytics_errors_v1'
 const MAX = 500
 
 function read(key) {
-  try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] }
+  try { return JSON.parse(localStorage.getItem(scopedKey(key)) || '[]') } catch { return [] }
 }
 function write(key, list) {
-  try { localStorage.setItem(key, JSON.stringify(list.slice(-MAX))) } catch {}
+  try { localStorage.setItem(scopedKey(key), JSON.stringify(list.slice(-MAX))) } catch {}
 }
 
 function nowIso() { try { return new Date().toISOString() } catch { return '' } }

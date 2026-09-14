@@ -1,3 +1,4 @@
+import { scopedKey } from "../state/saveScope.js"
 /**
  * legacyTraders.js — Cross-career memory of retired/bankrupted traders.
  *
@@ -19,7 +20,7 @@ const MAX_ROSTER = 50
 
 export function loadLegacyTraders() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(scopedKey(STORAGE_KEY))
     if (!raw) return []
     const arr = JSON.parse(raw)
     return Array.isArray(arr) ? arr : []
@@ -28,7 +29,7 @@ export function loadLegacyTraders() {
 
 function saveAll(roster) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(roster.slice(-MAX_ROSTER)))
+    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(roster.slice(-MAX_ROSTER)))
   } catch (e) {
     console.warn('legacyTraders save failed', e)
   }

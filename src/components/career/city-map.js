@@ -35,14 +35,17 @@ class CityMap extends HTMLElement {
       attribution: '© OpenStreetMap contributors', maxZoom: 18
     }).addTo(this._map)
     this._layer = L.layerGroup().addTo(this._map)
-    new ResizeObserver(() => {
+    // Held so disconnectedCallback can release it (see below).
+    this._ro = new ResizeObserver(() => {
+      if (!this._map) return
       this._map.invalidateSize()
       const el = this._map.getContainer()
       if (this._needsFit && this._pts && this._pts.length && el.clientWidth && el.clientHeight) {
         this._needsFit = false
         this._map.fitBounds(L.latLngBounds(this._pts).pad(0.25))
       }
-    }).observe(this)
+    })
+    this._ro.observe(this)
     if (this._pending) { this.update(this._pending); this._pending = null }
     this.dispatchEvent(new CustomEvent('ready'))
   }
@@ -80,6 +83,22 @@ class CityMap extends HTMLElement {
     }
   }
   focusOn(lat, lon) { if (this._map && lat != null) this._map.panTo([lat, lon]) }
+
+  // This element had no teardown at all. Leaflet's default trackResize option
+  // registers a window resize listener that only map.remove() unregisters, so
+  // every abandoned map — its tiles, layers and DOM — stayed reachable from
+  // window for the rest of the session, and each visit to THE STREET added
+  // another. market-chart.js in this folder already models the lifecycle
+  // correctly; this now matches it.
+  disconnectedCallback() {
+    try { this._ro?.disconnect() } catch {}
+    this._ro = null
+    try { this._map?.remove() } catch {}
+    this._map = null
+    this._layer = null
+    this._pts = null
+    this._pending = null
+  }
 }
 customElements.define('city-map', CityMap)
 }

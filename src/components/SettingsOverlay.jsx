@@ -13,6 +13,7 @@ import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { sfx } from '../utils/sound.js'
 import { RefIcon, ref } from './shared/RefKit.jsx'
+import { scopedKeysInUse } from '../state/saveScope.js'
 
 const KEY = 'commodex_prefs'
 
@@ -95,9 +96,12 @@ export default function SettingsOverlay({ open, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
+  // Clears THIS account's careers and records, not the whole device. It used
+  // to call localStorage.clear(), which on a shared machine wiped every other
+  // account's saves along with your own.
   const wipe = () => {
-    if (!window.confirm('Delete every career, achievement and preference stored on this device? This cannot be undone.')) return
-    try { localStorage.clear() } catch {}
+    if (!window.confirm('Delete every career and achievement saved for this account? This cannot be undone.')) return
+    try { for (const k of scopedKeysInUse()) localStorage.removeItem(k) } catch {}
     window.location.reload()
   }
 

@@ -60,7 +60,7 @@ const LUNCH_INVITATIONS = [
 
 const NIGHT_OUT = [
   (a) => `${a}: "Pub after close? The Cock & Bull, like usual."`,
-  (a) => `${a}: "Drinks at the Lyon's. ${Math.random() > 0.5 ? 'Eleni' : 'Marcus'} is buying."`,
+  (a) => `${a}: "Drinks at the Lyon's. First round's on me."`,
   (a) => `${a}: "Karaoke night. I know, I know. But the desk needs it."`,
 ]
 
@@ -68,21 +68,27 @@ function pick(arr, rng = Math.random) { return arr[Math.floor(rng() * arr.length
 
 // Generate a flash reaction from a random cohort member to a player trade close.
 // payload: { pnl, direction, commodityId }
-export function chatterForPlayerTrade(cohort, payload) {
+// `rng` is required in practice: the header above promises this module is
+// "deterministic from cohort + day", and with the default it was not — the
+// speaker, the line and the id were all drawn from Math.random, so the same
+// closed trade produced different desk chatter on every replay.
+export function chatterForPlayerTrade(cohort, payload, rng = Math.random) {
   if (!cohort?.members?.length) return null
   const others = cohort.members.filter(m => !m.isPlayer)
   if (others.length === 0) return null
-  const speaker = pick(others)
+  const speaker = pick(others, rng)
   const bank = TRADE_REACTIONS[speaker.personality] || TRADE_REACTIONS.steady
   const lines = payload.pnl >= 0 ? bank.you_win : bank.you_loss
   return {
-    id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    id: `chat_${payload.day ?? 0}_${speaker.id}_${Math.floor(rng() * 1e6)}`,
     speakerId: speaker.id,
     speakerName: speaker.name,
     speakerPersonality: speaker.personality,
-    text: pick(lines),
+    text: pick(lines, rng),
     kind: payload.pnl >= 0 ? 'you_win' : 'you_loss',
-    at: Date.now(),
+    // The game day, not the wall clock: this object is persisted, and a
+    // real timestamp made every save differ on replay.
+    at: payload.day ?? 0,
   }
 }
 
@@ -103,7 +109,7 @@ export function gossipForWeek(cohort, weekIndex) {
     targetName: target.name,
     text: template(speaker.name.split(' ')[0], target.name.split(' ')[0]),
     weekIndex,
-    at: Date.now(),
+    at: weekIndex,   // game week, not the wall clock: this object is persisted
   }
 }
 

@@ -67,7 +67,6 @@ export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerS
     equity: playerStartEquity,
     startingEquity: playerStartEquity,
     quartersInBand: 0,
-    bornAt: Date.now(),
   })
 
   while (members.length < 6) {
@@ -80,7 +79,6 @@ export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerS
       equity: playerStartEquity * (0.9 + rng() * 0.2),
       startingEquity: playerStartEquity,
       quartersInBand: Math.floor(rng() * 3),
-      bornAt: Date.now(),
     })
   }
 
@@ -89,16 +87,22 @@ export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerS
     members,
     quarterlyScores: [],
     lastReviewQuarter: 0,
-    createdAt: Date.now(),
   }
 }
 
 // Step the cohort forward N days. NPC equity drifts based on personality
 // + (optional) market-correlated component. Clamps to a sensible band so
 // the cohort doesn't run away over thousands of days.
-export function stepCohort(cohort, daysElapsed = 1, dailyMarketReturn = 0) {
+export function stepCohort(cohort, daysElapsed = 1, dailyMarketReturn = 0, dayIndex = 0) {
   if (!cohort?.members) return cohort
-  const rngSeed = cohort.seed + Math.floor((cohort.lastReviewQuarter || 0) * 17 + Date.now() / 86400000) * 1000
+  // Seeded on the GAME day, not the wall clock. This used to mix in
+  // `Date.now() / 86400000` — the real-world day number — with two
+  // consequences: the cohort evolved differently depending on which calendar
+  // day you happened to play (so no career was replayable), and because that
+  // term is constant across a sitting, every game-day advanced in one session
+  // replayed the identical noise sequence, pushing every NPC the same way
+  // every day instead of drifting them independently.
+  const rngSeed = (cohort.seed + dayIndex * 1013) >>> 0
   const rng = mulberry32(rngSeed)
   const nextMembers = cohort.members.map(m => {
     if (m.isPlayer) return m  // player equity tracked elsewhere
@@ -162,13 +166,17 @@ export function playerPosition(cohort) {
   return rankedCohort(cohort).find(r => r.memberId === 'me')?.position || null
 }
 
-// Convenience — generate a fresh cohort from current game state.
-export function freshCohort(state) {
+// Convenience — generate a fresh cohort from current game state. The caller
+// passes the player's real equity: `state.equity` was a phantom field nothing
+// ever wrote, so this silently fell back to raw cash and seeded the whole
+// cohort — and every NPC's clamp band, which is startingEquity-relative —
+// off a number that ignored the player's open book.
+export function freshCohort(state, playerEquity) {
   return initialiseCohort({
     firmId: state.firmId || 'sterling',
-    rankId: state.rank || 'intern',
+    rankId: state.rank || 'graduate',
     saveSlot: state.slot != null ? String(state.slot) : 'default',
     playerName: state.name || 'Trader',
-    playerStartEquity: state.equity || state.cash || 50000,
+    playerStartEquity: playerEquity ?? state.cash ?? 50000,
   })
 }

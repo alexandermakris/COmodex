@@ -42,14 +42,22 @@ export default function MarketSession({ onFinish }) {
     return () => clearTimeout(t)
   }, [tick, finished, printIdx])
 
-  // The freshly-opened session position, for the live P&L line.
+  // The freshly-opened session position, for the live P&L line. The guard
+  // used to read `if (!committed || posRef.current)`, which is the exact
+  // inverse of what it needs: the one case that has to run the lookup —
+  // committed, nothing found yet — was the one case it skipped, so the real
+  // position was never located and the P&L below always fell back to the
+  // estimate. `rejected` is the safety net for the case the reducer refuses
+  // the ticket outright (see `commit`): if no position has materialised by
+  // the time the store has re-rendered, the window must stop claiming one.
+  const [rejected, setRejected] = useState(false)
   useEffect(() => {
-    if (!committed || posRef.current) {
-      posRef.current = committed
-        ? (state.positions || []).find(p =>
-            p.commodityId === 'CRUDE' && p.openedDay === state.dayIndex) || posRef.current
-        : null
-    }
+    if (!committed) { posRef.current = null; return }
+    if (posRef.current) return
+    const found = (state.positions || []).find(p =>
+      p.commodityId === 'CRUDE' && p.openedDay === state.dayIndex)
+    if (found) posRef.current = found
+    else setRejected(true)
   }, [committed, state.positions, state.dayIndex])
 
   if (!preview) return null
@@ -58,8 +66,18 @@ export default function MarketSession({ onFinish }) {
   const sizePct = rank?.maxSizePct || 5
   const notionalEst = Math.round((state.cash || 50000) * sizePct / 100)
 
+  // The reducer rejects a ticket outright when the book has no free slot
+  // (store.jsx OPEN_POSITION). At graduate and analyst the book is ONE slot
+  // and this stop fires precisely because crude is held — so the common case
+  // was a silent no-op that the window then reported as a live position with
+  // a running P&L. Read the same cap here and say so instead.
+  const maxPositions = rank?.maxPositions ?? 1
+  const heldCrude = (state.positions || []).find(p => p.commodityId === 'CRUDE')
+  const bookFull = (state.positions || []).length >= maxPositions
+  const canCommit = !bookFull && !lockout && !finished && !committed
+
   const commit = (direction) => {
-    if (committed || lockout || finished) return
+    if (!canCommit) return
     sfx.click()
     const entry = pt.price
     dispatch({ type: 'OPEN_POSITION', payload: {
@@ -160,21 +178,29 @@ export default function MarketSession({ onFinish }) {
           {!committed ? (
             <>
               {['long', 'short'].map(dir => (
-                <button key={dir} onClick={() => commit(dir)} disabled={lockout}
+                <button key={dir} onClick={() => commit(dir)} disabled={!canCommit}
                   style={{ fontFamily: SANS, fontSize: 12.5, fontWeight: 700,
                     letterSpacing: '0.22em', padding: '16px 34px',
-                    cursor: lockout ? 'default' : 'pointer', opacity: lockout ? 0.4 : 1,
+                    cursor: canCommit ? 'pointer' : 'default', opacity: canCommit ? 1 : 0.4,
                     background: 'transparent',
                     border: `1px solid ${dir === 'long' ? GREEN : RED}`,
                     color: dir === 'long' ? GREEN : RED }}>
                   GO {dir.toUpperCase()} · ≈${Math.round(notionalEst / 1000)}K
                 </button>
               ))}
-              <span style={{ fontFamily: SANS, fontSize: 10.5, color: INK.faint, maxWidth: 240,
-                lineHeight: '16px' }}>
-                One commitment per window. The sleeve is supervised — your mentor countersigns.
+              <span style={{ fontFamily: SANS, fontSize: 10.5, color: bookFull ? INK.gold : INK.faint,
+                maxWidth: 240, lineHeight: '16px' }}>
+                {bookFull
+                  ? `Your book is full — ${heldCrude ? 'the crude position' : `${maxPositions} of ${maxPositions} slots`} is already carrying your risk into this print. Watch it land, then manage it at the desk.`
+                  : 'One commitment per window. The sleeve is supervised — your mentor countersigns.'}
               </span>
             </>
+          ) : rejected ? (
+            <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
+              color: INK.gold, padding: '14px 30px', border: `1px solid ${INK.gold}`,
+              background: 'rgba(201,160,99,0.07)' }}>
+              THE DESK DID NOT TAKE THE TICKET — NO POSITION WAS OPENED
+            </span>
           ) : (
             <div className="flex items-baseline" style={{ gap: 20, padding: '14px 30px',
               border: `1px solid ${INK.gold}`, background: 'rgba(201,160,99,0.07)' }}>
@@ -209,7 +235,12 @@ export default function MarketSession({ onFinish }) {
             ))}
           </div>
           <div style={{ fontFamily: SERIF, fontSize: 14.5, color: INK.dim, marginTop: 14 }}>
-            {committed ? 'The position rides into your book — the window is over, the risk is not.'
+            {committed && !rejected
+              ? 'The position rides into your book — the window is over, the risk is not.'
+              : rejected
+              ? 'The ticket was refused — your book was already full, so nothing new was opened.'
+              : bookFull
+              ? 'You carried your existing risk through the print. Manage it at the desk.'
               : 'You watched it through flat. That was a decision too, and the desk saw you make it.'}
           </div>
           <button onClick={() => { sfx.click(); onFinish() }}

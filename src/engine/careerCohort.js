@@ -12,6 +12,15 @@
 //   • erratic       — random (Coinflip Casey)
 
 import { mulberry32 } from './prng.js'
+import { getTradingEquity } from './pnl.js'
+import { getMandate } from './mandate.js'
+
+// A cohort review is held every 60 game-days, counted from the day the cohort
+// was formed (which is the day the player entered the rank). It used to be
+// counted from absolute day numbers, so a brand-new cohort - created with
+// lastReviewQuarter 0 on a day well past 60 - held a review the very next day
+// and handed the player a "quarter in band" they had not served.
+export const COHORT_REVIEW_DAYS = 60
 
 const PERSONALITIES = ['steady', 'cowboy', 'contrarian', 'trend', 'erratic']
 
@@ -22,6 +31,40 @@ export const PERSONALITY_META = {
   trend:      { label: 'Trend',      dailyVol: 0.012, dailyBias: +0.0009, ddImpliedRatio: 0.7 },
   erratic:    { label: 'Erratic',    dailyVol: 0.020, dailyBias: 0,       ddImpliedRatio: 1.0 },
 }
+
+// What a peer group is capable of, by rank. A Graduate's rivals are fellow
+// graduates; the people a VP is measured against run bigger books with more
+// leverage and more conviction. The same five styles (above) are scaled, and
+// every NPC also carries a persistent SKILL (drawn once, -1..+1) that adds or
+// takes away steady edge, so a class has real spread: a couple of stars, a
+// couple of laggards, whoever the rank.
+//
+//   drift   x the style's expected daily return   (edge, scaled by size/leverage)
+//   vol     x the style's daily volatility        (the same risk capacity)
+//   skill   daily return a +1 / -1 skill adds / removes
+//   floor   the least daily edge any member of the class earns
+//   cap     ceiling on equity as a multiple of the rank-entry baseline
+//
+// The player's own caps scale with rank (size 8% -> 60%, leverage 1x -> 5x);
+// without this the peer group stayed a Graduate's all career long and the top
+// band stopped being contested from Trader up. Tuned against deterministic
+// simulation of several bot styles (see test/cohortCompetition.test.js).
+export const RANK_NPC_PROFILE = {
+  graduate: { drift: 0.35, vol: 0.12, skill: 0.0001, floor: 0.00015, cap: 5 },
+  analyst:  { drift: 0.5, vol: 0.2, skill: 0.00014, floor: 0.0002, cap: 5 },
+  junior:   { drift: 1.5, vol: 0.7, skill: 0.0006, floor: 0.0006, cap: 6 },
+  trader:   { drift: 6.0, vol: 2.2, skill: 0.0013, floor: 0.0012, cap: 12 },
+  senior:   { drift: 9.0, vol: 3.4, skill: 0.002, floor: 0.0016, cap: 25 },
+  // VP and Partner: softened (it was drift 14, vol 5, skill .0038, cap 35) so a
+  // class's one or two outlier stars are strong but reachable. The equity cap
+  // stays at Senior's 25 so the ladder order holds. At the old figures
+  // an outlier ran away to 30x and, because peer returns compound for as long as
+  // the player stays, kept even a consistently excellent player from the top two
+  // for years. See the VP note in cohortPromotion.js.
+  vp:       { drift: 9, vol: 3.8, skill: 0.0022, floor: 0.0022, cap: 25 },
+  partner:  { drift: 9, vol: 3.8, skill: 0.0022, floor: 0.0022, cap: 25 },
+}
+export function npcProfileFor(rankId) { return RANK_NPC_PROFILE[rankId] || RANK_NPC_PROFILE.graduate }
 
 const COHORT_FIRST_NAMES = [
   'Sarah', 'Marcus', 'Eleni', 'Priya', 'Tom', 'Jay', 'Mei', 'Lukas',
@@ -53,7 +96,7 @@ function generateName(rng, taken) {
 // ─── Public API ────────────────────────────────────────────────────────────
 
 // Initialise cohort for a (firm, rank) pair. Deterministic from save slot + firm + rank.
-export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerStartEquity }) {
+export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerStartEquity, dayIndex = 0, capacity = 1 }) {
   const seed = stringHash(`${saveSlot || 'default'}:${firmId}:${rankId}`)
   const rng = mulberry32(seed)
   const members = []
@@ -66,7 +109,7 @@ export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerS
     personality: 'unknown',
     equity: playerStartEquity,
     startingEquity: playerStartEquity,
-    quartersInBand: 0,
+    reviewsInBand: 0,
   })
 
   while (members.length < 6) {
@@ -76,9 +119,18 @@ export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerS
       name,
       isPlayer: false,
       personality: PERSONALITIES[(members.length - 1) % PERSONALITIES.length],
-      equity: playerStartEquity * (0.9 + rng() * 0.2),
+      // Everyone starts level. This used to be 90-110% of the player's equity
+      // with the baseline held at 100%, which handed each NPC up to +/-10%
+      // "return" before a single day had been played - more than the early
+      // reviews' real moves - so the first ranking was decided by the draw.
+      // Differences now come only from style and skill, which play out over time.
+      equity: playerStartEquity,
       startingEquity: playerStartEquity,
-      quartersInBand: Math.floor(rng() * 3),
+      skill: +((rng() * 2) - 1).toFixed(3),
+      // A newly formed peer group has served no quarters together. This used to
+      // be a random 0-2 minted once and never touched again, so the QTR column
+      // on the standings was decoration. Reviews now maintain it for everyone.
+      reviewsInBand: 0,
     })
   }
 
@@ -86,7 +138,18 @@ export function initialiseCohort({ firmId, rankId, saveSlot, playerName, playerS
     firmId, rankId, seed,
     members,
     quarterlyScores: [],
-    lastReviewQuarter: 0,
+    // How much of its natural risk the class can actually put to work: the
+    // book a seat carries against the scale the class was formed at. A player
+    // whose account has outgrown the book cannot deploy more than the book
+    // allows, so neither can the people they are measured against (see
+    // freshCohort); otherwise a rich VP faces rivals trading as if their book
+    // were unlimited and the top of the ladder closes.
+    capacity,
+    // The review clock. `createdDay` is the day the player entered this rank;
+    // the first review falls COHORT_REVIEW_DAYS after it, never on day one.
+    createdDay: dayIndex,
+    lastReviewDay: dayIndex,
+    reviewsHeld: 0,
   }
 }
 
@@ -107,14 +170,21 @@ export function stepCohort(cohort, daysElapsed = 1, dailyMarketReturn = 0, dayIn
   const nextMembers = cohort.members.map(m => {
     if (m.isPlayer) return m  // player equity tracked elsewhere
     const p = PERSONALITY_META[m.personality] || PERSONALITY_META.steady
+    const prof = npcProfileFor(cohort.rankId)
+    // A professional at the rank earns at least a floor edge: even the weakest
+    // style does not bleed money steadily, so the laggards of a class are weak,
+    // not hopeless, and standing still (or flipping coins) does not beat them.
+    const cap = cohort.capacity ?? 1
+    const bias = cap * Math.max(prof.floor || 0, p.dailyBias * prof.drift + (m.skill || 0) * prof.skill)
+    const vol = cap * p.dailyVol * prof.vol
     let totalReturn = 0
     for (let d = 0; d < daysElapsed; d++) {
-      const noise = (rng() - 0.5) * p.dailyVol * 2
-      const marketCorr = dailyMarketReturn * (0.4 + rng() * 0.4)
-      totalReturn += p.dailyBias + noise + marketCorr
+      const noise = (rng() - 0.5) * vol * 2
+      const marketCorr = dailyMarketReturn * (0.4 + rng() * 0.4) * prof.vol * cap
+      totalReturn += bias + noise + marketCorr
     }
     const nextEq = m.equity * (1 + totalReturn)
-    const clamped = Math.max(m.startingEquity * 0.4, Math.min(m.startingEquity * 5, nextEq))
+    const clamped = Math.max(m.startingEquity * 0.4, Math.min(m.startingEquity * prof.cap, nextEq))
     return { ...m, equity: clamped }
   })
   return { ...cohort, members: nextMembers }
@@ -148,7 +218,7 @@ export function computeQuarterlyScores(cohort) {
       return: +ret.toFixed(4),
       approxDrawdown: +approxDd.toFixed(4),
       equity: +m.equity.toFixed(2),
-      quartersInBand: m.quartersInBand || 0,
+      reviewsInBand: m.reviewsInBand || 0,
     }
   })
 }
@@ -172,11 +242,109 @@ export function playerPosition(cohort) {
 // cohort — and every NPC's clamp band, which is startingEquity-relative —
 // off a number that ignored the player's open book.
 export function freshCohort(state, playerEquity) {
+  // PEER CAPACITY - why the class is scaled by the player's usable book.
+  // A trade at this rank would naturally be (equity x size x leverage), but the
+  // seat's BOOK caps any single position. A player whose account has outgrown
+  // the book (it happens from Trader up, because success compounds the account
+  // while the book only steps up with rank) therefore cannot deploy their
+  // natural risk. The rank's peer profile (RANK_NPC_PROFILE) is calibrated for
+  // that natural risk; leaving it unscaled pits a book-capped player against
+  // rivals trading as if their book were unlimited, and the top of the ladder
+  // closes for exactly the players who did best. So the class is scaled by the
+  // same ratio the player is limited by. Below the point where the book bites,
+  // nothing is scaled. The floor is 0.2 so a huge account leaves a quieter class,
+  // not a frozen one (a lower floor made VP easy; a higher one made it
+  // unreachable in simulation). Recomputed only when a class is formed.
+  let capacity = 1
+  try {
+    const m = getMandate(state)
+    const natural = playerEquity * (m.maxSizePct / 100) * m.maxLeverage
+    if (Number.isFinite(m.bookSize) && natural > 0) capacity = Math.min(1, Math.max(0.2, m.bookSize / natural))
+  } catch {}
   return initialiseCohort({
+    capacity,
+    dayIndex: state.dayIndex || 0,
     firmId: state.firmId || 'sterling',
     rankId: state.rank || 'graduate',
     saveSlot: state.slot != null ? String(state.slot) : 'default',
     playerName: state.name || 'Trader',
     playerStartEquity: playerEquity ?? state.cash ?? 50000,
   })
+}
+
+// ─── Lifecycle: review, live view, staleness ────────────────────────────────
+
+// Is `cohort` the peer group this player is actually in? A cohort belongs to one
+// (firm, rank). It used to be minted once at the entry rank and kept for the
+// whole career, so a Trader was still being ranked against a Graduate class.
+export function cohortIsCurrent(state, cohort = state?.careerCohort) {
+  if (!cohort?.members?.length) return false
+  if (cohort.rankId !== (state?.rank || 'graduate')) return false
+  return (cohort.firmId || 'sterling') === (state?.firmId || 'sterling')
+}
+
+export function playerMember(cohort) {
+  return cohort?.members?.find(m => m.isPlayer) || null
+}
+
+// The number of consecutive review periods the player has finished inside the
+// promotion band. ONE field, on the player's own cohort entry: the promotion
+// gate and the standings read this same value. (There used to be a second copy
+// on the state that the gate read while the screens read a member field that
+// nothing ever wrote - which is how the readiness meter got stuck.)
+export function playerReviewsInBand(cohort) {
+  return playerMember(cohort)?.reviewsInBand || 0
+}
+
+export function nextCohortReviewDay(cohort) {
+  if (!cohort) return null
+  return (cohort.lastReviewDay ?? cohort.createdDay ?? 0) + COHORT_REVIEW_DAYS
+}
+
+export function cohortReviewDue(cohort, dayIndex) {
+  const next = nextCohortReviewDay(cohort)
+  return next != null && (dayIndex || 0) >= next
+}
+
+// The cohort as the competition sees it RIGHT NOW: the stored peers, with the
+// player's slot marked to their real equity (cash + open P&L). The stored copy
+// is only refreshed once a day; the engine and every screen read this view, so
+// "the Book says I'm up $3,504" and "the standings say I'm up $3,504" are the
+// same fact at the same moment. Null when the stored cohort is not the player's.
+export function liveCohort(state) {
+  if (!cohortIsCurrent(state)) return null
+  return syncPlayerEquity(state.careerCohort, getTradingEquity(state))
+}
+
+// Ranked standings for display and for the gate. Empty while no current cohort.
+export function cohortStandings(state) {
+  const c = liveCohort(state)
+  return c ? rankedCohort(c) : []
+}
+
+// Hold a review: rank the peers, and for EVERY member advance the consecutive
+// count - one more if they finished inside the promotion band (top `topN`),
+// back to zero if not. Pure; returns the updated cohort. `topN` is the current
+// rank's promotion band.
+export function holdCohortReview(cohort, topN, dayIndex) {
+  if (!cohort?.members) return cohort
+  const ranked = rankMembers(computeQuarterlyScores(cohort))
+  // In the promotion band = among the top N AND actually ahead of where they
+  // started (return > 0). WHY: the contest is relative, so on its own it would
+  // reward a class-wide slump or a player who does nothing at all next to
+  // weaker peers - an idle account finished 4th of 6 and was promoted. This is
+  // an ABSOLUTE floor on top of the relative ranking. It may need revisiting if
+  // COMMODEX later models benchmark-relative or regime-relative desk
+  // performance, where holding flat through a falling market is good work.
+  // Its twin in the evaluator is inBandNow in getPromotionStatus.
+  const inBand = new Map(ranked.map(r => [r.memberId, r.position <= topN && r.return > 0]))
+  return {
+    ...cohort,
+    members: cohort.members.map(m => ({
+      ...m,
+      reviewsInBand: inBand.get(m.id) ? (m.reviewsInBand || 0) + 1 : 0,
+    })),
+    lastReviewDay: dayIndex,
+    reviewsHeld: (cohort.reviewsHeld || 0) + 1,
+  }
 }

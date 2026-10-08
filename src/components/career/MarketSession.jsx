@@ -10,7 +10,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../../state/store.jsx'
 import { previewDay, sessionPath, SESSION } from '../../engine/session.js'
-import { rankById } from '../../engine/ranks.js'
+import { getMandate } from '../../engine/mandate.js'
 import { SERIF, SANS, INK, careerDate } from './CareerShell.jsx'
 import { sfx } from '../../utils/sound.js'
 
@@ -62,8 +62,8 @@ export default function MarketSession({ onFinish }) {
 
   if (!preview) return null
 
-  const rank = rankById(state.rank)
-  const sizePct = rank?.maxSizePct || 5
+  const mandate = getMandate(state)
+  const sizePct = mandate.maxSizePct || 5
   const notionalEst = Math.round((state.cash || 50000) * sizePct / 100)
 
   // The reducer rejects a ticket outright when the book has no free slot
@@ -71,7 +71,7 @@ export default function MarketSession({ onFinish }) {
   // and this stop fires precisely because crude is held — so the common case
   // was a silent no-op that the window then reported as a live position with
   // a running P&L. Read the same cap here and say so instead.
-  const maxPositions = rank?.maxPositions ?? 1
+  const maxPositions = mandate.maxPositions ?? 1
   const heldCrude = (state.positions || []).find(p => p.commodityId === 'CRUDE')
   const bookFull = (state.positions || []).length >= maxPositions
   const canCommit = !bookFull && !lockout && !finished && !committed

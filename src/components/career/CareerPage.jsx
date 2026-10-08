@@ -14,8 +14,9 @@
 import React from 'react'
 import { useStore } from '../../state/store.jsx'
 import { RANKS, rankById, rankAtLeast } from '../../engine/ranks.js'
-import { rankedCohort } from '../../engine/careerCohort.js'
-import { COHORT_PROMOTION, checkCohortPromotion, minTenureFor } from '../../engine/cohortPromotion.js'
+import { cohortStandings } from '../../engine/careerCohort.js'
+import { COHORT_PROMOTION, getPromotionStatus } from '../../engine/cohortPromotion.js'
+import { promotionChecklist, objectivesLine, promotionHeadline, cohortReviewLine, seatNote } from './promotionView.js'
 import { playerSpecialisation } from '../../engine/specialisation.js'
 import { careerMarketRows } from '../../engine/careerMarket.js'
 import { COMMODITIES, COMMODITY_GROUPS } from '../../engine/commodities.js'
@@ -103,19 +104,18 @@ export default function CareerPage({ onNav }) {
   rows.push({ icon: 'doc', text: `Annual Review — ${toAnnual} days` })
 
   // The class, and the ladder.
-  const cohort = state.careerCohort ? rankedCohort(state.careerCohort) : []
-  const me = cohort.find(r => r.isPlayer) || null
-  const pos = me?.position ?? null
-  // The gate counts quarters-in-band on the career state, not on the cohort
-  // member — a member's own quartersInBand is minted at creation and never
-  // written again, so reading it here showed 0/N for the whole career and
-  // pinned READINESS below 100% even on the day the engine promoted you.
-  const qib = state.cohortQuartersInBand || 0
+  // This screen decides nothing about promotion. The standings are the live
+  // view of the player's CURRENT cohort, and everything about whether and when
+  // a promotion is due comes from the one canonical evaluator - it used to
+  // rebuild its own checklist, with its own idea of tenure and quarters, which
+  // is how it ended up showing a readiness figure the engine never agreed with.
+  const cohort = cohortStandings(state)
+  const promotion = getPromotionStatus(state)
+  const qib = promotion.requirements?.reviewsInBand.current || 0   // a fact, read from the engine
   const rank = rankById(state.rank)
   const tier = Math.max(0, RANKS.findIndex(r => r.id === state.rank))
   const next = RANKS[tier + 1]
   const cfg = COHORT_PROMOTION[state.rank]
-  const daysInRank = (state.dayIndex || 0) - (state.lastPromotionDay || 0)
 
   // ── CAREER TARGET — chosen goal, real requirements ──
   const closed = state.closedTrades || []
@@ -135,7 +135,7 @@ export default function CareerPage({ onNav }) {
         label: 'MOVE TRADING HOUSES',
         reqs: [
           { met: rankAtLeast(state.rank, 'junior'), text: 'Reach Junior Trader — desks poach from there up' },
-          { met: qib >= 2, text: `2 quarters in the band — ${Math.min(qib, 2)}/2` },
+          { met: qib >= 2, text: `2 desk reviews in the band — ${Math.min(qib, 2)}/2` },
           { met: !!offer, text: 'A confidential approach in hand' },
         ],
         match: offer ? '1 APPROACH ON THE TABLE — SEE OPPORTUNITIES'
@@ -161,41 +161,33 @@ export default function CareerPage({ onNav }) {
     if (!next) return {
       label: 'HOLD THE PARTNERSHIP',
       reqs: [{ met: true, text: 'Top of the ladder. Keep the seat.' }],
-      match: `REVIEW IN ${toAnnual} DAYS`,
+      match: `ANNUAL REVIEW IN ${toAnnual} DAYS`,
     }
-    // If the gate already says yes — including via the objectives accelerant,
-    // which deliberately skips the cohort path — say so instead of listing
-    // requirements it is no longer waiting on.
-    const gate = checkCohortPromotion(state)
-    const tenureFloor = minTenureFor(state) ?? cfg?.minTenureDays
+    // Everything below is the evaluator's answer, formatted. The checklist, the
+    // tenure countdown (the MD-adjusted number the gate enforces), the seat
+    // line and the readiness count are the same facts the reducer acts on.
+    const standing = promotion.requirements?.cohortBand.position
     return {
       label: `MAKE ${next.label.toUpperCase()}`,
-      reqs: !cfg ? [{ met: true, text: 'Keep the seat.' }]
-        : gate.eligible ? [{ met: true,
-            text: gate.reason === 'objectives'
-              ? 'Every objective cleared — your review is guaranteed'
-              : 'Eligible now — the next review promotes you' }]
-        : [
-        { met: pos != null && pos <= cfg.topN,
-          text: `Finish top ${cfg.topN} of the cohort${pos != null && pos > cfg.topN ? ` — #${pos} now` : ''}` },
-        { met: daysInRank >= tenureFloor,
-          text: `Hold the seat ${tenureFloor} days — ${Math.min(daysInRank, tenureFloor)}/${tenureFloor}` },
-        { met: qib >= cfg.consecutiveQuarters,
-          text: `${cfg.consecutiveQuarters} quarter${cfg.consecutiveQuarters === 1 ? '' : 's'} in the band — ${Math.min(qib, cfg.consecutiveQuarters)}/${cfg.consecutiveQuarters}` },
-        // Junior and up need a seat to actually open. It blocks the gate, so
-        // it belongs on the checklist rather than being invisible.
-        ...(cfg.slotOpenPerYear != null ? [{ met: !!state.cohortSlotOpen,
-          text: state.cohortSlotOpen ? 'A seat is open at the next rank'
-            : 'A seat has to open at the next rank' }] : []),
-      ],
-      match: pos != null
-        ? `#${pos} OF ${cohort.length} · REVIEW IN ${toAnnual} DAYS`
-        : `REVIEW IN ${toAnnual} DAYS`,
+      reqs: promotionChecklist(promotion),
+      objective: objectivesLine(promotion),
+      seatNote: seatNote(promotion),
+      readiness: promotion.readiness,
+      headline: promotionHeadline(promotion),
+      match: [
+        standing != null ? `#${standing} OF ${cohort.length}` : null,
+        cohortReviewLine(promotion),
+      ].filter(Boolean).join(' · ') || 'YOUR COHORT FORMS AFTER THE FIRST REVIEW',
     }
   }
   const target = buildTarget(targetKey)
-  const metCount = target.reqs.filter(r => r.met).length
-  const readiness = Math.round((metCount / target.reqs.length) * 100)
+  // Requirements complete out of requirements that exist - a count, not a
+  // percentage built from anything but the requirements themselves. (There is
+  // no stored readiness figure and no hard-coded ceiling.) For the promotion
+  // target the count comes straight from the evaluator.
+  const readyDone = target.readiness ? target.readiness.completed : target.reqs.filter(r => r.met).length
+  const readyTotal = target.readiness ? target.readiness.total : target.reqs.length
+  const readiness = readyTotal ? readyDone / readyTotal : 1
   const cycleTarget = () => {
     const i = TARGET_KEYS.indexOf(targetKey)
     dispatch({ type: 'SET_CAREER_TARGET', target: { key: TARGET_KEYS[(i + 1) % TARGET_KEYS.length] } })
@@ -261,11 +253,11 @@ export default function CareerPage({ onNav }) {
             <span style={{ fontFamily: SANS, fontSize: 10.5, fontWeight: 600,
               letterSpacing: '0.18em', color: INK.faint }}>READINESS</span>
             <span style={{ fontFamily: SERIF, fontSize: 16,
-              color: readiness === 100 ? GREEN : INK.goldBright }}>{readiness}%</span>
+              color: readiness === 1 ? GREEN : INK.goldBright }}>{readyDone} / {readyTotal}</span>
           </div>
           <div style={{ height: 4, background: 'rgba(255,255,255,0.08)' }}>
-            <div style={{ height: 4, width: `${readiness}%`,
-              background: readiness === 100 ? GREEN : INK.gold }} />
+            <div style={{ height: 4, width: `${readiness * 100}%`,
+              background: readiness === 1 ? GREEN : INK.gold }} />
           </div>
           <div style={{ fontFamily: SANS, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.14em',
             color: INK.dim, marginTop: 10 }}>
@@ -278,12 +270,23 @@ export default function CareerPage({ onNav }) {
             REQUIREMENTS
           </div>
           {target.reqs.map(r => (
-            <div key={r.text} className="flex items-center" style={{ gap: 11, marginTop: 11 }}>
+            <div key={r.key || r.text} className="flex items-center" style={{ gap: 11, marginTop: 11 }}>
               <ReqMark met={r.met} />
               <span style={{ fontFamily: SERIF, fontSize: 14.5,
                 color: r.met ? INK.dim : '#D8D3C9' }}>{r.text}</span>
             </div>
           ))}
+          {target.objective && (
+            <div className="flex items-baseline" style={{ gap: 11, marginTop: 13 }}>
+              <ReqMark met={target.objective.met} />
+              <span style={{ fontFamily: SERIF, fontSize: 13, color: INK.dim }}>
+                {target.objective.text}
+                <span style={{ fontFamily: SANS, fontSize: 10.5, letterSpacing: '0.08em',
+                  color: INK.faint, marginLeft: 8 }}>{target.objective.note}</span>
+              </span>
+            </div>
+          )}
+
         </div>
       </Tile>
 
@@ -362,7 +365,7 @@ export default function CareerPage({ onNav }) {
           <div className="relative" style={{ height: 26, borderBottom: `1px solid ${INK.rule}`,
             fontFamily: SANS, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.16em',
             color: INK.gold }}>
-            <span className="absolute" style={{ right: 96 }}>QTR</span>
+            <span className="absolute" style={{ right: 96 }}>REV</span>
             <span className="absolute" style={{ right: 0 }}>SCORE</span>
           </div>
           {cohort.slice(0, 6).map((m, i) => (
@@ -381,7 +384,7 @@ export default function CareerPage({ onNav }) {
                 {m.isPlayer ? 'You' : (m.name || '').split(' ')[0]}
               </span>
               <span className="absolute" style={{ right: m.isPlayer ? 106 : 96, top: 11,
-                fontFamily: SERIF, fontSize: 17, color: '#CFCBC4' }}>{m.quartersInBand || 0}</span>
+                fontFamily: SERIF, fontSize: 17, color: '#CFCBC4' }}>{m.reviewsInBand || 0}</span>
               <span className="absolute" style={{ right: m.isPlayer ? 10 : 0, top: 11,
                 fontFamily: SERIF, fontSize: 17.5,
                 color: m.isPlayer ? INK.goldBright : '#CFCBC4' }}>
@@ -398,7 +401,7 @@ export default function CareerPage({ onNav }) {
         {cfg && cohort.length > 0 && (
           <div className="absolute" style={{ left: 30, right: 30, bottom: 18, fontFamily: SANS,
             fontSize: 10.5, fontWeight: 600, letterSpacing: '0.18em', color: INK.gold }}>
-            ABOVE THE DASHED LINE AT REVIEW = PROMOTED
+            ABOVE THE DASHED LINE AT REVIEW = IN THE PROMOTION BAND
           </div>
         )}
       </Tile>
@@ -423,8 +426,14 @@ export default function CareerPage({ onNav }) {
             </div>
           )}
           <div style={{ fontFamily: SERIF, fontSize: 17.5, color: INK.body, marginTop: 12 }}>
-            Review in {toAnnual} days
+            {cohortReviewLine(promotion)?.toLowerCase().replace(/^./, c => c.toUpperCase()) || 'Your cohort is forming'}
           </div>
+          {targetKey === 'promotion' && target.seatNote && (
+            <div style={{ fontFamily: SANS, fontSize: 12, lineHeight: '17px', color: INK.dim,
+              margin: '16px auto 0', maxWidth: 300 }}>
+              {target.seatNote}
+            </div>
+          )}
         </div>
         <svg className="absolute" style={{ right: 34, bottom: 28, opacity: 0.85 }} width="86"
           height="74" viewBox="0 0 86 74" fill="none" aria-hidden="true">

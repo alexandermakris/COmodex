@@ -15,7 +15,8 @@
 import { COMMODITIES } from './commodities.js'
 import { rankById, rankAtLeast, RANK_IDS } from './ranks.js'
 import { riskUsage, complianceNotices } from './compliance.js'
-import { playerPosition, rankedCohort } from './careerCohort.js'
+import { cohortStandings } from './careerCohort.js'
+import { getMandate } from './mandate.js'
 import { firmById } from '../data/firms.js'
 import { vesselStatus } from './vessels.js'
 
@@ -79,8 +80,11 @@ function facts(state) {
 
   const fleet = state.fleet || []
   const lanes = new Set(fleet.filter((v, i) => vesselStatus(v, day) !== 'discharging').map(v => v.routeId))
-  const pos = state.careerCohort ? playerPosition(state.careerCohort) : null
-  const cohortSize = state.careerCohort ? rankedCohort(state.careerCohort).length : 0
+  // The live standings of the player's CURRENT cohort (real equity, current
+  // rank and firm) - the same view the Career page and the promotion gate use.
+  const standings = cohortStandings(state)
+  const pos = standings.find(r => r.isPlayer)?.position ?? null
+  const cohortSize = standings.length
   const liveApps = (state.applications || []).filter(a => !a.rejected)
   const followed = (state.followedFirms || []).length
 
@@ -184,7 +188,7 @@ export function objectivesFor(state) {
       rows: [
         { txt: 'Peak limit usage below 85%', val: `${f.riskPct}%`, ok: f.riskPct < 85 },
         { txt: 'No open position you cannot explain',
-          val: `${f.positions} OPEN`, ok: f.positions <= (f.rank?.maxPositions || 1) },
+          val: `${f.positions} OPEN`, ok: f.positions <= (getMandate(state).maxPositions || 1) },
         { txt: 'No single trade above 25% of quarterly P&L',
           val: f.closed.length ? `${f.concentration}% MAX` : 'NO TRADES',
           ok: f.closed.length === 0 ? null : f.concentration <= 25 },
@@ -199,7 +203,7 @@ export function objectivesFor(state) {
       ratingLabel: 'BUDGET RATING',
       foot: `Budget set by ${md}`, pos: `Realised: ${f.realised >= 0 ? '+' : '−'}$${Math.abs(Math.round(f.realised)).toLocaleString('en-US')}`,
       rows: (() => {
-        const book = (typeof state.bookSize === 'number' ? state.bookSize : f.rank?.bookSize) || 25000
+        const book = getMandate(state).bookSize || 25000
         const budget = Math.round(book * 0.18)
         return [
           { txt: 'Quarterly P&L budget',

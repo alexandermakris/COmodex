@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { gold, surface, text as ink } from '../styles/tokens.js'
 
 const MD_QUOTES = {
-  analyst:  "Strong first quarter. The desk is starting to notice you. Don't get comfortable.",
+  analyst:  "Strong start. The desk is starting to notice you. Don't get comfortable.",
   junior:   "Your book stopped losing money. That's the promotion, in full. Junior Trader — don't make me revisit it.",
   trader:   "Full book, full responsibility. The firm eats your losses now. Arrange not to have any.",
   senior:   "Your calls carry the desk's name on them from here. Price accordingly.",

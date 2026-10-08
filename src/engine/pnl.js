@@ -43,3 +43,63 @@ export function totalEquity(state) {
   }
   return state.cash + currentPnL(state) + openPremiums
 }
+
+// The one number the career competition ranks the player on: what the player
+// would be worth if the book were marked right now — cash, plus the unrealised
+// P&L of every open position, with option premiums counted once (totalEquity).
+//
+// Before this existed the cohort read `state.equity`, a field no reducer ever
+// wrote, so it silently fell back to raw cash and a player sitting on a
+// +$3,504 open book was ranked as having made nothing. Derived on demand and
+// never persisted: it is cheap, and a stored copy is exactly how the last one
+// drifted away from the book.
+//
+// A single malformed position (one missing `notional` in an old save) makes
+// currentPnL return NaN, and a NaN here would poison the ranking the
+// promotion gate reads — so a non-finite mark falls back to cash, which is
+// what the phantom-field read did on every day anyway.
+export function getPlayerEquity(state) {
+  try {
+    const eq = totalEquity(state)
+    if (Number.isFinite(eq)) return eq
+  } catch {}
+  return Number.isFinite(state?.cash) ? state.cash : 0
+}
+
+// ─── Trading performance (what the career competition ranks) ───────────────
+//
+// Wealth is not skill. A year-end bonus is credited to cash, so ranking the
+// player on getPlayerEquity let an idle player who simply collected bonuses
+// out-"perform" the cohort and climb the ladder without trading.
+//
+// Every cash credit that is not the book's own economics goes through
+// creditNonTradingCash(), which records it on `externalCash` (cumulative,
+// lifetime). Promotion performance is then the player's equity with that
+// ledger taken out:
+//
+//     tradingEquity = marked equity - externalCash
+//
+// It is a level, not a delta, so it is rank-scoped for free: a cohort stores
+// the trading equity at the moment the player entered the rank as its
+// baseline, and return is measured from there. What it contains is everything
+// the book earns or pays - realised and unrealised P&L (options netted), open
+// and close commissions, auto-closed stops - and nothing the desk hands over.
+// Salary is never credited to cash at all, so it cannot appear here either.
+export function getTradingEquity(state) {
+  const external = Number.isFinite(state?.externalCash) ? state.externalCash : 0
+  return getPlayerEquity(state) - external
+}
+
+/**
+ * The ONLY way to credit cash that is not trading P&L (bonus, award, grant).
+ * Returns the two fields to merge into state; the credit lands in cash for the
+ * player to spend, and on the ledger so it never counts as performance.
+ */
+export function creditNonTradingCash(state, amount) {
+  const a = Number(amount)
+  if (!Number.isFinite(a) || a === 0) return {}
+  return {
+    cash: (state.cash || 0) + a,
+    externalCash: (Number.isFinite(state.externalCash) ? state.externalCash : 0) + a,
+  }
+}

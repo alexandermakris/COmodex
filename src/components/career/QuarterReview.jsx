@@ -7,6 +7,7 @@
 import React, { useMemo } from 'react'
 import { useStore } from '../../state/store.jsx'
 import { pendingQuarter, quarterAssessment, QUARTER } from '../../engine/quarter.js'
+import { getMandate } from '../../engine/mandate.js'
 import { personFor } from '../../engine/people.js'
 import { SERIF, SANS, INK, careerDate } from './CareerShell.jsx'
 import { Tile } from './DeskHub.jsx'
@@ -125,11 +126,11 @@ export default function QuarterReview({ onNav }) {
             <span style={{ fontFamily: SANS, fontSize: 10, fontWeight: 600, letterSpacing: '0.18em',
               color: INK.dim }}>YOUR BOOK</span>
             <span style={{ fontFamily: SERIF, fontSize: 26, color: '#EFEAE0' }}>
-              ${(state.bookSize || 0).toLocaleString('en-US')}
+              ${(getMandate(state).bookSize || 0).toLocaleString('en-US')}
             </span>
             {sleeveDelta > 0 && (
               <span style={{ fontFamily: SERIF, fontSize: 20, color: GREEN }}>
-                → ${((state.bookSize || 0) + sleeveDelta).toLocaleString('en-US')}
+                → ${((getMandate(state).bookSize || 0) + sleeveDelta).toLocaleString('en-US')}
               </span>
             )}
           </div>

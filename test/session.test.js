@@ -13,6 +13,7 @@ import { pendingQuarter, quarterAssessment, quarterReasons, QUARTER } from '../s
 import { classifyDay } from '../src/engine/advance.js'
 import { sliceGraduateFirms, deskPoolForFirm } from '../src/data/firms.js'
 import { calendarFor } from '../src/state/calendar.js'
+import { getMandate } from '../src/engine/mandate.js'
 
 const { newCareer, reducer } = await loadStore()
 test.after(closeStore)
@@ -94,9 +95,9 @@ test('the quarterly check-in: due at the boundaries, judged from the record', ()
 
 test('sitting the review applies the verdict: the sleeve widens once', () => {
   const s = { ...careerAt(2), dayIndex: 365 + 91 }
-  const before = s.bookSize
+  const before = getMandate(s).bookSize   // the sleeve lives in the live mandate
   const acked = reducer(s, { type: 'QUARTER_ACK', boundary: 365 + 91, grade: 'WIDENED', sleeveDelta: 6500 })
-  assert.equal(acked.bookSize, before + 6500)
+  assert.equal(getMandate(acked).bookSize, before + 6500)
   assert.equal(acked.lastQuarterAck, 365 + 91)
   assert.ok(acked.careerTimeline.at(-1).text.includes('sleeve widened'))
   // Re-acking the same boundary changes nothing.

@@ -20,8 +20,8 @@ import { stepWorldPhase } from '../engine/dayStep/worldStep.js'
 import { stepRiskPhase } from '../engine/dayStep/riskStep.js'
 import { advanceApplications } from '../engine/careerMarket.js'
 import { editionRecordFor } from '../engine/editions.js'
-import { fillWorkingOrders, ticketFees } from '../engine/terminal.js'
-import { mdSuspensionActive } from '../engine/mdLimits.js'
+import { fillWorkingOrders, ticketFees, checkContractOrder } from '../engine/terminal.js'
+import { mdSuspensionActive, mdMaxNotional } from '../engine/mdLimits.js'
 import { scopedKey } from './saveScope.js'
 import { stepCareerFeaturesPhase } from '../engine/dayStep/careerFeaturesStep.js'
 import { stepDailyRhythmPhase } from '../engine/dayStep/dailyRhythmStep.js'
@@ -29,19 +29,23 @@ import { stepDayCloseAccountingPhase } from '../engine/dayStep/dayCloseStep.js'
 import { stepWeeklyTrackersPhase } from '../engine/dayStep/weeklyTrackersStep.js'
 import { stepStoryPhase } from '../engine/dayStep/storyStep.js'
 import { stepSocialPhase } from '../engine/dayStep/socialStep.js'
-import { stepProgressionPhase } from '../engine/dayStep/progressionStep.js'
+import { stepProgressionPhase, generateRankObjectives, OBJECTIVES_VERSION } from '../engine/dayStep/progressionStep.js'
 import { stepJuniorAnalystsPhase, stepDeskCulturePhase } from '../engine/dayStep/deskLifeStep.js'
 import { stepMdLimitPhase, stepFoundedFirmPhase } from '../engine/dayStep/complianceStep.js'
 import { stepClientPortfolioPhase } from '../engine/dayStep/portfolioHealthStep.js'
 import { stepPersonalMetricsPhase } from '../engine/dayStep/personalMetricsStep.js'
 import { stepCommodityArcPhase, stepGeopoliticalCrisisPhase, stepWeatherPhase, stepEconomicSurprisePhase } from '../engine/dayStep/worldEventsStep.js'
-import { currentPnL, totalEquity } from '../engine/pnl.js'
+import { currentPnL, totalEquity, getTradingEquity, creditNonTradingCash } from '../engine/pnl.js'
 import { sfx } from '../utils/sound.js'
 import { haptics } from '../utils/haptics.js'
 import { track } from '../utils/analytics.js'
-import { freshCohort as freshCareerCohort, stepCohort as stepCareerCohort, syncPlayerEquity as syncCareerCohortPlayer } from '../engine/careerCohort.js'
-import { COHORT_PROMOTION, checkCohortPromotion, nextRankAfter } from '../engine/cohortPromotion.js'
-import { rankedCohort as rankedCareerCohort } from '../engine/careerCohort.js'
+import {
+  freshCohort as freshCareerCohort, stepCohort as stepCareerCohort,
+  syncPlayerEquity as syncCareerCohortPlayer, rankedCohort as rankedCareerCohort,
+  cohortIsCurrent, cohortReviewDue, holdCohortReview, COHORT_REVIEW_DAYS,
+} from '../engine/careerCohort.js'
+import { COHORT_PROMOTION, getPromotionStatus, seatChance, seatMeritFor, nextRankAfter } from '../engine/cohortPromotion.js'
+import { getMandate, promoteMandate, rankLimitFloor, rankBookFloor } from '../engine/mandate.js'
 import { chatterForPlayerTrade } from '../engine/cohortChatter.js'
 
 
@@ -49,7 +53,7 @@ import { SCHEDULED_EVENTS, SHOCK_EVENTS, EXTREME_EVENTS, SHOCK_DAILY_PROB, shock
 import { calendarFor, upcomingScheduled } from './calendar.js'
 import { VARIABLES, VARIABLE_KEYS } from '../engine/variables.js'
 import { generateFleet, applyShippingDisruption, disruptByChokepoint } from '../engine/vessels.js'
-import { rankById } from '../engine/ranks.js'
+import { rankById, RANK_IDS } from '../engine/ranks.js'
 import { FIRMS, defaultFirmForCity, deskPoolForFirm, firmById } from '../data/firms.js'
 import { COMMODITY_LIST } from '../engine/commodities.js'
 
@@ -64,7 +68,7 @@ import { rollRumours } from '../data/rumours.js'
 
 import { ARCHETYPES } from '../data/archetypes.js'
 
-import { isModifierActive, bookSizeMultiplier } from '../engine/roguelite.js'
+import { isModifierActive } from '../engine/roguelite.js'
 import { settleOption } from '../engine/options.js'
 import { STARTING_BONUSES } from '../engine/metaProgression.js'
 import { getEra, randomEraId } from '../data/eras.js'
@@ -167,8 +171,13 @@ export function newCareer(opts = {}) {
     rank: 'graduate',
     firmId: startFirm?.id || 'sterling',
     salary: startRank.salary || 22_000,
-    bookSize: effectiveBookSize,
-    lastPromotionDay: dayIndex,
+    // The live mandate: what this player is allowed to do. It starts at the
+    // graduate seat's entitlement and only ever grows (quarterly reviews widen
+    // it, promotions raise it to the next floor). Replaces the top-level
+    // bookSize, which was the only limit with a live copy.
+    mandate: { bookSize: effectiveBookSize, ...rankLimitFloor('graduate') },
+    rankHistory: [],                     // ranks already served: [{ rankId, enteredDay, leftDay }]
+    lastPromotionDay: dayIndex,          // the day the CURRENT rank began (career start for a new graduate)
     demoMode: !!demoMode,                // scripted run for filming — forces a day-7 promotion, never saves
     demoPromotionFired: false,
     cityId: startCity,
@@ -243,6 +252,7 @@ export function newCareer(opts = {}) {
     thesisAccuracy: { correct: 0, total: 0 },
     feesPaid: 0,               // commission + clearing actually charged, lifetime
     lifetimeBonuses: 0,        // year-end bonuses actually settled into cash
+    externalCash: 0,           // cumulative cash credited that is NOT trading P&L (engine/pnl.js)
     createdAt: Date.now(),
     lastPlayed: Date.now(),
     daysPlayed: 0,
@@ -320,7 +330,7 @@ export function newCareer(opts = {}) {
     insiderOfferPending: null, // {commodity, direction, source, day} — MNPI test
     // Block 13
     juniorAnalysts: [],            // [{id, name, skill, hireDay, currentTask}]
-    rankObjectives: null,          // {rank, deadlineDay, objectives[], promotionUnlocked}
+    rankObjectives: null,          // {version, rank, startedDay, objectives[], promotionUnlocked} - this rank's work only
     clientPortfolios: [],          // multi-client mandate array
     pendingClientPortfolio: null,  // offer waiting for player accept/pass
     // Block 12
@@ -368,25 +378,11 @@ function _applyStartingBonuses(state, startingBonusIds) {
 // Initialise the v2 career cohort if the state doesn't have one yet. Called
 // lazily by the daily reducer so existing saves migrate on next play.
 function _ensureCareerCohort(state) {
-  if (state.careerCohort && state.careerCohort.members) return state
-  return { ...state, careerCohort: freshCareerCohort(state, _playerEquity(state)) }
-}
-
-// The player's standing as the cohort should see it: cash plus the open book.
-// Everything here used to read `state.equity`, which no reducer ever wrote, so
-// the cohort ranked the player on cash alone — a +$30k unrealised book showed
-// up as flat, and the promotion and manage-out gates consumed that ranking.
-// Guarded because this number now drives cohort standing every day: a single
-// malformed position (one missing `notional` from an old save) makes
-// currentPnL return NaN, and a NaN equity would poison the ranking the
-// promotion and manage-out gates read. Falling back to cash is what the old
-// phantom-field read did on every single day anyway, so the floor is safe.
-function _playerEquity(state) {
-  try {
-    const eq = state.cash + currentPnL(state)
-    if (Number.isFinite(eq)) return eq
-  } catch {}
-  return Number.isFinite(state.cash) ? state.cash : 50000
+  // A cohort belongs to one (firm, rank). Missing, or left over from a rank
+  // the player has since been promoted out of, it is rebuilt - a Trader must
+  // never be ranked against the Graduate class they started with.
+  if (cohortIsCurrent(state)) return state
+  return { ...state, careerCohort: freshCareerCohort(state, getTradingEquity(state)) }
 }
 
 export function newCareerWithSeed({ name, university, identity, trait, slot, negotiated, seedId, negotiationBonus = 0, archetypeId, modifierIds, cityId, startingBonusIds, eraId }) {
@@ -408,7 +404,7 @@ export function reducer(state, action) {
       // shows fresh per-day equity. Step uses a small market-correlated
       // component so a market move pulls the whole cohort with it.
       const ensured = _ensureCareerCohort(state)
-      const cohortWithMe = syncCareerCohortPlayer(ensured.careerCohort, _playerEquity(ensured))
+      const cohortWithMe = syncCareerCohortPlayer(ensured.careerCohort, getTradingEquity(ensured))
       const dailyMarketRet = (() => {
         try {
           const prices = state.prices, prev = state.pricesAtDayStart || prices
@@ -419,85 +415,87 @@ export function reducer(state, action) {
         } catch { return 0 }
       })()
       let steppedCohort = stepCareerCohort(cohortWithMe, 1, dailyMarketRet, state.dayIndex || 0)
-      // The 60-day cohort review: quarterly counters, the slot roll, and the
-      // promotion it can fire. The "cinematic" this once queued (and the
-      // gossip / lunch / night-out / narrative-arc / rivalry / NPC-life-event
-      // flags that rode along with it) were all write-only — computed every
-      // day, read by no screen and cleared by no reducer, so several of them
-      // latched themselves permanently off after one fire and every save
-      // accumulated the leftovers forever. They are gone; what remains here is
-      // the part the promotion gate actually consumes.
-      let cohortQuartersInBand = state.cohortQuartersInBand || 0
+
+      // The cohort review: every COHORT_REVIEW_DAYS from the day the cohort was
+      // formed (the day the player entered the rank). It is the one moment the
+      // counters move - each member's consecutive quarters in the promotion
+      // band, the player's quarters at the bottom, and the roll for whether a
+      // seat has opened at the next rank. Nothing else writes them.
+      //
+      // The gossip / lunch / night-out / narrative-arc / rivalry / NPC-life
+      // flags that used to ride along with the review were write-only: computed
+      // every day, read by no screen and cleared by no reducer, so several
+      // latched themselves permanently off after one fire. They are gone.
       let cohortQuartersAtBottom = state.cohortQuartersAtBottom || 0
       let cohortSlotOpen = state.cohortSlotOpen || false
+      let cohortSeatFailures = state.cohortSeatFailures || 0
       let pendingPromotion = state.pendingPromotion || null
-      const lastQuarter = steppedCohort.lastReviewQuarter || 0
-      const dueQuarterIndex = Math.floor(state.dayIndex / 60)
-      if (dueQuarterIndex > lastQuarter && dueQuarterIndex >= 1) {
-        steppedCohort = { ...steppedCohort, lastReviewQuarter: dueQuarterIndex }
-        // Career v2 Phase 4 — quarterly counters + slot roll.
+      const promoCfg = COHORT_PROMOTION[state.rank || 'graduate']
+      if (promoCfg && cohortReviewDue(steppedCohort, state.dayIndex)) {
+        steppedCohort = holdCohortReview(steppedCohort, promoCfg.topN, state.dayIndex)
         try {
           const ranked = rankedCareerCohort(steppedCohort)
           const me = ranked.find(r => r.isPlayer)
           if (me) {
-            const cfg = COHORT_PROMOTION[state.rank || 'intern']
-            const inBand = cfg && me.position <= cfg.topN
-            const bottomThreshold = Math.ceil(ranked.length * 0.8)
-            const isBottom = me.position >= bottomThreshold
-            cohortQuartersInBand = inBand ? cohortQuartersInBand + 1 : 0
-            cohortQuartersAtBottom = isBottom ? cohortQuartersAtBottom + 1 : 0
-            // Slot opening roll — only for slotted ranks (junior+).
-            // Partner retirement events at the player's firm also open slots.
-            if (cfg && cfg.slotOpenPerYear != null) {
-              const probPerQuarter = cfg.slotOpenPerYear / 4
-              // Seeded on (career seed, quarter index) rather than the bare
-              // Math.random this used to call. This roll decides whether a seat
-              // exists at the next rank — it gates promotion — so leaving it
-              // unseeded meant the same career replayed from the same seed
-              // could promote or not on a coin toss, and no shared-seed run
-              // could ever agree with another. Keyed on the quarter so the
-              // answer is stable no matter how many times the day is stepped.
-              const slotRng = mulberry32((state.seed + dueQuarterIndex * 7919) >>> 0)
-              if (slotRng() < probPerQuarter) cohortSlotOpen = true
-            } else {
-              cohortSlotOpen = true  // unlimited slots at low ranks
-            }
+            cohortQuartersAtBottom = me.position >= Math.ceil(ranked.length * 0.8) ? cohortQuartersAtBottom + 1 : 0
+          }
+          // Seat roll - only the ranks that have one (Junior and up). A seat that
+          // has opened stays open until it is used. The chance is the rank's
+          // base chance per review, plus bad-luck protection (every review at
+          // which the player was ready for everything BUT the seat, and none
+          // opened, raises it - certain after `seatGuaranteeAfter` of them),
+          // plus a small merit edge (see cohortPromotion.seatChance). Seeded on
+          // (career, rank, review number): it gates promotion, so it used to be a
+          // bare Math.random and the same career could promote or not on a coin
+          // toss. The failure count only advances for a player who is genuinely
+          // waiting on the seat, so nobody banks protection they have not earned.
+          if (promoCfg.slotOpenPerYear != null && !cohortSlotOpen) {
+            const asReviewed = getPromotionStatus({
+              ...ensured, careerCohort: steppedCohort, cohortSlotOpen: false, dayIndex: state.dayIndex,
+            })
+            const merit = seatMeritFor({
+              position: asReviewed.requirements?.cohortBand.position,
+              objectivesComplete: asReviewed.objectives.complete,
+            })
+            const chance = seatChance(state.rank, cohortSeatFailures, merit)
+            const slotRng = mulberry32((state.seed + RANK_IDS.indexOf(state.rank) * 131 + (steppedCohort.reviewsHeld || 0) * 7919) >>> 0)
+            if (slotRng() < chance) cohortSlotOpen = true
+            else if (asReviewed.readyExceptSeat) cohortSeatFailures += 1
           }
         } catch {}
+      }
 
-        // Career v2 Batch A — actually fire promotion / manage-out when gates align.
-        try {
-          // 1) Cohort-promotion firing
-          if (!pendingPromotion) {
-            const promoCheck = checkCohortPromotion({
-              ...state,
-              careerCohort: steppedCohort,
-              cohortQuartersInBand,
-              cohortSlotOpen,
-            })
-            if (promoCheck.eligible) {
-              const next = nextRankAfter(state.rank || 'intern')
-              if (next) {
-                // Shape must match what PromotionScreen/CONFIRM_PROMOTION read:
-                // next.id, next.label, next.cityId. Cohort promotions don't
-                // relocate the player — city moves are a separate mechanic
-                // (headhunter offers / TransferMarket).
-                pendingPromotion = {
-                  id: next.id,
-                  label: next.label,
-                  cityId: null,
-                  cohortPosition: promoCheck.position,
-                  reason: promoCheck.reason || 'cohort_gate',
-                }
-                // Consume the slot
-                cohortSlotOpen = false
-                cohortQuartersInBand = 0
-              }
-            }
-          }
-        } catch (e) {
-          // Fail-soft — never crash daily tick
+      // Promotion is decided EVERY day by the one canonical evaluator - not only
+      // on review days - so the day a screen says READY is the day the ceremony
+      // appears. (It used to be queued only at review boundaries while the
+      // screens computed their own opinion of eligibility.) A promotion queued
+      // under older rules that the evaluator no longer supports is withdrawn
+      // rather than left to hang on a ceremony that cannot be confirmed.
+      try {
+        const promo = getPromotionStatus({
+          ...ensured, careerCohort: steppedCohort, cohortSlotOpen, dayIndex: state.dayIndex,
+        })
+        // Two ceremonies are honoured without the evaluator: the scripted demo,
+        // and a promotion a save had already earned under the rules that
+        // preceded the desk-review ladder (migrateCareer marks it).
+        if (pendingPromotion && pendingPromotion.reason !== 'demo' && pendingPromotion.reason !== 'earned_legacy'
+          && (!promo.eligible || pendingPromotion.id !== promo.nextRankId)) {
+          pendingPromotion = null
         }
+        if (!pendingPromotion && promo.eligible && promo.nextRankId) {
+          // Shape must match what PromotionScreen/CONFIRM_PROMOTION read:
+          // id, label, cityId. Cohort promotions don't relocate the player -
+          // city moves are a separate mechanic.
+          pendingPromotion = {
+            id: promo.nextRankId,
+            label: promo.nextRankLabel,
+            cityId: null,
+            cohortPosition: promo.requirements.cohortBand.position,
+            reason: 'cohort_gate',
+          }
+        }
+      } catch (e) {
+        // Fail-soft — never crash daily tick
       }
       // Manage-out and partner retirement used to fire here into
       // `pendingManageOut` / `pendingPartnerRetirement`. Both were inert: no
@@ -531,9 +529,9 @@ export function reducer(state, action) {
         careerCohort: steppedCohort,
         pendingPromotion,
         demoPromotionFired,
-        cohortQuartersInBand,
         cohortQuartersAtBottom,
         cohortSlotOpen,
+        cohortSeatFailures,
       }
       // continue with original logic
       const cal = calendarFor(state.dayIndex)
@@ -589,36 +587,49 @@ export function reducer(state, action) {
       // Rank caps (defense-in-depth). TradeModal already clamps the sliders and
       // gates submit on the position count, but a modified/racy client could
       // exceed the desk's limits — so enforce them here at the reducer.
-      const rank = rankById(state.rank)
+      // What THIS player may do right now - the rank's floor plus anything
+      // earned above it - not the rank table read directly.
+      const mandate = getMandate(state)
       // The desk head's suspension is absolute while it runs: no new risk,
       // at any size. Enforced here as well as surfaced on the ticket, so a
       // stale or modified client cannot trade through a stand-down.
       if (mdSuspensionActive(state)) return state
       // Position-count cap: hard reject (no-op the dispatch).
-      if (rank && state.positions.length >= rank.maxPositions) return state
+      if (state.positions.length >= mandate.maxPositions) return state
       // Size/leverage caps: clamp (don't reject) so a slightly-stale slider
       // right after a rank change is capped rather than hard-failing.
-      const effSizePct  = rank ? Math.min(sizePct, rank.maxSizePct)   : sizePct
-      const effLeverage = rank ? Math.min(leverage, rank.maxLeverage) : leverage
+      const effSizePct  = Math.min(sizePct, mandate.maxSizePct)
+      const effLeverage = Math.min(leverage, mandate.maxLeverage)
       const equity = state.cash + currentPnL(state)
       // bookSize is a hard ceiling on any single position: the live per-state
       // book (rank progression × firm bookMult × quarterly reviews, and halved
       // by the Tight Book run modifier) rather than the raw rank default, so the
       // book figure actually bites and run modifiers keep their teeth.
-      const bookCap = typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize
+      const bookCap = mandate.bookSize
       const contract = action.payload.contract || null
-      let notional, entryPrice, qty
+      let notional, entryPrice, qty, contractUsed = null
       if (contract) {
-        // Margin is fixed dollars per lot; reject rather than clamp, because
-        // a half-filled futures order is not a thing.
-        const postedMargin = (state.positions || []).reduce((a, p) => a + (p.margin || 0), 0)
-        if ((contract.margin || 0) > (state.cash || 0) - postedMargin) return state
-        notional = contract.notional
+        // A futures order is judged by the engine, not by the client: it is
+        // re-priced from the contract spec and the live market and held to every
+        // limit the ticket shows (slots, margin, desk VaR, the live book, the
+        // leverage cap) - reject rather than clamp, because a half-filled
+        // futures order is not a thing. An order past what the MD is
+        // comfortable with, but inside those limits, goes through only if the
+        // player acknowledged the breach on the ticket.
+        const verdict = checkContractOrder(state, commodityId, contract.lots, contract.price,
+          { acknowledged: !!action.payload.acknowledgeMdBreach })
+        if (!verdict.ok) return state
+        notional = verdict.ticket.notional
+        // The engine's own figures, never the client's.
+        contractUsed = { ...contract, margin: verdict.ticket.margin, notional }
         entryPrice = contract.price
         qty = notional / entryPrice
       } else {
         notional = (equity * (effSizePct / 100)) * effLeverage
         if (bookCap != null) notional = Math.min(notional, bookCap)
+        // The slider path has no confirmation step to warn on, so the MD's
+        // single-position comfort (in 1-day VaR) is a clamp here, like the size cap.
+        notional = Math.min(notional, mdMaxNotional(state, commodityId))
         // M7 — a live Market Window fills at the price on the session tape,
         // the one the player actually clicked. Every other caller leaves
         // this undefined and fills at the day's mark as always.
@@ -637,12 +648,16 @@ export function reducer(state, action) {
         commodityId, direction, sizePct: effSizePct, leverage: effLeverage,
         entryPrice, qty, notional, reasoning: finalReasoning,
         // Contract metadata — present only on futures orders from the terminal.
-        lots: contract?.lots ?? null,
-        contractCode: contract?.code ?? null,
-        contractMonth: contract?.month ?? null,
-        margin: contract?.margin ?? null,
-        tickVal: contract?.tickVal ?? null,
+        lots: contractUsed?.lots ?? null,
+        contractCode: contractUsed?.code ?? null,
+        contractMonth: contractUsed?.month ?? null,
+        margin: contractUsed?.margin ?? null,
+        tickVal: contractUsed?.tickVal ?? null,
         openedDay: state.dayIndex,
+        // The rank this was opened at. It stays on the trade for good (the
+        // closed record is a copy of the position), and is what lets a rank's
+        // objectives count only the work done in that seat.
+        openedAtRankId: state.rank,
         recordedVars: { ...state.variables },
         // F7: Optional auto-close levels (as % move from entry, e.g. 0.05 = 5%)
         stopLoss:   stopsDisabled ? null : (stopLoss ?? null),
@@ -1002,9 +1017,10 @@ export function reducer(state, action) {
           ? 'Quarterly review: steady. The sleeve holds.'
           : 'Quarterly review: the desk is watching. The sleeve holds — for now.',
       }]
+      const live = getMandate(state)
       return { ...state,
         lastQuarterAck: boundary,
-        bookSize: (state.bookSize || 25000) + (sleeveDelta || 0),
+        mandate: { ...live, bookSize: live.bookSize + (sleeveDelta || 0) },
         careerTimeline }
     }
 
@@ -1524,12 +1540,35 @@ export function reducer(state, action) {
       }
     }
 
+    // A promotion is a transition, not a field assignment, and it is refused
+    // unless the canonical evaluator agrees it is due. In order:
+    //   1. re-evaluate (never trust that a ceremony is still deserved),
+    //   2. move up exactly ONE rank,
+    //   3. raise the mandate to the new floor - and keep anything earned above it,
+    //   4. start the new rank's objectives from a clean baseline,
+    //   5. form the new rank's cohort at the current firm and current scale,
+    //   6. reset what belongs to the rank just left,
+    //   7. write it into the career's history.
+    // Lifetime records (the ledger, lifetime P&L, achievements) are untouched.
     case 'CONFIRM_PROMOTION': {
-      const rankLabel = action.rankLabel || action.rank
-      const newRankObj = rankById(action.rank)
+      const next = nextRankAfter(state.rank)
+      const pending = state.pendingPromotion
+      const status = getPromotionStatus(state)
+      // The one exception is the scripted demo run, which forces a ceremony on
+      // day 7 for filming and says so on the pending promotion itself.
+      const scripted = !!(state.demoMode && pending?.reason === 'demo')
+      // ...and a ceremony the save had already earned before the ladder was
+      // rebuilt (see migrateCareer). It only stands for the very next rung.
+      const earnedLegacy = pending?.reason === 'earned_legacy' && !!next && pending.id === next.id
+      const wanted = action.rank || pending?.id
+      if (!next || wanted !== next.id || (!status.eligible && !scripted && !earnedLegacy)) {
+        // Not due (or not the next rung): withdraw the ceremony instead of
+        // promoting, so a stale one can never leave the player stuck.
+        return { ...state, pendingPromotion: null, promotionPending: null }
+      }
+      const rankLabel = action.rankLabel || next.label
       const firm = FIRMS[state.firmId]
       const salaryMult = firm?.salaryMult ?? 1
-      const bookMult = firm?.bookMult ?? 1
       // Named career chapters — each rank transition gets a memorable chapter name
       const CHAPTER_NAMES = {
         graduate: 'The First Steps',
@@ -1540,42 +1579,35 @@ export function reducer(state, action) {
         vp:       'The Ascent',
         partner:  'The Summit',
       }
-      const chapterName = CHAPTER_NAMES[action.rank]
+      const chapterName = CHAPTER_NAMES[next.id]
       const promotionTimeline = [...(state.careerTimeline || []),
         { day: state.dayIndex, kind: 'promotion', text: `Promoted to ${rankLabel}${chapterName ? ` — "${chapterName}"` : ''}`, chapter: chapterName }
       ]
-      // Roguelite: Tight Book halves the rank-derived book at every promotion.
-      const rankBook = Math.round((newRankObj?.bookSize || state.bookSize || 10000) * bookMult * bookSizeMultiplier(state))
-      // A promotion may never shrink the book. The rank table is a FLOOR, not
-      // an assignment: re-deriving from it threw away every quarterly WIDENED
-      // the player had earned (a senior who widened four quarters running sat
-      // at ~$4.88M and was "promoted" to exactly $5.0M). quarter.js calls this
-      // mechanic "progression as AUTHORITY, never points" — so authority the
-      // review granted has to survive the review's own reward.
-      const bookSize = Math.max(rankBook, state.bookSize || 0)
-      const promoted = { ...state, rank: action.rank }
+      const promoted = { ...state, rank: next.id, lastPromotionDay: state.dayIndex, mandate: promoteMandate(state, next.id) }
       return {
         ...state,
-        rank: action.rank,
+        rank: next.id,
         cityId: action.cityId || state.cityId,
-        salary: Math.round((newRankObj?.salary || state.salary || 22000) * salaryMult),
-        bookSize,
+        salary: Math.round((rankById(next.id)?.salary || state.salary || 22000) * salaryMult),
+        // Promotion may raise the mandate to the new rank's floor. It may never
+        // lower it: the old code re-derived the book from the rank table and so
+        // confiscated every quarterly widening the player had earned.
+        mandate: promoteMandate(state, next.id),
         lastPromotionDay: state.dayIndex,
+        rankHistory: [...(state.rankHistory || []),
+          { rankId: state.rank, enteredDay: state.lastPromotionDay ?? 0, leftDay: state.dayIndex }],
+        // This rank's objectives, from a clean baseline: only trades opened at
+        // the new rank count towards them (rankScope.js).
+        rankObjectives: generateRankObjectives(promoted),
+        // A new seat is a new peer group, formed now, for the current firm and at
+        // the player's current scale - never the class they started with.
+        careerCohort: freshCareerCohort(promoted, getTradingEquity(state)),
+        cohortQuartersAtBottom: 0,
+        cohortSlotOpen: false,
+        cohortSeatFailures: 0,
         promotionPending: null,
         pendingPromotion: null,
         careerTimeline: promotionTimeline,
-        // A new seat means a new peer group. The cohort used to be minted once
-        // at the entry rank and never rebuilt, with every NPC clamped to 5x the
-        // player's day-one equity — so by trader rank the player's return
-        // mathematically exceeded any NPC's ceiling and "finish top N" was
-        // automatic for the rest of the career. Rebuild it for the new (firm,
-        // rank) off the player's equity today, and reset the per-rank counters
-        // the new gate reads — including the bottom-streak, which otherwise
-        // carried into a rank with a *lower* manage-out threshold.
-        careerCohort: freshCareerCohort(promoted, _playerEquity(state)),
-        cohortQuartersInBand: 0,
-        cohortQuartersAtBottom: 0,
-        cohortSlotOpen: false,
       }
     }
 
@@ -1648,7 +1680,9 @@ export function reducer(state, action) {
       if (!Number.isFinite(amount) || amount === 0) return { ...state, yearEndBonus: null }
       return {
         ...state,
-        cash: state.cash + amount,
+        // Settled into cash for the player, and onto the non-trading ledger so
+        // it can never count as trading performance in the cohort.
+        ...creditNonTradingCash(state, amount),
         yearEndBonus: null,
         lifetimeBonuses: (state.lifetimeBonuses || 0) + amount,
         journal: [...state.journal, { day: state.dayIndex, kind: 'bonus',
@@ -1668,6 +1702,14 @@ export function reducer(state, action) {
       // A resting order is new risk with a delay on it — the stand-down
       // covers it too, or it would be the obvious way around a suspension.
       if (mdSuspensionActive(state)) return state
+      {
+        // A resting order is held to the same standing limits as a market one
+        // when it is placed (margin and a free slot are judged when it fills).
+        const o = action.order || {}
+        const verdict = checkContractOrder(state, o.commodityId, o.lots, o.px,
+          { acknowledged: !!o.acknowledgeMdBreach, ignore: ['slots', 'margin', 'locked'] })
+        if (!verdict.ok) return state
+      }
       return { ...state, workingOrders: [...(state.workingOrders || []), action.order] }
 
     case 'CANCEL_WORKING_ORDER':
@@ -1925,7 +1967,7 @@ export function loadSlot(slot) {
 // Ensures saves from older builds get every field the current reducer expects.
 // Each field is stamped with a safe default if missing — no blanks, no crashes.
 
-const CURRENT_SAVE_VERSION = 2
+const CURRENT_SAVE_VERSION = 3
 
 // Exported for direct testing — pure function, no localStorage dependency
 // (loadSlot, its only production caller, handles the localStorage read).
@@ -1985,7 +2027,6 @@ export function migrateCareer(c) {
     c.firmId = defFirm?.id || 'sterling'
   }
   c.salary          = c.salary          ?? (rankById(c.rank)?.salary || 22000)
-  c.bookSize        = c.bookSize        ?? (rankById(c.rank)?.bookSize || 10000)
   c.lastPromotionDay = c.lastPromotionDay ?? 0
 
   // Nullable fields
@@ -2216,6 +2257,91 @@ export function migrateCareer(c) {
     c.fleet = generateFleet(c.seed + 7, c.dayIndex)
   }
 
+  // ── Promotion ladder: one source of truth ──────────────────────────────────
+  // Everything below is idempotent: a second pass finds nothing left to do, and
+  // a value the save already holds legitimately is never overwritten.
+  //
+  // 1) The live mandate. The book used to be a top-level `bookSize`; it now
+  //    lives inside the mandate with the other limits. The save's CURRENT book is
+  //    carried across exactly as it stands - migration never reduces authority a
+  //    career already holds. Rank-table limits are applied as a floor, which is
+  //    how a rebalanced table (Analyst's second slot) reaches existing careers.
+  {
+    const m = (c.mandate && typeof c.mandate === 'object') ? c.mandate : {}
+    const legacyBook = Number.isFinite(c.bookSize) ? c.bookSize : null
+    const book = Number.isFinite(m.bookSize) ? m.bookSize : (legacyBook ?? rankBookFloor(c.rank, c))
+    c.mandate = getMandate({ ...c, mandate: { ...m, bookSize: book } })
+    delete c.bookSize
+  }
+  // 2) Ranks already served.
+  if (!Array.isArray(c.rankHistory)) c.rankHistory = []
+  // 2b) The non-trading cash ledger. Cohort performance excludes cash the desk
+  //     handed over (bonus), so a save that predates the ledger starts it EMPTY:
+  //     what it has already been paid is grandfathered in (nobody's standing
+  //     changes on load, and the next promotion re-bases the class on the level
+  //     they then hold), and only bonuses received from here on are kept out of
+  //     the competition.
+  if (!Number.isFinite(c.externalCash)) c.externalCash = 0
+  if (!Number.isFinite(c.cohortSeatFailures)) c.cohortSeatFailures = 0
+  // 3) The cohort's review clock, and the single reviews-in-band counter. The
+  //    gate used to read a top-level counter while the screens read a member
+  //    field nothing wrote; the count now lives on the player's own cohort entry.
+  if (c.careerCohort && Array.isArray(c.careerCohort.members)) {
+    const co = c.careerCohort
+    if (co.lastReviewDay == null) {
+      const legacyDay = (co.lastReviewQuarter || 0) * COHORT_REVIEW_DAYS
+      co.lastReviewDay = Math.min(Math.max(legacyDay, c.lastPromotionDay ?? 0), c.dayIndex ?? Infinity)
+      co.createdDay = co.createdDay ?? co.lastReviewDay
+      co.reviewsHeld = co.reviewsHeld ?? (co.lastReviewQuarter || 0)
+    }
+    delete co.lastReviewQuarter
+    // The per-member count was called quartersInBand; it counts desk reviews.
+    for (const m of co.members) {
+      if (m.reviewsInBand == null) m.reviewsInBand = m.quartersInBand || 0
+      delete m.quartersInBand
+    }
+    if (typeof c.cohortQuartersInBand === 'number') {
+      const me = co.members.find(x => x.isPlayer)
+      if (me) me.reviewsInBand = c.cohortQuartersInBand
+    }
+  }
+  delete c.cohortQuartersInBand
+  // 4) A cohort left over from another rank or firm is not this player's class.
+  //    Rebuild it here rather than waiting for the next simulated day.
+  if (c.careerCohort && !cohortIsCurrent(c)) {
+    try { c.careerCohort = freshCareerCohort(c, getTradingEquity(c)) } catch { c.careerCohort = null }
+    c.cohortSlotOpen = false
+    c.cohortSeatFailures = 0
+    c.cohortQuartersAtBottom = 0
+  }
+  // 5) Objectives generated under the old definitions (cumulative scoring, the
+  //    two that could never be completed) are regenerated against this rank's
+  //    own work.
+  if (c.rankObjectives && c.rankObjectives.version !== OBJECTIVES_VERSION) {
+    try { c.rankObjectives = generateRankObjectives(c) } catch { c.rankObjectives = null }
+  }
+  // 6) A ceremony that was already queued. Three kinds:
+  //      - the scripted demo: left alone;
+  //      - one earned the genuine way under the rules before desk reviews
+  //        (reason 'cohort_gate', saved by an older build): the player did the
+  //        work, so it is kept and honoured as 'earned_legacy' instead of
+  //        making them sit several more reviews for a promotion they already
+  //        had in hand;
+  //      - anything else, which the evaluator must still support or it is
+  //        withdrawn (this is where the old objectives-only promotions, which
+  //        skipped the cohort, the reviews and the seat, go).
+  if (c.pendingPromotion && c.pendingPromotion.reason !== 'demo' && c.pendingPromotion.reason !== 'earned_legacy') {
+    try {
+      const nextRung = nextRankAfter(c.rank)
+      const olderBuild = (c.version || 0) < 3
+      if (olderBuild && c.pendingPromotion.reason === 'cohort_gate' && nextRung && c.pendingPromotion.id === nextRung.id) {
+        c.pendingPromotion = { ...c.pendingPromotion, reason: 'earned_legacy' }
+      } else {
+        const st = getPromotionStatus(c)
+        if (!st.eligible || st.nextRankId !== c.pendingPromotion.id) c.pendingPromotion = null
+      }
+    } catch { c.pendingPromotion = null }
+  }
   c.version = CURRENT_SAVE_VERSION
   return c
 }

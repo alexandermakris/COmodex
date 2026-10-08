@@ -16,8 +16,9 @@
 import React from 'react'
 import { useStore, totalEquity } from '../../state/store.jsx'
 import { RANKS, rankById, rankAtLeast } from '../../engine/ranks.js'
-import { cohortProgress, COHORT_PROMOTION, minTenureFor } from '../../engine/cohortPromotion.js'
-import { playerPosition, rankedCohort } from '../../engine/careerCohort.js'
+import { getPromotionStatus } from '../../engine/cohortPromotion.js'
+import { getMandate } from '../../engine/mandate.js'
+import { promotionChecklist, promotionHeadline } from './promotionView.js'
 import { unreadMail, buildMailbox } from '../../engine/mailbox.js'
 import { complianceNotices } from '../../engine/compliance.js'
 import { firmById } from '../../data/firms.js'
@@ -118,46 +119,29 @@ export default function OfficePage({ onNav }) {
 
   // FINANCES — three numbers, no more.
   const netPnl = totalEquity(state) - (state.initialCash || 0)
-  const bookCap = (typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize) || 0
-  const comp = rank?.salary || 0
+  const bookCap = getMandate(state).bookSize || 0
+  // What the player is actually paid: the stored, firm-adjusted salary (the
+  // promotion applied the firm's salary multiplier), not the raw rank-table figure.
+  const comp = state.salary || rank?.salary || 0
   const bonus = state.yearEndBonus?.bonusAmount || 0
 
-  // DESK EXPECTATIONS — position + verdict, nothing else.
-  const pos = state.careerCohort ? playerPosition(state.careerCohort) : null
-  const prog = cohortProgress(state)
-  const topN = Number((prog.label || '').match(/top (\d+)/)?.[1]) || null
-  const verdict = prog.blockedBy === null && prog.fraction === 1 && prog.label !== 'Top rank'
-    ? { text: 'PROMOTION ELIGIBLE', color: INK.goldBright }
-    : prog.blockedBy === 'cohort_position'
-      ? { text: topN ? `NEED TOP ${topN}` : 'BELOW THE BAR', color: AMBER }
-      // Top of the cohort with everything else served, waiting on a seat: the
-      // gate IS blocking, so this can't read as a plain green ON TRACK.
-      : prog.blockedBy === 'waiting_for_slot'
-        ? { text: 'WAITING FOR A SEAT', color: AMBER }
-      : (prog.blockedBy === 'no_cohort' || prog.blockedBy === 'not_in_cohort' || pos == null)
-        ? { text: 'FIRST REVIEW AHEAD', color: INK.dim }
-        : { text: 'ON TRACK', color: GREEN }
-
-  // Latest objectives — the rank's real promotion requirements, live.
-  const cfg = COHORT_PROMOTION[state.rank]
-  const me = state.careerCohort ? rankedCohort(state.careerCohort).find(r => r.isPlayer) : null
-  const daysInRank = (state.dayIndex || 0) - (state.lastPromotionDay || 0)
-  // Same two corrections as the CAREER panel: quarters-in-band lives on the
-  // career state (the cohort member's copy is never written), and the tenure
-  // floor is the MD-adjusted one the gate actually applies.
-  const qib = state.cohortQuartersInBand || 0
-  const tenureFloor = minTenureFor(state) ?? cfg?.minTenureDays
-  const objectives = !cfg ? [{ met: true, text: 'Top of the ladder. Keep the seat.' }] : [
-    { met: pos != null && pos <= cfg.topN,
-      text: `Finish top ${cfg.topN} of the desk cohort${pos != null && pos > cfg.topN ? ` — #${pos} now` : ''}` },
-    { met: daysInRank >= tenureFloor,
-      text: `Hold the seat ${tenureFloor} days — ${Math.min(daysInRank, tenureFloor)}/${tenureFloor}` },
-    { met: qib >= cfg.consecutiveQuarters,
-      text: `${cfg.consecutiveQuarters} consecutive quarter${cfg.consecutiveQuarters === 1 ? '' : 's'} in the band — ${Math.min(qib, cfg.consecutiveQuarters)}/${cfg.consecutiveQuarters}` },
-    ...(cfg.slotOpenPerYear != null ? [{ met: !!state.cohortSlotOpen,
-      text: state.cohortSlotOpen ? 'A seat is open at the next rank'
-        : 'A seat has to open at the next rank' }] : []),
-  ]
+  // DESK EXPECTATIONS — position + verdict, nothing else. Both come from the
+  // canonical promotion evaluator: this tile no longer has an opinion of its
+  // own about whether the player is promotable. (It used to fall through to a
+  // green "ON TRACK" for any state it did not recognise - including one where
+  // the engine was holding the promotion because no seat had opened.)
+  const promotion = getPromotionStatus(state)
+  const pos = promotion.requirements?.cohortBand.position ?? null
+  const headline = promotionHeadline(promotion)
+  const verdict = {
+    text: headline.text,
+    color: headline.tone === 'ready' ? INK.goldBright
+      : headline.tone === 'waiting' || headline.tone === 'working' ? AMBER
+      : INK.dim,
+  }
+  // The rank's real promotion requirements, live - the same checklist the
+  // Career page shows.
+  const objectives = promotionChecklist(promotion)
 
   // Doors
   const notices = complianceNotices(state)
@@ -244,17 +228,17 @@ export default function OfficePage({ onNav }) {
 
       {/* ── DESK EXPECTATIONS — the wide hero ── */}
       <Tile x={854} y={228} w={762} h={384} onClick={() => onNav('objectives')}
-        title="Your objectives this quarter">
+        title="Your promotion requirements">
         <TileHead text="DESK EXPECTATIONS" right={
           <span style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.24em',
             color: atRisk > 0 ? AMBER : INK.gold }}>
             {atRisk > 0 ? `${atRisk} AT RISK` : `MD CONFIDENCE ${confidence}`}
           </span>} />
-        <div className="absolute flex items-center" style={{ left: 34, top: 96, gap: 26 }}>
+        <div className="absolute flex items-center" style={{ left: 34, top: 84, gap: 26 }}>
           <span className="flex items-center justify-center"
-            style={{ width: 108, height: 108, border: `1px solid ${INK.gold}`,
+            style={{ width: 96, height: 96, border: `1px solid ${INK.gold}`,
               background: 'rgba(201,160,99,0.06)' }}>
-            <span style={{ fontFamily: SERIF, fontSize: 56, color: INK.goldBright }}>
+            <span style={{ fontFamily: SERIF, fontSize: 50, color: INK.goldBright }}>
               {pos != null ? <><span style={{ fontSize: 28, verticalAlign: '8px', opacity: 0.8 }}>#</span>{pos}</> : '—'}
             </span>
           </span>
@@ -263,13 +247,17 @@ export default function OfficePage({ onNav }) {
             {verdict.text}
           </span>
         </div>
-        <div className="absolute" style={{ left: 34, right: 34, top: 236 }}>
+        {/* Top-anchored under the hero with room for FOUR rows - Junior and up
+            have a seat requirement as well as the three every rank has, and the
+            seat row is the one that explains a wait. It used to sit 1px below
+            the tile edge and was clipped away. */}
+        <div className="absolute" style={{ left: 34, right: 34, top: 202 }}>
           <div style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.2em',
             color: INK.dim, borderBottom: `1px solid ${INK.rule}`, paddingBottom: 9 }}>
             LATEST OBJECTIVES
           </div>
           {objectives.map(o => (
-            <div key={o.text} className="flex items-center" style={{ gap: 12, marginTop: 13 }}>
+            <div key={o.key || o.text} className="flex items-center" style={{ gap: 12, marginTop: 10 }}>
               {o.met ? (
                 <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
                   <circle cx="7.5" cy="7.5" r="6.75" stroke={GREEN} strokeWidth="1.5" fill="none" />

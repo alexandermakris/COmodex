@@ -21,6 +21,7 @@ import { useStore } from '../../state/store.jsx'
 import { COMMODITIES, EXCHANGES } from '../../engine/commodities.js'
 import { CONTRACTS, tickValue } from '../../data/contracts.js'
 import { rankById } from '../../engine/ranks.js'
+import { getMandate } from '../../engine/mandate.js'
 import {
   listedMonths, touchFor, depthLadder, sessionFor, priorSettle, limitState,
   vol30, dayVaR, varLimitFor, marginUsed, boardRows, curveFor, contractPrice,
@@ -144,6 +145,8 @@ export default function TradingTerminal({ commodityId, initialSector, onNav }) {
         side: side === 'buy' ? 'BUY' : 'SELL', lots, commodityId: sel,
         code: month?.code || cm.symbol, px: orderPx, dec, type: 'LMT',
         placedDay: state.dayIndex,
+        // Sent knowingly: the ticket warned that this is past the MD's comfort.
+        acknowledgeMdBreach: !!ticket.mdBreach,
       } })
       setLmt('')
       return
@@ -152,6 +155,8 @@ export default function TradingTerminal({ commodityId, initialSector, onNav }) {
       commodityId: sel,
       direction: side === 'buy' ? 'long' : 'short',
       sizePct: 0, leverage: 1,
+      // The player saw the MD warning on the ticket and chose to send it.
+      acknowledgeMdBreach: !!ticket.mdBreach,
       reasoning: `${side === 'buy' ? 'Bought' : 'Sold'} ${lots} ${month?.code || cm.symbol} at ${fmtPx(orderPx, dec)}. `
         + `${lots} × ${spec.size}, margin ${money(ticket.margin)}, 1-day VaR ${money(ticket.varUsed)}.`,
       contract: {
@@ -163,7 +168,7 @@ export default function TradingTerminal({ commodityId, initialSector, onNav }) {
   }
 
   const ctaLabel = ticket?.reject
-    || `${side === 'buy' ? 'BUY' : 'SELL'} ${lots} ${month?.code || cm.symbol} @ ${ord === 'MKT' ? fmtPx(orderPx, dec) : (lmt || 'LIMIT')}`
+    || `${ticket?.mdBreach ? 'SEND ANYWAY · ' : ''}${side === 'buy' ? 'BUY' : 'SELL'} ${lots} ${month?.code || cm.symbol} @ ${ord === 'MKT' ? fmtPx(orderPx, dec) : (lmt || 'LIMIT')}`
   const canSubmit = !!ticket && !ticket.reject
 
   return (
@@ -503,6 +508,13 @@ export default function TradingTerminal({ commodityId, initialSector, onNav }) {
             </div>
           </div>
 
+          {ticket?.mdBreach && !ticket.reject && (
+            <div style={{ marginTop: 10, padding: '8px 10px', border: `1px solid ${DOWN}`,
+              fontFamily: MONO, fontSize: 8.5, letterSpacing: '0.1em', lineHeight: 1.6, color: DOWN }}>
+              MD LIMIT · {ticket.mdBreach.message} You can still send it, but it will be logged as a breach.
+            </div>
+          )}
+
           <button onClick={submit} disabled={!canSubmit} className="w-full"
             style={{ marginTop: 12, padding: '13px 0', cursor: canSubmit ? 'pointer' : 'default',
               border: canSubmit ? 'none' : `1px solid ${EDGE2}`,
@@ -518,8 +530,8 @@ export default function TradingTerminal({ commodityId, initialSector, onNav }) {
           </div>
           {held.length === 0 ? (
             <div style={{ fontFamily: SANS, fontSize: 10.5, color: FAINT, marginTop: 7 }}>
-              Flat {cm.name}. {state.positions?.length || 0} of {rank?.maxPositions || 1} book slot
-              {(rank?.maxPositions || 1) === 1 ? '' : 's'} in use.
+              Flat {cm.name}. {state.positions?.length || 0} of {getMandate(state).maxPositions || 1} book slot
+              {(getMandate(state).maxPositions || 1) === 1 ? '' : 's'} in use.
             </div>
           ) : held.map(p => {
             const mark = state.prices[sel]

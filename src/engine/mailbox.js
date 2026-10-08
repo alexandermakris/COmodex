@@ -10,6 +10,7 @@
 import { rankById, RANKS } from './ranks.js'
 import { firmById } from '../data/firms.js'
 import { personFor } from './people.js'
+import { rankBookFloor } from './mandate.js'
 import { calendarFor, upcomingScheduled } from '../state/calendar.js'
 import { fmtUSD } from '../utils/format.js'
 import { CITIES } from '../data/cities.js'
@@ -45,7 +46,11 @@ export function buildMailbox(state) {
       from: 'Head of Desk',
       subject: `Promotion — ${rank?.label || state.rank}`,
       body: `Effective immediately you carry the desk as ${rank?.label}.\n\n`
-        + `Salary: ${fmtUSD(rank?.salary || 0)}\nBook: ${fmtUSD(rank?.bookSize || 0)}\n\n`
+        // What THIS player was actually granted: their salary, and the seat's book
+        // for their firm (the table figure scaled by the firm's multiplier - the
+        // same floor the promotion applied). It used to quote the raw table row,
+        // which is not what any firm but the baseline one pays.
+        + `Salary: ${fmtUSD(state.salary || rank?.salary || 0)}\nBook: ${fmtUSD(rankBookFloor(state.rank, state))}\n\n`
         + `${rank?.deskExpectations || ''}`,
       route: 'me',
     })

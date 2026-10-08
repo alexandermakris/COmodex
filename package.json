@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "audit:career-balance": "node scripts/careerBalance.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.3",

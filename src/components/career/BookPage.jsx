@@ -14,6 +14,7 @@ import React from 'react'
 import { useStore } from '../../state/store.jsx'
 import { COMMODITIES } from '../../engine/commodities.js'
 import { RANKS, rankById } from '../../engine/ranks.js'
+import { getMandate } from '../../engine/mandate.js'
 import { riskUsage, complianceActionCount, openPnL } from '../../engine/compliance.js'
 import { firmById } from '../../data/firms.js'
 import { SERIF, SANS, INK } from './CareerShell.jsx'
@@ -123,7 +124,8 @@ export default function BookPage({ onNav }) {
     }
   })
 
-  const capacity = rank?.maxPositions || 1
+  // Slots the player actually has - their live mandate, not the seat's table entry.
+  const capacity = getMandate(state).maxPositions || 1
   const openSlots = Math.max(0, Math.min(6, capacity) - cards.length)
   const lockedSlots = Math.max(0, 6 - Math.max(cards.length + openSlots, 0))
   // Which rank grants slot k (1-based): the first tier whose cap reaches k.

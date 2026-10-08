@@ -11,9 +11,10 @@
 import { COMMODITIES, EXCHANGES } from './commodities.js'
 import { CONTRACTS, MONTH_CODE, MONTHS, SESSIONS, DIFFERENTIALS, SOURCES, tickValue, notionalFor } from '../data/contracts.js'
 import { calendarFor } from '../state/calendar.js'
-import { rankById } from './ranks.js'
 import { mulberry32 } from './prng.js'
-import { mdSuspensionActive } from './mdLimits.js'
+import { mdSuspensionActive, projectOrderBreach } from './mdLimits.js'
+import { getMandate } from './mandate.js'
+import { vol30, dayVaR, varLimitFor } from './varMath.js'
 
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 
@@ -137,30 +138,8 @@ export function limitState(state, commodityId, price) {
 }
 
 // ── risk ───────────────────────────────────────────────────────────────────
-/** 30-day realised volatility, annualised, from real price history. */
-export function vol30(state, commodityId) {
-  const h = (state.history?.priceHistory?.[commodityId] || []).map(p => p.price).slice(-31)
-  if (h.length < 8) return 22
-  const rets = h.slice(1).map((p, i) => Math.log(p / h[i]))
-  const mean = rets.reduce((a, b) => a + b, 0) / rets.length
-  const sd = Math.sqrt(rets.reduce((a, r) => a + (r - mean) ** 2, 0) / rets.length)
-  return Math.max(4, Math.min(120, sd * Math.sqrt(252) * 100))
-}
-
-/** 1-day 95% VaR in dollars: notional × vol ÷ √252 × 1.65. */
-export function dayVaR(notional, volPct) {
-  return notional * (volPct / 100) / Math.sqrt(252) * 1.65
-}
-
-/**
- * The desk's VaR limit for a rank — the real gate on futures, where leverage
- * is inherent and a leverage selector would be fiction. 10% of the book.
- */
-export function varLimitFor(state) {
-  const rank = rankById(state.rank)
-  const book = (typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize) || 25000
-  return Math.round(book * 0.10)
-}
+// The risk arithmetic is shared with the MD limits (engine/varMath.js).
+export { vol30, dayVaR, varLimitFor }
 
 /** Margin already posted against open contract positions. */
 export function marginUsed(state) {
@@ -311,10 +290,15 @@ export function priceTicket(state, commodityId, lots, price) {
   const varLimit = varLimitFor(state)
   const used = marginUsed(state)
   const available = (state.cash || 0) - used
-  const rank = rankById(state.rank)
-  const slotsFull = (state.positions?.length || 0) >= (rank?.maxPositions || 1)
+  const mandate = getMandate(state)
+  const slotsFull = (state.positions?.length || 0) >= (mandate.maxPositions || 1)
   const suspended = mdSuspensionActive(state)
   const lim = limitState(state, commodityId, price)
+  // Futures are sized in lots and gated by margin and the desk VaR limit, not by
+  // the percentage-of-equity size and leverage caps (a leverage selector would
+  // be fiction on a contract). What is past the MD's comfort but inside those
+  // hard limits is allowed - knowingly (see engine/mdLimits.js).
+  const mdBreach = projectOrderBreach(state, { notional, varUsed })
   return {
     spec, notional, margin, vol, varUsed, varLimit,
     tickVal: tickValue(spec) * lots,
@@ -322,6 +306,7 @@ export function priceTicket(state, commodityId, lots, price) {
     fees: ticketFees(lots),
     overVaR: varUsed > varLimit,
     overMargin: margin > available,
+    mdBreach,
     slotsFull,
     locked: lim.locked,
     suspended,
@@ -334,6 +319,39 @@ export function priceTicket(state, commodityId, lots, price) {
           : varUsed > varLimit ? 'OVER DESK VaR LIMIT'
             : null,
   }
+}
+
+/**
+ * The reducer's own check of a futures order - it does NOT take the client's
+ * word for the notional, the margin or the price. It re-prices the order from
+ * the contract spec and the live market and applies every limit the ticket
+ * shows, so what the screen refuses and what the engine refuses are the same
+ * thing. `acknowledged` is the player's explicit "send it anyway" for an order
+ * that is allowed but past the MD's comfort.
+ *
+ * Returns { ok, reason, ticket }.
+ */
+export function checkContractOrder(state, commodityId, lots, price, { acknowledged = false, ignore = [] } = {}) {
+  const spec = CONTRACTS[commodityId]
+  if (!spec) return { ok: false, reason: 'UNKNOWN CONTRACT', ticket: null }
+  if (!Number.isInteger(lots) || lots < 1 || lots > 100) return { ok: false, reason: 'INVALID SIZE', ticket: null }
+  const spot = state.prices?.[commodityId]
+  // A contract month trades near spot (carry, not a different market): a price
+  // wildly off it is a modified client, not a market.
+  if (!Number.isFinite(price) || !(price > 0) || (spot && Math.abs(price / spot - 1) > 0.25)) {
+    return { ok: false, reason: 'PRICE OFF THE MARKET', ticket: null }
+  }
+  const ticket = priceTicket(state, commodityId, lots, price)
+  const reasons = {
+    suspended: ticket.suspended, locked: ticket.locked, slots: ticket.slotsFull, margin: ticket.overMargin,
+    var: ticket.overVaR,
+  }
+  const hit = Object.keys(reasons).find(k => reasons[k] && !ignore.includes(k))
+  if (hit) return { ok: false, reason: ticket.reject || hit.toUpperCase(), ticket }
+  if (ticket.mdBreach && !acknowledged) {
+    return { ok: false, reason: 'MD LIMIT - ACKNOWLEDGEMENT REQUIRED', ticket }
+  }
+  return { ok: true, reason: null, ticket }
 }
 
 /** The largest lot count this rank can actually clear on margin and VaR. */
@@ -364,8 +382,7 @@ export function maxLots(state, commodityId, price) {
 export function fillWorkingOrders(state, prices, dayIndex) {
   const orders = state.workingOrders || []
   if (!orders.length) return { workingOrders: orders, filled: [] }
-  const rank = rankById(state.rank)
-  const maxPos = rank?.maxPositions || 1
+  const maxPos = getMandate(state).maxPositions || 1
   let posted = marginUsed(state)
   let count = (state.positions || []).length
   const filled = []
@@ -377,7 +394,18 @@ export function fillWorkingOrders(state, prices, dayIndex) {
     if (!spec || px == null) { remaining.push(o); continue }
     const through = o.side === 'BUY' ? px <= o.px : px >= o.px
     const margin = o.lots * spec.im
-    if (!through || count >= maxPos || margin > (state.cash || 0) - posted) {
+    // Judged against the book AS IT STANDS after the orders already filled
+    // tonight, with the same rules the ticket and the reducer apply. (A limit
+    // lock is the exchange's concern, not the desk's, so it is not re-judged
+    // at the resting price.)
+    const asBook = {
+      ...state, prices: { ...state.prices, ...prices },
+      positions: [...(state.positions || []), ...filled],
+    }
+    const verdict = through
+      ? checkContractOrder(asBook, o.commodityId, o.lots, o.px, { acknowledged: !!o.acknowledgeMdBreach, ignore: ['locked'] })
+      : { ok: false }
+    if (!through || !verdict.ok || count >= maxPos || margin > (state.cash || 0) - posted) {
       remaining.push(o)
       continue
     }

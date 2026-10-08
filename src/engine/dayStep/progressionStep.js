@@ -5,25 +5,100 @@
 // state.mdBreachCount (the previous day's value), not the same-tick
 // MD-limit-check output. Pure: takes today's state, dayIndex, and
 // postAutoClosed from the position auto-management phase.
-// Rank objectives measure work done AT THIS RANK, not across the whole
-// career. Scored cumulatively — as they were — every promotion arrived with
-// each counter already past its new, higher target, so the objectives
-// accelerant in cohortPromotion.js reported promotionUnlocked on the first
-// tick of every rank after graduate and guaranteed a review at half the
-// tenure floor without the player closing a single trade at the new seat.
-// The accelerant itself is deliberate (remediation S1, pinned by
-// test/promotionTruth.test.js); what was wrong is that it had nothing left to
-// measure. lastPromotionDay is 0 on a fresh career, so a graduate still
-// counts their whole record.
-function scoreAtRank(closed, state, fallbackDay) {
-  const rankStart = state.lastPromotionDay || 0
-  const ct = (closed || []).filter(t => (t.exitDay ?? 0) >= rankStart)
-  const wins = ct.filter(t => t.pnl > 0).length
+//
+// Rank objectives measure work done AT THIS RANK. They are scored over the
+// trades opened since the player took the seat (engine/rankScope.js), never
+// over the whole career - scored over the whole career, every promotion arrived
+// with each counter already past its new target and the next rank was
+// pre-qualified on arrival.
+//
+// What completing them is worth: the tenure the seat requires drops by half
+// (engine/cohortPromotion.js). It does NOT make anyone eligible - cohort
+// position, quarters in the band and a free seat are still required, and
+// getPromotionStatus is the only thing that says whether a promotion is due.
+//
+// There is deliberately no deadline on them. They used to carry a `deadlineDay`
+// that was written and never read by anything; an unenforced deadline is a
+// promise the game does not keep.
+
+import { tradesAtCurrentRank, summariseTrades, rankEnteredDay } from '../rankScope.js'
+
+// Bumped when the definitions below change, so a save holding the old set is
+// regenerated instead of carrying objectives that can no longer be met.
+export const OBJECTIVES_VERSION = 3
+
+// Every objective here is one the game gives the player a way to complete.
+// Junior's "open a spread position" and Senior's "hire a junior analyst" were
+// removed: nothing in the game opens a spread or hires anyone, so they could
+// never be completed and sat on those ranks as permanently unmet. They come
+// back with the systems that make them possible.
+// Objectives are MILESTONES: once one is reached it stays reached for the rest
+// of the rank (see measure()). That is why each is written as something that
+// can be reached, not something that can be sustained:
+//   thesis_count  close N thesis-backed trades at this rank
+//   win_rate      hit the win rate once at least N trades are closed (the
+//                 sample floor stops one lucky first trade latching it)
+//   hold_days     hold a position this long
+//   clean_days    run this many consecutive days at the rank with no MD limit
+//                 breach (it used to be "zero breaches in the last 7 days",
+//                 which was true on day one and revoked by a single breach)
+export const RANK_OBJECTIVES = {
+  graduate: [{ id: 'thesis_trades', text: 'Close 5 thesis-backed trades', type: 'thesis_count', target: 5 }, { id: 'win_rate', text: 'Reach a 52% win rate over 5+ trades', type: 'win_rate', target: 52, minTrades: 5 }, { id: 'hold_days', text: 'Hold a position for 5+ days', type: 'hold_days', target: 5 }],
+  analyst:  [{ id: 'thesis_trades', text: 'Close 8 thesis-backed trades', type: 'thesis_count', target: 8 }, { id: 'win_rate', text: 'Reach a 55% win rate over 8+ trades', type: 'win_rate', target: 55, minTrades: 8 }, { id: 'clean_days', text: 'Go 30 days without an MD limit breach', type: 'clean_days', target: 30 }],
+  junior:   [{ id: 'thesis_trades', text: 'Close 10 thesis-backed trades', type: 'thesis_count', target: 10 }, { id: 'win_rate', text: 'Reach a 57% win rate over 10+ trades', type: 'win_rate', target: 57, minTrades: 10 }],
+  trader:   [{ id: 'thesis_trades', text: 'Close 12 thesis-backed trades', type: 'thesis_count', target: 12 }, { id: 'win_rate', text: 'Reach a 58% win rate over 12+ trades', type: 'win_rate', target: 58, minTrades: 12 }, { id: 'clean_days', text: 'Go 60 days without an MD limit breach', type: 'clean_days', target: 60 }],
+  senior:   [{ id: 'thesis_trades', text: 'Close 15 thesis-backed trades', type: 'thesis_count', target: 15 }, { id: 'win_rate', text: 'Reach a 60% win rate over 15+ trades', type: 'win_rate', target: 60, minTrades: 15 }],
+  vp:       [{ id: 'thesis_trades', text: 'Close 20 thesis-backed trades', type: 'thesis_count', target: 20 }, { id: 'win_rate', text: 'Reach a 62% win rate over 20+ trades', type: 'win_rate', target: 62, minTrades: 20 }],
+}
+
+// Consecutive days at this rank with no MD limit breach. A breach resets the
+// streak; the rank's own start is the earliest it can run from.
+function cleanDays(state, dayIndex) {
+  const entered = rankEnteredDay(state)
+  const lastBreach = Number.isFinite(state.mdLastBreachDay) ? state.mdLastBreachDay : -Infinity
+  const from = Math.max(entered, lastBreach)
+  return Math.max(0, (dayIndex ?? state.dayIndex ?? 0) - from)
+}
+
+// Score one objective. `prev` is the same objective as last measured: a
+// completed one is LATCHED - it keeps its completion day and stays done for
+// the rest of the rank, whatever the live figure does afterwards (a later
+// losing trade or a breach can lower the number but never un-earn the
+// milestone). A fresh rank, a new objectives version or a career reset brings
+// brand-new objectives with nothing latched.
+function measure(o, rank, state, dayIndex, prev) {
+  if (prev && prev.done) {
+    return { ...o, current: Math.max(prev.current ?? 0, o.target ?? 0), done: true, completedDay: prev.completedDay ?? dayIndex }
+  }
+  let current = 0
+  if (o.type === 'thesis_count') current = rank.thesisCount
+  if (o.type === 'win_rate')     current = rank.winRatePct
+  if (o.type === 'hold_days')    current = rank.holdDaysMax
+  if (o.type === 'clean_days')   current = cleanDays(state, dayIndex)
+  let done = current >= o.target
+  if (o.type === 'win_rate' && rank.closed < (o.minTrades || 0)) done = false
+  return { ...o, current, done, ...(done ? { completedDay: dayIndex } : {}) }
+}
+
+function score(state, closedTrades, fallbackDay) {
+  return summariseTrades(tradesAtCurrentRank(state, closedTrades), fallbackDay)
+}
+
+// The objectives for the rank the player currently holds, scored against what
+// they have done at it so far. Used both by the daily phase and by the
+// promotion transition, so a new rank has its objectives from the first moment.
+// Returns null for ranks with none (partner).
+export function generateRankObjectives(state, closedTrades = state.closedTrades) {
+  const defs = RANK_OBJECTIVES[state.rank]
+  if (!defs) return null
+  const rank = score(state, closedTrades, state.dayIndex)
+  const objectives = defs.map(o => measure(o, rank, state, state.dayIndex))
   return {
-    winRatePct: ct.length > 0 ? Math.round(wins / ct.length * 100) : 0,
-    thesisCount: ct.filter(t => t.reasoning && t.reasoning.length >= 20).length,
-    holdDaysMax: ct.reduce((m, t) => Math.max(m, (t.exitDay || fallbackDay) - (t.openedDay || fallbackDay)), 0),
-    spreadCount: ct.filter(t => t.type === 'spread').length,
+    version: OBJECTIVES_VERSION,
+    rank: state.rank,
+    startedDay: state.lastPromotionDay ?? 0,   // the baseline: work before this day is another rank's
+    objectives,
+    promotionUnlocked: objectives.every(o => o.done),
   }
 }
 
@@ -34,59 +109,19 @@ export function stepProgressionPhase(state, { dayIndex, postAutoClosed }) {
   const newActiveCityArc = state.activeCityArc
   const newCompletedCityArcs = state.completedCityArcs || []
 
-  // ---- Block 13: Rank objectives generation ----
   let newRankObjectives = state.rankObjectives
-  // Guard: only run every 7 days to avoid performance impact on each step
-  if (newRankObjectives && newRankObjectives.rank !== state.rank) newRankObjectives = null
   try {
-    if (!newRankObjectives && state.rank !== 'partner') {
-      const RANK_OBJECTIVES = {
-        graduate:  [{ id: 'thesis_trades', text: 'Close 5 thesis-backed trades', type: 'thesis_count', target: 5 }, { id: 'win_rate', text: 'Achieve 52%+ win rate', type: 'win_rate', target: 52 }, { id: 'hold_days', text: 'Hold a position for 5+ days', type: 'hold_days', target: 5 }],
-        analyst:   [{ id: 'thesis_trades', text: 'Close 8 thesis-backed trades', type: 'thesis_count', target: 8 }, { id: 'win_rate', text: 'Achieve 55%+ win rate', type: 'win_rate', target: 55 }, { id: 'no_breach', text: 'Zero MD limit breaches this period', type: 'no_breach', target: 0 }],
-        junior:    [{ id: 'thesis_trades', text: 'Close 10 thesis-backed trades', type: 'thesis_count', target: 10 }, { id: 'win_rate', text: 'Achieve 57%+ win rate', type: 'win_rate', target: 57 }, { id: 'spread_trade', text: 'Open at least one spread position', type: 'spread_count', target: 1 }],
-        trader:    [{ id: 'thesis_trades', text: 'Close 12 thesis-backed trades', type: 'thesis_count', target: 12 }, { id: 'win_rate', text: 'Achieve 58%+ win rate', type: 'win_rate', target: 58 }, { id: 'no_breach', text: 'Zero MD limit breaches this period', type: 'no_breach', target: 0 }],
-        senior:    [{ id: 'thesis_trades', text: 'Close 15 thesis-backed trades', type: 'thesis_count', target: 15 }, { id: 'win_rate', text: 'Achieve 60%+ win rate', type: 'win_rate', target: 60 }, { id: 'hire_analyst', text: 'Hire a junior analyst', type: 'hire_analyst', target: 1 }],
-        vp:        [{ id: 'thesis_trades', text: 'Close 20 thesis-backed trades', type: 'thesis_count', target: 20 }, { id: 'win_rate', text: 'Achieve 62%+ win rate', type: 'win_rate', target: 62 }],
+    const stale = !newRankObjectives
+      || newRankObjectives.rank !== state.rank
+      || newRankObjectives.version !== OBJECTIVES_VERSION
+    if (stale) {
+      newRankObjectives = generateRankObjectives({ ...state, dayIndex }, postAutoClosed)
+    } else {
+      const rank = score(state, postAutoClosed, dayIndex)
+      const objectives = newRankObjectives.objectives.map(o => measure(o, rank, state, dayIndex, o))
+      newRankObjectives = {
+        ...newRankObjectives, objectives, promotionUnlocked: objectives.every(o => o.done),
       }
-      const objs = RANK_OBJECTIVES[state.rank]
-      if (objs) {
-        const { winRatePct, thesisCount, holdDaysMax, spreadCount } =
-          scoreAtRank(state.closedTrades, state, state.dayIndex)
-        newRankObjectives = {
-          rank: state.rank,
-          deadlineDay: state.dayIndex + 90,
-          objectives: objs.map(o => {
-            let current = 0
-            if (o.type === 'thesis_count')  current = thesisCount
-            if (o.type === 'win_rate')       current = winRatePct
-            if (o.type === 'hold_days')      current = holdDaysMax
-            if (o.type === 'spread_count')   current = spreadCount
-            if (o.type === 'no_breach')      current = state.mdBreachCount || 0
-            if (o.type === 'hire_analyst')   current = (state.juniorAnalysts || []).length
-            const done = o.type === 'no_breach' ? current === 0 : current >= o.target
-            return { ...o, current, done }
-          }),
-          promotionUnlocked: false,
-        }
-      }
-    }
-    // Update rank objectives progress each day
-    if (newRankObjectives && newRankObjectives.rank === state.rank) {
-      const { winRatePct, thesisCount, holdDaysMax, spreadCount } =
-        scoreAtRank(postAutoClosed, state, dayIndex)
-      const updatedObjs = newRankObjectives.objectives.map(o => {
-        let current = o.current
-        if (o.type === 'thesis_count')  current = thesisCount
-        if (o.type === 'win_rate')       current = winRatePct
-        if (o.type === 'hold_days')      current = holdDaysMax
-        if (o.type === 'spread_count')   current = spreadCount
-        if (o.type === 'no_breach')      current = state.mdBreachCount || 0
-        if (o.type === 'hire_analyst')   current = (state.juniorAnalysts || []).length
-        const done = o.type === 'no_breach' ? current === 0 : current >= o.target
-        return { ...o, current, done }
-      })
-      const promotionUnlocked = updatedObjs.every(o => o.done)
-      newRankObjectives = { ...newRankObjectives, objectives: updatedObjs, promotionUnlocked }
     }
   } catch {}
 

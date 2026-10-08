@@ -5,7 +5,7 @@
 // with the game. Severity 'action' items count toward the tile's
 // "N ACTIONS REQUIRED"; 'watch' items list on the page as monitoring.
 
-import { rankById } from './ranks.js'
+import { getMandate } from './mandate.js'
 import { calendarFor } from '../state/calendar.js'
 
 // Same risk recipe the Book uses (BookPortfolio): gross notional against
@@ -27,15 +27,15 @@ export function openPnL(state) {
 }
 
 export function riskUsage(state) {
-  const rank = rankById(state.rank)
   // A futures position ties up margin, not notional — one wheat lot is $29k
   // of tonnage against $2,310 posted. Measuring that against the book as
   // gross notional would read 100%+ on a single legal lot, so contract
   // positions count their margin and legacy positions keep counting notional.
   const gross = (state.positions || []).reduce(
     (a, p) => a + (p.margin != null ? p.margin : (p.notional || 0)), 0)
-  const bookCap = (typeof state.bookSize === 'number' ? state.bookSize : rank?.bookSize) || 0
-  const maxAllow = bookCap * (rank?.maxLeverage || 1)
+  const mandate = getMandate(state)
+  const bookCap = mandate.bookSize || 0
+  const maxAllow = bookCap * (mandate.maxLeverage || 1)
   return { gross, maxAllow, pct: maxAllow ? Math.round((gross / maxAllow) * 100) : 0 }
 }
 

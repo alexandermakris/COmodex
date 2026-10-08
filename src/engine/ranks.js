@@ -7,7 +7,7 @@
 // `min` below is NOT a promotion gate — it's read only by evaluateRank(),
 // which exists purely to caption NPC rivals (see LegacyRival.jsx) by their
 // synthetic stats. The player's real promotion gate is cohort-relative and
-// lives in engine/cohortPromotion.js (checkCohortPromotion). `deskExpectations`
+// lives in engine/cohortPromotion.js (getPromotionStatus). `deskExpectations`
 // is flavor text describing what the rank culturally expects — it does not
 // gate anything; don't phrase it as a numeric requirement (remediation S1 —
 // the old copy here read as a second, contradictory promotion meter next to
@@ -26,7 +26,13 @@ export const RANKS = [
   {
     id: 'analyst', label: 'Analyst', tier: 1,
     min: { ret: 0, risk: 25, decision: 22, knowledge: 35 },
-    maxPositions: 1, maxSizePct: 10, maxLeverage: 1, options: false,
+    // The first promotion has to be felt at the terminal. Graduate -> Analyst
+    // used to change nothing the player could use (one slot either side, same
+    // leverage, no options) - just a slightly larger size cap. A second slot is
+    // the smallest change that is unmistakable, and it keeps every later rung
+    // meaningful: Junior still adds size and a 3x book, Trader adds a slot and
+    // leverage, Senior options, and so on up.
+    maxPositions: 2, maxSizePct: 10, maxLeverage: 1, options: false,
     salary: 52_000, bookSize: 50_000,
     tenure: { min: 14, max: 800 },
     deskExpectations: 'Build real conviction — the reasoning behind the trade should matter as much as the P&L.',

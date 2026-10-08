@@ -43,6 +43,16 @@ export async function loadStore() {
   return modulePromise
 }
 
+// Load any other source module through the SAME Vite server that loaded the
+// store, so it is the very same module instance the reducer is using. (A plain
+// `import` of an engine file gets a second, separate copy: changing a tuning
+// table on it would never reach the reducer.) Used by the career balance
+// harness (scripts/careerBalance.mjs).
+export async function loadEngine(path) {
+  const server = await getServer()
+  return server.ssrLoadModule(path)
+}
+
 // Call after all tests in a file are done (e.g. in a `test.after` hook) to
 // let the process exit cleanly instead of hanging on the Vite server.
 export async function closeStore() {

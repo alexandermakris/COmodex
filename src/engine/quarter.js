@@ -10,6 +10,8 @@
 // becomes a verdict: WIDENED (+25% book), HELD, or WATCHED. Deterministic
 // from state; the reducer applies nothing until the player has sat it.
 
+import { getMandate } from './mandate.js'
+
 export const QUARTER = {
   OFFSETS: [91, 182, 273],   // relative to each career year; 364 is the annual's
   WIDEN_PCT: 0.25,
@@ -82,7 +84,7 @@ export function quarterAssessment(state, boundary) {
 
   const grade = score >= 4 ? 'WIDENED' : score >= 2 ? 'HELD' : 'WATCHED'
   const sleeveDelta = grade === 'WIDENED'
-    ? Math.round((state.bookSize || 25000) * QUARTER.WIDEN_PCT / 500) * 500
+    ? Math.round((getMandate(state).bookSize || 25000) * QUARTER.WIDEN_PCT / 500) * 500
     : 0
   return { grade, score, sleeveDelta, lines }
 }

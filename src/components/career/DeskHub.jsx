@@ -16,8 +16,9 @@ import { useStore } from '../../state/store.jsx'
 import { calendarFor, eventsFiringOn } from '../../state/calendar.js'
 import { classifyDay } from '../../engine/advance.js'
 import { openPnL, riskUsage } from '../../engine/compliance.js'
-import { rankedCohort } from '../../engine/careerCohort.js'
-import { COHORT_PROMOTION } from '../../engine/cohortPromotion.js'
+import { cohortStandings } from '../../engine/careerCohort.js'
+import { COHORT_PROMOTION, getPromotionStatus } from '../../engine/cohortPromotion.js'
+import { cohortReviewLine } from './promotionView.js'
 import { unreadMail, buildMailbox } from '../../engine/mailbox.js'
 import { deskNews } from '../../engine/deskNews.js'
 import { imageForTag } from '../../data/newsImages.js'
@@ -79,8 +80,11 @@ export default function DeskHub({ onAdvance, onNav, advancing = false }) {
 
   const unread = unreadMail(state)
   const top = unread[0] || buildMailbox(state)[0]
-  const cohort = state.careerCohort ? rankedCohort(state.careerCohort) : []
+  // The live standings of the player's CURRENT cohort (real equity, this rank
+  // and firm) - the same view the Career page and the promotion gate use.
+  const cohort = cohortStandings(state)
   const promoCfg = COHORT_PROMOTION[state.rank] || null
+  const promotion = getPromotionStatus(state)
   const positionCount = (state.positions || []).length
   const bookPnl = openPnL(state)
   const riskPct = riskUsage(state).pct
@@ -142,7 +146,7 @@ export default function DeskHub({ onAdvance, onNav, advancing = false }) {
     if (chips.length < 3) {
       const rel = (state.dayIndex - 365) % 365
       const nextQ = [91, 182, 273].find(o => o > rel)
-      if (nextQ != null && nextQ - rel <= 21) chips.push({ text: `REVIEW IN ${nextQ - rel}D`, hot: false })
+      if (nextQ != null && nextQ - rel <= 21) chips.push({ text: `QUARTERLY CHECK-IN IN ${nextQ - rel}D`, hot: false })
     }
     return chips.slice(0, 3)
   })()
@@ -319,7 +323,7 @@ export default function DeskHub({ onAdvance, onNav, advancing = false }) {
           <div className="absolute" style={{ left: 34, right: 34, bottom: 16,
             borderTop: `1px solid ${INK.rule}`, paddingTop: 10, fontFamily: SANS, fontSize: 10.5,
             fontWeight: 600, letterSpacing: '0.18em', color: INK.gold }}>
-            TOP {promoCfg.topN} RISE · REVIEW IN {365 - ((state.dayIndex || 0) % 365)} DAYS
+            TOP {promoCfg.topN} IN THE BAND{cohortReviewLine(promotion) ? ` · ${cohortReviewLine(promotion)}` : ''}
           </div>
         )}
       </Tile>
